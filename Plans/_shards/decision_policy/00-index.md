@@ -1,27 +1,28 @@
 # Shard Index: Plans/Decision_Policy.md
 
-Generated: 2026-12-02T06:06:29Z
+Generated: 2026-12-23T07:31:00Z
 
-Source SHA256: `16942835f1bc54cf18a7e8a396b5aaf3285de55b159801ce6851bc8448738cdc`
+Source SHA256: `7fd203d1a780e1538b69d641ca5c9d1ec62d14cbae832ca5b9e311daead3d598`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L15 `12f4dc87e0425dc7c489eb52e74d0b86da0724f1cce9a76d1cf6ce42bfb73fcd`
-- [002 - 0. Scope](002-0.-scope.md) L17-L22 `9c155a7c80cbde053386970ae2ceea49209b881ca56328da13c914880f7823aa`
-- [003 - 1. Precedence (non-negotiable)](003-1.-precedence-non-negotiable.md) L24-L36 `777ed7572510b9faaa0a91395c9e3a04ea011d4cd13ba82c4c68a166651a21c4`
-- [004 - 2. Deterministic defaults (must be autonomous)](004-2.-deterministic-defaults-must-be-autonomous.md) L37-L158 `2eaea8f30a75fa1d66d797ffa6fe49730cc576aee15dfd27fa29aa831dd00ea4`
-- [005 - 3. Tie-break rules (ordering)](005-3.-tie-break-rules-ordering.md) L160-L194 `9c8ac6436060df085fce4f02c230e49f08226dcecbe6f29911a5eff3b5bf5623`
-- [006 - 4. "No human in the loop" rule](006-4.-no-human-in-the-loop-rule.md) L196-L204 `d1cf50bedbeefb1353d47e2f83d0482f1d0fb22b5138cc01b889534a893a259c`
-- [007 - 5. SpecLock Update Protocol (autonomous; no human readers)](007-5.-speclock-update-protocol-autonomous-no-human-readers.md) L205-L257 `35dc0713edb74fc00d45352c312987bec1e64003740867169fd1969ca0ea9a22`
-- [008 - 6. Ambiguity vs. Missing User Intent](008-6.-ambiguity-vs.-missing-user-intent.md) L258-L653 `0dfc5107d4608cdb5dc5ce28555bc3b608b85b240dcf2b60617f13d9935a7d69`
-- [009 - Runtime Decision Rules Addendum (2026-03-08)](009-runtime-decision-rules-addendum-2026-03-08.md) L655-L716 `06f120faafdba3db8217aecfe585b97443441fcaf2edacdbf0631a8e83469231`
-- [010 - Runtime Recovery Deterministic Defaults Canonical Alignment (2026-03-09)](010-runtime-recovery-deterministic-defaults-canonical-alignment-2026.md) L717-L737 `797ac1435310331fa7584e7c85c29ca18fda2584ff491ec82d3e2fbbf33a2bf7`
-- [011 - Canonical Runtime Recovery Matrix Completion](011-canonical-runtime-recovery-matrix-completion.md) L738-L760 `cfb0ef95e56f52109c41a0e120179672ca4b71f7259a2a8edf61b7a8fe8324db`
-- [012 - Source Control, GitHub Actions, and Docker Manager Blocked-State Addendum (2026-03-12)](012-source-control-github-actions-and-docker-manager-blocked-state-a.md) L762-L778 `a4962f2f5ce3d5f144906baf9d60d3578714822f32498a0bcba5e18740bef199`
-- [013 - Owner / Consumer Map](013-owner-consumer-map.md) L780-L784 `cbb9ca19d602f31d8130705f3830ac03d4b8917495b06628886101ef49f7cee9`
-- [014 - PlanUnits](014-planunits.md) L786-L3622 `a30e87825932680735c7a442a7512e1eb2f9b49b1cc1aea5d4a83a7755aa744a`
-- [015 - Migration Coverage](015-migration-coverage.md) L3624-L3634 `5d7d669fd39fa061684a261f05e700e69b86b881f9a4b2df8aee98cdb9e9bd66`
-- [016 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](016-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L3636-L3756 `e11ae319a0095c2abbf87ebb98702592068695aa8ce37cebc822919583b81e12`
-- [017 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](017-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L3758-L3764 `61749bfac929d24d1402a624cbcc4584a01bc65959967f2c2420fd17b6642186`
+- [001 - Preamble](001-preamble.md) L1-L15 `ab49b33a3031d17edf1c2fa622d8bb700fbc5b5f61f6cfc500b35a902f0d4e8f`
+- [002 - 0. Scope](002-0.-scope.md) L17-L22 `aefd40c9750b039f0352a685d4a6f8047e4c3f738738251212b454e641e65b89`
+- [003 - 1. Precedence (non-negotiable)](003-1.-precedence-non-negotiable.md) L24-L36 `7fa4e32b691e43eb2dba6a74095c247fc8a4753059c134150e9978274fb06f91`
+- [004 - 2. Deterministic defaults (must be autonomous)](004-2.-deterministic-defaults-must-be-autonomous.md) L37-L158 `644d7639a7fd977840d2516a267c3f57b49aa1b4e11766bb0172ea69f5659018`
+- [005 - 3. Tie-break rules (ordering)](005-3.-tie-break-rules-ordering.md) L160-L194 `b7ea4e744b5de07864a74f11f6f4bca22288959549eb5a1e7a404a024daa6fd0`
+- [006 - 4. "No human in the loop" rule](006-4.-no-human-in-the-loop-rule.md) L196-L204 `bedbb8a75d1084b268202167cc6a86e1376324ffe43e0918f5ea688640dcd5ff`
+- [007 - 5. SpecLock Update Protocol (autonomous; no human readers)](007-5.-speclock-update-protocol-autonomous-no-human-readers.md) L205-L257 `df36483504510a47d43c5edbf2a369ade6d940f06e59b270dbf2bf219a160d98`
+- [008 - 6. Ambiguity vs. Missing User Intent](008-6.-ambiguity-vs.-missing-user-intent.md) L258-L653 `0b26271a260d7a6e97bf8bb4d415da190f8c1ca343f9ae5f8ffe75c6b333d1c8`
+- [009 - Runtime Decision Rules Addendum (2026-03-08)](009-runtime-decision-rules-addendum-2026-03-08.md) L655-L716 `c691823ea20e3f5ad9e27ec1c4978046755441c5a819fb24639cd123303f1519`
+- [010 - Runtime Recovery Deterministic Defaults Canonical Alignment (2026-03-09)](010-runtime-recovery-deterministic-defaults-canonical-alignment-2026.md) L717-L737 `c273716ca40379c179c2941ed7f16406207228276996f9a38143ef44acb4f3cb`
+- [011 - Canonical Runtime Recovery Matrix Completion](011-canonical-runtime-recovery-matrix-completion.md) L738-L760 `93bca5b5476fbe5376f56e4d93e4bb85f24f77624a6d14c066da459bf6d2b880`
+- [012 - Source Control, GitHub Actions, and Docker Manager Blocked-State Addendum (2026-03-12)](012-source-control-github-actions-and-docker-manager-blocked-state-a.md) L762-L778 `93b07ee6accb2bb58cbb7b13db5e4275e4c6fe79054a99da7fbf4a4ba3ad8b2b`
+- [013 - Owner / Consumer Map](013-owner-consumer-map.md) L780-L784 `f19690f43e0b67b6794890c7dfa1d1c5f29f711d012992abcd42468612f2f46c`
+- [014 - PlanUnits](014-planunits.md) L786-L3622 `fa39c0d58a4a22e342b3b055ace758a12d212efc8fbcf9f4f3ed242a7b023ec9`
+- [015 - Migration Coverage](015-migration-coverage.md) L3624-L3634 `c3292b4741f2534d336e72816109ca28358b430d448be27ce6c2d1a983da2f57`
+- [016 - Ledger Compile Addendum - pldg-20260627-001-feature-intake](016-ledger-compile-addendum-pldg-20260627-001-feature-intake.md) L3636-L3756 `d78c6a37027030d809a25a7c25cc334961eac0edc102b04add8990c4fd68751b`
+- [017 - FABLE Deferred Action Concrete Repair Addendum - 2026-07-08](017-fable-deferred-action-concrete-repair-addendum-2026-07-08.md) L3758-L3764 `322deda5c11615432a2ab86b9f3f1d5d141cc398f4de345237e744351f5073b0`
+- [018 - Whole-plan gap addendum - 2026-12-22](018-whole-plan-gap-addendum-2026-12-22.md) L3766-L3966 `76deafe2d5ebac43cbfee4cb9e634fc517c13461dc317d0709fa70d30d08b18d`

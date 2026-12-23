@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-memory-subsystem.md`
 
-Source lines: L3426-L4955
+Source lines: L3426-L4957
 
-Source SHA256: `d34cf8b252646ee52895c4d7b300ea0eb9a895f2166b3567b4567830d4da937a`
+Source SHA256: `cd1b5551d452b46a1a33e880bb940a0b55d14e4eec8d3214cee00a0d69cd5c52`
 
 ---
 
@@ -109,6 +109,8 @@ negative_constraints:
   - Do not let a prune_archive policy value select memories outside DL-447's cutoffs, include a pinned memory, or delete anything (DL-402, DL-447).
   - Do not record a judgment in a YAML comment; record it in the definition's judgments list (DL-341).
   - cmd.chat.memory.export keeps its own catalog rows (UCC-171, DL-130); this unit defines no payload for it.
+owner_boundary_notes:
+  - "Registration of cmd.chat.memory.preview_capsule: Plans/UI_Command_Catalog.md#UCC-084. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/Decision_Log.md]
 ```
 

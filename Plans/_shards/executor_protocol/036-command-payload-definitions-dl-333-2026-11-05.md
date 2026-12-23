@@ -2,9 +2,9 @@
 
 Source: `Plans/Executor_Protocol.md`
 
-Source lines: L9370-L10906
+Source lines: L9381-L10919
 
-Source SHA256: `d36449ee88df5314ebdbd7124c830b5520532186b7ba3651ba7fae5ceac4da64`
+Source SHA256: `c4d91a5d9ef2bbc5521e6ccf7670d4a246363f8763ad4d889e7d1f59c4877809`
 
 ---
 
@@ -85,6 +85,8 @@ negative_constraints:
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not require attempt_id on a pre-attempt-admissible command or fabricate one on a pre-attempt blocked row.
   - Do not restate the overlay's baseline_ref or permission_carry_ref on a command until canon assigns them.
+owner_boundary_notes:
+  - "Registration of cmd.runtime.approve, cmd.runtime.decline, cmd.runtime.restore_safe_point_then_retry: Plans/UI_Command_Catalog.md#UCC-089. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```

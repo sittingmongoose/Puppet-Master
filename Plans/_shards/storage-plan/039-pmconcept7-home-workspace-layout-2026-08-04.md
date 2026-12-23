@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L19678-L19764
+Source lines: L19704-L19790
 
-Source SHA256: `0150d0199c775a514aea2522aeb25f52bc1f0552b78fc7e3ef2ce6bd5e8b97ae`
+Source SHA256: `a78735de02c6c4f4afdaacc0c2b771f12b916d395ef00f58b675fa7868adda7e`
 
 ---
 
@@ -62,7 +62,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: The persisted layout determines visible Home placement, recovery disclosure, sizes, collapse state, and restored focus.
 split_recommended: false
-depends_on: [SP-244, F3-501]
+depends_on: [SP-244, F3-501, SP-3205]
 unblocks: []
 acceptance_criteria:
 - The registry and standalone schema both use schema_id pm.home_workspace_layout.v1 and the registry points to the standalone schema owner.

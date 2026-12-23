@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L44690-L45165
+Source lines: L44787-L45262
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `a38ef5308831c2fddc63063fca0cc04cb5dc6d9f59a159f5792246ead1193d03`
 
 ---
 
@@ -121,7 +121,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Defines how every status and count in the left rail is drawn.
 split_recommended: false
-depends_on: [DL-162, F3-618, F-074]
+depends_on: [DL-162, F3-618, F-074, F3-648]
 unblocks: []
 acceptance_criteria:
 - The label-pill and side-border detectors of F3-648 pass; action buttons, key caps, switch keys and non-label marks

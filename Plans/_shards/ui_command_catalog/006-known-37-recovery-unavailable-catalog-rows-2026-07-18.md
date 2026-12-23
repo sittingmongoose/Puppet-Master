@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L133-L1191
 
-Source SHA256: `e9bbb64d9b0b43d87c94ca18265a02aff7821122f3f1c8089c42c011b841d4ba`
+Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
 
 ---
 
@@ -588,8 +588,8 @@ These commands manage repository-level worktree inventory, ownership, safe actio
 | `cmd.git.worktree.recover` | Recover Worktree | Reopens or rebinds a worktree from stored lineage; if ownership cannot be resolved after restart, marks `unknown ownership` rather than unlocking silently | `git_available && worktree_selected` |
 | `cmd.git.worktree.focus_lineage` | Focus Worktree Lineage | Focuses the selected worktree's owner run, branch lineage, receipt, or `/orphaned` tombstone context without mutating it | `git_available && worktree_selected` |
 | `cmd.git.worktree.release` | Release Worktree Ownership | Releases runtime ownership after lineage-safe completion, archival, or an explicit recorded override | `git_available && worktree_selected && ownership_resolvable` |
-| `cmd.git.worktree.lock` | Lock Worktree | Prevents accidental removal of worktree | `git_available && worktree_selected` |
-| `cmd.git.worktree.unlock` | Unlock Worktree | Removes lock from worktree | `git_available && worktree_locked` |
+| `cmd.git.worktree.lock` | Lock Worktree | Prevents accidental removal of worktree | the condition of its row in the table Worktree and GitHub PR rows, which alone states it |
+| `cmd.git.worktree.unlock` | Unlock Worktree | Removes lock from worktree | `worktree_locked` |
 | `cmd.git.worktree.switch` | Switch to Worktree | Compatibility alias for select plus open until callers migrate | `git_available && worktree_selected` |
 
 Rules:

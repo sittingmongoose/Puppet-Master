@@ -2,9 +2,9 @@
 
 Source: `Plans/Glossary.md`
 
-Source lines: L367-L1713
+Source lines: L367-L1732
 
-Source SHA256: `f492bdcd61107e8ca370bcc020a322c66e4ac07ca34b1c3936b4dc0cd7ef75f0`
+Source SHA256: `9ce4f499641005b7cddda8f56129f8440d0523302c1cac5b74e1a98b872addda`
 
 ---
 
@@ -698,15 +698,19 @@ preserved_exact_tokens:
 - needs_attention
 - urgent
 - Blocked-owner taxonomy
-- runtime_owner
-- approval_owner
-- account_owner
-- route_owner
-- policy_owner
+- Runtime
+- Package Overseer
+- Seam Overseer
+- Corroboration
+- Graph Patch
+- Recovery
+- User
+- External Resource
 - Escalation ladder
 - Resurfacing / aging rules
 negative_constraints: []
 compatibility_only_notes:
+- "The five owner classes this section named before, runtime_owner, approval_owner, account_owner, route_owner and policy_owner, are retired since 2026-12-22: the Orchestrator page, the GUI specification and the Usage specification say exactly eight kinds."
 - "The project summary words idle, active, background_active, historical_only, none, advisory and attention_required, and blocked used as an urgency word, are retired since 2026-12-01 (CEN3, DL-2610); project activity and urgency use the doing-words this section defines, and the retired token lists in F3-123, SP-045 and DPP-015 need their owners' migration notes."
 stale_retired_dispositions: []
 owner_boundary_notes: []
@@ -723,16 +727,25 @@ plan_unit_id: G-015
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Glossary.md
-canonical_text: Help-entry template and related-concept cluster terms preserve canonical help shape, recovery/escalation/evidence fields, and concern/state cluster families such as auth, approval, route/open, runtime recovery, and projection health.
+canonical_text: >-
+  Help-entry template and related-concept cluster terms preserve canonical help shape, recovery/escalation/evidence fields, and concern/state cluster families such as auth, approval, route/open, runtime recovery, and projection health.
+  Six more clusters come from DL-025: Feature Seam, Work Package, Weak Integration and Seam Complete; Promotion,
+  Revoked and Reopened; Corroboration, Concern and Review; Graph Patch, Generation Updated and Historical Path;
+  Lane, Worktree, Cleanup Eligible and Archived/Removed; Requested, Effective and Skipped/Clamped.
+  A cluster is joined when every entry can be reached from every other one by the links inside the cluster. A chain
+  is enough. Archived/Removed and Skipped/Clamped are one entry each. Such an entry explains both words and makes no single state of them (M-077).
+  /Removed and /Clamped are aliases only where an entry says so.
 gui_related: false
 gui_classification_reason: This unit defines canonical terminology, runtime/storage/search/evidence/security semantics, or owner boundaries, not GUI presentation.
 split_recommended: false
-depends_on: []
+depends_on: [DL-025]
 unblocks: []
 acceptance_criteria:
 - The covered source span remains losslessly available for exact-text audit.
 - The behavior is addressable through this fine-grained PlanUnit instead of broad G-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
+- "Feature Seam, Work Package, Weak Integration and Seam Complete link to and fro as a chain: from each of them a person reaches the other three. Wrong: Seam Complete links to none of them, so nobody gets back from it."
+- "Archived/Removed is one entry in the cluster of Lane and says what each word means. Wrong: two entries, or Removed as another word for Archived."
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -761,6 +774,12 @@ preserved_exact_tokens:
 - route/open
 - runtime recovery
 - projection health
+- Feature Seam
+- Weak Integration
+- Historical Path
+- Cleanup Eligible
+- Archived/Removed
+- Skipped/Clamped
 negative_constraints: []
 compatibility_only_notes: []
 stale_retired_dispositions: []

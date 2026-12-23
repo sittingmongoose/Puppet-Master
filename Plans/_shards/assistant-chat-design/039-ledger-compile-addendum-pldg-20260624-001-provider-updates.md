@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3033-L3670
 
-Source SHA256: `ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec`
+Source SHA256: `92b9df06a95b83fb407632f8bd9a952594a0b841b74e3d6c89f4a375dc8b3665`
 
 ---
 
@@ -366,7 +366,7 @@ The UI pre-check `/disabling` state is advisory only: all pre-checks are re-chec
 
 **Lock file format:** `{ "pid": <int>, "started_utc": "<ISO8601>", "worktree_id": "<string>", "strategy": "<string>" }`
 
-**Stale lock recovery:** On startup (lazy), if PID dead or lock older than 5 minutes → auto-remove. The stale lock is auto-removed before new merge execution proceeds. Toast: "Stale merge lock cleaned up."
+**Stale lock recovery:** On startup (lazy), if PID dead or lock older than 5 minutes → auto-remove. The age rule never removes a lock whose merge or pre-merge test still runs in a live Puppet Master process, because a pre-merge test may run for up to 1800 seconds; it covers a PID that another program has taken over. The stale lock is auto-removed before new merge execution proceeds. Toast: "Stale merge lock cleaned up."
 
 **Execution steps (when pre-merge test disabled):**
 - **Squash:** `git checkout {target}` → `git merge --squash {branch}` → `git commit -m "{message}"`
@@ -609,7 +609,7 @@ ContractRef: ContractName:Plans/GitHub_Integration.md, ContractName:Plans/Execut
 | Test output > 1MB | "[OUTPUT TRUNCATED]"; does not affect pass/fail |
 | Detached HEAD: merge/PR | Dialog error; buttons disabled |
 | Git hook rejects commit | "Merge failed: {hook} rejected commit"; Retry / Cancel |
-| Stale merge lock at startup | Auto-remove if PID dead or >5 min; advisory toast |
+| Stale merge lock at startup | Auto-remove if PID dead or >5 min, never while its merge or pre-merge test still runs; advisory toast |
 | Project switch with bound worktree | Button disabled; tooltip "Worktree belongs to project '{name}'"; no auto-unbind |
 | Worktree unbound mid-merge dialog | `binding-disappears-mid-dialog` FINAL behavior: dialog shows error and closes; no merge executes after the when-clause and binding re-check fail |
 | Revert with deleted worktree path | File-not-found error |

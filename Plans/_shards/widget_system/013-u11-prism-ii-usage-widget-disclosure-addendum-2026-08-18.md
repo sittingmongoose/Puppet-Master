@@ -4,7 +4,7 @@ Source: `Plans/Widget_System.md`
 
 Source lines: L1240-L1309
 
-Source SHA256: `549163a58203e198e500de8350c8cae791169d788b58125d9729e89890a586ec`
+Source SHA256: `a25353f413fa91bcefa1ccb1d5d9f90ba488595c572ea8a5db8214c3eb8932d6`
 
 ---
 

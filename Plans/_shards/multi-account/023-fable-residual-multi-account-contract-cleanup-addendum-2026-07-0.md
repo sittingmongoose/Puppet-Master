@@ -4,7 +4,7 @@ Source: `Plans/Multi-Account.md`
 
 Source lines: L5241-L5313
 
-Source SHA256: `6290c23e1796cf922a80cec483b58df75d39d3e08e95592384471d160121d248`
+Source SHA256: `c3cfe560216be6c6d0c923147e0430df58e2134d20c25d16006b9d12b379f49b`
 
 ---
 
@@ -26,7 +26,7 @@ canonical_text: >-
   proxy, quota, entitlement, refresh, and failure-class epochs.
 gui_related: false
 gui_classification_reason: Account routing, retry budget, and token-store fields are backend credential and provider-routing contracts.
-depends_on: [MA-054, MA-057, MA-067, PS-131]
+depends_on: [MA-054, MA-057, MA-067]
 unblocks: []
 acceptance_criteria:
   - retry_budget defaults to max_attempts = 3 per credential_route_epoch_id per request_family, decrements on retryable provider_error, transport_error, timeout, and rate_limited, and never decrements on auth_required or permission_scope_denied.

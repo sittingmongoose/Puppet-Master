@@ -4,7 +4,7 @@ Source: `Plans/Automated_Testing_System.md`
 
 Source lines: L1673-L2070
 
-Source SHA256: `8b00168ae71f11fb235345fa7a7cd33bf94dbc51f8a5ffcb550675d5c70070c1`
+Source SHA256: `57076eb9205122c40985ae6332b76527a2d0eb1c3a3f3b82c125e7a4c30998e4`
 
 ---
 
@@ -25,7 +25,7 @@ canonical_text: |-
   Current tests retain FO-22 current-answer applicability, valid Back/forward history, abandoned-branch invalidation and fresh Review after Edit. The approved intake covers six ways in, equal Git/JJ choices, selected-source read/auth only before commit and the current service admission at entry/resume/activation. Exact current owner return/readiness/phase results replace hard-coded predecessor stage counts. Static, concept, native, assistive-technology and motion verdicts stay separate.
 gui_related: true
 gui_classification_reason: Validates modal onboarding, optional three-chapter tour, owner-return states, accessibility, errors, and truthful Doctor/Health presentation.
-depends_on: [PWIZ-021, PWIZ-022, PWIZ-023, F3-520, F3-521, SRV-001, SRV-003, SRV-004, RAS-001, RAS-007, BRS-001, BRS-003, BRS-006, PJCT-001, ACD-431, ACD-484, T-088, T-089, MI-028, MI-029, F2-155, DL-180]
+depends_on: [PWIZ-021, PWIZ-022, PWIZ-023, F3-520, F3-521, SRV-001, SRV-003, SRV-004, RAS-001, RAS-007, BRS-001, BRS-003, BRS-006, PJCT-001, ACD-431, ACD-484, T-088, T-089, MI-028, MI-029, F2-155, DL-180, F3-741, F3-742]
 unblocks: []
 acceptance_criteria:
 - Tests consume the exact PWIZ-021 main_stage_order, connect_existing_stage_order and deferred_project_stage_order

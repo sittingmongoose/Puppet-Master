@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L45691-L47749
+Source lines: L45788-L47846
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `a38ef5308831c2fddc63063fca0cc04cb5dc6d9f59a159f5792246ead1193d03`
 
 ---
 
@@ -68,7 +68,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Defines the home centre's panel model, its layout tree, its named layouts and how panels move, split, collapse and persist.
 split_recommended: false
-depends_on: [DL-180, DL-181, F3-503]
+depends_on: [DL-180, DL-181, F3-503, SP-3205]
 unblocks: [SP-330, CV-361, UCC-200, CS-100, WM-090, UIW-040, UIW-041, SSYS-050, DR-065, DR-066, ATS-075, GRRC-040]
 acceptance_criteria:
 - 'The layout is an n-ary split tree whose leaves are panels, sizes are proportions per split, and after every
@@ -1657,7 +1657,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Defines the code editor as a tab kind and the editing features it adds.
 split_recommended: false
-depends_on: [DL-180, DL-183, F3-505, F3-631, F3-635, F-073]
+depends_on: [DL-180, DL-183, F3-505, F3-631, F3-635, F-073, F3-644, F3-642]
 unblocks: [SSYS-050, ATS-075]
 acceptance_criteria:
 - The editor's tabs use the one strip and its seated chip (DL-214; amended 2026-10-17, DL-228, from silhouette),
@@ -1965,7 +1965,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Owns how the shell-wide ban on side stripes, emoji and pills looks, and lists the retired defaults.
 split_recommended: false
-depends_on: [DL-184, DL-141, F3-585, F3-619]
+depends_on: [DL-184, DL-141, F3-585]
 unblocks: [DR-069, ATS-075]
 acceptance_criteria:
 - The pill detector finds no pill-shaped status/tag/suggestion/state label in any look; action buttons, key caps,

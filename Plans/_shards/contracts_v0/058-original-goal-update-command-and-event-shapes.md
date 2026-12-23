@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L31612-L32338
+Source lines: L31689-L32413
 
-Source SHA256: `b956f44748059909736339d831ec771f2a671e16136354543db643dfcbc0a6f6`
+Source SHA256: `2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4`
 
 ---
 
@@ -426,8 +426,6 @@ gui_classification_reason: Defines original owner, schema, storage or verificati
 split_recommended: false
 depends_on:
 - GRS-073
-- SP-304
-- SP-305
 - CV-333
 - DL-039
 unblocks: []

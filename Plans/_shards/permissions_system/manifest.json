@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-22T10:52:42Z",
+  "generated_at_utc": "2026-12-23T07:31:00Z",
   "index_path": "Plans/_shards/permissions_system/00-index.md",
-  "index_sha256": "ad44f5d9007e74fd5e9f08d6a7f36cfa3205a085e81196c3ed5197e248346be8",
+  "index_sha256": "0fa5fe6d7bb70eacda07438fafbd5731839764c6f0f22614388a200c0df89a08",
   "manifest_path": "Plans/_shards/permissions_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/permissions_system/001-preamble.md",
-      "sha256": "153121bebb672f183523fc12e5034a67920f5bda7bf3c697499aaade27e5fb5c",
+      "sha256": "041dfa4e4f164adbf761dd416380f21828acd5a8a0cb65892a7dcde56fdfdfd0",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/permissions_system/002-canonical-owner-section-requirements.md",
-      "sha256": "eb3dd400686fa66610530747e9cdcd0fd9a2820e491de717426700f9d0594f1a",
+      "sha256": "d9646b44a1b79438344faefa562d13c37b6c95da0aa8964d9976e441a94824d5",
       "shard_id": "002",
       "source_line_end": 10,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/permissions_system/003-0.-scope-and-ssot-status.md",
-      "sha256": "4702c3a3a0a78f9b57c05e475f605c8adb794b6212a24afa078e69c35024cc0a",
+      "sha256": "6ee483acd3ecddceac4a104d247ad1f50b75f482886b3d65b7c35466cc4b157e",
       "shard_id": "003",
       "source_line_end": 32,
       "source_line_start": 12,
@@ -35,7 +35,7 @@
     {
       "heading": "Canonical data-shape reconciliation",
       "path": "Plans/_shards/permissions_system/004-canonical-data-shape-reconciliation.md",
-      "sha256": "b5078eb8621be2318a9a01c4402210a83b187d6d72f795e0c9f4c6d08cb8cb0a",
+      "sha256": "11263f9255a5ba0b69070a625f61b528a412c5d93b9e3d857d52a2ff53ca15e4",
       "shard_id": "004",
       "source_line_end": 87,
       "source_line_start": 34,
@@ -44,7 +44,7 @@
     {
       "heading": "1. Definitions and scope",
       "path": "Plans/_shards/permissions_system/005-1.-definitions-and-scope.md",
-      "sha256": "5130a3ca2c69ace3d65db9ca1bba0f8b917a231fd721b59f002f527f9537f0d9",
+      "sha256": "97b68075f2f04dbb249a70f632fa7255ae12191a9849add137aeec75d42a7bdf",
       "shard_id": "005",
       "source_line_end": 169,
       "source_line_start": 89,
@@ -53,7 +53,7 @@
     {
       "heading": "2. Permission actions",
       "path": "Plans/_shards/permissions_system/006-2.-permission-actions.md",
-      "sha256": "b79aea37c258f66139bc30fde0187361f76dc315a6997f181bd2626070e01cde",
+      "sha256": "239ccdada8be443cb3fa633457845c6abe039438996ba2bd0c9f76034ce1bcec",
       "shard_id": "006",
       "source_line_end": 280,
       "source_line_start": 171,
@@ -62,7 +62,7 @@
     {
       "heading": "3. Granular rules",
       "path": "Plans/_shards/permissions_system/007-3.-granular-rules.md",
-      "sha256": "92ece806c0d12754b8c499925422d6babc9966591a8c405cc3dae773334af268",
+      "sha256": "52d63dbfb7938b8d4c6900bdc26525652c523a99d1ce6720c6fb582c9ae37334",
       "shard_id": "007",
       "source_line_end": 311,
       "source_line_start": 282,
@@ -71,7 +71,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260624-001-provider-updates",
       "path": "Plans/_shards/permissions_system/008-ledger-compile-addendum-pldg-20260624-001-provider-updates.md",
-      "sha256": "72750874ecc24a47422fde036fbc881853996903eb07acdb9bf69cfdb356e8d2",
+      "sha256": "3e51c96a0f70a2daf976fe82feae025b6f5e2ead85828d111d70a34e7288d9d8",
       "shard_id": "008",
       "source_line_end": 452,
       "source_line_start": 313,
@@ -80,7 +80,7 @@
     {
       "heading": "4. Special guards",
       "path": "Plans/_shards/permissions_system/009-4.-special-guards.md",
-      "sha256": "04f7f71ceedbee2403d603026dc0c2567cf9f23b0b958c8a40691a2f104e341b",
+      "sha256": "82185dd3d0fcc99c948870016d6638ccecfdeedf54186bb3e9ffab1b0584623f",
       "shard_id": "009",
       "source_line_end": 501,
       "source_line_start": 453,
@@ -89,7 +89,7 @@
     {
       "heading": "5. Tool permission keys",
       "path": "Plans/_shards/permissions_system/010-5.-tool-permission-keys.md",
-      "sha256": "9abab35ab9549e45c2ec4afc999c184f81fbfa1363e85b7b2c74ac5ac2cf1c64",
+      "sha256": "ae04c4a43b8c3eb1d2e988e4890c79a9a4fdcb5fbbb626c7f214872fd1b1df08",
       "shard_id": "010",
       "source_line_end": 537,
       "source_line_start": 503,
@@ -98,7 +98,7 @@
     {
       "heading": "6. Ask flow semantics",
       "path": "Plans/_shards/permissions_system/011-6.-ask-flow-semantics.md",
-      "sha256": "850e5dabb06746e9335cf791ab9c06e86527619c9cfa4ef4c837c14043b23291",
+      "sha256": "2fe636f486f462d77bbebe11a5b59129303faa30a53873657e13db9254f76b42",
       "shard_id": "011",
       "source_line_end": 637,
       "source_line_start": 539,
@@ -107,7 +107,7 @@
     {
       "heading": "7. Deterministic defaults",
       "path": "Plans/_shards/permissions_system/012-7.-deterministic-defaults.md",
-      "sha256": "dfed3c55d6f3a93b431d59cf28483b6a7fda35e40cb9ab10c6a3b0c458eabc54",
+      "sha256": "7906ee96d7dd2815887e7ca18c57e97c871a82a4cfdcdbde6964ca590e6f1b32",
       "shard_id": "012",
       "source_line_end": 668,
       "source_line_start": 638,
@@ -116,7 +116,7 @@
     {
       "heading": "8. Resolution algorithm",
       "path": "Plans/_shards/permissions_system/013-8.-resolution-algorithm.md",
-      "sha256": "64d36ae388c5fcdd18d433188969ec0b09c6211bc8304e711b83d183f7c2dd0d",
+      "sha256": "da12429fba6a846e942c3336e2b2a1f764fe8127bca7353734cfeba6f61d7edc",
       "shard_id": "013",
       "source_line_end": 716,
       "source_line_start": 670,
@@ -125,7 +125,7 @@
     {
       "heading": "9. Persistence and storage",
       "path": "Plans/_shards/permissions_system/014-9.-persistence-and-storage.md",
-      "sha256": "b367d4868b9566eca17f8f6e095cf1256a77a25ae0e73cd037e8aa368863f3d5",
+      "sha256": "0e5808124540b0de7bf32034bd3a84cf4bfa6ae69ad8cc23df0cefc25836068a",
       "shard_id": "014",
       "source_line_end": 792,
       "source_line_start": 718,
@@ -134,7 +134,7 @@
     {
       "heading": "10. GUI requirements",
       "path": "Plans/_shards/permissions_system/015-10.-gui-requirements.md",
-      "sha256": "fd087bb13ef1440311219ee34969e8c1018f0ac09a7286b04242aed5e72529a0",
+      "sha256": "a3fd9d4ccae53bf022673dedb2e74110d3fee474b28f9143d543277f210daf3a",
       "shard_id": "015",
       "source_line_end": 939,
       "source_line_start": 794,
@@ -143,7 +143,7 @@
     {
       "heading": "10A. Security model",
       "path": "Plans/_shards/permissions_system/016-10a.-security-model.md",
-      "sha256": "1d7d4c20c4a403ad2530aeff0d46f12cc7e702796a6dfe6487f13181c856364a",
+      "sha256": "90ed31af07db9057a0c63166b5896b260ea4c53436bf1a37851cbbbe7347947b",
       "shard_id": "016",
       "source_line_end": 970,
       "source_line_start": 941,
@@ -152,7 +152,7 @@
     {
       "heading": "11. OpenCode baseline and Puppet Master deltas",
       "path": "Plans/_shards/permissions_system/017-11.-opencode-baseline-and-puppet-master-deltas.md",
-      "sha256": "ad8ea520c601e7c3ccd44abd0d83e5dcc939c2fe373e74bdd65c90a0dbb22ada",
+      "sha256": "a7fe11b5db5fdd4f1488b8193f345b771abc5dde69bd1241bda7c5cb3c5b8c0e",
       "shard_id": "017",
       "source_line_end": 993,
       "source_line_start": 972,
@@ -161,7 +161,7 @@
     {
       "heading": "12. Acceptance criteria",
       "path": "Plans/_shards/permissions_system/018-12.-acceptance-criteria.md",
-      "sha256": "ce61b27c52fc96c41248bd09ae2a86f5f16b9001f59a311f806180956451d1d5",
+      "sha256": "8cff4a3bf57e720c6a694c4ef602c098742a0d7d8b8ae8155ec0c5ff7f3c5f78",
       "shard_id": "018",
       "source_line_end": 1047,
       "source_line_start": 995,
@@ -170,7 +170,7 @@
     {
       "heading": "12A. DockerHub / Unraid remote-side-effect guard addendum",
       "path": "Plans/_shards/permissions_system/019-12a.-dockerhub-unraid-remote-side-effect-guard-addendum.md",
-      "sha256": "f6023fa2ae9ec52036de5cf7703f14385325d8e4154dee091c0d3e1670bc924a",
+      "sha256": "0cee2b7967a5b26ff0bf5911b06fb701dcfa32942fbe8d4bd4e2b705febc9fcc",
       "shard_id": "019",
       "source_line_end": 1092,
       "source_line_start": 1048,
@@ -179,7 +179,7 @@
     {
       "heading": "Runtime blocked-Outcome Integration Addendum (2026-03-08)",
       "path": "Plans/_shards/permissions_system/020-runtime-blocked-outcome-integration-addendum-2026-03-08.md",
-      "sha256": "69c243c27f1bd7f1c3e0435ce2f675d60e1478e6eb7858b15784cb2476090336",
+      "sha256": "9609cf7c85b15651151add685d637d2a79bb5c52b4e2741b8e3f20c2ff6b34d0",
       "shard_id": "020",
       "source_line_end": 1273,
       "source_line_start": 1094,
@@ -188,7 +188,7 @@
     {
       "heading": "Source Control, GitHub Actions, and Docker Manager Permission Addendum (2026-03-12)",
       "path": "Plans/_shards/permissions_system/021-source-control-github-actions-and-docker-manager-permission-adde.md",
-      "sha256": "c9f2c23bfae1efe383a2a7dee100076c94324d04e117758935774339da6762d5",
+      "sha256": "7d86e933536034ce5c16863d6a7367d88677404e159c6596bc9eefed8266840c",
       "shard_id": "021",
       "source_line_end": 1301,
       "source_line_start": 1275,
@@ -197,7 +197,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/permissions_system/022-owner-consumer-map.md",
-      "sha256": "54bc624d7ba4a49d078064265e3a9cfceab119fcd53d0b0670bfd4f84d480731",
+      "sha256": "7b1cc9e30549ced1c3d3cf48a5b1247b4d7e1f7d71ca9d2e3769ae37372415c0",
       "shard_id": "022",
       "source_line_end": 1307,
       "source_line_start": 1303,
@@ -206,7 +206,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/permissions_system/023-planunits.md",
-      "sha256": "1196fbe910d75a30b4e4997d74e266e221acb31a9e9a7f1cd8a3e051dbe33cd7",
+      "sha256": "7ce8a2ab4c2e8abdd887f9b7b37be427deda31b614cd319491855d156b747cd5",
       "shard_id": "023",
       "source_line_end": 8222,
       "source_line_start": 1309,
@@ -215,7 +215,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/permissions_system/024-migration-coverage.md",
-      "sha256": "05aa9415d0fd0519ec2c7ea0226e68ccaf9801baa03430617c4a827b743184bf",
+      "sha256": "6e0cd394ba40b91b19362da8c12f2a6ad43aaa9e6b9397bb2ac545200fa298c0",
       "shard_id": "024",
       "source_line_end": 8239,
       "source_line_start": 8224,
@@ -224,7 +224,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260614-002",
       "path": "Plans/_shards/permissions_system/025-ledger-compile-addendum-pldg-20260614-002.md",
-      "sha256": "be48061c25ceafd1fe03ee9b3666b2b0fc741490a0a02a528bdff210705e4f81",
+      "sha256": "bc0f5c3edca00151166d0562ed5f6fba2e221f978373a0bfebca75fde23029e4",
       "shard_id": "025",
       "source_line_end": 8336,
       "source_line_start": 8241,
@@ -233,7 +233,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-001",
       "path": "Plans/_shards/permissions_system/026-ledger-compile-addendum-pldg-20260616-001.md",
-      "sha256": "baa0f8d00c19b33e1005657a86b8b203861f652494aa736e4260cecbd282ceb2",
+      "sha256": "788e35c81eb7660bb6b552b01095a140d782943338204af77e613ada3331894f",
       "shard_id": "026",
       "source_line_end": 8393,
       "source_line_start": 8338,
@@ -242,7 +242,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260616-002",
       "path": "Plans/_shards/permissions_system/027-ledger-compile-addendum-pldg-20260616-002.md",
-      "sha256": "7c1db52bd6918dc61fe6db2da152964b958d3b2ee1afe5eac5f7ac60f9167348",
+      "sha256": "c5589b208a0c564cac4540034c30a5e18dd6c37c1a7ec1d4932d5ea8586d5dc3",
       "shard_id": "027",
       "source_line_end": 8456,
       "source_line_start": 8395,
@@ -251,7 +251,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/permissions_system/028-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "20fa699d1f502e5a889e86b9d88c71483ca317f6ce43214efb34eb0c03d4bd84",
+      "sha256": "11fdaa896b2fcec6aed44fa52a5bd894fa098639f89321eab14a3658e4c05a0a",
       "shard_id": "028",
       "source_line_end": 8514,
       "source_line_start": 8458,
@@ -260,7 +260,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/permissions_system/029-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "13373bd03c7df2ab509dfbecfb748d0011b2682ef3d53da19bb24c0fd426e717",
+      "sha256": "79332f9e05a5c52d076b55cf0250f9041bdbb5715453542ce1ff62562d838ec0",
       "shard_id": "029",
       "source_line_end": 8629,
       "source_line_start": 8517,
@@ -269,7 +269,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260622-001-fff",
       "path": "Plans/_shards/permissions_system/030-ledger-compile-addendum-pldg-20260622-001-fff.md",
-      "sha256": "513eeff872ad4cc062c0458c3df22aa3e6396e419e8dc0e4896a2cf34ac7dcc2",
+      "sha256": "6bf86093726024583ae08a56b56efc7cd1d9dfc696adf7e976d4d9d0af0b37cd",
       "shard_id": "030",
       "source_line_end": 8672,
       "source_line_start": 8631,
@@ -278,7 +278,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260626-001-feature-name",
       "path": "Plans/_shards/permissions_system/031-ledger-compile-addendum-pldg-20260626-001-feature-name.md",
-      "sha256": "ad7ee9aa28bf39d913cd5de59e959c785c68fb388acb268ca4e5cb72bf02f819",
+      "sha256": "a9ee29a3843908c6a5f1d911b73852c162af34520fccabd004cc3b7fe33710cc",
       "shard_id": "031",
       "source_line_end": 9080,
       "source_line_start": 8675,
@@ -287,7 +287,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/permissions_system/032-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "4425372af44dc2327c8d5efd771fe2993b781f42716ae4a643edf1956e779e98",
+      "sha256": "9fd2fa6af7a632bc1789ecec2e635f7d5ad40ab0f568f9c8b292bf175d194c2e",
       "shard_id": "032",
       "source_line_end": 9225,
       "source_line_start": 9082,
@@ -296,7 +296,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260629-001-feature-name",
       "path": "Plans/_shards/permissions_system/033-ledger-compile-addendum-pldg-20260629-001-feature-name.md",
-      "sha256": "ff439c04fe51ef120d29f02e59df25f3ed1c6c1d060b8c78a0ba0699b1fa0c67",
+      "sha256": "6416b9c52242c2e15c53e7dec7db23a16f4280d323cc861e6f613b7b6cf72672",
       "shard_id": "033",
       "source_line_end": 9286,
       "source_line_start": 9227,
@@ -305,7 +305,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260630-001-feature-intake",
       "path": "Plans/_shards/permissions_system/034-ledger-compile-addendum-pldg-20260630-001-feature-intake.md",
-      "sha256": "dcf9b29b968a43308e714c41b88b765fdc1d530898af5f984e1dc4bbd98eb4ee",
+      "sha256": "281edf6dde21e79b2e60903f2dfa1d06798643cdb27d4cf916a5f9daa2c03387",
       "shard_id": "034",
       "source_line_end": 9385,
       "source_line_start": 9288,
@@ -314,7 +314,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/permissions_system/035-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "64536cfaa60b91197eb847cf8f3b6055d8ac42325aa47fa257235cdf60c3993e",
+      "sha256": "a3de8b8c5b8d45256be199243f027d6b7c0d41c8e1d28d17935335d7f12ef6c5",
       "shard_id": "035",
       "source_line_end": 9473,
       "source_line_start": 9387,
@@ -323,7 +323,7 @@
     {
       "heading": "FABLE Residual Permission Consent Cleanup Addendum - 2026-07-07",
       "path": "Plans/_shards/permissions_system/036-fable-residual-permission-consent-cleanup-addendum-2026-07-07.md",
-      "sha256": "2ef185688d379bd0b65ec1241828dc359edbd19c52832d2c99f82922a1c41ab5",
+      "sha256": "37264c4aba4026157b2c84e25e5e84c5851d62d6ad15fedaccdacd0a962924fe",
       "shard_id": "036",
       "source_line_end": 9728,
       "source_line_start": 9475,
@@ -332,7 +332,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/permissions_system/037-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "9950b11c43120df2d18bf2f6ee628dc36efd00e4c34950bfeac6ff53885116a7",
+      "sha256": "e2aad3e082eb1cb0b4a7d690c0831a82922a65d54868e6bb432947a0f8066159",
       "shard_id": "037",
       "source_line_end": 9788,
       "source_line_start": 9730,
@@ -341,7 +341,7 @@
     {
       "heading": "Case L Permission Snapshot And Recovery Consumer Addendum - 2026-07-17",
       "path": "Plans/_shards/permissions_system/038-case-l-permission-snapshot-and-recovery-consumer-addendum-2026-0.md",
-      "sha256": "3c3d4c18712946cdc753ed178902eb0c32a604eb9c14832d0beb60d535be7203",
+      "sha256": "80e4d92bd181d2d9956e025c7e5c0e27e8d6e3c86a1c6e569e0d1946d8c7de5b",
       "shard_id": "038",
       "source_line_end": 9955,
       "source_line_start": 9790,
@@ -350,7 +350,7 @@
     {
       "heading": "Shared runtime dispatch-admission boundary (2026-08-13)",
       "path": "Plans/_shards/permissions_system/039-shared-runtime-dispatch-admission-boundary-2026-08-13.md",
-      "sha256": "3bea46534e67b752e5bca6e816681b3b8049887e4cad03b24444b86415ff4005",
+      "sha256": "32c5b86505ff9b12caba269bb6e435b869e03ee5d332d0d47c86f1341c4f8ab3",
       "shard_id": "039",
       "source_line_end": 10163,
       "source_line_start": 9957,
@@ -359,7 +359,7 @@
     {
       "heading": "Post-Integration Forge, Backup, And Connector Permission Addendum - 2026-09-01",
       "path": "Plans/_shards/permissions_system/040-post-integration-forge-backup-and-connector-permission-addendum-.md",
-      "sha256": "0dba0b6ee2e68679e5cf9525d843c2e70be99357cb7df7cf94a03c3a3dd3f8a3",
+      "sha256": "54cdea77fc7de8961c22c02be81a238a0db18b41623a60a79ae73e91e60ffa81",
       "shard_id": "040",
       "source_line_end": 10341,
       "source_line_start": 10165,
@@ -368,7 +368,7 @@
     {
       "heading": "Additive Correction v4 \u2014 Sandboxed Plan Content And Uncommitted Grants (2026-09-03)",
       "path": "Plans/_shards/permissions_system/041-additive-correction-v4-sandboxed-plan-content-and-uncommitted-gr.md",
-      "sha256": "5ff75295e1302372e0f7a9604213bce11cb81467f7d458e90c15115cac247789",
+      "sha256": "4742839ee9bd1c7d2c0ea2c682f0d95389aee3c2940781a140363de9d95fe050",
       "shard_id": "041",
       "source_line_end": 10356,
       "source_line_start": 10343,
@@ -377,7 +377,7 @@
     {
       "heading": "Working Notebook Restriction Propagation Addendum (2026-09-05)",
       "path": "Plans/_shards/permissions_system/042-working-notebook-restriction-propagation-addendum-2026-09-05.md",
-      "sha256": "53d96e5f1f2a2cead201d6b583e5174d443cc531c01e82e432907678b98b7195",
+      "sha256": "4f095c9ee34c54b4beed40fb859914922e0ec6cdb052ef646bbe281f90de8add",
       "shard_id": "042",
       "source_line_end": 10442,
       "source_line_start": 10358,
@@ -386,7 +386,7 @@
     {
       "heading": "DL-043 \u2014 Accepted Jujutsu Surface And Contract Planning (2026-09-11)",
       "path": "Plans/_shards/permissions_system/043-dl-043-accepted-jujutsu-surface-and-contract-planning-2026-09-11.md",
-      "sha256": "c314c48b87258b4cbaddfa0e5ae664f49aae3817c21e4fadcb1a0b2a2743c340",
+      "sha256": "37e0440081b36e384ace4cf2b3471d445bef7be1646f9707804c55bc74547347",
       "shard_id": "043",
       "source_line_end": 11463,
       "source_line_start": 10444,
@@ -395,7 +395,7 @@
     {
       "heading": "DG-OWN-C original source and boundary contracts (2026-11-05)",
       "path": "Plans/_shards/permissions_system/044-dg-own-c-original-source-and-boundary-contracts-2026-11-05.md",
-      "sha256": "0db495abf1da50183b466af4f4db8c3d33fa7d72ee93a8f6d41c5e6f6aba5bdc",
+      "sha256": "e169d86f0cb57a0895c6cbcf1e47b62f07dda22d2ec96969a3ba894bd9972898",
       "shard_id": "044",
       "source_line_end": 11520,
       "source_line_start": 11465,
@@ -404,16 +404,25 @@
     {
       "heading": "Event Authority W3F Phase 1 \u2014 Prepared Without Admission (2026-11-05)",
       "path": "Plans/_shards/permissions_system/045-event-authority-w3f-phase-1-prepared-without-admission-2026-11-0.md",
-      "sha256": "8f03af6575db2d2bf6fa70679d850bc6d78a4b21fcedbbb9e216e8507cad8fb5",
+      "sha256": "69fd1580eb1dbcd68cbddbd08b0a18cda9c7c106e1188a96aa5c71a61330e512",
       "shard_id": "045",
       "source_line_end": 11612,
       "source_line_start": 11523,
       "split_rule": "heading-##"
+    },
+    {
+      "heading": "Screen buttons addendum (2026-12-22)",
+      "path": "Plans/_shards/permissions_system/046-screen-buttons-addendum-2026-12-22.md",
+      "sha256": "9be924367653ae5073c3b57013c11cab5b9d8b7d47d6a23380fa5e9d2f9ae38f",
+      "shard_id": "046",
+      "source_line_end": 11753,
+      "source_line_start": 11614,
+      "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 11612,
+    "line_count": 11753,
     "path": "Plans/Permissions_System.md",
-    "sha256": "3a139f6b1e48696299d105508499c9ba82559909e4d2eba9c4f937d4b74e82f2"
+    "sha256": "d6cc6a4204fdb2dffcca7f4144d5159de4260a0b5f676d27c9ecef534979643f"
   }
 }

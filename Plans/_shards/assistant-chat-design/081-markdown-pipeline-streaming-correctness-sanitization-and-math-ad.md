@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L33581-L33958
+Source lines: L33615-L33991
 
-Source SHA256: `ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec`
+Source SHA256: `92b9df06a95b83fb407632f8bd9a952594a0b841b74e3d6c89f4a375dc8b3665`
 
 ---
 
@@ -336,7 +336,6 @@ depends_on:
 - F3-380
 - F3-425
 - F3-582
-- F3-583
 unblocks: []
 acceptance_criteria:
 - "One explicit positive Rust ammonia element/attribute allowlist (denying all <style> elements and inline style attributes, authored id/class, media/form tags, img[srcset]/sizes, raw svg/math, and raw title attributes; permitting parser-only heading/footnote ids, closed pm-md-* structural classes, and tooltip metadata for links/abbr) and unified URL dispatch govern both Slint desktop and Leptos web without JS DOMPurify, keeping task checkboxes read-only in chat/inert previews and editable solely via RTIM-033 in writable previews."

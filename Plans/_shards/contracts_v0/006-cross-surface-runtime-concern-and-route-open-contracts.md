@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L370-L895
+Source lines: L370-L896
 
-Source SHA256: `b956f44748059909736339d831ec771f2a671e16136354543db643dfcbc0a6f6`
+Source SHA256: `2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4`
 
 ---
 
@@ -489,7 +489,7 @@ Runtime identity, handoff, and stewardship records preserve their concrete keys.
 - Treat `concern resolver` as distinct from owner/source roles.
 - Allow concern ownership reassignment without changing concern identity.
 
-`ConcernRecord` is the canonical typed concern object. Its fields are exactly those of `Plans/concern_created_contracts/concern_record.schema.json` (`additionalProperties: false`): every key in the table below and in [Concern record envelope, references, and redaction fields](#concern-record-envelope-references-and-redaction-fields) is required, a nullable key carries `null` rather than being omitted, and the record has no other field. Concern-action `rationale`, `confirmation_ref` and `audit_refs` belong to the action's typed command response (concern action policy above) and reach the record only as `evidence_refs[]` or `lineage_refs[]` entries; they are required for acknowledged, dismissed, resolved, and structural lineage edits.
+`ConcernRecord` is the canonical typed concern object. Its fields are exactly those of `Plans/concern_created_contracts/concern_record.schema.json` (`additionalProperties: false`): every key in the table below and in [Concern record envelope, references, and redaction fields](#concern-record-envelope-references-and-redaction-fields) is required except the optional `weak_integration_group`, a nullable key carries `null` rather than being omitted, and the record has no other field. Concern-action `rationale`, `confirmation_ref` and `audit_refs` belong to the action's typed command response (concern action policy above) and reach the record only as `evidence_refs[]` or `lineage_refs[]` entries; they are required for acknowledged, dismissed, resolved, and structural lineage edits.
 
 | Field | Requirement |
 | --- | --- |
@@ -497,6 +497,7 @@ Runtime identity, handoff, and stewardship records preserve their concrete keys.
 | `concern_id` | Required; non-empty string. Stable concern identity that survives ownership reassignment. |
 | `project_id` | Required; non-empty string. Project scope for the concern. |
 | `concern_category` | Required. Stable concern category for dedupe and routing. Closed enum `coverage_blocker \| projection_trust \| risk \| weak_integration` (C-FIX79 decision, 2026-11-24, recorded in Decision_Log; Orchestrator_Page OP-004 stays the semantic owner of the concern family). Earlier wording called this field `category`; the stored key is `concern_category`. |
+| `weak_integration_group` | Optional; only on a record whose `concern_category` is `weak_integration`. Closed enum `wiring \| workflow \| state \| gui \| design`, the taxonomy of Orchestrator_Page OP-004. A projection carries it over and never works it out. |
 | `severity` | Required. Impact severity, independent from `blocking_effect_ref`. Closed enum `info \| warning \| error \| critical`. |
 | `status` | Required. Closed enum `active \| acknowledged \| resolved \| dismissed`. |
 | `owner_kind` / `owner_ref` | Required. Current owner surface; distinct from creator and resolver. `owner_kind` is the closed enum `Runtime \| Package Overseer \| Seam Overseer \| Corroboration \| Graph Patch \| Recovery \| User \| External Resource`; `owner_ref` is a `pmref:<kind>:<id>` string (8-320 chars). |

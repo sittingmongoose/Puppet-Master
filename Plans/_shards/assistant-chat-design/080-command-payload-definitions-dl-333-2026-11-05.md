@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L29659-L33579
+Source lines: L29675-L33613
 
-Source SHA256: `ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec`
+Source SHA256: `92b9df06a95b83fb407632f8bd9a952594a0b841b74e3d6c89f4a375dc8b3665`
 
 ---
 
@@ -62,6 +62,8 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias, retired, non-alias or source-lineage token (the grouped cmd.chat.{new,archive,delete,rename,pin,export,search} token, the cmd.chat.worktree.* family token, the compatibility alias cmd.chat.worktree.create_pr per CV-160, retired cmd.chat.worktree.bind_existing per DL-335).
   - Do not define the project-scope cmd.git.worktree.* family here; UCC-230 routes it to W-095.
+owner_boundary_notes:
+  - "Registration of cmd.chat.delete: Plans/UI_Command_Catalog.md#UCC-056. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/Prompt_Pipeline.md]
 ```
 
@@ -1116,6 +1118,8 @@ negative_constraints:
   - Do not add payload fields to UI_Command_Catalog command rows.
   - Do not define a payload for an alias or source-lineage token (cmd.chat.add_file_reference is a file-only compatibility alias of cmd.chat.attachment.add, UCC-156).
   - cmd.chat.rewind must not be used as a file-restore alias and cmd.chat.revert must not rewind conversation state (UCC-075, ACD-217).
+owner_boundary_notes:
+  - "Registration of cmd.chat.copy_message, cmd.chat.revert: Plans/UI_Command_Catalog.md#UCC-073. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/FileSafe.md]
 ```
 
@@ -2482,6 +2486,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Send one message and let the answer stream in. Exactly one stored chat.message exists for each of the two. Kill the program right after the commit and start it again. The same two are there. Send different words under a used operation number. They are refused, the first text stays and no agent starts. The same words again return the first record."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2507,7 +2512,7 @@ owner_hints:
 
 ### ACD-614 — chat.thread_created
 
-Newly authored owner contract under DL-045 for `chat.thread_created` only, revision 1.0.0, prepared without admission before the 2026-11-18 registration. Exact producer: cmd.chat.thread.commit_first_message handler. Mint thr_{ulid} only when the first user message commits. creating to active occurs once; discard_empty_draft emits no durable creation and creates no tombstone. Commit the message and canonical thread together before append. For chat.thread_created, freeze operation_id from the original accepted operation before its effect (fresh entropy for a new operation, retained across retries). The semantic identity tuple is ["chat.thread_created", "1.0.0", storage_instance_id, scope, computer_id, thread_id, operation_id]; use RFC 8785 canonical JSON UTF-8, event_id = "evt_dch_" + SHA-256(tuple). Project idempotency_key = "dch:" + that same hex digest, with CV-365/Storage exact scope_partition = "project~" + unpadded base64url(UTF-8(project_id)); validate encoding and decoded exact Project identity before append or read. Application explicitly adopts CV-366: idempotency_key = "application@1:" + lowercase hex(UTF-8(scope.server_id)) + ":" + lowercase hex(UTF-8(operation_id)). Here owner_operation_id is exactly this family's original operation_id, frozen with the accepted source before any effect; no retry, timestamp, focus or result component is added. No additional optional effect component is defined for this family; distinct event types retain separate Storage lifetime tuples (scope_partition,event_type,idempotency_key). Exact original Server/Computer/thread/source joins remain mandatory, including on same-key retries. Same operation and semantic digest returns the original result and first receipt without a new effect; a different digest conflicts; missing authoritative dedupe yields dedupe_unavailable with zero new effect. Application must never use the Project dch: recipe. Capture original payload and EventRecord semantic digest; same identity with changed semantics is a conflict, never an overwrite. Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name: persist original intent/pending input before effect; commit and read back actual canonical outcome/body refs before appending; recover the first receipt before publishing terminal success. For started, append/receipt precedes test launch; for already completed external effects, reconcile original evidence after uncertain append, never rerun the effect. Admission refusal is checked before starting a new operation. This text defines no new user command or feature. The event cannot emit until its own admission and all required owner source graphs are complete. Semantic/payload route: CV-634; persistence/read route: SP-614.
+Newly authored owner contract under DL-045 for `chat.thread_created` only, revision 1.0.0, prepared without admission before the 2026-11-18 registration. Exact producer: cmd.chat.thread.commit_first_message handler. Mint thr_{ulid} only when the first user message commits. creating to active occurs once; discard_empty_draft emits no durable creation and creates no tombstone. Closing the program keeps an unsent draft that holds an import (ACD-665), throwing that draft away deletes the import, and a draft without an import stores nothing. Commit the message and canonical thread together before append. For chat.thread_created, freeze operation_id from the original accepted operation before its effect (fresh entropy for a new operation, retained across retries). The semantic identity tuple is ["chat.thread_created", "1.0.0", storage_instance_id, scope, computer_id, thread_id, operation_id]; use RFC 8785 canonical JSON UTF-8, event_id = "evt_dch_" + SHA-256(tuple). Project idempotency_key = "dch:" + that same hex digest, with CV-365/Storage exact scope_partition = "project~" + unpadded base64url(UTF-8(project_id)); validate encoding and decoded exact Project identity before append or read. Application explicitly adopts CV-366: idempotency_key = "application@1:" + lowercase hex(UTF-8(scope.server_id)) + ":" + lowercase hex(UTF-8(operation_id)). Here owner_operation_id is exactly this family's original operation_id, frozen with the accepted source before any effect; no retry, timestamp, focus or result component is added. No additional optional effect component is defined for this family; distinct event types retain separate Storage lifetime tuples (scope_partition,event_type,idempotency_key). Exact original Server/Computer/thread/source joins remain mandatory, including on same-key retries. Same operation and semantic digest returns the original result and first receipt without a new effect; a different digest conflicts; missing authoritative dedupe yields dedupe_unavailable with zero new effect. Application must never use the Project dch: recipe. Capture original payload and EventRecord semantic digest; same identity with changed semantics is a conflict, never an overwrite. Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name: persist original intent/pending input before effect; commit and read back actual canonical outcome/body refs before appending; recover the first receipt before publishing terminal success. For started, append/receipt precedes test launch; for already completed external effects, reconcile original evidence after uncertain append, never rerun the effect. Admission refusal is checked before starting a new operation. This text defines no new user command or feature. The event cannot emit until its own admission and all required owner source graphs are complete. Semantic/payload route: CV-634; persistence/read route: SP-614.
 
 Current membership (2026-11-18) — chat.thread_created@1.0.0 is individually registered in Plans/event_family_registry.json. Missing-registration refusal applies only if the exact current family/version/scope registration is absent; this registered family is not refused as missing_event_registration or family_not_admitted merely because it was prepared without admission. Append and checkpoint advance still require every existing schema, scope, retention, original-source, receipt, permission and withdrawal check specified here. Registry membership supplies no native execution proof or additional action authority.
 
@@ -2522,6 +2527,7 @@ canonical_text: '### ACD-614 — chat.thread_created
   Newly authored owner contract under DL-045 for `chat.thread_created` only, revision 1.0.0, prepared without admission before the 2026-11-18 registration.
   Exact producer: cmd.chat.thread.commit_first_message handler. Mint thr_{ulid} only when the first user message
   commits. creating to active occurs once; discard_empty_draft emits no durable creation and creates no tombstone.
+  Closing the program keeps an unsent draft that holds an import (ACD-665), throwing that draft away deletes the import, and a draft without an import stores nothing.
   Commit the message and canonical thread together before append. For chat.thread_created, freeze operation_id from
   the original accepted operation before its effect (fresh entropy for a new operation, retained across retries).
   The semantic identity tuple is ["chat.thread_created", "1.0.0", storage_instance_id, scope, computer_id, thread_id,
@@ -2552,6 +2558,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Send a first message. The chat, the message and one chat.thread_created appear together. Close an unsent draft without an import, and in a second case name an unknown Project. Nothing is stored in either. Repeat the creation with changed content under the same operation number. It is refused and the first content stays."
+- "Close the program while an unsent draft holds an import: at the next start the draft and the import are there, and no chat.thread_created was written. Throw that draft away: the import is deleted. Wrong: closing the program loses the import, or throwing the draft away leaves it stored."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2623,6 +2631,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Delete a chat that holds a known sentence. The chat disappears at once and one chat.thread_deleted exists. After the purge the sentence is found nowhere in the store, and restoring an older backup leaves the chat deleted. Delete it again under a new operation number, and create a chat under its old id. Both are refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2761,6 +2770,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Let Git start a creation and fail, for example because it may not write to the target folder. One chat.thread_worktree_create_failed with its reason exists after a restart, and the chat has no worktree binding. A request that is refused before Git is called, such as one for an unknown starting point, returns its reason and leaves no such record (ACD-332). Repeat the first request under the same operation number. The first record comes back and Git is not called again. A failure record that also claims a working worktree is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2830,6 +2840,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Merge a branch that conflicts. The target branch does not move, one chat.thread_worktree_merge_failed names the conflicting files, and the worktree stays bound. Repeat the request after a crash. Git does not run twice. A failure record that also holds a merge result is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2899,6 +2910,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Merge a clean branch. The target branch holds the new commit, one chat.thread_worktree_merged names exactly that commit, and the worktree stays bound. Repeat the request. The first record comes back and no second merge runs. A merge record with an unknown commit is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -2967,6 +2979,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Open a pull request. The host has one, one chat.thread_worktree_pr_created holds its number and address, and the worktree stays bound. Repeat the request. There is still one of each. Let the host refuse in a second case. No created record exists. The same record with another number is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3036,6 +3049,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Refuse the push. One chat.thread_worktree_pr_failed says push and the host has no branch. Refuse at the host in a second case. The record says api and names the branch already pushed. Retry that one. The earlier push is found and not repeated. A failure record that also holds a pull request number is refused."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3133,6 +3147,7 @@ acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
 - Review-round-2 acceptance rejects the independently mutated forbidden policy, body, retry, source and outcome
   cases applicable to this exact family; native evidence remains NOT_RUN.
+- "Merge in a project whose test fails. The target branch does not move and one chat.thread_worktree_pre_merge_test_failed holds the exit status and duration. Replay that record together with a merge request. It is refused. The person's own Merge Anyway is accepted once and recorded."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3225,6 +3240,7 @@ acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
 - Review-round-2 acceptance rejects the independently mutated forbidden policy, body, retry, source and outcome
   cases applicable to this exact family; native evidence remains NOT_RUN.
+- "Merge in a project whose test passes. One chat.thread_worktree_pre_merge_test_passed comes before the merge record and both name the same content. Pass the test, add a commit and merge. The test runs again. The old passed record alone never admits the merge."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3296,6 +3312,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Merge with a test that writes a file. One chat.thread_worktree_pre_merge_test_started and the safe point exist before that file does, and exactly one test result follows. Start the test with unsaved edits in the worktree. It is refused and no test process runs. Send the same start twice. One test process runs."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate
@@ -3516,6 +3533,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Exact family schema, identity, scope, receipt, replay, custody and withdrawal checks pass; membership is registered and all existing append/checkpoint checks still apply.
+- "Archive an idle chat. One chat.thread_archived exists and every message is still there. Archive a chat while its agent works. It is refused and nothing is stored. Archive the archived chat again under a new operation number. It is refused with its reason and there is still one record."
 validation_surfaces:
 - python3 scripts/pm_dch_events.py
 - python3 scripts/pm-plan-index.py validate

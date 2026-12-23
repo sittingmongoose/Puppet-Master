@@ -4,7 +4,7 @@ Source: `Plans/Release_Supply_Chain.md`
 
 Source lines: L820-L829
 
-Source SHA256: `f0129a34cb64fb7f74882078c007542fa8e846267b11af93d3270034ab279d42`
+Source SHA256: `e1c2cdeae1027ae155a698f301e9c21c76ca6d08789c0c8bbec56fb2c533a70b`
 
 ---
 

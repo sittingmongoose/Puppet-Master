@@ -2,9 +2,9 @@
 
 Source: `Plans/usage-feature.md`
 
-Source lines: L6401-L6480
+Source lines: L6329-L6409
 
-Source SHA256: `a5acaa8dd6a5b01382d2ba11b0613cdba92a4334eb6fd634f220e61b769caba0`
+Source SHA256: `183cc85ff1f1ff5620cbe72c01d6e438f02e0da329049745dddb56b07a88f237`
 
 ---
 
@@ -66,7 +66,7 @@ canonical_text: >-
   Usage links non-model operational attribution and ObservableWork timing to immutable UsageRecords without fabricating token usage. BSD records trigger, assignment, cursor/prefix, route, cost, latency, emitted/suppressed/silent outcome, failure/timeout/quota, and override scope; no-call suppression remains operational only and protected AuthBrowserSession is excluded.
 gui_related: true
 gui_classification_reason: Users inspect why work waited, what helper ran, whether advice was shown, and which costs remain unknown.
-depends_on: [UF-090, SIR-006, SIR-007, SIR-010]
+depends_on: [UF-090, SIR-006, SIR-007, SIR-010, SP-231]
 unblocks: []
 acceptance_criteria:
   - OperationalAttributionRecord uses the closed value definition in Plans/shared_runtime_contracts.schema.json and the Usage owner remains the sole authority for its timing and lineage meaning.
@@ -74,6 +74,7 @@ acceptance_criteria:
   - Provider-active, local, resource, approval, offline/outbox, reconnect/replay/snapshot, maintenance, and total times remain distinguishable.
   - BSD no-call, silent, suppressed, timeout, quota, fallback, and failure cases are attributable and do not block primary work.
   - Usage details expose no AuthBrowserSession or secret content.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces: [python3 scripts/pm-shared-runtime-contracts.py --self-test, python3 scripts/pm-shared-runtime-storage-materialize.py check, future operational-time and BSD attribution fixtures]
 risk_class: operational_and_bsd_attribution_drift
 reasoning_tier: high

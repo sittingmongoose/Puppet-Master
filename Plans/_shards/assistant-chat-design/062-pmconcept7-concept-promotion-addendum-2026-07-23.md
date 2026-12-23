@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L25206-L25578
+Source lines: L25220-L25594
 
-Source SHA256: `ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec`
+Source SHA256: `92b9df06a95b83fb407632f8bd9a952594a0b841b74e3d6c89f4a375dc8b3665`
 
 ---
 
@@ -266,6 +266,8 @@ canonical_text: >-
   (Plans/FinalGUISpec.md#F3-637, Plans/UI_Command_Catalog.md#UCC-203). The popped-out chat's kebab menu lists Dock
   back (cmd.panel.redock), which returns the chat to its column, and Close chat. Cycle layout is retired, because the
   chat is never floated inside the window. Neither is a new command registration.
+  Amended 2026-12-22: Duplicate thread dispatches cmd.chat.duplicate, and ACD-664 owns what the copy holds. This
+  replaces the sentence above that left Duplicate without a command.
 gui_related: true
 gui_classification_reason: Defines the visible more-options kebab and its menu contents.
 split_recommended: false
@@ -274,7 +276,7 @@ unblocks: []
 acceptance_criteria:
   - "The docked chat header shows one vertical-ellipsis kebab instead of a row of standalone Duplicate/Archive/Pop out/Close icon buttons; its menu lists Duplicate thread, Archive thread, Pop out, and Close chat as full-width rows with icon plus label."
   - "The popped-out chat's header kebab menu lists Dock back and Close chat; Cycle layout is retired (DL-180)."
-  - "Archive dispatches `cmd.chat.archive`, Pop out dispatches cmd.panel.undock and Dock back cmd.panel.redock (UCC-203); Duplicate and Close remain surface affordances with no new command registrations."
+  - "Archive dispatches `cmd.chat.archive`, Pop out dispatches cmd.panel.undock and Dock back cmd.panel.redock (UCC-203), and Duplicate thread dispatches cmd.chat.duplicate (ACD-664); Close remains a surface affordance with no new command registration."
   - "The kebab menu opens and closes per the ACD-442 sprout and chrome contract with aria-expanded tracked."
   - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created."
 validation_surfaces:
@@ -299,7 +301,7 @@ preserved_exact_tokens:
   - "Cycle layout"
   - "cmd.chat.archive"
 negative_constraints:
-  - "Do not register new commands for Duplicate, Pop out, Dock back, Cycle layout, or Close in this pass; Archive uses `cmd.chat.archive`, and Pop out and Dock back use UCC-203's existing cmd.panel.undock and cmd.panel.redock (DL-180). Cycle layout is retired (DL-180)."
+  - "Do not register new commands for Pop out, Dock back, Cycle layout, or Close; Duplicate thread uses cmd.chat.duplicate (ACD-664); Archive uses `cmd.chat.archive`, and Pop out and Dock back use UCC-203's existing cmd.panel.undock and cmd.panel.redock (DL-180). Cycle layout is retired (DL-180)."
   - "The kebab glyph is an inline SVG, not an emoji glyph."
 compatibility_only_notes:
   - "Slint portability: the kebab menu renders as an opaque precomputed popup surface with translate/opacity/height animations via Slint property animations; no arbitrary-content backdrop blur, no SVG filters, and color math is precomputed rather than runtime-mixed."

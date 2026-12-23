@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L40117-L40279
+Source lines: L40209-L40373
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `a38ef5308831c2fddc63063fca0cc04cb5dc6d9f59a159f5792246ead1193d03`
 
 ---
 
@@ -54,7 +54,9 @@ acceptance_criteria:
 - Cards appear only in the decision cards panel tab, never in the chat transcript. The panel shows an overview of
   every waiting card and exactly one detailed card for response at a time; the owner picks it from the overview, with
   no fixed order, and the overview itself is not an answerable card. An agent may switch the panel to a card and point
-  at it, and never answers. The full artifact still exposes every item and recorded disposition through
+  at it, shown as a text label, and never answers; PWIZ-133's draft panel defaults keep an answered card detailed,
+  keep the owner's unsent edit through a switch and mark an arriving Ask a question reply in the overview, and nothing
+  is answered, selected or moved out of focus silently. The full artifact still exposes every item and recorded disposition through
   cmd.nav.open_subject at any point, without changing or submitting the detailed card. Completed items remain
   reviewable without being asked again.
 - The four responses are exactly Approve, Deny, Deny with changes and Ask a question. An option that changes the plan

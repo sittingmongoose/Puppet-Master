@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L5202-L5338
+Source lines: L5207-L5346
 
-Source SHA256: `60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546`
+Source SHA256: `e67a9969a2170fdc202016596ab15156f2dea637f542c9ec4b5e00260bf8fc46`
 
 ---
 
@@ -66,6 +66,7 @@ acceptance_criteria:
 - "For a testing-tool configuration write, the bounded write has a receipt and the written result is revalidated. In a separate run where that write fails after changing a file, its FileSafe/source-control safe point supports rolling back that change."
 - "An admitted Git local_reconcile_only operation carries push_targets=[] and reports publish_performed=false, with fork publication requiring separate admission to cmd.source_control.remote.publish. If the writer lease changes after preview and before dispatch, the stale reconciliation is refused before the fork workspace changes."
 - "Selecting a Project in the Planning Wizard does not implicitly allocate implementation worktrees or create execution safe points. Those operations belong to Executor provisioning after Plan Compile."
+- "An authorized baseline commit in a new repository leaves managed plan files out under W-096, compared with the empty tree. The files stay on disk and the ordinary project files are committed."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -145,3 +146,5 @@ owner_hints:
 - Plans/Executor_Protocol.md
 - Plans/Automated_Testing_System.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096

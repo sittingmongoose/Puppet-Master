@@ -1,35 +1,35 @@
 # Shard Index: Plans/Project_Output_Artifacts.md
 
-Generated: 2026-12-10T03:38:05Z
+Generated: 2026-12-23T07:31:00Z
 
-Source SHA256: `3fbbff79e6d4bf7b41520147350b011d376cf2202c8d39b6265f92036a701f58`
+Source SHA256: `bc12c58dccd06aa013d6d38232e755a17615b0e8b906b0990c4ffabed63fef7c`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L15 `549d336e1d1aa5c805b839261e0f1458d89bfb8cb56eb2b941b5e50f6b953a7e`
-- [002 - 0. Scope (normative)](002-0.-scope-normative.md) L17-L70 `255aa99ba9d752a30273c2461cb63f9ae44731586ab72309e2f5cf144a6088c5`
-- [003 - 1. Canonical persistence vs filesystem staging](003-1.-canonical-persistence-vs-filesystem-staging.md) L71-L79 `aba09a86534a0a9e9c821f9e0730472a4d88812299ae4974901e0c3401c4ea15`
-- [004 - 2. Required artifact set (SSOT) — Project Plan Package](004-2.-required-artifact-set-ssot-project-plan-package.md) L81-L140 `b04dfb23234980452ae70d6427093889b08713dc98315a1f337c4b2e53fbf339`
-- [005 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](005-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L142-L250 `0cc639b5781bb86e8c4ffbaf65bd21943e7fac38d6f9683220ee116d1a980fb4`
-- [006 - 3. Schema alignment (critical; do not rename fields)](006-3.-schema-alignment-critical-do-not-rename-fields.md) L252-L270 `8927e9eca0395cbfc023feb35915bfe45517bf8ec6d2837d2cd603602f99e217`
-- [007 - 4. Contract layers (two-layer model)](007-4.-contract-layers-two-layer-model.md) L272-L302 `26d5c5911db094d8383f08e9e5a4328767b86744680ddbbd3238fc6d009a3e68`
-- [008 - 5. DRY enforcement (contract-referenced graph)](008-5.-dry-enforcement-contract-referenced-graph.md) L304-L333 `3dc73063aa1bb82f86efe376b49003811f967612a12a0870e3247ade5c0d6e15`
-- [009 - 6. Autonomy + decision logging (no human-required decisions)](009-6.-autonomy-decision-logging-no-human-required-decisions.md) L335-L349 `9e66542493fdecb37d4cd6ef1beae0d74c5732d22422d38b733e1fb4c5779a45`
-- [010 - 7. Plan graph requirements (**sharded-only canonical** + optional derived export)](010-7.-plan-graph-requirements-sharded-only-canonical-optional-deriv.md) L351-L471 `5f70e1f108b9276f65a93852dd79d357d79eed7670d75f32960151c8f37fffa1`
-- [011 - 8. Seglog canonical persistence contract (artifact events)](011-8.-seglog-canonical-persistence-contract-artifact-events.md) L473-L521 `5f998874bb5ce48fcbc68c0f63bcf6674f33e61659fcf3fb8fadcb087ad0e9e3`
-- [012 - 9. Acceptance criteria (validator requirements)](012-9.-acceptance-criteria-validator-requirements.md) L523-L641 `e14451e5f8bc1ddd823c019d75f3292f83aa5a8a28cdb97d32c3e1268ec0b9c8`
-- [013 - 11. Traceability outputs](013-11.-traceability-outputs.md) L642-L778 `1b637a302a3dc5dd25715b600d2f478bbcf8357c517358b150868dc200588f5d`
-- [014 - 12. Optional derived `quickstart.md` contract (human convenience only)](014-12.-optional-derived-quickstart.md-contract-human-convenience-on.md) L780-L812 `4b796a6382bd1efa3d94c36ad095950ac85884c726056c50d0037b84e9325c2a`
-- [015 - Change Summary](015-change-summary.md) L814-L827 `379ecec123eb43328a68f69a86fcaa157c7cce5307150c5cea7c03365635cca7`
-- [016 - Runtime Evidence and Degradation Artifact Addendum (2026-03-08)](016-runtime-evidence-and-degradation-artifact-addendum-2026-03-08.md) L829-L843 `b04dd99730f3760e267866bc0d5a300d1f94b09ce4f1392a9663397717e1ccc4`
-- [017 - Owner / Consumer Map](017-owner-consumer-map.md) L845-L849 `c7606c565cd851d3cffb7038b009fb76962d16e464af7f457ce28d21593613a8`
-- [018 - PlanUnits](018-planunits.md) L851-L3181 `2502d74f971f3e10a7e10ba76a6d292defa5b3770d08e90ff4d644dd59ac3273`
-- [019 - Migration Coverage](019-migration-coverage.md) L3183-L3193 `7abf06266dd703ba129d82656be63f878ad329e788426db63529a601dcf1eaf2`
-- [020 - Ledger Compile Addendum - pldg-20260614-002](020-ledger-compile-addendum-pldg-20260614-002.md) L3195-L3243 `e914d9c3f6e338bd17cf34274e68cfc38ef1d49ca3fd7b40eb9ecda11429f4c9`
-- [021 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](021-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L3245-L3355 `7053f1c6797ffb2c1bc10da195696f726620bc9b7dbd4d3acafd880961a058f9`
-- [022 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](022-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L3358-L3454 `795485350926a2bdcde7b1fe4c3c8ea41f43fb16806bfe906e4acc9da0c379bd`
-- [023 - Ledger Compile Addendum - pldg-20260626-001-feature-name](023-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L3457-L3565 `230701e2fc2ae407058037f48f8e41b8736b59895c765d72b32db572af1b1679`
-- [024 - Additive Correction v4 — Plan And Review Exports (2026-09-03)](024-additive-correction-v4-plan-and-review-exports-2026-09-03.md) L3567-L3582 `d0ed89fb845d0285911d41d7144b7f0b14090b0ec9b62b7b7029cc7330e43947`
-- [025 - Addendum — Project Plan Package and Git (2026-12-02)](025-addendum-project-plan-package-and-git-2026-12-02.md) L3584-L3650 `988066f86f0094177c6287f2238e8d4e00d0c2db15435f210bf7b0ae6d48caa8`
+- [001 - Preamble](001-preamble.md) L1-L15 `43e8540236a2626ce8dda1636a92d2a999a6e27b9d554312479b70136a592625`
+- [002 - 0. Scope (normative)](002-0.-scope-normative.md) L17-L70 `36825a16b282505c3fd10546c0835e3f77ea004f5589644d64551527deed5c0c`
+- [003 - 1. Canonical persistence vs filesystem staging](003-1.-canonical-persistence-vs-filesystem-staging.md) L71-L79 `0fe199e9c4ef0d38ebb9e69922299835164d9111d4fc739131e1543e2ca32174`
+- [004 - 2. Required artifact set (SSOT) — Project Plan Package](004-2.-required-artifact-set-ssot-project-plan-package.md) L81-L140 `1d1afd37894d5a2b669c2b2f285cfeeffff7471c70630ab791ff7b0c45d8a4e6`
+- [005 - Ledger Compile Addendum - pldg-20260624-001-provider-updates](005-ledger-compile-addendum-pldg-20260624-001-provider-updates.md) L142-L250 `0ed06007afa8cd78169a7bbc7857860cb669051d57ca8a06450d61bda0b2a6ac`
+- [006 - 3. Schema alignment (critical; do not rename fields)](006-3.-schema-alignment-critical-do-not-rename-fields.md) L252-L270 `5a10fbe78f95e08adfa95d611dd84bb7afb21f30410512701b67a4e016eece71`
+- [007 - 4. Contract layers (two-layer model)](007-4.-contract-layers-two-layer-model.md) L272-L302 `05b62597cd431b786809e4dc0e7ee885e01e873bfda07dc8b0465561c2f697f9`
+- [008 - 5. DRY enforcement (contract-referenced graph)](008-5.-dry-enforcement-contract-referenced-graph.md) L304-L333 `743f58e16ffbbf2da1ff6b673a7b19f0781c5de4ac7cf9f0bd21ab296d71d6db`
+- [009 - 6. Autonomy + decision logging (no human-required decisions)](009-6.-autonomy-decision-logging-no-human-required-decisions.md) L335-L349 `df528b47ac3d3a579bdfdbe5ab9d2fdbccbf7f781d73f98cecaba54f58bfb902`
+- [010 - 7. Plan graph requirements (**sharded-only canonical** + optional derived export)](010-7.-plan-graph-requirements-sharded-only-canonical-optional-deriv.md) L351-L471 `a9e894193ff83f57715b3503a3ac3ab1333405ac882e013206deb6660827dbde`
+- [011 - 8. Seglog canonical persistence contract (artifact events)](011-8.-seglog-canonical-persistence-contract-artifact-events.md) L473-L521 `d62f3888c527e5763a46c7c829ee94a279f075387b4865866bfc9d6948507289`
+- [012 - 9. Acceptance criteria (validator requirements)](012-9.-acceptance-criteria-validator-requirements.md) L523-L641 `0561860171d964e8baf2d1f86f4fd57441cf6fe0e0b853ffe8aed345df13b891`
+- [013 - 11. Traceability outputs](013-11.-traceability-outputs.md) L642-L778 `2f529b6c41df2227dae10f04298c9ede66872b8a40fa14a8a204150d563b6348`
+- [014 - 12. Optional derived `quickstart.md` contract (human convenience only)](014-12.-optional-derived-quickstart.md-contract-human-convenience-on.md) L780-L812 `7651e82c2707d2c8952febc1efbb658fd90be0a25fac8094484741c7592c1aae`
+- [015 - Change Summary](015-change-summary.md) L814-L827 `ac3dcd867c70013e5a1a25b8f8915308ecbbacc70d075b222d7a5b62ba631989`
+- [016 - Runtime Evidence and Degradation Artifact Addendum (2026-03-08)](016-runtime-evidence-and-degradation-artifact-addendum-2026-03-08.md) L829-L843 `8d48b86ec71e14c52b2658d08ad57e6dcfd32891b22d0aca6b3a5a829688d0f1`
+- [017 - Owner / Consumer Map](017-owner-consumer-map.md) L845-L849 `6afe42df969595331fcf35f17cd599b02cdf2e8afd1b046030d5e26889e26c2a`
+- [018 - PlanUnits](018-planunits.md) L851-L3181 `b671ac06c358b17074c5db226eb5feb80c0ea762fde0b26a5a010fa05515d442`
+- [019 - Migration Coverage](019-migration-coverage.md) L3183-L3193 `1928cc97452255bec1dc566e7a0e32864d062b10a30fa545e9708a5d5437596d`
+- [020 - Ledger Compile Addendum - pldg-20260614-002](020-ledger-compile-addendum-pldg-20260614-002.md) L3195-L3243 `32b5baf11a9993e44cdb13aea2c724a26106219288664714d561ef30cb7de08e`
+- [021 - Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff](021-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md) L3245-L3355 `09872cafe6473af7d8b2d3c398a3f4a4ee52208f69cf95bde4ee908cac6bdf16`
+- [022 - Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard](022-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md) L3358-L3454 `6cc257f3d301e923e47261ad34be95f5150faa1eaa7df9b4b8c07823ef0aa24e`
+- [023 - Ledger Compile Addendum - pldg-20260626-001-feature-name](023-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L3457-L3564 `8a795bb1909eed4d417a915cc28a855de5e91bb13ab7e14f6617d50dc0bef0fa`
+- [024 - Additive Correction v4 — Plan And Review Exports (2026-09-03)](024-additive-correction-v4-plan-and-review-exports-2026-09-03.md) L3566-L3581 `5034e5ffc09f39dc618a9ccfb4a2f62eb27f359320a9e14417198947ae7d230c`
+- [025 - Addendum — Project Plan Package and Git (2026-12-02)](025-addendum-project-plan-package-and-git-2026-12-02.md) L3583-L3650 `78b166758ab98bbf013d421a21477a4f52457f592d9877cb14841d7d375d7af7`

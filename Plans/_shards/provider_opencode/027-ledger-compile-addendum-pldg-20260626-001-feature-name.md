@@ -2,9 +2,9 @@
 
 Source: `Plans/Provider_OpenCode.md`
 
-Source lines: L3589-L3695
+Source lines: L3589-L3694
 
-Source SHA256: `4f35d2650bc8677304739fa163a4e686e1b147e00c820ac1e92c959a5cf4059a`
+Source SHA256: `885204375beb1a58bf54e2cd253f0e089f04b39ecd36dc6ddf48f30794224a69`
 
 ---
 
@@ -26,8 +26,7 @@ canonical_text: 'https://github.com/alfaoz/opencode-see-image is preserved as so
   as product requirements.'
 gui_related: false
 gui_classification_reason: Provider lineage and dependency boundaries are provider integration semantics, not GUI.
-depends_on:
-- T-165
+depends_on: []
 unblocks:
 - MGAC-099
 acceptance_criteria:

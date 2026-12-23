@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L942-L5011
+Source lines: L942-L5016
 
-Source SHA256: `60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546`
+Source SHA256: `e67a9969a2170fdc202016596ab15156f2dea637f542c9ec4b5e00260bf8fc46`
 
 ---
 
@@ -770,6 +770,9 @@ acceptance_criteria:
 - "Worktree allocation follows the lane and effective-scope provider policy."
 - "Contamination, dirty state, conflict state, blocked recovery or a lineage mismatch disqualifies reuse of that worktree."
 - "worktree.deleted is emitted only after the grace-period and file-lock checks pass, so cleanup waits for both."
+- "worktree.created is recorded only after the allocation owns its branch and its folder exists, and before a node starts work there (CV-615). Repeating the same request returns the original allocation and makes no second worktree. A failed allocation records no worktree.created."
+- "When a folder that this allocation does not own already stands at the planned path, that folder stays unchanged and no worktree.created names it."
+- "Try to delete a worktree while each of these holds, one at a time: its grace period still runs, it has uncommitted edits (W-078), a program holds a file in it, a lock or a safe point refers to it, a terminal is open in it, an editor is open in it, and blocked recovery still needs it. Each attempt is refused with its own reason, the folder stays and no worktree.deleted exists. With none left it is deleted once and one worktree.deleted exists. The same request again returns that record and removes nothing."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -805,6 +808,8 @@ stale_retired_dispositions: []
 owner_hints:
 - Plans/WorktreeGitImprovement.md
 ```
+
+ContractRef: ContractName:Plans/Contracts_V0.md#CV-615, ContractName:Plans/Contracts_V0.md#CV-616
 
 ### W-016 - Runtime Lineage And Legacy State Migration
 

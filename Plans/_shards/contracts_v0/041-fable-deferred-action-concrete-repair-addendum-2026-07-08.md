@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L25741-L26158
+Source lines: L25785-L26228
 
-Source SHA256: `b956f44748059909736339d831ec771f2a671e16136354543db643dfcbc0a6f6`
+Source SHA256: `2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4`
 
 ---
 
@@ -306,6 +306,7 @@ Shared envelope fields for every record family:
 | `evidence_refs` | array<string> | no | Canonical evidence refs. |
 | `artifact_refs` | array<string> | no | Artifact refs when the record points to rendered or generated material. |
 | `source_refs` | array<string> | no | Source/doc/event refs used to form the record. |
+| `supersedes_record_id` | string | no | Names the earlier record that this one takes the place of, such as the `escalated` claim that a person answers. |
 | `superseded_by_record_id` | string | no | Present only after lineage-changing supersession. |
 | `schema_version` | string | yes | `pm.governance_runtime_record.v1`. |
 
@@ -313,8 +314,8 @@ Family payloads and state machines:
 
 | Family | Required payload fields | States | Transitions |
 | --- | --- | --- | --- |
-| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded`, `abandoned` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal outcome (`confirmed`, `denied`, `downgraded`, `escalated`) may move to `superseded` with lineage; `requested` and `collecting` move to `abandoned` when the owning work is cancelled. |
-| `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded`, `abandoned` | `draft -> eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected`; approved records may move to `revoked` or `superseded` only by compensating record; `draft`, `eligible` and `paused_hitl` move to `abandoned` when the owning work is cancelled. |
+| `corroboration` | `corroboration_id`, `claim_ref`, `policy_ref`, `panel_size`, `required_reviewer_count`, `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `abstaining_reviewer_refs[]`, `verdict`, `confidence`, `concern_refs[]?` | `requested`, `collecting`, `confirmed`, `denied`, `downgraded`, `escalated`, `superseded`, `abandoned` | `requested -> collecting -> confirmed\|denied\|downgraded\|escalated`; any terminal outcome (`confirmed`, `denied`, `downgraded`, `escalated`) may move to `superseded` with lineage; `requested` and `collecting` move to `abandoned` when the owning work is cancelled. |
+| `promotion` | `promotion_id`, `promotion_class`, `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref`, `required_evidence_refs[]`, `seam_overseer_review_ref?`, `hitl_required`, `promotion_receipt_ref?` | `draft`, `eligible`, `paused_hitl`, `approved`, `rejected`, `revoked`, `superseded`, `abandoned` | `draft -> eligible -> approved\|rejected\|paused_hitl`; `paused_hitl -> approved\|rejected`; approved records may move to `revoked` or `superseded` only by compensating record; `draft`, `eligible` and `paused_hitl` move to `abandoned` when the owning work is cancelled. |
 | `graph_patch` | `graph_patch_id`, `graph_generation_id`, `patch_kind`, `requested_change_ref`, `affected_node_refs[]`, `decision_ref`, `state_transition_report_ref?`, `concern_refs[]?` | `requested`, `validated`, `applied`, `rejected`, `rolled_back`, `superseded`, `abandoned` | `requested -> validated -> applied\|rejected`; `applied -> rolled_back\|superseded` only with a decision and transition report; `requested` and `validated` move to `abandoned` when the owning work is cancelled. |
 | `projection_trust` | `projection_id`, `projection_freshness`, `projection_health`, `generation_match`, `canonical_revalidation_required`, `last_revalidated_at_utc?`, `fallback_route_ref?` | `current`, `refreshing`, `stale`, `degraded`, `unavailable` | `current -> refreshing\|stale\|degraded\|unavailable`; non-current states return to `current` only after canonical revalidation evidence, and may move directly to another non-current state, each being a fresh observation (drafted). One observation can meet two guards, for example `generation_match` false and `projection_health` `unavailable`: its payload keeps both facts, and which single composite `status` it writes has provenance: gap; gap_note: no owner rule orders the two axes, because Plans/Glossary.md#G-012 keeps freshness, health and write availability evaluated separately and Plans/FinalGUISpec.md section 7.1 names the five rendered composite states without stating which one wins when two hold. |
 
@@ -322,12 +323,30 @@ State machine closure for the four families (the initial states are drafted from
 
 | Family | Initial state | Terminal states | Trigger of every transition | Basis |
 | --- | --- | --- | --- | --- |
-| `corroboration` | `requested` | `superseded` and `abandoned` are final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id`. `requested -> collecting`: the first review is admitted, recorded as a `supporting_reviewer_refs` or `dissenting_reviewer_refs` member. `collecting -> confirmed`: `supporting_reviewer_refs` reaches `required_reviewer_count` with no dissent and the recorded `verdict` is confirmation. `collecting -> denied`: a `dissenting_reviewer_refs` member is recorded and the `verdict` is denial. `collecting -> downgraded`: the recorded `verdict` confirms a scope weaker than the requested one. `collecting -> escalated`: the recorded reviews cannot settle the claim at the required `required_reviewer_count`. | `requested -> collecting` and the four `collecting` outcomes are drafted from the two reviewer-ref lists, `required_reviewer_count` and `verdict`, which are the family's own payload fields; the `superseded` trigger is stated by the owner text |
-| `promotion` | `draft` | `rejected`, `revoked`, `superseded`, `abandoned` | `approved -> revoked\|superseded`: a compensating record. `draft -> eligible`: `required_evidence_refs` is complete. `eligible -> approved`: `gate_verdict_ref` records a pass and `hitl_required` is false. `eligible -> paused_hitl`: `gate_verdict_ref` records a pass, `hitl_required` is true and no person decision is recorded. `eligible -> rejected`: `gate_verdict_ref` records a failure. `paused_hitl -> approved\|rejected`: the person's decision is recorded. | The `approved`, `paused_hitl` and `rejected` triggers are drafted from `gate_verdict_ref` and `hitl_required`, and the `draft -> eligible` trigger from `required_evidence_refs`, the family's own payload fields; the `revoked`/`superseded` trigger is stated by the owner text |
+| `corroboration` | `requested` | `superseded` and `abandoned` are final; `confirmed`, `denied`, `downgraded` and `escalated` are terminal outcomes whose only exit is `superseded` | any terminal outcome -> `superseded`: a lineage-changing supersession record that sets `superseded_by_record_id`. `requested -> collecting`: the first review is admitted, recorded as a `supporting_reviewer_refs`, `dissenting_reviewer_refs` or `abstaining_reviewer_refs` member. `collecting -> confirmed\|denied\|downgraded\|escalated`: the panel is complete, which means that the three reviewer-ref lists together hold `panel_size` members; a reviewer whose review ended without an answer is recorded in `abstaining_reviewer_refs`. The outcome is worked out from these three lists with the table "Corroboration outcomes" below, and `verdict` repeats it. Nobody records an outcome by hand: a record whose state or `verdict` differs from the row of its lists is refused. A `dissenting_reviewer_refs` member stays recorded and does not hold the outcome up. A lesser concern that a review names becomes a concern record of its own in `concern_refs` and never changes the outcome (DL-024, DP-067). No mix of reviews gives `downgraded`: it is the outcome of the record with which the person accepts only a weaker claim than the one that was `escalated`. | `requested -> collecting` and the four `collecting` outcomes are drafted from the three reviewer-ref lists, `panel_size` and `required_reviewer_count`, which are the family's own payload fields, by the rule of DL-009 and DL-024; the `superseded` trigger is stated by the owner text |
+| `promotion` | `draft` | `rejected`, `revoked`, `superseded`, `abandoned` | `approved -> revoked\|superseded`: a compensating record. `draft -> eligible`: `required_evidence_refs` is complete. A promotion of `promotion_class` `package_to_seam_available` needs the Seam Overseer as well: `seam_overseer_review_ref` names the newest review record of the Seam Overseer, whatever its `decision` is, a newer record takes its place, and no move to `eligible`, `paused_hitl` or `approved` is made unless that record approves. Without the field nobody has answered yet. With a record that refuses, the promotion stays where it is, and a gate that passes does not move it. A refusal never stands in `required_evidence_refs`. No other class has the field. `eligible -> approved`: `gate_verdict_ref` records a pass and `hitl_required` is false. `eligible -> paused_hitl`: `gate_verdict_ref` records a pass, `hitl_required` is true and no person decision is recorded. `eligible -> rejected`: `gate_verdict_ref` records a failure. `paused_hitl -> approved\|rejected`: the person's decision is recorded. | The `approved`, `paused_hitl` and `rejected` triggers are drafted from `gate_verdict_ref` and `hitl_required`, and the `draft -> eligible` trigger from `required_evidence_refs`, the family's own payload fields; the condition with `seam_overseer_review_ref` is stated by DP-068; the `revoked`/`superseded` trigger is stated by the owner text |
 | `graph_patch` | `requested` | `rejected`, `rolled_back`, `superseded`, `abandoned` | `applied -> rolled_back\|superseded`: a `decision_ref` and a `state_transition_report_ref`. `requested -> validated`: `requested_change_ref` and `affected_node_refs` validate against `graph_generation_id`. `validated -> applied\|rejected`: `decision_ref` records the apply decision, and a `decision_ref` recording a refusal rejects the patch. | The `validated`, `applied` and `rejected` triggers are drafted from `requested_change_ref`, `affected_node_refs`, `graph_generation_id` and `decision_ref`, the family's own payload fields; the `rolled_back`/`superseded` trigger is stated by the owner text |
 | `projection_trust` | `current` | no terminal state is stated | a non-current state -> `current`: canonical revalidation evidence. `current -> refreshing`: a refresh of the projection is requested. `current -> stale`: an observation records `generation_match` false. `current -> degraded`: an observation records `projection_health` `degraded`. `current -> unavailable`: an observation records `projection_health` `unavailable`. An observation that meets more than one of these guards keeps both facts in its payload and writes one composite `status`, whose choice is the family table's gap. | The four `current` exits are drafted from `generation_match` and `projection_health`, the family's own payload fields; the return to `current` is stated by the owner text |
 
 A transition's trigger is either stated by the owner text or drafted from that family's own payload fields as the last column marks; no transition outside these tables is admitted. A record still in a non-terminal state (`corroboration` `requested` or `collecting`, `promotion` `draft`, `eligible` or `paused_hitl`, `graph_patch` `requested` or `validated`) moves to the terminal state `abandoned` when the work it belongs to is cancelled or abandoned, so nothing asks a person about work that is gone (Jared, card TS-Q1, 2026-11-29: "B. Close them as abandoned"). `projection_trust` may move directly between non-current states (drafted). Each such direct move is one fresh observation under the same rule: it keeps every fact it observed, and the single composite `status` it writes has the same gap the family table states.
+
+Corroboration outcomes. Every complete panel has exactly one row, and the row alone names the state and the `verdict`. Two of three decide in either direction (DL-009, DL-024); when neither side has two, the claim is `escalated` and goes to the person. The last three rows are the record with which the person answers an `escalated` claim. That record supersedes the `escalated` one, and its `claim_ref` is the same as there, except when the person accepts only a weaker claim: then it is another one, and that alone tells `downgraded` from `confirmed`. A record in which the person abstains is refused, because it is no answer: until the person answers, the claim stays `escalated`.
+
+| Who answers | `panel_size` | `required_reviewer_count` | supports | dissents | abstains | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| three reviewers | 3 | 2 | 3 | 0 | 0 | `confirmed` |
+| three reviewers | 3 | 2 | 2 | 1 | 0 | `confirmed` |
+| three reviewers | 3 | 2 | 2 | 0 | 1 | `confirmed` |
+| three reviewers | 3 | 2 | 0 | 3 | 0 | `denied` |
+| three reviewers | 3 | 2 | 1 | 2 | 0 | `denied` |
+| three reviewers | 3 | 2 | 0 | 2 | 1 | `denied` |
+| three reviewers | 3 | 2 | 1 | 1 | 1 | `escalated` |
+| three reviewers | 3 | 2 | 1 | 0 | 2 | `escalated` |
+| three reviewers | 3 | 2 | 0 | 1 | 2 | `escalated` |
+| three reviewers | 3 | 2 | 0 | 0 | 3 | `escalated` |
+| the person accepts the claim | 1 | 1 | 1 | 0 | 0 | `confirmed` |
+| the person accepts only a weaker claim, which `claim_ref` then names | 1 | 1 | 1 | 0 | 0 | `downgraded` |
+| the person refuses the claim | 1 | 1 | 0 | 1 | 0 | `denied` |
 
 Family payload field types. Basis is `canon` where the table above or another owner states the type, `drafted` where the type is chosen from the field's name and its neighbours (the shared envelope types ids and refs as strings and ref lists as arrays of strings), and a gap where nothing can be inferred.
 
@@ -335,9 +354,10 @@ Family payload field types. Basis is `canon` where the table above or another ow
 | --- | --- | --- | --- |
 | `corroboration` | `corroboration_id` | string id | drafted |
 | `corroboration` | `claim_ref`, `policy_ref` | string ref | drafted |
-| `corroboration` | `required_reviewer_count` | positive integer | drafted |
-| `corroboration` | `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]` | array of unique string refs | drafted |
-| `corroboration` | `verdict` | string | drafted: canon names no values; the closed list is still open |
+| `corroboration` | `panel_size` | `3` for reviewers, `1` for the person who answers an `escalated` claim | canon for `3` of `2-of-3` (DL-009, DL-024); `1` drafted |
+| `corroboration` | `required_reviewer_count` | `2` with `panel_size` 3, `1` with `panel_size` 1 | canon for `2` of `2-of-3` (DL-009, DL-024); `1` drafted |
+| `corroboration` | `supporting_reviewer_refs[]`, `dissenting_reviewer_refs[]`, `abstaining_reviewer_refs[]` | array of unique string refs; one reviewer stands in one of the three | drafted |
+| `corroboration` | `verdict` | null while the record is `requested` or `collecting`, then `confirmed`, `denied`, `downgraded` or `escalated` as the outcome table gives it | drafted: the values are the four outcome states of this family |
 | `corroboration` | `confidence` | non-null JSON number from 0 to 1 inclusive; a higher value means more confident | drafted, agreed with the planning-wizard ledger thread 2026-11-29: canon states no scale, so this owner fixes one number axis rather than a value list |
 | `corroboration` | `concern_refs[]?` | optional array of string refs | drafted |
 | `promotion` | `promotion_id` | string id | drafted |
@@ -345,6 +365,7 @@ Family payload field types. Basis is `canon` where the table above or another ow
 | `promotion` | `source_scope_ref`, `target_scope_ref`, `gate_verdict_ref` | string ref | drafted |
 | `promotion` | `required_evidence_refs[]` | array of string refs | drafted |
 | `promotion` | `hitl_required` | boolean | drafted: whether a person must act, beside the `paused_hitl` state |
+| `promotion` | `seam_overseer_review_ref?` | optional string ref to a review record (OP-010); only for `promotion_class` `package_to_seam_available` | stated by DP-068 |
 | `promotion` | `promotion_receipt_ref?` | optional string ref | drafted |
 | `graph_patch` | `graph_patch_id`, `graph_generation_id` | nonempty string id | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings) |
 | `graph_patch` | `patch_kind` | nonempty string | canon: `Plans/event_payloads/goal_runtime/goal_run_replanned.v3.schema.json#/$defs/graph_patch_RequestedGraphPatch` (and its Validated and Applied siblings); no closed value list exists |
@@ -391,6 +412,10 @@ unblocks: [N-006, RGV-008]
 acceptance_criteria:
   - Corroboration, promotion, graph_patch, and projection_trust each have required payload fields.
   - Each family has closed states and allowed transitions.
+  - "Every mix of support, dissent and abstention of a complete panel has exactly one outcome in the table Corroboration outcomes, and verdict repeats it. Two support, one dissents and names a lesser concern: confirmed. Wrong: a weaker verdict that somebody recorded makes it downgraded."
+  - "A record with two supporters whose verdict says denied is refused. Wrong: the recorded word counts."
+  - "The gate of a package has passed and the Seam Overseer has refused: its package_to_seam_available promotion stays draft, and required_evidence_refs does not name the refusal. A newer review record approves: seam_overseer_review_ref names the newer one and the promotion becomes eligible. Wrong: the gate alone approves it, or the refusal counts as evidence that is complete."
+  - "A lane_to_package or seam_complete promotion becomes eligible as before, without seam_overseer_review_ref."
   - trust-state aliases resolve to projection_trust rather than a new state family.
   - The contract creates no WorkNodes, NodeSeeds, executable queues, implementation files, runtime launches, production build tasks, final manifests, or PNC-019 evidence.
 validation_surfaces:
@@ -417,6 +442,7 @@ preserved_exact_tokens:
   - "promotion"
   - "graph-patch"
   - "trust state"
+  - "seam_overseer_review_ref"
 negative_constraints:
   - Do not treat these records as PNC-019 runtime lifecycle or clean-room certification evidence.
   - Do not create implementation files, WorkNodes, NodeSeeds, queues, runtime launches, final manifests, or production build tasks.

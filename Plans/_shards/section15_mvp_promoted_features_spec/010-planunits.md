@@ -2,9 +2,9 @@
 
 Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
-Source lines: L1056-L9124
+Source lines: L1056-L9127
 
-Source SHA256: `fba5304a75b625f2ec8016c045a5df0b5038775ecbf10c9c18f825e8fdeced49`
+Source SHA256: `337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd`
 
 ---
 
@@ -30,7 +30,7 @@ depends_on:
 - SP-001
 - T-001
 - UCC-001
-- UF-001
+- UF-040
 unblocks: []
 acceptance_criteria:
 - SMPFS-002 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -526,7 +526,7 @@ depends_on:
 - PNC-001
 - UCC-001
 - ACD-008
-- UF-001
+- UF-029
 unblocks: []
 acceptance_criteria:
 - SMPFS-010 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -711,8 +711,9 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 - UCC-001
+- UF-011
+- UF-012
 unblocks: []
 acceptance_criteria:
 - SMPFS-013 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -1681,7 +1682,7 @@ depends_on:
 - T-001
 - PS-001
 - SP-001
-- UF-001
+- UF-006
 unblocks: []
 acceptance_criteria:
 - SMPFS-028 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -2643,7 +2644,6 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 unblocks: []
 acceptance_criteria:
 - SMPFS-041 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -2695,7 +2695,6 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 unblocks: []
 acceptance_criteria:
 - SMPFS-042 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -2747,7 +2746,6 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 unblocks: []
 acceptance_criteria:
 - SMPFS-043 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -3019,8 +3017,8 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 - SP-001
+- UF-030
 unblocks: []
 acceptance_criteria:
 - SMPFS-048 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -3084,8 +3082,9 @@ depends_on:
 - PDS-005
 - PNC-001
 - ACD-008
-- UF-001
 - SP-001
+- UF-011
+- UF-012
 unblocks: []
 acceptance_criteria:
 - SMPFS-049 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -3314,9 +3313,11 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
-- UF-001
 - ACD-008
 - RAP-024
+- UF-012
+- UF-025
+- UF-040
 unblocks: []
 acceptance_criteria:
 - SMPFS-053 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -3370,8 +3371,9 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
-- UF-001
 - ACD-008
+- UF-013
+- UF-032
 unblocks: []
 acceptance_criteria:
 - SMPFS-054 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -4587,6 +4589,7 @@ depends_on:
 - SP-001
 - DL-181
 - DL-183
+- SMPFS-184
 unblocks: []
 acceptance_criteria:
 - SMPFS-073 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.
@@ -7373,8 +7376,8 @@ depends_on:
 - PDS-005
 - PNC-001
 - UCC-001
-- UF-001
 - ACD-008
+- UF-029
 unblocks: []
 acceptance_criteria:
 - SMPFS-114 remains addressable as a fine-grained Section 15 PlanUnit with source-span coverage.

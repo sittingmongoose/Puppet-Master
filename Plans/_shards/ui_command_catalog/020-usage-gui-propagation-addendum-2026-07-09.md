@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L11217-L11289
+Source lines: L11236-L11310
 
-Source SHA256: `e9bbb64d9b0b43d87c94ca18265a02aff7821122f3f1c8089c42c011b841d4ba`
+Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
 
 ---
 
@@ -74,6 +74,8 @@ negative_constraints:
   - Do not route Usage by timestamp, run-only, thread-only, or tier-only filters when usage_event_ref is available.
   - Do not drop provider_attempt_ref, attempt_id, node_id, tool_call_id, trace_ref, receipt refs, or raw_payload_ref during artifact/usage drill-through.
   - Do not attach OpenSubject to either cmd.nav.open_usage_subject selector branch or remove the pre-existing artifact source-realization bridge from cmd.artifacts.show_in_usage/cmd.artifacts.show_in_ledger without a separately owned migration.
+owner_boundary_notes:
+  - "Registration of cmd.artifacts.show_in_ledger, cmd.artifacts.show_in_usage: Plans/UI_Command_Catalog.md#UCC-086. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.md

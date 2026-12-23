@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L19883-L20054
+Source lines: L19964-L20137
 
-Source SHA256: `e9bbb64d9b0b43d87c94ca18265a02aff7821122f3f1c8089c42c011b841d4ba`
+Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
 
 ---
 
@@ -87,6 +87,8 @@ preserved_exact_tokens:
 negative_constraints:
 - Do not admit an event or fabricate native handler availability.
 - Do not give the compatibility alias a peer operation or production row.
+owner_boundary_notes:
+  - "Registration of cmd.brainstorm.research_lead: Plans/UI_Command_Catalog.md#UCC-171. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```

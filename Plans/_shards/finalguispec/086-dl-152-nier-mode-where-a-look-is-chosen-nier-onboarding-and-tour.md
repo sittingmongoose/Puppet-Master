@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L43777-L44010
+Source lines: L43873-L44107
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `a38ef5308831c2fddc63063fca0cc04cb5dc6d9f59a159f5792246ead1193d03`
 
 ---
 
@@ -37,6 +37,7 @@ depends_on:
 - F3-520
 - F3-521
 - F3-589
+- F3-742
 unblocks: []
 acceptance_criteria:
 - The title-bar selector, onboarding welcome and both Look menus offer five ordered families including NieR and ten variants,

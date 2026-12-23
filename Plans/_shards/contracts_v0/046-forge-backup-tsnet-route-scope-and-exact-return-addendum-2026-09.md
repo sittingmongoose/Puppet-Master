@@ -2,9 +2,9 @@
 
 Source: `Plans/Contracts_V0.md`
 
-Source lines: L26842-L26906
+Source lines: L26912-L26976
 
-Source SHA256: `b956f44748059909736339d831ec771f2a671e16136354543db643dfcbc0a6f6`
+Source SHA256: `2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4`
 
 ---
 
@@ -22,7 +22,7 @@ canonical_text: |-
 gui_related: true
 gui_classification_reason: Exact object, filter, focus, return, provider-binding, snapshot, and endpoint identity controls every affected visible deep link and reverse-navigation flow.
 split_recommended: false
-depends_on: [CV-054, CV-163, CV-164, CV-166, CV-168, CV-169, CV-170, CV-172, FGI-012, BRS-014, BRS-016, RAS-015, SCS-013, SRV-013]
+depends_on: [CV-054, CV-163, CV-164, CV-166, CV-168, CV-169, CV-170, CV-3203]
 unblocks: [C-052]
 acceptance_criteria:
   - "New route producers emit resolver_scope; legacy omission normalizes only to project with a non-null project_id. project_id is required-present and null only for server, application, bootstrap, or global resolution."

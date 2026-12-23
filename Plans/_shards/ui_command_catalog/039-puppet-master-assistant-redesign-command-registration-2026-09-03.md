@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L15881-L16208
+Source lines: L15923-L16252
 
-Source SHA256: `e9bbb64d9b0b43d87c94ca18265a02aff7821122f3f1c8089c42c011b841d4ba`
+Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
 
 ---
 
@@ -257,6 +257,8 @@ negative_constraints:
   - Do not let a page-local action ID, alias, or toast stand in for an unregistered command.
 stale_retired_dispositions:
   - "Amended 2026-10-09 (DL-180): cmd.browser.devtools.open becomes an alias."
+owner_boundary_notes:
+  - "Registration of cmd.chat.goal.start, cmd.chat.goal.update: Plans/UI_Command_Catalog.md#UCC-096. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md

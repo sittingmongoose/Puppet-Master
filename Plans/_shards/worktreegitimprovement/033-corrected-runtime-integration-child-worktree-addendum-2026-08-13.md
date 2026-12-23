@@ -2,9 +2,9 @@
 
 Source: `Plans/WorktreeGitImprovement.md`
 
-Source lines: L5752-L5987
+Source lines: L5780-L6018
 
-Source SHA256: `60e62ed4925b7a771400c986da8354caaeb0bc273642e620221b0497aafbe546`
+Source SHA256: `e67a9969a2170fdc202016596ab15156f2dea637f542c9ec4b5e00260bf8fc46`
 
 ---
 
@@ -79,6 +79,7 @@ acceptance_criteria:
   - Failed integration preserves the patch/result outside the worktree and records exact reason/evidence without claiming success.
   - Retry uses a new idempotent integration attempt with fresh target, permission, approval, and FileSafe observations.
   - No WorkNodes, NodeSeeds, executable queues, runtime resources, implementation files, or governance-seal artifacts are created by this PlanUnit.
+  - "Integration through cmd.git.worktree.merge passes the W-096 managed-path admission before the target ref moves. A child result that carries a managed plan change stays preserved outside the worktree and is blocked with the two W-096 choices. A child result without one integrates."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - Future integration conflict, stale-target, permission-drift, crash, and patch-survival fixtures.
@@ -96,6 +97,8 @@ negative_constraints:
   - Do not use cmd.chat.worktree.merge unless a real Assistant thread binding exists.
 owner_hints: [Plans/WorktreeGitImprovement.md, Plans/FileSafe.md, Plans/Permissions_System.md, Plans/UI_Command_Catalog.md]
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### W-082 - Child Worktree Typed Lease Lifecycle
 

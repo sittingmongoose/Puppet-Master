@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L26673-L27482
+Source lines: L26699-L27509
 
-Source SHA256: `0150d0199c775a514aea2522aeb25f52bc1f0552b78fc7e3ef2ce6bd5e8b97ae`
+Source SHA256: `a78735de02c6c4f4afdaacc0c2b771f12b916d395ef00f58b675fa7868adda7e`
 
 ---
 
@@ -744,6 +744,7 @@ depends_on:
 - DL-180
 - DL-181
 - DL-188
+- SP-3205
 unblocks: []
 acceptance_criteria:
 - Preserve exact registered family/payload version, project scope, enums and retention objects; no admission

@@ -2,9 +2,9 @@
 
 Source: `Plans/Goal_Runtime_System.md`
 
-Source lines: L8811-L9804
+Source lines: L8811-L9806
 
-Source SHA256: `901cb90c207613117c082631c9848e2c74e67bfcb4c005777d4e1b3a78862126`
+Source SHA256: `00e83a8cc0fb87999e4881727e10a1957f9b3aed587377a9711352c7f83e58b9`
 
 ---
 
@@ -54,6 +54,8 @@ negative_constraints:
   - Do not define a payload for an alias, retired, non-alias or source-lineage token.
   - Do not restate the envelope fields dispatch_id, command_id, source_surface or actor_ref as args; the owner request carries them at its own layer.
   - Do not build a Project identity for an app-thread Goal, send an application edition for a Project thread, or rebind a null Project to a Project (GRS-086).
+owner_boundary_notes:
+  - "Registration of cmd.chat.goal.start, cmd.chat.goal.update: Plans/UI_Command_Catalog.md#UCC-096. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/UI_Command_Catalog.md, Plans/Commands_System.md]
 ```
 

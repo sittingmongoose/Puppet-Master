@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L16342-L16454
+Source lines: L16353-L16467
 
-Source SHA256: `0150d0199c775a514aea2522aeb25f52bc1f0552b78fc7e3ef2ce6bd5e8b97ae`
+Source SHA256: `a78735de02c6c4f4afdaacc0c2b771f12b916d395ef00f58b675fa7868adda7e`
 
 ---
 
@@ -46,6 +46,7 @@ depends_on:
 - SP-057
 - SP-090
 - CV-286
+- SP-231
 unblocks: []
 acceptance_criteria:
 - Goal Runtime durable state and append-only event-log records have a storage owner for persistence/projection and
@@ -66,6 +67,7 @@ acceptance_criteria:
   scope; this unit stays the payload_owner_doc route of the registry row for that family, its mandatory durable per-Workflow-run
   GoalRun projection role is carried by GRS-085 in the two SP-317 families rather than by goal_run_projection.v1,
   and whole-v2 certified rows keep their historical interpretation.
+- The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-plans-verify.py validate-goal-runtime-event-fixtures

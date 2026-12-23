@@ -2,9 +2,9 @@
 
 Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
-Source lines: L9662-L10084
+Source lines: L9665-L10087
 
-Source SHA256: `fba5304a75b625f2ec8016c045a5df0b5038775ecbf10c9c18f825e8fdeced49`
+Source SHA256: `337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd`
 
 ---
 
@@ -365,7 +365,7 @@ canonical_text: >-
   never a nullable shortcut into protected sessions or an existing exact Project codec.
 gui_related: true
 gui_classification_reason: This unit governs concurrent visible/watchable pages, controller handoff, and user-observable mutation ownership.
-depends_on: [SMPFS-141, SMPFS-142, ATS-034]
+depends_on: [SMPFS-141, SMPFS-142]
 unblocks: []
 acceptance_criteria:
   - Agent/task workspaces isolate profile/storage, proxy, locale, device, extension, permission, downloads, artifacts, logs, and cleanup when policy requires.

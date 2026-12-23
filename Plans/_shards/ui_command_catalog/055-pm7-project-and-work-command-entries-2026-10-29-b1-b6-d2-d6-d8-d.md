@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L20479-L20585
+Source lines: L20568-L20677
 
-Source SHA256: `e9bbb64d9b0b43d87c94ca18265a02aff7821122f3f1c8089c42c011b841d4ba`
+Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
 
 ---
 
@@ -112,6 +112,9 @@ negative_constraints:
 - Do not add a second reclaim command or a local action for load-older.
 - Do not replace a required real target with focus, a synthetic Project, an empty identity or borrowed app/source
   authority.
+owner_boundary_notes:
+  - "Registration of cmd.storage.open_value: Plans/UI_Command_Catalog.md#UCC-123. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.storage.compaction.request: Plans/UI_Command_Catalog.md#UCC-124. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```

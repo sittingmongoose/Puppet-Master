@@ -1,0 +1,93 @@
+# Shard 063: Screen buttons addendum (2026-12-22)
+
+Source: `Plans/UI_Command_Catalog.md`
+
+Source lines: L22535-L22617
+
+Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
+
+---
+
+## Screen buttons addendum (2026-12-22)
+
+### UCC-252 - Commands For Screen Buttons Without One
+
+```yaml
+plan_unit_id: UCC-252
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/UI_Command_Catalog.md
+canonical_text: >-
+  The first table below this unit registers eight commands. Each has one owner unit, which says what the
+  person sees, and one handler.
+  The second table names three local actions. They change only this window or the clipboard and have no
+  command, no handler and no event.
+  Each of the eight answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that
+  nothing changed names its reason, and a repeat with the same idempotency_key gives the first answer again
+  and changes nothing.
+  Each command is handler_unavailable until its handler exists. No command here writes a new kind of event
+  record.
+  Every other button of the list of 2026-12-22 uses a command that was there before. WM-126 names them.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SS-060, MI-065, PS-169, F3-740, CRAU-139, CRAU-140, RAP-150, ACD-664, PWIZ-155, F3-739]
+unblocks: []
+acceptance_criteria:
+  - "The first table holds exactly eight commands, and each has one row in Plans/Wiring_Matrix.production.json. Wrong: a command that only the page of its button names."
+  - "cmd.chat.duplicate is sent twice with one idempotency_key: one copy exists and both answers name it. Wrong: two copies."
+  - "ui.clipboard.copy_value has no wiring row. Wrong: a handler for the clipboard."
+  - "Without a handler, Pull says that it is not available. Wrong: the button says that it has started."
+  - "Two different buttons, Pin and Unpin, send one command with pinned true or false. Wrong: a second command for Unpin."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: button_without_a_registered_command
+reasoning_tier: standard
+context_scope: screen_button_commands
+implementation_surfaces:
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-22, list of buttons without a command, row 6, 8, 9, 13, 14, 18, 19, 21, 22, 24, 25"
+preserved_exact_tokens:
+  - "UCC-252"
+  - "cmd.skill.add"
+  - "cmd.mcp.server.save"
+  - "cmd.permissions.profile.change"
+  - "cmd.search.cancel_index_build"
+  - "cmd.docker.image.pull"
+  - "cmd.docker.registry.browse"
+  - "cmd.artifacts.pin"
+  - "cmd.chat.duplicate"
+  - "ui.planning_wizard.open"
+  - "ui.clipboard.copy_value"
+  - "ui.mcp.look_for_servers"
+negative_constraints:
+  - "Do not add a second command for a button that one of these serves."
+owner_hints:
+  - Plans/UI_Command_Catalog.md
+```
+
+| Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
+|---|---|---|---|---|---|---|---|---|
+| `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file or the catalog | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, idempotency_key }`; source_kind = written, folder, skill_file, archive or catalog_entry; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
+| `cmd.mcp.server.save` | Save MCP Server | Adds or changes one MCP server definition without connecting it | `{ server_id?, expected_revision?, project_id?, label, description?, transport_kind, endpoint_or_command, scope, secret_ref?, enabled, import_source_ref?, idempotency_key }`; transport_kind = stdio, sse or http; endpoint_or_command is a program with arguments for stdio and an address for sse and http; expected_revision is required with server_id | MCP registry writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::save_server` |
+| `cmd.permissions.profile.change` | Change Permission Profile | Saves, deletes or puts into use one permission profile of the person's own | `{ operation, profile_id?, expected_revision?, name?, description?, tools?, rules[]?, scope_key?, idempotency_key }`; operation = save, delete or use; name, tools and rules for save; scope_key for use; expected_revision is required with profile_id | permission profiles writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Permissions_System.md#PS-169` | `handlers::permissions::profile_change` |
+| `cmd.search.cancel_index_build` | Cancel Index Build | Stops the running search index build and removes its half-made part | `{ project_id, build_id }`; build_id is the build the strip shows | an index build runs | `stale_projection`, `unreachable` | `domain_action` | `Plans/FinalGUISpec.md#F3-740` | `handlers::search::cancel_index_build` |
+| `cmd.docker.image.pull` | Pull Image | Fetches the newest version of an image from its registry | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name, tag?, image_digest?, platform?, idempotency_key }`; exactly one of tag and image_digest | Docker reachable, registry connected | `permission_required`, `unreachable`, `not_configured` | `domain_action` | `Plans/Containers_Registry_and_Unraid.md#CRAU-139` | `handlers::docker::image_pull` |
+| `cmd.docker.registry.browse` | Browse Registry | Reads the images and versions of a registry, page by page | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name?, page_cursor? }`; without repository_name the images are listed, with it the versions of that image | registry connected | `permission_required`, `unreachable`, `not_configured` | `navigation_wrapper` | `Plans/Containers_Registry_and_Unraid.md#CRAU-140` | `handlers::docker::registry_browse` |
+| `cmd.artifacts.pin` | Pin Artifact | Keeps an artifact past its retention, or lets it go again | `{ artifact_id, project_id?, pinned, expected_hold_sha256?, idempotency_key }`; pinned = true or false; expected_hold_sha256 is required to unpin | artifact has an expiry and storage is writable | `storage_read_only`, `stale_projection`, `permission_required` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-150` | `handlers::artifacts::pin` |
+| `cmd.chat.duplicate` | Duplicate Thread | Makes a paused second thread with the same finished messages | `{ thread_id, expected_thread_revision, idempotency_key }`; the answer names the new thread_id and how many messages it holds | thread has a finished message and storage is writable | `storage_read_only`, `stale_projection`, `blocked_state_required` | `domain_action` | `Plans/assistant-chat-design.md#ACD-664` | `handlers::chat::duplicate` |
+
+| Local action | What it does | Payload | Owner |
+|---|---|---|---|
+| `ui.planning_wizard.open` | Shows the Planning Wizard page | `{ return_context_ref }` | `Plans/Planning_Wizard.md#PWIZ-155` |
+| `ui.clipboard.copy_value` | Copies one id or address | `{ value_kind, value }` | `Plans/FinalGUISpec.md#F3-739` |
+| `ui.mcp.look_for_servers` | Reads the server lists of other programs on this computer | `{ return_context_ref }` | `Plans/MCP_Integration.md#MI-065` |
+
+ContractRef: ContractName:Plans/Skills_System.md#SS-060, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/Permissions_System.md#PS-169, ContractName:Plans/FinalGUISpec.md#F3-740, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-139, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-140, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/assistant-chat-design.md#ACD-664, ContractName:Plans/Wiring_Matrix.md#WM-126

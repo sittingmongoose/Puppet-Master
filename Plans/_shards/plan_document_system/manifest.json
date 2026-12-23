@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-03T10:30:27Z",
+  "generated_at_utc": "2026-12-23T07:31:00Z",
   "index_path": "Plans/_shards/plan_document_system/00-index.md",
-  "index_sha256": "57162126e4152120cbd4f8cb28328140021f9cd2ee092d7d433fe63f8bba3142",
+  "index_sha256": "cab12970333147bbac5afd1f767b6f3cecf37eb070c7677f2719f8942bcfbeb8",
   "manifest_path": "Plans/_shards/plan_document_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/plan_document_system/001-preamble.md",
-      "sha256": "1cc6becae80e0efdeaaf303b1abf364ef2c6b87210e45f188ec52ec7f57bffff",
+      "sha256": "b9f10dfed818666da254f80be4814b8cde05d166fe86704b1573318e57a7c4f6",
       "shard_id": "001",
       "source_line_end": 3,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/plan_document_system/002-0.-scope.md",
-      "sha256": "14de2a0a8a7a723bfeaf66a6cb4651bd157633b4cd8087f570f10ef29caebc46",
+      "sha256": "8a80eeb28c4b2cf8f681f1954d08417e9e72cc3c5f38e3b1122c2b4196ee36ba",
       "shard_id": "002",
       "source_line_end": 11,
       "source_line_start": 5,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Profiles And Standard Document Shape",
       "path": "Plans/_shards/plan_document_system/003-1.-profiles-and-standard-document-shape.md",
-      "sha256": "d56a991e4e92e696294cd957de74c10fd8e34d939e6a72b069c61fa26bf6df0c",
+      "sha256": "fa22580f7449e3fd1d9fe9f4b116da2073c227c1a9e218a38fd4e92854ad2b61",
       "shard_id": "003",
       "source_line_end": 66,
       "source_line_start": 13,
@@ -35,79 +35,79 @@
     {
       "heading": "2. PlanUnits",
       "path": "Plans/_shards/plan_document_system/004-2.-planunits.md",
-      "sha256": "ab50b7707feb2548369162ed1672732b735a0a554853464b23c59c03a1d90cc5",
+      "sha256": "e026e2c86f7219ee2ac6065234fc5fe8ad3c6d7da64a4bba27d0e11a40973e31",
       "shard_id": "004",
-      "source_line_end": 699,
+      "source_line_end": 700,
       "source_line_start": 68,
       "split_rule": "heading-##"
     },
     {
       "heading": "3. Compilation Coverage",
       "path": "Plans/_shards/plan_document_system/005-3.-compilation-coverage.md",
-      "sha256": "2e13718dcdd507c2bfd03ee01cb743df5ee8260308c80cffb273cfc010e1ab41",
+      "sha256": "4209416cbe471934dcbdd5c8b25416672c9871d92eaf36e20e1e357fe14792c9",
       "shard_id": "005",
-      "source_line_end": 718,
-      "source_line_start": 701,
+      "source_line_end": 719,
+      "source_line_start": 702,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260617-001-plans-to-code-handoff",
       "path": "Plans/_shards/plan_document_system/006-ledger-compile-addendum-pldg-20260617-001-plans-to-code-handoff.md",
-      "sha256": "61a31a748ec169bcbf193d04401254976bd4cfcc2f53e864b59cb585b5a01da0",
+      "sha256": "8f755d2ce6bae574a4a6cefe9535aa8dcb2df16a4d45d92a35bee080c5d35523",
       "shard_id": "006",
-      "source_line_end": 793,
-      "source_line_start": 720,
+      "source_line_end": 794,
+      "source_line_start": 721,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260618-001-prd-planning-wizard",
       "path": "Plans/_shards/plan_document_system/007-ledger-compile-addendum-pldg-20260618-001-prd-planning-wizard.md",
-      "sha256": "3a34f144221bc0dc45156b4312be8d112fb34eb432fc078e0be21c9c4776fbd9",
+      "sha256": "99d5a5bebbef72e90042b3be5b2313420e997b66cbad3dbb0803a4cfcf4b7d6a",
       "shard_id": "007",
-      "source_line_end": 957,
-      "source_line_start": 796,
+      "source_line_end": 958,
+      "source_line_start": 797,
       "split_rule": "heading-##"
     },
     {
       "heading": "Ledger Compile Addendum - pldg-20260703-001-feature-intake",
       "path": "Plans/_shards/plan_document_system/008-ledger-compile-addendum-pldg-20260703-001-feature-intake.md",
-      "sha256": "8baa80e3ec05a02aa08662aca0971c7c64412f5c894680eac6486d90ded179d2",
+      "sha256": "3b11582355cca06919aaa0f2c6893b79a056eb5276dd78c547e7ddb3b62d9ca9",
       "shard_id": "008",
-      "source_line_end": 1011,
-      "source_line_start": 959,
+      "source_line_end": 1012,
+      "source_line_start": 960,
       "split_rule": "heading-##"
     },
     {
       "heading": "Implementation Readiness Gate Addendum - 2026-07-05",
       "path": "Plans/_shards/plan_document_system/009-implementation-readiness-gate-addendum-2026-07-05.md",
-      "sha256": "26b66eda8ffc8fa6b25be81fd71038e32a2b655f987d3102c40d3aecd3025283",
+      "sha256": "6169a5b7571f834fd49464cede0e292f58da3f65d107e411cc5653735693e012",
       "shard_id": "009",
-      "source_line_end": 1186,
-      "source_line_start": 1013,
+      "source_line_end": 1187,
+      "source_line_start": 1014,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Remaining Action Plan Repair Notes (2026-07-08)",
       "path": "Plans/_shards/plan_document_system/010-fable-remaining-action-plan-repair-notes-2026-07-08.md",
-      "sha256": "ffc5f494f974a9b38b7ada4b1a6a69e0d0c47b0c149384dd275fdcd01292d458",
+      "sha256": "9320462f59af70b3b436dbf451191102ce7b44726b7b8c7c3d28aacc6035a9de",
       "shard_id": "010",
-      "source_line_end": 1195,
-      "source_line_start": 1187,
+      "source_line_end": 1196,
+      "source_line_start": 1188,
       "split_rule": "heading-##"
     },
     {
       "heading": "4. Scoped Assistant Deep Plan PlanUnit Profile",
       "path": "Plans/_shards/plan_document_system/011-4.-scoped-assistant-deep-plan-planunit-profile.md",
-      "sha256": "82cbb4293c4f7868fdb4537e0c09e4f4b2da2838d8a332a413f749e096f5e7c0",
+      "sha256": "aee65d172d66f27d8340155fd06f82e87f091c89ec4e2740936813a16d8cfa33",
       "shard_id": "011",
-      "source_line_end": 1392,
-      "source_line_start": 1197,
+      "source_line_end": 1393,
+      "source_line_start": 1198,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 1392,
+    "line_count": 1393,
     "path": "Plans/Plan_Document_System.md",
-    "sha256": "d1ea9d61615092db155180951c361b5161d784107d180a1eca667a65890da6e0"
+    "sha256": "1ece89a3fa443efa9f7a7fa29b0581d0699201a3ec5aa0290fd6407c4c2161f9"
   }
 }

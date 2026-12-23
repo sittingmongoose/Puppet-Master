@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L3784-L23217
+Source lines: L3784-L23231
 
-Source SHA256: `ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec`
+Source SHA256: `92b9df06a95b83fb407632f8bd9a952594a0b841b74e3d6c89f4a375dc8b3665`
 
 ---
 
@@ -35,7 +35,7 @@ canonical_text: >-
   Assistant Chat lists threads from lightweight ThreadShell records, watches pinned threads through bounded PinnedSummary records, and subscribes to full ThreadDetail only for the focused thread. Server-owned work continues through client loss; queued commands and cursor/snapshot catch-up are visibly truthful without full-transcript fanout or duplicate effects.
 gui_related: true
 gui_classification_reason: This unit defines thread rail, pin, detail, queued, reconnect, catch-up, and server-continuation presentation.
-depends_on: [ACD-006, ACD-423, SIR-005, SIR-006]
+depends_on: [ACD-006, ACD-423, SIR-005, SIR-006, SP-231]
 unblocks: []
 acceptance_criteria:
   - ThreadShell, PinnedSummary, and ThreadDetail use the closed definitions in Plans/shared_runtime_contracts.schema.json and are registered only as derived, rebuildable projections.
@@ -43,6 +43,7 @@ acceptance_criteria:
   - Pinned summaries remain bounded and focused detail catches up without loss or duplication.
   - Client close/disconnect shows server continuation and does not cancel admitted work.
   - Stale outbox continuations are visibly rejected and cannot create another effect.
+  - The storage rows whose owner_doc names this unit are materialized here in the form SP-231 sets, and each of these rows passes SP-231's checks for a single row.
 validation_surfaces: [python3 scripts/pm-shared-runtime-contracts.py --self-test, python3 scripts/pm-shared-runtime-storage-materialize.py check, future Chat shell-detail and reconnect fixtures]
 risk_class: chat_projection_fanout_or_continuation_drift
 reasoning_tier: high
@@ -5317,7 +5318,7 @@ canonical_text: >-
   a move or a reveal of that tab keeps the session and the invocation; a terminal tab has no detach.
 gui_related: true
 gui_classification_reason: Terminal handoff, preview, audit card, and Open in Terminal are visible UI behavior.
-depends_on: [ACD-102, ACD-104, DL-181, ACD-502]
+depends_on: [ACD-102, ACD-104, DL-181, SMPFS-180]
 unblocks: [ACD-126, ACD-127]
 acceptance_criteria:
   - Interactive, long-running, stdin/TTY, watch/server, and user-promoted operations bind to terminal sessions.
@@ -16935,13 +16936,17 @@ owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Stale lock recovery wording is preserved as compatibility disposition: lazy
   startup removes dead PID or older-than-five-minute lock before new merge and
-  toasts `Stale merge lock cleaned up.`
+  toasts `Stale merge lock cleaned up.` The age rule never removes a lock whose
+  merge or pre-merge test still runs in a live Puppet Master process, because a
+  pre-merge test may run for up to 1800 seconds; it covers a PID that another
+  program has taken over.
 gui_related: true
 gui_classification_reason: Stale lock recovery includes a visible toast.
 depends_on: [ACD-354]
 unblocks: []
 acceptance_criteria:
   - Startup lazily removes stale merge locks when PID is dead or lock is older than five minutes.
+  - "Let a pre-merge test run for longer than five minutes and ask for a second merge meanwhile. The lock stays and the second merge is refused. A lock of the same age whose process number now belongs to another program is removed and the merge starts."
   - Stale lock cleanup happens before new merge execution proceeds.
   - Cleanup toasts `Stale merge lock cleaned up.`
 validation_surfaces:
@@ -16983,6 +16988,7 @@ unblocks: [ACD-357, ACD-358, ACD-359]
 acceptance_criteria:
   - Squash, Merge, and Rebase execution steps preserve their command sequences.
   - Canonical command templates may use `{worktree_branch}` for the source branch.
+  - "Each strategy passes the W-096 managed-path admission before the target branch moves, with and without a pre-merge test. Rebase and Merge inspect every newly reachable commit, a change that was later reverted included. Squash inspects the prospective tree. The exact commit that Git made after its hooks is inspected again. A merge that carries a managed plan change is blocked, keeps the person's files and index and offers the two W-096 choices. A merge without one goes through."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -17006,6 +17012,8 @@ owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/WorktreeGitImprovement.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### ACD-357 - Worktree Merge Auto Fetch
 
@@ -17352,6 +17360,7 @@ acceptance_criteria:
   - PR flow pushes the worktree branch before opening the panel.
   - Push and API failures prevent panel opening and emit phase-specific failure events.
   - PR flow requires a configured GitHub remote and keeps the worktree bound after PR creation.
+  - "The auto-push passes the W-096 managed-path admission as a GI-031 push before the panel opens. The pull request then passes its own admission against the proposed base. Each has its own record. A push that carries a managed plan change is blocked and nothing leaves the computer."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -17380,6 +17389,8 @@ owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/GitHub_Integration.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/GitHub_Integration.md#GI-031
 
 ### ACD-366 - Natural Language Merge Structured Action
 
@@ -17823,6 +17834,7 @@ acceptance_criteria:
   - Merge dialog transitions in-place to read-only test phase with live output.
   - Passing tests auto-proceed to commit with a brief passed indicator.
   - Failure, timeout, and process error show failure UI with Merge Anyway and Cancel; override is recorded in seglog.
+  - "Neither passing tests nor Merge Anyway admits a managed plan change. After both, the merge still passes the W-096 admission or is blocked by it."
 validation_surfaces:
   - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
   - python3 scripts/pm-plan-index.py validate
@@ -17850,6 +17862,8 @@ owner_hints:
   - Plans/assistant-chat-design.md
   - Plans/FinalGUISpec.md
 ```
+
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096
 
 ### ACD-377 - Pre Merge Test Clean Abort
 

@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-02T06:06:29Z",
+  "generated_at_utc": "2026-12-23T07:31:00Z",
   "index_path": "Plans/_shards/decision_policy/00-index.md",
-  "index_sha256": "4e883fb0ae7666f530514e47dba709fdc305cc7f9d7bc8649511b31bbff93225",
+  "index_sha256": "28b2508e04272885083fe96b1d5350a9730c5aa1c544a0085e4eae9a17fc45cb",
   "manifest_path": "Plans/_shards/decision_policy/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/decision_policy/001-preamble.md",
-      "sha256": "12f4dc87e0425dc7c489eb52e74d0b86da0724f1cce9a76d1cf6ce42bfb73fcd",
+      "sha256": "ab49b33a3031d17edf1c2fa622d8bb700fbc5b5f61f6cfc500b35a902f0d4e8f",
       "shard_id": "001",
       "source_line_end": 15,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope",
       "path": "Plans/_shards/decision_policy/002-0.-scope.md",
-      "sha256": "9c155a7c80cbde053386970ae2ceea49209b881ca56328da13c914880f7823aa",
+      "sha256": "aefd40c9750b039f0352a685d4a6f8047e4c3f738738251212b454e641e65b89",
       "shard_id": "002",
       "source_line_end": 22,
       "source_line_start": 17,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Precedence (non-negotiable)",
       "path": "Plans/_shards/decision_policy/003-1.-precedence-non-negotiable.md",
-      "sha256": "777ed7572510b9faaa0a91395c9e3a04ea011d4cd13ba82c4c68a166651a21c4",
+      "sha256": "7fa4e32b691e43eb2dba6a74095c247fc8a4753059c134150e9978274fb06f91",
       "shard_id": "003",
       "source_line_end": 36,
       "source_line_start": 24,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Deterministic defaults (must be autonomous)",
       "path": "Plans/_shards/decision_policy/004-2.-deterministic-defaults-must-be-autonomous.md",
-      "sha256": "2eaea8f30a75fa1d66d797ffa6fe49730cc576aee15dfd27fa29aa831dd00ea4",
+      "sha256": "644d7639a7fd977840d2516a267c3f57b49aa1b4e11766bb0172ea69f5659018",
       "shard_id": "004",
       "source_line_end": 158,
       "source_line_start": 37,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Tie-break rules (ordering)",
       "path": "Plans/_shards/decision_policy/005-3.-tie-break-rules-ordering.md",
-      "sha256": "9c8ac6436060df085fce4f02c230e49f08226dcecbe6f29911a5eff3b5bf5623",
+      "sha256": "b7ea4e744b5de07864a74f11f6f4bca22288959549eb5a1e7a404a024daa6fd0",
       "shard_id": "005",
       "source_line_end": 194,
       "source_line_start": 160,
@@ -53,7 +53,7 @@
     {
       "heading": "4. \"No human in the loop\" rule",
       "path": "Plans/_shards/decision_policy/006-4.-no-human-in-the-loop-rule.md",
-      "sha256": "d1cf50bedbeefb1353d47e2f83d0482f1d0fb22b5138cc01b889534a893a259c",
+      "sha256": "bedbb8a75d1084b268202167cc6a86e1376324ffe43e0918f5ea688640dcd5ff",
       "shard_id": "006",
       "source_line_end": 204,
       "source_line_start": 196,
@@ -62,7 +62,7 @@
     {
       "heading": "5. SpecLock Update Protocol (autonomous; no human readers)",
       "path": "Plans/_shards/decision_policy/007-5.-speclock-update-protocol-autonomous-no-human-readers.md",
-      "sha256": "35dc0713edb74fc00d45352c312987bec1e64003740867169fd1969ca0ea9a22",
+      "sha256": "df36483504510a47d43c5edbf2a369ade6d940f06e59b270dbf2bf219a160d98",
       "shard_id": "007",
       "source_line_end": 257,
       "source_line_start": 205,
@@ -71,7 +71,7 @@
     {
       "heading": "6. Ambiguity vs. Missing User Intent",
       "path": "Plans/_shards/decision_policy/008-6.-ambiguity-vs.-missing-user-intent.md",
-      "sha256": "0dfc5107d4608cdb5dc5ce28555bc3b608b85b240dcf2b60617f13d9935a7d69",
+      "sha256": "0b26271a260d7a6e97bf8bb4d415da190f8c1ca343f9ae5f8ffe75c6b333d1c8",
       "shard_id": "008",
       "source_line_end": 653,
       "source_line_start": 258,
@@ -80,7 +80,7 @@
     {
       "heading": "Runtime Decision Rules Addendum (2026-03-08)",
       "path": "Plans/_shards/decision_policy/009-runtime-decision-rules-addendum-2026-03-08.md",
-      "sha256": "06f120faafdba3db8217aecfe585b97443441fcaf2edacdbf0631a8e83469231",
+      "sha256": "c691823ea20e3f5ad9e27ec1c4978046755441c5a819fb24639cd123303f1519",
       "shard_id": "009",
       "source_line_end": 716,
       "source_line_start": 655,
@@ -89,7 +89,7 @@
     {
       "heading": "Runtime Recovery Deterministic Defaults Canonical Alignment (2026-03-09)",
       "path": "Plans/_shards/decision_policy/010-runtime-recovery-deterministic-defaults-canonical-alignment-2026.md",
-      "sha256": "797ac1435310331fa7584e7c85c29ca18fda2584ff491ec82d3e2fbbf33a2bf7",
+      "sha256": "c273716ca40379c179c2941ed7f16406207228276996f9a38143ef44acb4f3cb",
       "shard_id": "010",
       "source_line_end": 737,
       "source_line_start": 717,
@@ -98,7 +98,7 @@
     {
       "heading": "Canonical Runtime Recovery Matrix Completion",
       "path": "Plans/_shards/decision_policy/011-canonical-runtime-recovery-matrix-completion.md",
-      "sha256": "cfb0ef95e56f52109c41a0e120179672ca4b71f7259a2a8edf61b7a8fe8324db",
+      "sha256": "93bca5b5476fbe5376f56e4d93e4bb85f24f77624a6d14c066da459bf6d2b880",
       "shard_id": "011",
       "source_line_end": 760,
       "source_line_start": 738,
@@ -107,7 +107,7 @@
     {
       "heading": "Source Control, GitHub Actions, and Docker Manager Blocked-State Addendum (2026-03-12)",
       "path": "Plans/_shards/decision_policy/012-source-control-github-actions-and-docker-manager-blocked-state-a.md",
-      "sha256": "a4962f2f5ce3d5f144906baf9d60d3578714822f32498a0bcba5e18740bef199",
+      "sha256": "93b07ee6accb2bb58cbb7b13db5e4275e4c6fe79054a99da7fbf4a4ba3ad8b2b",
       "shard_id": "012",
       "source_line_end": 778,
       "source_line_start": 762,
@@ -116,7 +116,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/decision_policy/013-owner-consumer-map.md",
-      "sha256": "cbb9ca19d602f31d8130705f3830ac03d4b8917495b06628886101ef49f7cee9",
+      "sha256": "f19690f43e0b67b6794890c7dfa1d1c5f29f711d012992abcd42468612f2f46c",
       "shard_id": "013",
       "source_line_end": 784,
       "source_line_start": 780,
@@ -125,7 +125,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/decision_policy/014-planunits.md",
-      "sha256": "a30e87825932680735c7a442a7512e1eb2f9b49b1cc1aea5d4a83a7755aa744a",
+      "sha256": "fa39c0d58a4a22e342b3b055ace758a12d212efc8fbcf9f4f3ed242a7b023ec9",
       "shard_id": "014",
       "source_line_end": 3622,
       "source_line_start": 786,
@@ -134,7 +134,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/decision_policy/015-migration-coverage.md",
-      "sha256": "5d7d669fd39fa061684a261f05e700e69b86b881f9a4b2df8aee98cdb9e9bd66",
+      "sha256": "c3292b4741f2534d336e72816109ca28358b430d448be27ce6c2d1a983da2f57",
       "shard_id": "015",
       "source_line_end": 3634,
       "source_line_start": 3624,
@@ -143,7 +143,7 @@
     {
       "heading": "Ledger Compile Addendum - pldg-20260627-001-feature-intake",
       "path": "Plans/_shards/decision_policy/016-ledger-compile-addendum-pldg-20260627-001-feature-intake.md",
-      "sha256": "e11ae319a0095c2abbf87ebb98702592068695aa8ce37cebc822919583b81e12",
+      "sha256": "d78c6a37027030d809a25a7c25cc334961eac0edc102b04add8990c4fd68751b",
       "shard_id": "016",
       "source_line_end": 3756,
       "source_line_start": 3636,
@@ -152,16 +152,25 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/decision_policy/017-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "61749bfac929d24d1402a624cbcc4584a01bc65959967f2c2420fd17b6642186",
+      "sha256": "322deda5c11615432a2ab86b9f3f1d5d141cc398f4de345237e744351f5073b0",
       "shard_id": "017",
       "source_line_end": 3764,
       "source_line_start": 3758,
       "split_rule": "heading-##"
+    },
+    {
+      "heading": "Whole-plan gap addendum - 2026-12-22",
+      "path": "Plans/_shards/decision_policy/018-whole-plan-gap-addendum-2026-12-22.md",
+      "sha256": "76deafe2d5ebac43cbfee4cb9e634fc517c13461dc317d0709fa70d30d08b18d",
+      "shard_id": "018",
+      "source_line_end": 3966,
+      "source_line_start": 3766,
+      "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 3764,
+    "line_count": 3966,
     "path": "Plans/Decision_Policy.md",
-    "sha256": "16942835f1bc54cf18a7e8a396b5aaf3285de55b159801ce6851bc8448738cdc"
+    "sha256": "7fd203d1a780e1538b69d641ca5c9d1ec62d14cbae832ca5b9e311daead3d598"
   }
 }

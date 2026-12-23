@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L2840-L16286
+Source lines: L2841-L16297
 
-Source SHA256: `0150d0199c775a514aea2522aeb25f52bc1f0552b78fc7e3ef2ce6bd5e8b97ae`
+Source SHA256: `a78735de02c6c4f4afdaacc0c2b771f12b916d395ef00f58b675fa7868adda7e`
 
 ---
 
@@ -368,6 +368,7 @@ depends_on:
 - "PDS-005"
 - "PNC-001"
 - "CV-001"
+- "EP-103"
 unblocks: []
 acceptance_criteria:
 - "SP-007 remains addressable as a fine-grained Storage Plan PlanUnit with source-span coverage."
@@ -4829,7 +4830,7 @@ plan_unit_id: SP-080
 unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
-canonical_text: 'SCM/worktree contract-resolution is storage-owned: project_id remains top-level, repo_id derives from vcs_root_fingerprint, worktree_id derives from worktree_realpath_fingerprint, worktree_path is display/navigation state, and historical snapshots stay separate from live_state.'
+canonical_text: 'SCM/worktree contract-resolution is storage-owned: project_id remains top-level, repo_id derives from vcs_root_fingerprint, worktree_path is display/navigation state, and historical snapshots stay separate from live_state. A worktree_id is made once, when the worktree is created or when Puppet Master first records one that was made outside it. It is put together from the repo_id, the worktree_realpath_fingerprint of that moment and a durable_instance_marker that is new for every instance, in the form worktree::<repo_id>::<worktree_realpath_fingerprint>::<durable_instance_marker>. It is saved with the record of the worktree and is never worked out again: after a restart and after git worktree move the record is found through the entry Git keeps for the worktree, and only worktree_path changes. A worktree that is created again at a path used before is another concrete instance and gets a new worktree_id, while the first keeps its own in its tombstone (SP-082).'
 gui_related: false
 gui_classification_reason: This unit preserves backend SCM and worktree identity rules.
 split_recommended: false
@@ -4838,11 +4839,15 @@ depends_on:
 - PDS-004
 - PDS-005
 - PNC-001
+- SP-082
 unblocks: []
 acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source span remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
+- "A worktree is removed and another one is made at the same path: the new one gets a new worktree_id, and the history of the first stays with the first. The same worktree after a restart keeps its worktree_id. Wrong: the new one answers to the old worktree_id."
+- "The folder of a worktree is moved with git worktree move: it keeps its worktree_id and its history, and worktree_path shows the new place. Wrong: it gets a new worktree_id, or one is worked out from the new path."
+- "An older record holds a worktree_id in the form worktree::<repo_id>::<worktree_realpath_fingerprint>: it still opens the same history, and its worktree keeps it. Wrong: it is written anew in the new form, or a new worktree gets an id in the old form."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4855,6 +4860,7 @@ node_compile_hint:
   mode: scm_worktree_canonical_identity
   create_worknodes: false
 source_lineage:
+- "Plans/WorktreeGitImprovement.md, Live SCM truth: a recreated path gets a new durable instance marker rather than inheriting stale identity"
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:storage-plan-S0077
 preserved_exact_tokens:
 - project_id
@@ -4863,7 +4869,8 @@ preserved_exact_tokens:
 - gitrepo::<project_id>::<vcs_root_fingerprint>
 - worktree_id
 - worktree_realpath_fingerprint
-- worktree::<repo_id>::<worktree_realpath_fingerprint>
+- worktree::<repo_id>::<worktree_realpath_fingerprint>::<durable_instance_marker>
+- durable_instance_marker
 - worktree_path
 - /navigation
 - historical_snapshot
@@ -4871,7 +4878,8 @@ preserved_exact_tokens:
 - compare_historical_to_live
 negative_constraints: []
 preserved_contractrefs: []
-compatibility_only_notes: []
+compatibility_only_notes:
+- "Older records can hold a worktree_id in the form worktree::<repo_id>::<worktree_realpath_fingerprint>. Such an id stays readable and valid for the worktree that has it. It is never made any more, because two worktrees at one path would share it."
 stale_retired_dispositions: []
 owner_hints:
 - Plans/storage-plan.md
@@ -5603,6 +5611,7 @@ depends_on:
 - PNC-001
 - DL-181
 - SP-332
+- SP-655
 unblocks: []
 acceptance_criteria:
 - This Storage Plan PlanUnit remains addressable with source-span coverage for storage-plan-S0077.
@@ -6014,6 +6023,7 @@ depends_on:
 - PNC-001
 - DL-181
 - SP-332
+- SP-655
 unblocks: []
 acceptance_criteria:
 - Terminal command-block field minima use the registered v2 value at the unchanged v1 key and the Terminal command-block value migration mapping; observed nullable facts, source evidence, confidence and status-null compatibility semantics remain explicit.

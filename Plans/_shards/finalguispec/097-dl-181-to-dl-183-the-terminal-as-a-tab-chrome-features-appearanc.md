@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L47751-L51013
+Source lines: L47848-L51112
 
-Source SHA256: `f4005f442415af9ef9d0979f23c3e37e48f13a089e42620aba3f4eab5dfed897`
+Source SHA256: `a38ef5308831c2fddc63063fca0cc04cb5dc6d9f59a159f5792246ead1193d03`
 
 ---
 
@@ -371,7 +371,7 @@ gui_classification_reason: >-
   Defines the terminal's visible schemes, contrast floor, import, appearance fields, cell geometry and
   Customize screen (F3-650).
 split_recommended: false
-depends_on: [DL-183, F3-640, F3-431, DR-068, SSYS-051, SP-331]
+depends_on: [DL-183, F3-640, F3-431, DR-068, SP-331]
 unblocks: [F3-643, F3-644, UCC-201, ATS-076]
 acceptance_criteria:
 - Every field resolves Follow look, then its offered Everywhere, Computer or Device, optional Project, then tab
@@ -801,7 +801,7 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Defines the built-in faces, defaults and licence rule of the editor's and the terminal's visible text.
 split_recommended: false
-depends_on: [DL-183, DL-161, F3-642, F3-639, DR-050]
+depends_on: [DL-183, DL-161, F3-642, DR-050]
 unblocks: [ATS-076]
 acceptance_criteria:
   - The shared JetBrains Mono assets support the promised upright and italic 100–800 range, including upright 100–300; missing weights are not silently clamped.
@@ -2836,6 +2836,8 @@ depends_on:
 - RAS-017
 - SCS-025
 - F3-520
+- F3-741
+- F3-742
 unblocks: []
 acceptance_criteria:
 - All six entry ways share one current draft/Review and exact owner commit.

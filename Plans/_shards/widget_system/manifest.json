@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T15:21:27Z",
+  "generated_at_utc": "2026-12-23T07:31:00Z",
   "index_path": "Plans/_shards/widget_system/00-index.md",
-  "index_sha256": "c6c0f975a7963b4fac15e9a89e7ee67db0924a1ac4646430a82b64f9af5e1d3e",
+  "index_sha256": "4310140fb0578ae17cd184f15e0285187258dd7442339176e11518fa0b9cb855",
   "manifest_path": "Plans/_shards/widget_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/widget_system/001-preamble.md",
-      "sha256": "fedbd1a8b67fca72661bc55808b9bdbf440130b2a59b349f5dce580fcd673a88",
+      "sha256": "83fd825324692a975aab627d4c46f4fc5642a86a7d3a01feffd3f9c28839e3b5",
       "shard_id": "001",
       "source_line_end": 1,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Canonical owner-section requirements",
       "path": "Plans/_shards/widget_system/002-canonical-owner-section-requirements.md",
-      "sha256": "c16fc431a38b6fff4ece6ef64abab56c3b9e31c4fa0a282c51bf5a303a338b1a",
+      "sha256": "d0476e0178f2bd9bc3378cef66abc0fe08df57e3849d5acbf68fff57fd4461bc",
       "shard_id": "002",
       "source_line_end": 9,
       "source_line_start": 4,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Scope and non-scope",
       "path": "Plans/_shards/widget_system/003-1.-scope-and-non-scope.md",
-      "sha256": "e8d4ff33ba0c8d7d1c76c5f16d14017a72f26b9822d59736284ade129d02e8c6",
+      "sha256": "a17fd46165e49f16dbec98dc6fe169753201eb7c333b9d076ddd2f8ee005eead",
       "shard_id": "003",
       "source_line_end": 29,
       "source_line_start": 12,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Hostability and data contracts",
       "path": "Plans/_shards/widget_system/004-2.-hostability-and-data-contracts.md",
-      "sha256": "054ff8e413e6945c17c0c190e281da29275a1dbc6ff563ff1944fe6261bd01d9",
+      "sha256": "97e2280236f772a12d495ad1e8963815157be66c62964bcce421685aa50f92a7",
       "shard_id": "004",
       "source_line_end": 80,
       "source_line_start": 30,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Layout persistence",
       "path": "Plans/_shards/widget_system/005-3.-layout-persistence.md",
-      "sha256": "d4b834562f2be66f736a7198a520a68eded5ec952d76d00114697f9b73d1e290",
+      "sha256": "125974bf158c49c54301eff77be816dddd08f744c59958eff0316997133f85cf",
       "shard_id": "005",
       "source_line_end": 95,
       "source_line_start": 82,
@@ -53,7 +53,7 @@
     {
       "heading": "4. Orchestrator Progress widget scope and catalog linkage",
       "path": "Plans/_shards/widget_system/006-4.-orchestrator-progress-widget-scope-and-catalog-linkage.md",
-      "sha256": "52d908bdf5f16c410aefdba8b113d00617f1bfee5488ec7275ea0f5c0be0b3b2",
+      "sha256": "90c42664cf655842293fa0a95603236de915b6bc9a4c817c614721cb7805e570",
       "shard_id": "006",
       "source_line_end": 167,
       "source_line_start": 97,
@@ -62,7 +62,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/widget_system/007-owner-consumer-map.md",
-      "sha256": "8a1f47b490169e9b0f5eb371112410e0ae0805f04dcb3f4073e3a4cd5ce960ac",
+      "sha256": "f87737bc287188a41f3bb3417ca768732c4a6a1cd1e64e2352dfb4c6f17e0cf7",
       "shard_id": "007",
       "source_line_end": 173,
       "source_line_start": 169,
@@ -71,7 +71,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/widget_system/008-planunits.md",
-      "sha256": "999197dc7e6dfc5ea739eaa8b76fe22ec1ca2958ab94e8f6bf70b68bca2a731c",
+      "sha256": "0a8c1c8870e2f997ca8d9dee27365fe08ce5e2dff6e7b6badf8eba83bfa3e3e3",
       "shard_id": "008",
       "source_line_end": 1093,
       "source_line_start": 175,
@@ -80,7 +80,7 @@
     {
       "heading": "Usage GUI Propagation Addendum - 2026-07-09",
       "path": "Plans/_shards/widget_system/009-usage-gui-propagation-addendum-2026-07-09.md",
-      "sha256": "96fa1d4b1b5c12636c9442e99abd882fa3ceb96613c09521ac7101650aae66ea",
+      "sha256": "1da2019175c9a1c8d9b030243855d4cb10908fdb4a10123bdac5fc59746b0566",
       "shard_id": "009",
       "source_line_end": 1156,
       "source_line_start": 1095,
@@ -89,7 +89,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/widget_system/010-migration-coverage.md",
-      "sha256": "105bb29c77f1f2b02c14fd3fe5bfd7b7dad6d5b6933ce7790ad04bea71d67532",
+      "sha256": "850084fe8ad1954267496878329c69a0b2ea3e067b82f332d93c10b8f8467f16",
       "shard_id": "010",
       "source_line_end": 1168,
       "source_line_start": 1158,
@@ -98,7 +98,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/widget_system/011-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "0f66e4aa14b419b2667fe8fd09d6b103bbb4fb6ecfeb7aa5cff34247029b5fbc",
+      "sha256": "bc836d6f7612ed04796cc8316e870a9285caa839258198d2e7992dd16d004e48",
       "shard_id": "011",
       "source_line_end": 1170,
       "source_line_start": 1170,
@@ -107,7 +107,7 @@
     {
       "heading": "PMConcept7 Home Workspace boundary clarification \u2014 2026-08-04",
       "path": "Plans/_shards/widget_system/012-pmconcept7-home-workspace-boundary-clarification-2026-08-04.md",
-      "sha256": "def58cbce379a9d1763293a6651219199256dde160cfd6589f38032390f9984a",
+      "sha256": "94f862233f82675d2a7efcafb216955ea015915fcb5ddd98fd59f43f0167ade2",
       "shard_id": "012",
       "source_line_end": 1238,
       "source_line_start": 1172,
@@ -116,7 +116,7 @@
     {
       "heading": "u11 Prism II Usage Widget Disclosure Addendum - 2026-08-18",
       "path": "Plans/_shards/widget_system/013-u11-prism-ii-usage-widget-disclosure-addendum-2026-08-18.md",
-      "sha256": "06e5006208158a50d36eaf39587b3650d87588fabb9d54ed6b25071b5b8307cd",
+      "sha256": "395268dc6e4f6107b18170effc78d3f090779f8beedd625c0dcffc9f81d44810",
       "shard_id": "013",
       "source_line_end": 1309,
       "source_line_start": 1240,
@@ -125,7 +125,7 @@
     {
       "heading": "PMConcept7 Recovery Canonical Integration Addendum - 2026-08-27",
       "path": "Plans/_shards/widget_system/014-pmconcept7-recovery-canonical-integration-addendum-2026-08-27.md",
-      "sha256": "07f81a00880597f806ddea34c4d8565c946d7c15f0f6b7185f8758ca4a7ec56d",
+      "sha256": "b2e2edd50ec53b24ae96ebf2e429c031bccceb3d36af6983034eb1356a316f98",
       "shard_id": "014",
       "source_line_end": 1780,
       "source_line_start": 1311,
@@ -134,7 +134,7 @@
     {
       "heading": "DL-180 to DL-185 \u2014 Dashboard Tabs And Their Boards (2026-10-09)",
       "path": "Plans/_shards/widget_system/015-dl-180-to-dl-185-dashboard-tabs-and-their-boards-2026-10-09.md",
-      "sha256": "b48014fb28f9af9d45d5285899281348a49f4f0c7f260e21b7b220760f44d439",
+      "sha256": "c466e43386720552322d2cb80947096d1c63c34446969b63fa1424f4cbc69baf",
       "shard_id": "015",
       "source_line_end": 2021,
       "source_line_start": 1783,
@@ -143,7 +143,7 @@
     {
       "heading": "DL-477 \u2014 Goal, Review, Certification And Cost Summary Widgets On Home (2026-11-12)",
       "path": "Plans/_shards/widget_system/016-dl-477-goal-review-certification-and-cost-summary-widgets-on-hom.md",
-      "sha256": "4418d6f7e5e6d05e38d8a446c82084ce1d4dcede70f606c6397eb7464475e2c9",
+      "sha256": "cffc8a1619881ace27c8c210df041d2a06efd09bdd84106552dbcd31e5e4a5e2",
       "shard_id": "016",
       "source_line_end": 2149,
       "source_line_start": 2023,
@@ -153,6 +153,6 @@
   "source": {
     "line_count": 2149,
     "path": "Plans/Widget_System.md",
-    "sha256": "549163a58203e198e500de8350c8cae791169d788b58125d9729e89890a586ec"
+    "sha256": "a25353f413fa91bcefa1ccb1d5d9f90ba488595c572ea8a5db8214c3eb8932d6"
   }
 }

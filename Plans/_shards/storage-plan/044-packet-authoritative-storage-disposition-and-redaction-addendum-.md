@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L20267-L20510
+Source lines: L20293-L20536
 
-Source SHA256: `0150d0199c775a514aea2522aeb25f52bc1f0552b78fc7e3ef2ce6bd5e8b97ae`
+Source SHA256: `a78735de02c6c4f4afdaacc0c2b771f12b916d395ef00f58b675fa7868adda7e`
 
 ---
 
@@ -51,7 +51,7 @@ canonical_text: >-
   family census and 24 retention policies remain unchanged in membership by this disposition layer.
 gui_related: false
 gui_classification_reason: This PlanUnit governs storage and contract custody rather than presentation.
-depends_on: [SP-222, SSYS-001, PWIZ-021, PWIZ-023, N2-151]
+depends_on: [SP-222, SSYS-001, N2-151]
 unblocks: []
 acceptance_criteria:
   - Every disposition ID is unique and schema-valid, and every row fixes runtime_evidence=false.

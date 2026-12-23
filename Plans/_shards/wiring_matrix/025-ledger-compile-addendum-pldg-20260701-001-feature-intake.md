@@ -2,9 +2,9 @@
 
 Source: `Plans/Wiring_Matrix.md`
 
-Source lines: L3699-L4550
+Source lines: L3699-L4552
 
-Source SHA256: `e8493536d6763cdee51527687d7c950feef1af4ecdfefaa1b2ddb6e002b324d1`
+Source SHA256: `35a78c66e1d8cce0c1933c01682d8470c09e62b3728d5fcc48ae8bd1faf7df68`
 
 ---
 
@@ -266,6 +266,8 @@ depends_on:
 - PWIZ-035
 - SP-330
 - WM-090
+- F3-741
+- F3-742
 unblocks: []
 acceptance_criteria:
 - Main, connect-existing and Project Later consume the three exact PWIZ-021 stage-order definitions; wiring

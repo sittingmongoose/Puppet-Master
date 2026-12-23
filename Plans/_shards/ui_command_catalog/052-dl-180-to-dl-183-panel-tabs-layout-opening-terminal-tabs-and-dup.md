@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L18798-L19881
+Source lines: L18869-L19962
 
-Source SHA256: `e9bbb64d9b0b43d87c94ca18265a02aff7821122f3f1c8089c42c011b841d4ba`
+Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
 
 ---
 
@@ -499,6 +499,11 @@ stale_retired_dispositions:
   - "Supersedes UCC-144 (2026-10-09, DL-180): four editor panels, Panel 1 to 4 routing, the singleton Dashboard, chat grab and in-canvas float, cmd.terminal.move_workgroup and Collapse Bottom Terminal retire; its leaf semantics carry forward here."
   - "Retired 2026-10-09 (DL-180): cmd.editor.open_panel, cmd.editor.close_panel and cmd.artifacts.open_panel, with their replacements in CS-101."
   - "Amended 2026-10-11 (wave 2, panels NUMBERS 51c316e18b): The existing dashboard Undo restores the captured revision after Start from or a changed Reset with the same command and guard."
+owner_boundary_notes:
+  - "Registration of cmd.browser.open_workspace_preview: Plans/UI_Command_Catalog.md#UCC-063. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.terminal.open: Plans/UI_Command_Catalog.md#UCC-067. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.editor.close_tab, cmd.file.open: Plans/UI_Command_Catalog.md#UCC-135. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.chat.plan.open_version: Plans/UI_Command_Catalog.md#UCC-176. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -774,6 +779,9 @@ stale_retired_dispositions:
   - "Amended 2026-10-09 (DL-181): cmd.terminal.reveal reveals the session's tab wherever it is, replacing UCC-115's bottom panel."
   - "Amended 2026-10-10 (lead ruling L16): the popover's All terminals is enabled and writes the project layer through the Settings transaction, so the cmd.terminal.appearance.set row says only the Settings transaction writes the project layer (it said only Settings)."
   - "Amended 2026-10-10 (DL-187; D34, D38, D39; lead ruling F5): Mute notifications is the typed local action ui.terminal.mute_notifications in the More menu, the tab menu and the permission notice; a notification's click brings its terminal forward; New terminal lists every installed shell and an SSH hosts submenu; no terminal tab colour or icon control exists."
+owner_boundary_notes:
+  - "Registration of cmd.terminal.clear_scrollback: Plans/UI_Command_Catalog.md#UCC-072. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.terminal.reveal: Plans/UI_Command_Catalog.md#UCC-115. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Commands_System.md
@@ -977,6 +985,8 @@ stale_retired_dispositions:
   - "Amended 2026-10-10 (lead ruling L9): Registers the History pin as ui.chat_column.pin_history, writing history_pinned as view state without a workspace.layout_changed event."
   - "Amended 2026-10-10 (DL-187; D32, D40, the planning thread's ruling under D4): the rail's Chat entry toggles the column on every page, the pop-out is never saved, and Keep the chat open in narrow windows becomes the typed local action ui.chat_column.keep_open instead of a Settings write."
   - "Retired 2026-10-09 (DL-180): the chat grab, the dock drop targets, the in-canvas float and its corner resize, and UCC-144's Pop Out generalization to editor panels, Chat and Dashboard."
+owner_boundary_notes:
+  - "Registration of cmd.panel.switch: Plans/UI_Command_Catalog.md#UCC-138. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
   - Plans/Wiring_Matrix.md

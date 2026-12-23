@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L20056-L20474
+Source lines: L20139-L20563
 
-Source SHA256: `e9bbb64d9b0b43d87c94ca18265a02aff7821122f3f1c8089c42c011b841d4ba`
+Source SHA256: `5f60d49edde990664bf94463c5e738f33c9c7dd56fafc7a67b909c15c86b3434`
 
 ---
 
@@ -81,6 +81,8 @@ preserved_exact_tokens:
 negative_constraints:
   - Do not dispatch a command for automatic round progression.
   - Do not expose Ask Everyone or a second switch command.
+owner_boundary_notes:
+  - "Registration of cmd.chat_room.next_round: Plans/UI_Command_Catalog.md#UCC-156. This unit refers to that registration and makes no second one."
 owner_hints:
   - Plans/UI_Command_Catalog.md
 ```
@@ -214,6 +216,10 @@ negative_constraints:
 - Do not add a chat-private route, close handler, terminal command or Settings writer.
 compatibility_only_notes: []
 stale_retired_dispositions: []
+owner_boundary_notes:
+  - "Registration of cmd.agents.open_thread: Plans/UI_Command_Catalog.md#UCC-129. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.editor.close_tab: Plans/UI_Command_Catalog.md#UCC-135. This unit refers to that registration and makes no second one."
+  - "Registration of cmd.panel.switch: Plans/UI_Command_Catalog.md#UCC-138. This unit refers to that registration and makes no second one."
 owner_hints:
 - Plans/UI_Command_Catalog.md
 ```

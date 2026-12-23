@@ -4,7 +4,7 @@ Source: `Plans/Widget_System.md`
 
 Source lines: L1311-L1780
 
-Source SHA256: `549163a58203e198e500de8350c8cae791169d788b58125d9729e89890a586ec`
+Source SHA256: `a25353f413fa91bcefa1ccb1d5d9f90ba488595c572ea8a5db8214c3eb8932d6`
 
 ---
 
@@ -422,7 +422,7 @@ canonical_text: |-
   Application envelopes and their physical keys use the explicit scope-aware edition selected by storage and WS-031. Existing exact Project envelope fields and semantic size IDs remain unchanged. App layout writes, view state, Reset, Start from, presets and Undo use the same owners, CAS and size/capacity rules; no new widget command or runtime event follows.
 gui_related: true
 gui_classification_reason: The record determines restored widget placement, semantic size, and cross-surface ownership.
-depends_on: [UF-060, WS-004, WS-009, WS-018, WS-019, DL-186]
+depends_on: [UF-060, WS-004, WS-009, WS-018, WS-019, DL-186, SP-3205]
 unblocks: []
 acceptance_criteria:
   - "Usage and Dashboard restore from their own namespaces while Home surfaces restore only from home_workspace_layout.v2 (amended 2026-10-09, DL-180: Plans/storage-plan.md#SP-330 reads home_workspace_layout.v1 only as a migration input)."

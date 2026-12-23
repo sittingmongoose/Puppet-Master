@@ -2,9 +2,9 @@
 
 Source: `Plans/Commands_System.md`
 
-Source lines: L5314-L5399
+Source lines: L5316-L5403
 
-Source SHA256: `629961a0bfb44cf1fb920f07e3f10a925cb64726d9c956239db675ca34442e45`
+Source SHA256: `32057d5da4ac15c41cf52c80f300e1bc09527f39a92853b7c9e0bb6e1ef8e48a`
 
 ---
 
@@ -92,5 +92,7 @@ negative_constraints:
   - Do not create generic clone, Server reconnect/resume, QR-import, peer-selection, or owner-local authentication-lifecycle commands.
   - Do not let caller close cancel owner work or let protected authentication return to an unauthorized fallback Client; RAS-015 replacement requires the explicit SIR-032 handoff, not inherited browser content.
   - Do not invent an EventRecord family.
+owner_boundary_notes:
+  - "Registration of cmd.client.pair.approve, cmd.client.pair.cancel, cmd.client.pair.reject, cmd.client.pair.start, cmd.client.revoke, cmd.jujutsu.git.clone, cmd.restore.preview, cmd.server.bootstrap.start, cmd.server.connect, cmd.source_control.repository.clone: Plans/UI_Command_Catalog.md#UCC-148. This unit refers to that registration and makes no second one."
 owner_hints: [Plans/Commands_System.md, Plans/Project_System.md, Plans/Server_System.md, Plans/Shared_Integration_Runtime.md]
 ```

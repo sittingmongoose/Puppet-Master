@@ -2,9 +2,9 @@
 
 Source: `Plans/Decision_Log.md`
 
-Source lines: L28749-L65150
+Source lines: L28749-L65198
 
-Source SHA256: `82ff1552f37d22995893a6f58004c070434b1e1d1e309997debd6bc94a73d807`
+Source SHA256: `f397e1b5d1cf69baed3a3ade8c5021d91170e86f2f2d5bf86c1e0a814d08ef10`
 
 ---
 
@@ -161,7 +161,7 @@ canonical_text: 'DL-272 records the PM7 lead’s 2026-11-01 footage batch at int
   Final delta FO-16/FO-18/FO-19, lead 2026-11-01, integration 0cf2bf59e4: choosing another option ends the old refusal
   feedback without a cheer; no usable AI or Free Models means calm Almost ready in every look with no celebration;
   long values wrap in their pane with a fingerprint’s hash whole on its own line after its algorithm when needed.
-  PWIZ-022, MS-122, F3-520/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
+  PWIZ-022, MS-122, F3-520/741/742/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
   Settings rows or trust authority result. hosted Forgejo naming/admission and Forgejo restricted-token support remain
   Jared’s open questions.
 
@@ -190,7 +190,7 @@ acceptance_criteria:
 - 'Final delta FO-16/FO-18/FO-19, lead 2026-11-01, integration 0cf2bf59e4: choosing another option ends the old
   refusal feedback without a cheer; no usable AI or Free Models means calm Almost ready in every look with no celebration;
   long values wrap in their pane with a fingerprint’s hash whole on its own line after its algorithm when needed.
-  PWIZ-022, MS-122, F3-520/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
+  PWIZ-022, MS-122, F3-520/741/742/598/600/663 and DR-020/080 own the amendments. No Jared ruling changes, new commands,
   Settings rows or trust authority result. hosted Forgejo naming/admission and Forgejo restricted-token support remain
   Jared’s open questions.'
 - 'Disposition amended by DL-273, Jared 2026-11-01: hosted Forgejo’s question is closed by removal of hosted Forgejo.
@@ -34683,7 +34683,6 @@ depends_on:
 - DL-270
 - RTIM-029
 - ACD-470
-- F3-583
 unblocks: []
 acceptance_criteria:
 - "@pierre/words and sibling JavaScript/WebAssembly (JS/Wasm) packages are excluded from shipped product dependencies; dev-only CI differential comparison ships zero bytes and copies no CC BY-SA 4.0 corpora."
@@ -36251,7 +36250,7 @@ canonical_text: |-
 
   Two earlier answers of Jared's, from 2026-10-24, shape the card. Cards need "none of these, something else" and "ask a question" (point 11 of his 16 points, agreed in the reply). Decision cards and the list of what waits for him go outside the chat transcript, in a panel tab, where the agent can switch the panel to a card and point at it so nothing is hidden (his message that evening). The coordinator ruled how the panel keeps DL-036's one card at a time (synthesis D793, pm-mail 1219210049-19c1): the overview lists every waiting card, and one detailed card is answered at a time.
 
-  Accept all suggested answers never applies on silence, and a card whose owner requires a stricter approval keeps it: a PWIZ-112 deferral list is still approved only by a decision that names each exact unit and shows its proposed disposition and the list's SHA-256 (synthesis D802, pm-mail 1219212135-298b). Whether Accept all suggested answers may also answer a hard card is open. A hard card is one whose options differ in data safety, security or whether it can be undone (Plans/Scout_Competitive_Analysis.md#SCA-014). On 2026-12-04 two leads framed the click with that second guard as well (pm-build-coord, pm-mail 1204012405-2d20). The card Jared answered showed only the first guard, so his answer is asked on card ACCEPT-ALL-1 (posted 2026-12-19). Until he answers, no owner states either answer as decided; Plans/Planning_Wizard.md#PWIZ-133 states the rule once and marks it open.
+  Accept all suggested answers never applies on silence, and a card whose owner requires a stricter approval keeps it: a PWIZ-112 deferral list is still approved only by a decision that names each exact unit and shows its proposed disposition and the list's SHA-256 (synthesis D802, pm-mail 1219212135-298b). Accept all suggested answers never answers a hard card. A hard card is one whose options differ in data safety, security or whether it can be undone (Plans/Scout_Competitive_Analysis.md#SCA-014). On 2026-12-04 two leads framed the click with that second guard as well (pm-build-coord, pm-mail 1204012405-2d20). The card Jared answered showed only the first guard, so the second was put to him on card ACCEPT-ALL-1 (posted 2026-12-19), whose option A, "Skip the risky cards", read: "One click answers every waiting low-risk card with its suggested answer. Every risky card is still shown and waits until you answer it yourself. Silence never answers any card." His answer came through synthesis on 2026-12-19 (D858 and its follow-up). In synthesis's chat he asked "How many are there? If there are a lot maybe you work through ones you think you can handle.", and at 23:01:33Z he answered "Ok" to its recommendation "I'll resolve duplicates, existing rules and routine engineering choices first. I recommend leaving only genuinely new data-loss, security and irreversible decisions for individual confirmation." With his standing "Ask me every one" of 2026-12-05 (pm-build-coord, pm-mail 1205195922-a2ce), synthesis recorded that as answer A, and the card was withdrawn with those words. Plans/Planning_Wizard.md#PWIZ-133 states the rule once. The same words shape which Scout cards are asked, for every deck (synthesis D877, pm-mail 1219234150-e7b4): Plans/Scout_Competitive_Analysis.md#SCA-015 has the deck's preparation record before questions each card that the owner's earlier answer, or a decision or rule already binding on the plan, settles with the same authority, scope, consequences and options, with its exact current source, its context and the rows it affects kept; an ambiguous, expired, superseded or conflicting decision settles nothing, and nothing is hidden, accepted automatically, demoted from hard to soft or merged with a distinct unresolved decision.
 
   Plans/Planning_Wizard.md#PWIZ-133 owns the typed decision card: its fields, its panel, how the four response types are given, Accept all suggested answers, silence, not asked against pending, and what each answer records. The owners that stated DL-036's card rule take the change in the same landing and cite PWIZ-133: Plans/assistant-chat-design.md (section 7.4, ACD-459, ACD-467), Plans/Contracts_V0.md (CV-328), Plans/storage-plan.md (SP-258), Plans/External_Research.md (ERS-001, ERS-005, ERS-007, ERS-1510) with its contract schema and fixtures (Plans/Automated_Testing_System.md#ATS-054), Plans/Planning_Wizard.md (PWIZ-010, PWIZ-013, PWIZ-027), Plans/UI_Command_Catalog.md (UCC-161), Plans/UI_Wiring_Rules.md (UIW-022), Plans/Wiring_Matrix.md (WM-053), Plans/Commands_System.md (the DL-218 dispatch rows), Plans/FinalGUISpec.md (F3-550), Plans/Assistant_Plan_Runtime.md (QMAX-021), Plans/Plan_To_Node_Compilation.md (PNC-041) and Plans/Scout_Competitive_Analysis.md (SCA-017, SCA-018, SCA-020).
 
@@ -36260,12 +36259,12 @@ gui_related: true
 gui_classification_reason: Records a user-visible change to where decision cards appear and how they are answered.
 split_recommended: false
 depends_on: [DL-036]
-unblocks: [PWIZ-133, PWIZ-027, ACD-459, ACD-467, CV-328, SP-258, ERS-005, ERS-007, ERS-1510, ATS-054, UCC-161, UIW-022, WM-053, F3-550, SCA-018]
+unblocks: [PWIZ-133, PWIZ-027, ACD-459, ACD-467, CV-328, SP-258, ERS-005, ERS-007, ERS-1510, ATS-054, UCC-161, UIW-022, WM-053, F3-550, SCA-015, SCA-018]
 acceptance_criteria:
   - "Jared's answer, option A's text and its cost match card CARDS-1 as withdrawn with his answer."
   - "Only the parts named here give way. The artifact, one card answered at a time, the four response types and their dispositions, Ask a question showing the card again, re-ask suppression, silence answering nothing, text-only status and planning-only approval still hold."
   - "Plans/Planning_Wizard.md#PWIZ-133 owns the typed decision card and cites DL-2624, and every owner that stated DL-036's card rule cites PWIZ-133 for it."
-  - "Whether Accept all suggested answers may answer a hard card is stated once, in PWIZ-133, and stays marked open until Jared answers card ACCEPT-ALL-1."
+  - "Accept all suggested answers never answers a hard card; PWIZ-133 states that rule once, and Jared's words recorded here match card ACCEPT-ALL-1 as withdrawn with them."
   - "No earlier Decision_Log entry is rewritten."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -36295,7 +36294,10 @@ source_lineage:
   - "/mnt/Cursor/PuppetMaster-Evidence/typed-cards-20261219/planning-wizard-STATE-20261219.md, entry 2026-10-24T23:20Z (Jared's evening message); SHA-256 c2d03e58b74cd65e307f044ddfea31ccb13ee90a2c0d5ddae644c23bb4f50d09"
   - "pm-mail 1204012405-2d20 (pm-build-coord, 2026-12-04): accept-all framed with two guards"
   - "pm-mail 1219200832-3ae8, 1219204555-1fb3, 1219205531-7f08, 1219210049-19c1, 1219210133-8309, 1219210810-1de9 and 1219212135-298b (codex-worknode-synthesis, 2026-12-19: D781, D789, D790, D793, D794, D796 and D802)"
-  - "/mnt/Cursor/agent-reports/v1/writers/windows.opus-typed-decisions/cards/windows.opus-typed-decisions--ACCEPT-ALL-1.json (open card, posted 2026-12-19)"
+  - "/mnt/Cursor/agent-reports/v1/writers/windows.opus-typed-decisions/cards/windows.opus-typed-decisions--ACCEPT-ALL-1.json (withdrawn 2026-12-19 with Jared's answer A, relayed by synthesis); SHA-256 d205c1daa0355b7a07bf766f395765e1d2f6ad5a916623f357fcfa78c661a613"
+  - "synthesis D858 and its follow-up (T3 messages to opus-typed-decisions, 2026-12-19): Jared's words and the answer A"
+  - "pm-mail 1205195922-a2ce (pm-build-coord, 2026-12-05): Jared's 'Ask me every one'"
+  - "pm-mail 1219234150-e7b4 (codex-worknode-synthesis, 2026-12-19: D877, one preparation rule for every deck)"
 preserved_exact_tokens:
   - "DL-2624"
   - "Cards 1, yes"
@@ -36306,7 +36308,7 @@ preserved_exact_tokens:
 negative_constraints:
   - "Do not rewrite DL-036 or any earlier Decision_Log entry; this entry records the change."
   - "Do not read this entry as adding a fifth response type, a default answer or any answer from silence."
-  - "Do not state either answer on hard cards for Accept all suggested answers until Jared answers card ACCEPT-ALL-1."
+  - "Do not read this entry as letting Accept all suggested answers answer a hard card, or as letting a card recorded as already settled hide, accept, demote or merge a distinct unresolved decision."
   - "Do not reseal governance artifacts from these Plan edits."
 owner_hints:
   - Plans/Decision_Log.md
@@ -36410,3 +36412,49 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/runtime_integration_disposition.json, ContractName:Plans/FinalGUISpec.md
+
+### DL-2642 - Keep works for a Jujutsu workspace through the two lock commands that exist
+
+```yaml
+plan_unit_id: DL-2642
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: |-
+  DL-2642 records Jared's choice 26 of 2026-12-22: Keep works for Jujutsu folders the same way as for Git folders.
+
+  No new command comes of it. cmd.git.worktree.lock and cmd.git.worktree.unlock take one of two forms. The Git form is the one they had: a worktree_id and the worktree_lifecycle_state seen at dispatch. The Jujutsu form says scm_backend: jujutsu and names the workspace_id, because a Jujutsu workspace has no Git worktree_id (JJI-001, JJI-002). It carries no worktree_lifecycle_state, which only a Git worktree has, and no operation ID, because no Jujutsu command runs. A request that mixes the two is refused.
+
+  The exemption of worktree_lifecycle_state on the Jujutsu form of these two commands in the map of UCC-230 stands on this entry. W-077 owns what a lock does.
+gui_related: false
+gui_classification_reason: Records a decision about command arguments; W-077 owns what a person sees.
+split_recommended: false
+depends_on: [DL-341]
+unblocks: [W-095]
+acceptance_criteria:
+  - "W-095 defines both forms for the two commands, and the map of UCC-230 records the exemption with this entry."
+  - "The Git form is accepted exactly as before. Wrong: a Git request has to name scm_backend."
+validation_surfaces:
+  - python3 scripts/pm-command-payload-defs-check.py
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: jujutsu_workspace_lock
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/WorktreeGitImprovement.md
+  - Plans/UI_Command_Catalog.md
+node_compile_hint: {mode: owner_decision_record, create_worknodes: false, create_nodeseeds: false}
+source_lineage:
+  - "Jared, 2026-12-22, choice 26: A, Keep works for Jujutsu folders the same way as for Git folders"
+preserved_exact_tokens:
+  - "DL-2642"
+  - "scm_backend"
+  - "workspace_id"
+negative_constraints:
+  - "Do not give a Jujutsu workspace a made-up worktree_id."
+  - "Do not rewrite any earlier Decision_Log entry."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/WorktreeGitImprovement.md
+```
