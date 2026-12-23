@@ -767,6 +767,7 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
             ("folder", "folder: src/"),
             ("file_inside_a_longer_name", "function: main in src/session.ts"),
             ("file_in_brackets", "function: main (src/session.ts)"),
+            ("file_in_single_marks", "function: main in 'src/session.ts'"),
             ("new_file_inside_a_longer_name", "function: main of src/numbers.ts"),
         )
     ),
@@ -3129,8 +3130,20 @@ def one_request_cases() -> list[tuple[str, Record, list[Record], dict[str, list[
         path = ("feature_folder", field) if field == "decision_ref" else ("unit_stage_card", field)
         return with_changes([one_request_for_both_units()], [(0, path, value)])
 
+    beside_the_folder: list[Change] = [
+        (0, ("write_set_candidates", 2), "src/import/page.ts"),
+        works_in(0, *PAGE_FILES, "src/import/page.ts"),
+        place_carried(0, *PAGE_FILES),
+        new_files(0, "src/import/", "src/import/page.ts"),
+    ]
     return [
         ("two_units_in_one_request_where_one_calls_the_other", EXAMPLE_PACK, [one_request_for_both_units()], {}),
+        (
+            "two_units_in_one_request_where_one_has_the_feature_folder",
+            changed_plan([IMPORT_IN_A_FEATURE_FOLDER]),
+            with_changes([one_request_for_both_units()], beside_the_folder),
+            {"WR-1": ["build_rule_not_carried: feature_folder of PU-2"]},
+        ),
         (
             "two_units_in_one_request_without_the_recipe_of_the_second",
             EXAMPLE_PACK,
@@ -3375,6 +3388,7 @@ def question_inside_a_message_cases() -> list[tuple[str, Record, list[Record], d
 
 ENTRIES_WITH_MORE_BEHIND_THEM = {
     "a_deeper_paragraph": ("- Badge: what a helper wears at the counter.", "\n\n  ", "A helper without one still gets in."),
+    "a_paragraph_behind_a_tab": ("  - Badge: what a helper wears at the counter.", "\n\n\t", "A helper without one still gets in."),
     "entries_of_its_own": ("- Badge: one of two things.", "\n  - ", "Red at the counter, blue at the door."),
     "a_flush_paragraph": ("- Badge: what a helper wears at the counter.", "\n\n", "A helper without one still gets in."),
 }
@@ -3465,10 +3479,13 @@ WORD_FORMS = (
     ("Quiet page", "quiet-page", True, True),
     ("Quiet page", "quiet, page", False, False),
     ("Quiet page", "a page that is quiet", False, False),
+    ("T-shirt", "two t-shirts", True, True),
+    ("T-shirt", "a t shirt", True, True),
     ("Value", "value", True, True),
     ("Value", "values", True, True),
     ("Age", "page", False, False),
     ("Age", "a", False, False),
+    ("Step 1", "step 12", False, False),
     ("Deliveries", "delivery", False, True),
     ("Duties", "duty", False, True),
     ("Boxes", "box", False, True),

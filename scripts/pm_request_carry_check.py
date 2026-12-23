@@ -63,14 +63,14 @@ BLOCK = re.compile(
 BEHIND_A_COLON = " \t*_\"'”)"
 QUOTED_NAME = re.compile(r"`([^`\n]+)`|\"([^\"\n]+)\"|“([^”\n]+)”|(?<!\w)'([^'\n]+)'(?!\w)|‘([^’\n]+)’(?!\w)")
 WORD_OR_SIGN = re.compile(r"[^\W_]+|[^\w\s]|_")
-BETWEEN_TWO_WORDS = r" (?:[-*_`] )*"
+HOLDS_WORDS_TOGETHER = "-*_`"
+BETWEEN_TWO_WORDS = rf" (?:[{HOLDS_WORDS_TOGETHER}] )*"
 MARKS = r"(?:[^\w\n]|_)"
 TITLE_OF_AN_AMENDMENT = re.compile(rf"^(?:{MARKS}|\d+[.)])*amendment{MARKS}+to{MARKS}+(.+)", re.MULTILINE | re.IGNORECASE)
-BETWEEN_PATHS = re.compile(r"[\s()\[\]{}<>,;:#]+")
+BETWEEN_PATHS = re.compile(r"[\s()\[\]{}<>,;:#']+")
 UNDERLINED = re.compile(r"(?<!\w)_+|_+(?!\w)")
 MARK_BEFORE_THE_WORDS = re.compile(rf"(?:^|\n)[ \t]*{LIST_MARK}[ \t]*\Z")
 SENTENCE_BREAK = re.compile(rf"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t]*(?:{LIST_MARK}|#))")
-
 FIRST_WORD = re.compile(rf"\A\s*{LIST_MARK}?[^\w/#.]*[^\W\d_]+(?:[-'’][^\W\d_]+)*(?!\S*\w)")
 
 SETTLED_BY_THE_PLAN = ("defines", "binds_nothing_because", "taken_back_by")
@@ -140,7 +140,7 @@ def text_at(place: Record, sources: dict[str, str]) -> str:
 
 
 def depth_of(block: Block) -> tuple[int, bool]:
-    return len(block["indented"]), block["set_off"] is not None
+    return len(block["indented"].expandtabs()), block["set_off"] is not None
 
 
 @functools.lru_cache(maxsize=64)
@@ -176,18 +176,14 @@ def parts_of(place: Record, sources: dict[str, str], breaks: re.Pattern[str]) ->
     ]
 
 
-def end_with_what_stands_deeper(entry: Block, behind: list[Block]) -> int:
-    *_, last = [entry, *itertools.takewhile(lambda block: depth_of(block) > depth_of(entry), behind)]
-    return last.end("words")
-
-
 def whole_definition(place: Record, sources: dict[str, str]) -> Record:
     definition = whole_paragraphs(place, sources)
     blocks = [block for paragraph in paragraphs_of(sources[place["source_ref"]]) for block in paragraph]
-    for index, block in enumerate(blocks):
-        if block["entry"] and definition["start_offset"] <= block.start("words") <= place["start_offset"]:
-            entry = {**place, "start_offset": block.start("words"), "end_offset": end_with_what_stands_deeper(block, blocks[index + 1 :])}
-            definition = entry if covers(entry, place) else definition
+    for index, entry in enumerate(blocks):
+        if entry["entry"] and definition["start_offset"] <= entry.start("words") <= place["start_offset"]:
+            *_, last = entry, *itertools.takewhile(lambda block, entry=entry: depth_of(block) > depth_of(entry), blocks[index + 1 :])
+            whole = {**place, "start_offset": entry.start("words"), "end_offset": last.end("words")}
+            definition = whole if covers(whole, place) else definition
     return definition
 
 
@@ -264,11 +260,11 @@ def words_apart(text: str) -> str:
 def forms_of(word: str, fewer_letters: int, more_letters: int) -> str:
     shortest = max(len(word) - fewer_letters, min(len(word), 3))
     beginnings = [re.escape(word[:kept]) for kept in range(len(word), shortest - 1, -1)]
-    return rf"(?:{'|'.join(beginnings)})\w{{0,{more_letters}}}"
+    return rf"(?:{'|'.join(beginnings)})[^\W\d_]{{0,{more_letters}}}"
 
 
 def stands_in_a_form(term: str, text: str, of_each: tuple[int, int], of_the_last: tuple[int, int]) -> bool:
-    *others, last = WORD_OR_SIGN.findall(term.casefold()) or [term]
+    *others, last = [word for word in WORD_OR_SIGN.findall(term.casefold()) if word not in HOLDS_WORDS_TOGETHER] or [term]
     forms = [*(forms_of(word, *of_each) for word in others), forms_of(last, *of_the_last)]
     return re.search(f" {BETWEEN_TWO_WORDS.join(forms)} ", words_apart(text)) is not None
 
@@ -569,7 +565,7 @@ def needed_texts(request: Record, pack: Record) -> tuple[list[Record], list[Reco
     terms: list[Record] = []
     while True:
         needed = with_what_belongs_to_them(own, beside, pack)
-        said = "\n".join([*words, *(text_at(place, sources) for place in [*needed, *beside])]).casefold()
+        said = "\n".join([*words, *(text_at(place, sources) for place in [*needed, *beside])])
         used = [entry for entry in carried["terms"] if entry not in terms and may_be_explained(entry["term"], said)]
         if not used:
             return needed, terms
@@ -758,14 +754,10 @@ def build_rule_findings(request: Record, pack: Record, requests: dict[str, Recor
     ]
 
 
-def is_a_place_of_files(name: str, pack: Record, folders: set[str]) -> bool:
-    path = posixpath.normpath(name) + ("/" if name.endswith("/") else "")
-    return path in pack["project_files"] or path in planned_places(pack) or bool(folders_of([path]) & folders)
-
-
 def names_a_place_of_files(surface: str, pack: Record, folders: set[str]) -> bool:
     name = surface.partition(": ")[2]
-    return any(is_a_place_of_files(part, pack, folders) for part in [name, *BETWEEN_PATHS.split(name)] if part)
+    paths = {posixpath.normpath(part) + ("/" if part.endswith("/") else "") for part in [name, *BETWEEN_PATHS.split(name)] if part}
+    return bool(paths & {*pack["project_files"], *planned_places(pack)} or folders_of(paths) & folders)
 
 
 def file_findings(request: Record, pack: Record, folders: set[str]) -> list[str]:
@@ -866,7 +858,7 @@ def item_findings(request: Record, pack: Record, requests: dict[str, Record]) ->
 def term_findings(request: Record, pack: Record, used: list[Record]) -> list[str]:
     terms = request["carried"]["terms"]
     printed = printed_places(request, pack)
-    packet = on_one_line(packet_text(request, pack)).casefold()
+    packet = packet_text(request, pack)
     explained = {entry["term"] for entry in terms}
     defined: dict[str, list[Record]] = {}
     for sentence in pack["sentences"]:
@@ -1121,7 +1113,7 @@ def standing_rule_findings(pack: Record, requests: dict[str, Record]) -> list[st
 
 
 def said_later_by_the_user(later: Record, earlier: Record, pack: Record) -> bool:
-    if whose_words(later, pack) != "user" or not any(overlaps(entry["place"], later) for entry in pack["sentences"]):
+    if whose_words(later, pack) != "user":
         return False
     before, after = (pack["user_sources"].index(place["source_ref"]) for place in (earlier, later))
     return (before, earlier["end_offset"]) <= (after, later["start_offset"])
@@ -1149,14 +1141,14 @@ def rightly_replaced(sentence: Record, pack: Record) -> bool:
 
 def titled_amendments(pack: Record) -> list[tuple[str, Record]]:
     names = [name for name, _ in units_and_decisions(pack)]
-    titles = [(source, found) for source, text in pack["sources"].items() for found in TITLE_OF_AN_AMENDMENT.finditer(text)]
-    found_for = [
+    of_the_plan = {name: text for name, text in pack["sources"].items() if name not in pack["user_sources"]}
+    titles = [(source, found) for source, text in of_the_plan.items() for found in TITLE_OF_AN_AMENDMENT.finditer(text)]
+    return [
         (name, {"source_ref": source, "start_offset": found.start(), "end_offset": found.end()})
         for source, found in titles
         for name in names
         if stands_in(UNDERLINED.sub(" ", found[1]).casefold(), name.casefold())
     ]
-    return [(name, title) for name, title in found_for if whose_words(title, pack) == "plan"]
 
 
 def words_of_the_user_nobody_listed(pack: Record) -> list[str]:
