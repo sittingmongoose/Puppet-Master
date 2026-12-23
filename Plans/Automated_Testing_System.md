@@ -7121,7 +7121,7 @@ unit_type: acceptance_gate
 status: accepted
 owner_doc: Plans/Automated_Testing_System.md
 canonical_text: |-
-  Positive cases cover Regular actual human approval and admitted YOLO ordinary Git/JJ/package/image/template push/publish/create with no extra ordinary yes, preserving exact target/privacy/currentness/capability and unknown-effect reconciliation. Distinguish human, mode and build_grant receipt/source editions; automation can never serialize as human_confirmed=true. Y1 success needs a current expected-head lease and a verified branch create receipt for this work; foreign/imported/unrelated/main/default/protected branch or lost lease refuses with no force fallback. Ordinary prune/delete/discard/Kubernetes asks remain without an exact grant.
+  Positive cases cover Regular actual human approval and admitted YOLO ordinary Git/JJ/package/image/template push/publish/create with no extra ordinary yes, preserving exact target/privacy/currentness/capability and unknown-effect reconciliation. Distinguish human, mode and build_grant receipt/source editions; automation can never serialize as human_confirmed=true. Y1 success needs a current expected-head lease and a verified branch create receipt for this work; foreign/imported/unrelated/main/default/protected branch or lost lease refuses with no force fallback. The ordinary asks for prune, delete, discard, Kubernetes and withdrawing or deleting a published package or release remain without an exact grant.
 
   Build-grant tests join exact Plan/revision/hash/build, allowed operation/resource selectors, current permission/account/Stop/revocation and verified created-resource UID/generation/receipt. Allow listed CI/deploy/container/publish operations and cleanup of grant-created resources only. Reject named pre-existing/same-name replacement/unlisted child/broad namespace or prune/modified-referenced/unrelated resource cleanup. Agent self-issue/expand/renew, wider children, app/cross-Project borrowed grant, changed Plan/target, restore/revocation and final-dispatch Stop races fail. FileSafe, safe points, source trust/loosening, durable Always, protected input, secrets, paid sign-up and human-only administration remain independent guards. Run-owner Stop and truthful Undo/compensation/No safe Undo use shared work/History.
 
@@ -16870,6 +16870,14 @@ canonical_text: >-
 
   Give the user one plain summary of the actions taken, their results, and which checks did not run and why,
   as PWIZ-128 requires.
+
+  The summary of a feature also lists what the plan left open and the writer of its requests settled
+  (Plans/Plan_To_Node_Compilation.md#PNC-042): each answer in plain words, with its reason, as the accepted request
+  holds it. The answers about what an input means and about a name, an address or a message come first, because a user
+  can notice them. The others open on request, so none is hidden. The list asks nothing and holds nothing up. A user
+  who wants one of them different says so, and that is a change of the plan like any other
+  (Plans/Planning_Wizard.md#PWIZ-005). A choice about the product never stands there, because the acceptor sends it
+  back to planning before a builder starts (Plans/Plan_To_Node_Compilation.md#PNC-043).
 gui_related: false
 gui_classification_reason: Defines reporting semantics across existing user-facing surfaces and adds no interface.
 depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128, EP-1120, ATS-005]
@@ -16880,6 +16888,7 @@ acceptance_criteria:
   - "Collect raw captures and logs and derive a frame sheet. The receipt resolves the raw and derived artifacts to the exact tested commit."
   - "Break only a harness selector and run the check. The result records harness drift and leaves the product outcome unverified. Repair the selector and show the check running again before reporting a product outcome."
   - "Run passing checks for two distinct acceptance-item IDs at the same build with the same observed value. Compare their receipts with the user's plain summary. Both items are shown working, and each resolves by its ID to its own action, result and proof at that build. Include an unchecked item alongside a passing gate. The summary lists that item and every other unrun check with its reason and attributes passing evidence only to the items whose checks passed."
+  - "The plan does not say what an empty phone number in the file of members means, and the writer settles that it adds a member without a phone. The summary of the feature says so in plain words with the writer's reason, asks nothing, and the feature is done without an answer. Which file holds the builder's own tests opens only on request. Wrong: the user meets the member without a phone first and finds no word about it, or gets a question. An answer the plan itself gives is not on the list."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: test_status_false_positive
@@ -16891,6 +16900,7 @@ source_lineage:
   - "Plans/Decision_Log.md#DL-2615"
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A12, earlier edition SHA-256 96261ae74bc0350dd8fe0c9fab1640df34ce9ac0c8139164371597cba8b7f1df, evening edition SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "pm-mail 1202203048 (pm7-build, 2026-12-02): owner split"
+  - "Second reading of plan change B, 2026-12-23, point 15 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-b/read-2/RULINGS-2.md)"
 preserved_exact_tokens:
   - "TestRunReceipt"
   - "failed"
@@ -16907,7 +16917,7 @@ negative_constraints:
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Test_Capture_and_Motion_Evidence.md, Plans/Progression_Gates.md, Plans/Executor_Protocol.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-001, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-009, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/FileSafe.md#F2-190
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Automated_Testing_System.md#ATS-001, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Automated_Testing_System.md#ATS-402, ContractName:Plans/Executor_Protocol.md#EP-012, ContractName:Plans/Executor_Protocol.md#EP-101, ContractName:Plans/Progression_Gates.md#PG-062, ContractName:Plans/Test_Capture_and_Motion_Evidence.md#TCME-009, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-042, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-043, ContractName:Plans/Executor_Protocol.md#EP-1120, ContractName:Plans/Automated_Testing_System.md#ATS-005, ContractName:Plans/FileSafe.md#F2-190
 
 ### ATS-405 - Heavy practices stay off by default
 
@@ -17089,8 +17099,10 @@ canonical_text: |-
   6. Fast run and full run. The fast run holds the checks a change needs and takes up to 2 minutes. The full run holds all of them, builds from a fresh copy and takes up to 25 minutes. Work in progress uses the fast run. Completion needs the full run. The plan may set other times with its reason. A check left out of a fast run is not run, and the result says so. A fast run reuses an earlier result only while everything that result depends on is unchanged, the settings, the lock file and the tool versions included. The full run reuses none. Both report their time and the most memory they used, and a limit the plan sets for either holds.
   The full run works in a folder of its own that is deleted afterwards, with a clock, a language and a region the run sets. It uses test data and test accounts and never opens the user's real data or profile. Where the project builds something to hand out, such as a program or a package, the full run builds it twice in separate folders, the second time with another date and time, and compares. A difference fails unless the plan names it with its reason, such as a signature. A script that builds nothing compares nothing.
   7. Setup. The project's first unit of work adds the checks above. It is complete when the full run passes in a fresh copy, one fault planted for each check is refused by that check, and the project's own commands answer as before. Running it a second time changes nothing. A language that comes into the project later gets its setup in the unit that brings it, and that unit is complete under the same rule.
-  A project with a build server also runs the same full-run command there, on the exact commit, and completion then needs that result too. A server job that already runs the command stays as it is. Otherwise the plan review offers one such job and asks nothing. Its file is written only when the person turns on planning.testing.github-actions-template. For a build server that switch does not cover, the offer shows the command to run there. Until the job exists, the summary shows the server run as turned off, which is no pass and holds nothing. A project without a build server shows it as not applicable.
+  A project with a build server also runs the same full-run command there, on the exact commit, and completion then needs that result too, except for a commit the user has yet to send online by hand. A server job that already runs the command stays as it is. Otherwise the plan review offers one such job and asks nothing. Its file is written only when the person turns on planning.testing.github-actions-template. For a build server that switch does not cover, the offer shows the command to run there. Until the job exists, the summary shows the server run as turned off, which is no pass and holds nothing. A project without a build server shows it as not applicable.
   The server can only run a commit it has, and no check sends one there by itself. Where the server never gets the commits, because branching.worktrees.push-behavior is never or because pushing is forbidden for the project, the summary shows the server run as turned off, with that reason. It is no pass and holds nothing, and the full run on the user's own computer decides. When the server gets commits again, its run counts again from the next unit on. A server of the user's own that gets the commits in another way runs and counts as usual.
+  Where commits go online only when the user sends them, because branching.worktrees.push-behavior is manual, a unit whose commit the server does not have yet is complete after the full run on the user's own computer. The summary says that the build server has not checked it yet, which is no pass. When the user sends commits, the server runs on the last one, and that one run counts for every unit whose commit is part of it, that was finished since commits go online by hand and that has no passed server run yet. When it passes, the line of each of these units says so and names the commit that was run. When it fails, none of them is opened again. Each shows the server run as failed, with that commit, the check, the file and its line. Nobody guesses which of them made the fault: one new unit finds the cause and repairs it, and the fault never goes onto the list of old faults.
+  The new unit comes into the plan through a successor version (Plans/Plan_To_Node_Compilation.md#PNC-015), the same way a fault goes that a test finds in an owner already built (PNC-038). Its PlanDiffImpactReport decides about the units that stand on that commit: one that has not started, or is at work, goes on only where its dependencies and the files it changes show that the fault does not touch it. Every other one waits for the repair.
 
   A new project has no old faults, so its first full run is clean. In an existing project the setup lists the faults it finds and repairs none on its own. A difference between the two builds has no line, so it is listed by the built file it is in. PG-063 pair 9 says when a fault counts as old, and pair 13 how a project's own prompts and model rules are tried on examples nobody saw. The summary says how many are left. A project without tests gets one test that starts the real program or loads its public part.
 gui_related: true
@@ -17112,8 +17124,11 @@ acceptance_criteria:
   - "Turn lint off and take the format tool away. Lint holds nothing and format holds the unit. Bring in a second language with a later unit. That unit sets up the checks for it and is not complete before they pass."
   - "Turn setup off in a new project and leave lint on Auto: no tool is added, and lint shows as turned off and holds nothing. In a project with its own linter it still runs and holds the unit."
   - "An existing project has its own linter and three old lint faults. With setup off and lint on Auto the three are listed, the first unit passes, and a fourth fault of the same kind fails. Later format goes from Off to Auto: its old faults are listed before the next unit, and no unit is held by them. Wrong: the linter holds a unit for a fault that was there before."
-  - "On a project with a build server and the workflow switch off, no server file is written and the summary shows the server run as turned off. Turn the switch on: one job runs the full-run command on the exact commit, and its failure holds the unit. A project without a build server shows not applicable."
+  - "On a project with a build server and the workflow switch off, no server file is written and the summary shows the server run as turned off. Turn the switch on: one job runs the full-run command on the exact commit, and its failure holds a unit that is not complete yet. A project without a build server shows not applicable."
   - "A project has a build server with the job, and its commits never go online, so the server never gets them. The unit is complete after its own full run, and the summary shows the server run as turned off because commits are not sent online. Wrong: the unit waits forever for a result that cannot come, or a check pushes the commit to get one. With commits going online after each merge, a failed server run holds the unit as before. So does one of a server in the user's own house that takes the commits from the project folder."
+  - "Commits go online by hand. A unit passes its own full run while its commit is still only on this computer: it is complete, and its summary says that the build server has not checked it yet. After eight such units the user sends all commits at once, and the server runs on the last one. It passes: the line of all eight says so and names that commit. It fails: all eight show the fault with that commit, the check, the file and its line, they stay complete, and one new unit repairs it. When the server passes on the repaired commit, the line of all eight says so. Wrong: a unit stays open until its commit is sent, seven lines still say not checked yet after the run, or one of the eight is named as the cause by a guess. A unit whose commit the server already has still waits for its result."
+  - "A project never sent its commits online and finished three units. Then the user changes the setting to sending by hand, finishes two more and sends everything. The server's run counts for the two. The three keep their line, that the server run was turned off because commits were not sent online. Wrong: a fault the server finds is shown on the three as well, although their work was finished without a server."
+  - "The server finds a fault in the check of an address. A unit that calls this check has not started, and a unit for a page that uses nothing of it is at work. The first waits for the repair, the second goes on. Wrong: both stop, or the first is built on the fault."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
 risk_class: test_gap_escape
@@ -17124,10 +17139,12 @@ node_compile_hint: {mode: worknode_test_binding_contract, create_worknodes: fals
 source_lineage:
   - "Plans/Decision_Log.md#DL-2640"
   - "/mnt/Cursor/share/t3-code/2026-12-15-quality-defaults/README.md, rows Q01, Q04, Q05, Q06, Q23, Q24 and Q26; SHA-256 71f54d2a51b36406f4cb59d5e800781c699b604aa7274125a9fa8889f6aa9f91"
+  - "Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: \"yes to all\". Option A of the card two-plan-gaps (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--two-plan-gaps.json): a finished unit does not wait for the user to send its commit online."
 preserved_exact_tokens:
   - "turned off"
   - "not applicable"
   - "not run"
+  - "has not checked it yet"
 negative_constraints:
   - "Do not replace a tool the project already uses for the same job."
   - "Do not reformat or repair files of an existing project that no unit touches."
@@ -17135,11 +17152,12 @@ negative_constraints:
   - "Do not ask the user to choose a tool."
   - "Do not write a build-server file the user did not switch on."
   - "Do not push a commit to get a result from the build server."
+  - "Do not show a commit the build server has not checked as passed there."
   - "Do not run a check on the user's real data or profile."
 owner_hints: [Plans/Automated_Testing_System.md, Plans/Planning_Wizard.md, Plans/Progression_Gates.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2640, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-007, ContractName:Plans/Automated_Testing_System.md#ATS-008, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Planning_Wizard.md#PWIZ-134, ContractName:Plans/Progression_Gates.md#PG-063
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2640, ContractName:Plans/Automated_Testing_System.md#ATS-002, ContractName:Plans/Automated_Testing_System.md#ATS-004, ContractName:Plans/Automated_Testing_System.md#ATS-007, ContractName:Plans/Automated_Testing_System.md#ATS-008, ContractName:Plans/Automated_Testing_System.md#ATS-026, ContractName:Plans/Automated_Testing_System.md#ATS-027, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-128, ContractName:Plans/Planning_Wizard.md#PWIZ-134, ContractName:Plans/Progression_Gates.md#PG-063
 
 ## Rust workspace build and test tooling addendum (2026-12-22)
 

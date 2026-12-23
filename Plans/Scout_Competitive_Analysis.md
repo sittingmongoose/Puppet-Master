@@ -1181,7 +1181,7 @@ ContractRef: ContractName:Plans/Scout_Competitive_Analysis.md, ContractName:Plan
 | External Research | The research capability Scout's cards and budget sit within; finding classes; budget admission | `Plans/External_Research.md` |
 | Planning Wizard | Where a Scout run sits in a planning run; answered cards into topics, amendments and Approve And Build | `Plans/Planning_Wizard.md` |
 | Planning Ledger | The question registry an asked card is counted in | `Plans/Planning_Ledger_System.md` |
-| Plan To Node Compilation | WorkNode creation reading rows answered by an explicit owner action as changes and not-asked rows as context records (PNC-041) | `Plans/Plan_To_Node_Compilation.md` |
+| Plan To Node Compilation | WorkNode creation reading rows answered by an explicit owner action as changes and not-asked rows without settled_by as context records (PNC-041) | `Plans/Plan_To_Node_Compilation.md` |
 | Models and providers | Resolving the cheap and smart tiers to models and routes; effort | `Plans/Models_System.md` |
 | Usage | Capture and attribution of Scout's model calls | `Plans/usage-feature.md` |
 | Settings | The depth setting and the tier settings | `Plans/Settings_System.md` |

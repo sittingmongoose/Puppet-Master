@@ -1121,7 +1121,7 @@ canonical_text: 'Each fetch, publish, review, merge, CI, or local mutation compu
   only; Cursor Origin source control and its native/mirror profiles and inspector are retired. Cursor AI is unchanged.
   generic_git and generic_host remain transport-only, never aliases that restore retired provider, review, CI, auth or
   mirror authority.
-  Publication consumes the single Permissions admission from PS-146/147/148. YOLO can create the needed repository and push/publish without repeated human yes; Y1 force-with-lease is restricted to a branch PM created for this work, never main/default/protected, and rejects a lost lease. Prune/delete/destructive discard retain ordinary asks unless an exact separately approved build grant covers a verified created resource. No mode changes product support, credentials, FileSafe, current target or backend mutation authority.'
+  Publication consumes the single Permissions admission from PS-146/147/148. YOLO can create the needed repository and push/publish without repeated human yes; Y1 force-with-lease is restricted to a branch PM created for this work, never main/default/protected, and rejects a lost lease. Prune, delete, destructive discard and withdrawing or deleting a published package or release retain ordinary asks unless an exact separately approved build grant covers a verified created resource. No mode changes product support, credentials, FileSafe, current target or backend mutation authority.'
 gui_related: true
 gui_classification_reason: Capability states, remediation, remote previews, and backend-native actions directly determine
   visible controls and labels.

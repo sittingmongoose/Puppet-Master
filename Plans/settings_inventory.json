@@ -7089,7 +7089,7 @@
       "presentation_contract": "Same services and names as ai.models.default-provider. openai and codex are two services (Plans/Multi-Account.md#MA-012); both can stand in the order. The options name services and do not limit the order: any other service the user has set up can stand in it under its own name.",
       "default": [
         "anthropic",
-        "openai",
+        "codex",
         "gemini-direct"
       ],
       "scope": [

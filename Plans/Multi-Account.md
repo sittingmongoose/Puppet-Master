@@ -1563,6 +1563,9 @@ acceptance_criteria:
   as OpenAI API key and codex as ChatGPT / Codex, and a user with only a ChatGPT plan can put codex first in each. Wrong:
   one list names openai ChatGPT / Codex and leaves codex out, so that user picks the entry that is billed by use. Valid
   neighbor: a Codex account with an API key is still listed under codex.'
+- 'On a fresh installation the try order shows Claude, ChatGPT / Codex and Gemini API, and the second place is stored as
+  codex. Wrong: openai is stored there, so work goes to the key that is billed by use although the user never put it in
+  the order. Valid neighbor: a user who adds openai to the order keeps it where they put it.'
 - Coding-plan provider identities preserve vendor-specific API boundaries.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - 'DL-259, Jared 2026-10-31, D4/D6: cursor_sdk is the separate Cursor SDK direct-provider entry, with API key as its
@@ -1588,6 +1591,7 @@ node_compile_hint:
   mode: provider_entry_identity
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card two-plan-gaps (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--two-plan-gaps.json): codex stands second in the standard try order.'
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Multi-Account-S0016
 preserved_exact_tokens:
 - provider_entry_id
