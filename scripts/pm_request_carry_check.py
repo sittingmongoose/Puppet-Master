@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -247,9 +248,13 @@ def own_test_paths(request: Record) -> set[str]:
     return {entry["path"] for entry in request["carried"]["own_tests"]}
 
 
+def folders_of(paths: Iterable[str]) -> set[str]:
+    return {path[: cut.start()] for path in paths for cut in re.finditer("/", path)}
+
+
 def named_folders(pack: Record, requests: dict[str, Record]) -> set[str]:
     written = [path for request in requests.values() for path in request["write_set_candidates"]]
-    return {path[: cut.start()] for path in [*pack["project_files"], *planned_places(pack), *written] for cut in re.finditer("/", path)}
+    return folders_of([*pack["project_files"], *planned_places(pack), *written])
 
 
 def amendment_title(text: Record, pack: Record) -> str:
@@ -501,8 +506,9 @@ def account_finding(sentence: Record, account: Record, of_the_plan: bool, reques
         allowed = set(shown_by or request["source_acceptance_unit_ids"]) & set(request["source_acceptance_unit_ids"])
     else:
         allowed = items_for(sentence, request, pack)
+    builders = account.get("built_by_request_ids", [])
     known = set(account.get("built_here", [])) <= allowed
-    known = known and set(account.get("built_by_request_ids", [])) <= builders_of(sentence["sentence_id"], requests)
+    known = known and all(name in requests and sentence["sentence_id"] in sentences_built(requests[name]) for name in builders)
     return None if known else "account_names_nothing"
 
 
@@ -537,16 +543,17 @@ def sentence_findings(request: Record, pack: Record, requests: dict[str, Record]
     return findings + [f"answer_without_hole: {condition} for {name}" for name, condition in conditions.items() if name not in open_to_the_writer]
 
 
-def builds(request: Record, ref: str) -> bool:
-    return (
-        ref in request["source_acceptance_unit_ids"]
-        or ref in conditions_for_sentences(request)
-        or any(account["sentence_id"] == ref and account.get("built_here") for account in accounts_in(request))
-    )
+def sentences_built(request: Record) -> set[str]:
+    return {*conditions_for_sentences(request), *(account["sentence_id"] for account in accounts_in(request) if account.get("built_here"))}
 
 
-def builders_of(sentence_id: str, requests: dict[str, Record]) -> set[str]:
-    return {request_id for request_id, request in requests.items() if builds(request, sentence_id)}
+def built_by(request: Record, pack: Record) -> set[str]:
+    card, sentences = request["unit_stage_card"], sentences_built(request)
+    places = [entry["place"] for entry in pack["sentences"] if entry["sentence_id"] in sentences]
+    units = {unit["plan_unit_id"] for unit in pack["plan_units"] if any(overlaps(unit["section"], place) for place in places)}
+    listed = [*request["source_acceptance_unit_ids"], *card["document_refs"], *card["heavier_testing_refs"], card["feature_ref"]]
+    folders = folders_of(touched(request))
+    return {*listed, *named_by(request, pack), *touched(request), *folders, *(f"{folder}/" for folder in folders), *units, *sentences}
 
 
 def is_carried(planned: Any, given: Any) -> bool:
@@ -645,12 +652,12 @@ def read_findings(name: str, request: Record, pack: Record, requests: dict[str, 
 
 def elsewhere_finding(entry: Record, others: list[str], request: Record, pack: Record, requests: dict[str, Record]) -> str | None:
     ref, holder = entry["what_ref"], entry["built_by_request_id"]
+    built = built_by(request, pack)
     if holder is not None or ref in others:
         held_there = ref in requests.get(holder, {}).get("source_acceptance_unit_ids", [])
-        right = held_there and ref not in request["source_acceptance_unit_ids"]
-        return None if right else f"item_not_where_said: {ref} in {holder or 'no request'}"
+        return None if held_there and ref not in built else f"item_not_where_said: {ref} in {holder or 'no request'}"
     planned = next((exclusion for exclusion in pack["exclusions"] if exclusion["what_ref"] == ref), None)
-    if planned is None or builds(request, ref):
+    if planned is None or ref in built:
         return f"wrongly_not_built_here: {ref}"
     if not binds(planned, request, pack):
         return f"exclusion_of_another_request: {ref}"
@@ -1091,11 +1098,8 @@ def order_findings(requests: dict[str, Record]) -> list[str]:
 def wishes_not_built(pack: Record, requests: dict[str, Record]) -> list[str]:
     built: dict[str, set[str]] = {}
     for request in requests.values():
-        own = requirements_of(request, pack)
-        for passage in request["carried"]["passages"]:
-            for account in passage.get("sentences", []):
-                if account.get("built_here"):
-                    built.setdefault(account["sentence_id"], set()).update(own)
+        for name in sentences_built(request):
+            built.setdefault(name, set()).update(requirements_of(request, pack))
     findings = []
     for sentence in pack["sentences"]:
         name = sentence["sentence_id"]

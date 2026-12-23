@@ -2703,10 +2703,11 @@ canonical_text: >-
      one row for each way in, each term has one entry for each place that defines it, and each agreement, function and
      check has one entry. So one request cannot say two things about one input.
   9. The request adds nothing to the plan. Every answer of the writer fits a listed hole and is marked as the writer's,
-     and no hole is left. not_built_here lists only what the plan excludes, with its reason, or what another request
-     holds, and never what the request builds itself. Each check belongs to an item held here. Every place, wall,
-     document and heavier test among its build rules is one of the plan's. Every PlanUnit, decision and earlier request
-     it names exists, and no request waits for itself.
+     and no hole is left. A request builds nothing that the plan excludes for it, be it an item, a journey, a sentence,
+     a PlanUnit, a requirement, a file, a folder or a document. not_built_here lists it with the plan's reason, and
+     what another request holds with that request, and nothing else. Each check belongs to an item held here. Every
+     place, wall, document and heavier test among its build rules is one of the plan's. Every PlanUnit, decision and
+     earlier request it names exists, and no request waits for itself.
 
   A packet never gets a whole list of the plan. It gets the entries that name its own units or requirements, and those
   that name none because they bind the whole product, such as "no packages from outside". The carried text of one
@@ -2760,7 +2761,7 @@ acceptance_criteria:
   - "A pack without the build rules of a unit, the questions or the journeys is refused by the name of what it leaves out. A request that leaves out a field of its form, leaves one empty that needs content, or has one the form does not know is refused by the name of that field. Of two requests with one id both are read, and the double id is a finding of its own."
   - "One request that builds two units passes when one unit calls what the other makes: its must-call entry names the request itself, the file stands in its list and the name in its packet. A request that builds only the calling unit and names itself as the maker is refused."
   - "A request is refused when its own test is a file the plan names as the place of another unit or in a must-call list, and in a project without tests when it is any file that is there already. A new test file beside the code of another unit passes."
-  - "A request is refused when not_built_here lists an item it holds or a wish it builds itself, even when the plan excludes it, an unknown item, or an exclusion of the plan with another reason, and when it changes a file outside its unit's place, names a PlanUnit nobody planned, or passes an answer of the writer off as the program's."
+  - "A request is refused when not_built_here lists an item or a journey it holds, or a wish, a PlanUnit or a requirement it builds, even when the plan excludes it, an unknown item, or an exclusion of the plan with another reason, and when it changes a file outside its unit's place, names a PlanUnit nobody planned, or passes an answer of the writer off as the program's. A wish that the plan excludes for one unit only is built by the request of another unit without a finding."
   - "Every name, data shape and order of events two requests share has one owner and the same value in both, every file in write_set_candidates is an exact path, and the builder's own tests have a file there."
   - "A plan that is silent on member find --phone \"\" gives a hole, and the request passes once the writer has answered it. A second row that gives a missing phone another meaning is refused."
   - "The request keeps places and SHA-256 values, and the packet prints the words themselves."

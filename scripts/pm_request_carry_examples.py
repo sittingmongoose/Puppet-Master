@@ -1117,6 +1117,7 @@ ANSWER_AS_A_DECISION: list[Change] = [
 QUESTION_BESIDE_IT: Change = (1, ("passages", 2), {"passage_id": "P3", "kind": "question", "place": place_of("ASKED-1", QUESTION)})
 
 SAID_LATER = "the user wants it later"
+NO_NUMBER_CHANGED = "the import changes the number of nobody who is a member already"
 ANSWER_IS_AN_EXCLUSION: list[PlanChange] = [
     (("questions", "ANSWER-2"), place_of("ASKED-2", LATER_QUESTION)),
     *listed([sentence("S8", LATER_ANSWER, "ANSWER-2", binds_nothing_because=SAID_LATER)]),
@@ -1952,6 +1953,38 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     ),
     ("name_of_a_card_only_in_a_done_condition", [], [SHOWS_THE_LABEL], {"WR-1": ["looked_for_only_in_a_card: Other phone"]}),
     ("name_of_a_card_that_the_user_says_too", LABEL_OF_THE_USER, [SECOND_BOX_BUILT, LOOKS_FOR_THE_LABEL, SHOWS_THE_LABEL], {}),
+    ("unit_built_here_that_the_plan_excludes_too", *excluded_too("PU-1"), {"WR-1": ["wrongly_not_built_here: PU-1"]}),
+    ("requirement_built_here_that_the_plan_excludes_too", *excluded_too("REQ-1"), {"WR-1": ["wrongly_not_built_here: REQ-1"]}),
+    ("sentence_of_a_unit_shown_here_that_the_plan_excludes_too", *excluded_too("PU-1.2"), {"WR-1": ["wrongly_not_built_here: PU-1.2"]}),
+    ("sentence_with_a_check_of_its_own_that_the_plan_excludes_too", *excluded_too("PU-1-change.2"), {"WR-1": ["wrongly_not_built_here: PU-1-change.2"]}),
+    ("file_changed_here_that_the_plan_excludes_too", *excluded_too("src/member-page.ts"), {"WR-1": ["wrongly_not_built_here: src/member-page.ts"]}),
+    ("folder_with_a_file_changed_here_that_the_plan_excludes_too", *excluded_too("src/"), {"WR-1": ["wrongly_not_built_here: src/"]}),
+    ("folder_for_later_with_no_file_of_a_request", *excluded_too("src/export/"), {}),
+    (
+        "journey_held_here_that_the_plan_excludes_too",
+        [(("exclusions", 1), {"what_ref": "J-1", "because": SAID_LATER, "names": ["PU-2"]})],
+        [(1, ("not_built_here", 1), {"what_ref": "J-1", "built_by_request_id": None, "because": SAID_LATER})],
+        {"WR-2": ["wrongly_not_built_here: J-1"]},
+    ),
+    (
+        "document_made_here_that_the_plan_excludes_too",
+        [*excluded_too("DOC-9")[0], (("plan_units", 0, "build_rules", "document_refs"), ["DOC-9"])],
+        [*excluded_too("DOC-9")[1], (0, ("unit_stage_card", "document_refs"), ["DOC-9"])],
+        {"WR-1": ["wrongly_not_built_here: DOC-9"]},
+    ),
+    (
+        "contract_kept_here_that_the_plan_excludes_too",
+        [CONTRACT_IN_PLACE_OF_THE_DECISION, *phone_contract(), *excluded_too("PU-3")[0]],
+        [*CONTRACT_ACCOUNTS, *UNDER_THE_NAME_OF_THE_CONTRACT, *excluded_too("PU-3")[1]],
+        {"WR-1": ["wrongly_not_built_here: PU-3"]},
+    ),
+    (
+        "wish_built_here_that_the_plan_excludes_for_another_part_only",
+        [(("exclusions", 1), {"what_ref": "S1", "because": NO_NUMBER_CHANGED, "names": ["PU-2"]})],
+        [(1, ("not_built_here", 1), {"what_ref": "S1", "built_by_request_id": None, "because": NO_NUMBER_CHANGED})],
+        {},
+    ),
+    ("unit_for_later_that_nobody_builds", *excluded_too("PU-9"), {}),
 ]
 
 BEFORE_THE_CHECKS: list[Change] = [(0, ("agreements", 1), None), (0, ("check_looks_for",), []), (1, ("check_looks_for",), [])]
