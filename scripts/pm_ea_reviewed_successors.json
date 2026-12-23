@@ -1,5 +1,5 @@
 {
-  "authority": "DL-2435 through DL-2442; MERGE2-FIX1 findings 2/T262; exact approved S5b rows only",
+  "authority": "DL-2435 through DL-2442; MERGE2-FIX1 findings 2/T262; exact approved S5b rows only; DL-2626, DL-2630, exact approved rows only",
   "families": {
     "event-family-goal-blocked": {
       "decision_ref": "Plans/Decision_Log.md#DL-2435",
@@ -644,6 +644,114 @@
           "registry_schema_id": "pm.storage_value_registry.v2",
           "policy_id": "RP-AUTHORITY-INDEFINITE",
           "policy_version": "1.0.0"
+        }
+      }
+    },
+    "event-family-run-started": {
+      "decision_ref": "Plans/Decision_Log.md#DL-2626",
+      "assessment": "reports/event-authority-20261116/admission-merge-2/revisions/run.started.json",
+      "review_commit": "9dc92af06b620511d314edfe62dff693022c9a0e",
+      "assessment_sha256": "621c0d088d9b901481b1bc30e235ade2735d429083c7534e0ea92db1fb403c56",
+      "successor_sha256": "4ad04e6f672dffb4a8bd4e3f86c0c64b5c92ebefac5a95a0577b5f5cbb866a90",
+      "predecessor_sha256": "6acb12f590cb8176c604ffe276fb2690ebe955ce90b64b2b44fb60a530c59c00",
+      "predecessor_row": {
+        "family_id": "event-family-run-started",
+        "family_revision": "2.0.0",
+        "event_type": "run.started",
+        "scope_policy": "project_only",
+        "semantic_owner_doc": "Plans/Executor_Protocol.md",
+        "payload_owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+        "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0",
+        "legacy": {
+          "aliases": [],
+          "admitted_extensions": [],
+          "identity_json_pointers": {
+            "project_id": [
+              "/payload/project_id"
+            ],
+            "run_id": [
+              "/payload/run_id"
+            ],
+            "thread_id": [
+              "/payload/thread_id"
+            ]
+          },
+          "referenced_event_id_pointer": null,
+          "redaction": {
+            "mode": "reject_unhandled_secrets",
+            "transform_id": null,
+            "transform_version": null
+          }
+        },
+        "source_refs": [
+          "Plans/Contracts_V0.md#runtime-event-catalog-carry-through",
+          "Plans/Contracts_V0.md#runtime-lineage-route-and-blocked-state-closure",
+          "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe"
+        ],
+        "retention_policy_ref": {
+          "registry_schema_id": "pm.storage_value_registry.v2",
+          "policy_id": "RP-RUNTIME-365D",
+          "policy_version": "1.0.0"
+        },
+        "payload_schema_ref": {
+          "path": "Plans/event_payload_run_started.schema.json",
+          "json_pointer": "#",
+          "schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0"
+        }
+      }
+    },
+    "event-family-safe-point-recovery-unavailable": {
+      "decision_ref": "Plans/Decision_Log.md#DL-2630",
+      "assessment": "reports/event-authority-20261116/admission-merge-2/revisions/safe_point.recovery_unavailable.json",
+      "review_commit": "9dc92af06b620511d314edfe62dff693022c9a0e",
+      "assessment_sha256": "7b368fed1c2557a7d5f5a308547460cd1f4bbc059d8ebcc9a34836cc2be74adf",
+      "successor_sha256": "eab4400837ccc74be5c9db890cc6054e2771b962971b97501c4f19c4f21f2938",
+      "predecessor_sha256": "9769e31640c48120774e8c1390243c727e4052bd4ed42a8ed85062a8431757be",
+      "predecessor_row": {
+        "family_id": "event-family-safe-point-recovery-unavailable",
+        "family_revision": "2.0.0",
+        "event_type": "safe_point.recovery_unavailable",
+        "scope_policy": "project_only",
+        "semantic_owner_doc": "Plans/FileSafe.md",
+        "payload_owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+        "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/2.0.0",
+        "legacy": {
+          "aliases": [],
+          "admitted_extensions": [],
+          "identity_json_pointers": {
+            "project_id": [
+              "/payload/project_id"
+            ],
+            "run_id": [
+              "/payload/run_id"
+            ],
+            "node_id": [
+              "/payload/node_id"
+            ],
+            "attempt_id": [
+              "/payload/attempt_id"
+            ]
+          },
+          "referenced_event_id_pointer": null,
+          "redaction": {
+            "mode": "reject_unhandled_secrets",
+            "transform_id": null,
+            "transform_version": null
+          }
+        },
+        "source_refs": [
+          "Plans/Contracts_V0.md#retention-compaction-deletion-quarantine-and-recovery-unavailable-events",
+          "Plans/storage-plan.md#case-l-6-safe-point-restore-transaction-restore-point-and-required-mvp-persistence"
+        ],
+        "retention_policy_ref": {
+          "registry_schema_id": "pm.storage_value_registry.v2",
+          "policy_id": "RP-SAFEPOINT-90D-AFTER-RELEASE",
+          "policy_version": "1.0.0"
+        },
+        "payload_schema_ref": {
+          "path": "Plans/event_payload_safe_point_recovery_unavailable.schema.json",
+          "json_pointer": "#",
+          "schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/2.0.0"
         }
       }
     }
