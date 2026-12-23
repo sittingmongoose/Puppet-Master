@@ -9235,6 +9235,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 20 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: every run has Output, with the full text.'
   - "Screens lane 2026-12-22, list of buttons without a command, row 6, 8 to 13, 15, 19 to 25"
 preserved_exact_tokens:
   - "WM-126"
@@ -9256,6 +9257,7 @@ preserved_exact_tokens:
   - "catalog.runtime_approve"
   - "catalog.runtime_decline"
   - "catalog.forge_pipeline_open_in_browser"
+  - "catalog.nav_open_subject"
 negative_constraints:
   - "Do not give a button of this table a second handler."
 owner_hints:
@@ -9284,6 +9286,7 @@ owner_hints:
 | Settings > Permissions > Use this profile | `cmd.settings.transaction.apply` | `catalog.settings_transaction_apply` | from before, place added | `Plans/Permissions_System.md#PS-169` |
 | Usage > Alerts > Allow once | `cmd.runtime.approve` | `catalog.runtime_approve` | from before, place added | `Plans/usage-feature.md#UF-129` |
 | Usage > Alerts > Keep guard | `cmd.runtime.decline` | `catalog.runtime_decline` | from before, place added | `Plans/usage-feature.md#UF-129` |
+| Side panels > Testing > a run > Output | `cmd.nav.open_subject` | `catalog.nav_open_subject` | from before, place added | `Plans/Automated_Testing_System.md#ATS-436` |
 | Actions & Pipelines > Settings > Manage on the service | `cmd.forge.pipeline.open_in_browser` | `catalog.forge_pipeline_open_in_browser` | from before, place added | `Plans/Forge_Integrations.md#FGI-045` |
 
 ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-252, ContractName:Plans/UI_Command_Catalog.md#UCC-169, ContractName:Plans/newtools.md#N2-244, ContractName:Plans/Models_System.md#MS-221, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-141, ContractName:Plans/LSPSupport.md#LSPS-194, ContractName:Plans/Permissions_System.md#PS-169, ContractName:Plans/usage-feature.md#UF-129, ContractName:Plans/Forge_Integrations.md#FGI-045

@@ -46529,7 +46529,7 @@
     },
     "catalog.nav_open_subject": {
       "ui_element_id": "catalog.nav_open_subject",
-      "ui_location": "Nav surface > Open Subject",
+      "ui_location": "Nav surface > Open Subject; Side panels > Testing > a run > Output",
       "ui_command_id": "cmd.nav.open_subject",
       "handler_location": "handlers::nav::open_subject",
       "expected_event_types": [
