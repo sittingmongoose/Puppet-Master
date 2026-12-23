@@ -2,9 +2,9 @@
 
 Source: `Plans/FileSafe.md`
 
-Source lines: L3050-L14044
+Source lines: L3051-L14050
 
-Source SHA256: `4e5681f814f2107aff13ff883b1192437cbdb8bf37bbb9cf21a17b7cb16e9b42`
+Source SHA256: `876463b0abad39f3f5e8da5f29b18131d1a209893c0db704a351d16098a33aca`
 
 ---
 
@@ -5633,7 +5633,8 @@ canonical_text: >-
   SecurityFilter default sensitive patterns are implemented as a fixed list of regex patterns
   compiled once in SecurityFilter::new using case-insensitive path matching, covering env files,
   secret/key/credential paths, key/cert extensions, SSH keys, and secrets directories or config
-  files.
+  files. The pattern for env files leaves out files named .env.example, .env.sample and
+  .env.template, and every other pattern still applies to them.
 gui_related: false
 gui_classification_reason: >-
   This unit defines backend sensitive-pattern defaults.
@@ -5648,6 +5649,7 @@ acceptance_criteria:
 - "The default sensitive patterns are one fixed list compiled once in SecurityFilter::new()."
 - "Matching against the default patterns is case-insensitive, so an upper-case variant of a sensitive path is matched too."
 - "The default set covers env files, secret, key and credential paths, key and cert extensions, SSH keys, and secrets directories or config files."
+- "With the default set .env, .env.local and .env.production are blocked, and .env.example, .env.sample and .env.template can be read, in any letter case. secrets/.env.example is blocked."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -5667,6 +5669,9 @@ preserved_exact_tokens:
 - "compiled once in `SecurityFilter::new()`"
 - "case-insensitive path matching"
 - "\\.env(\\..*)?$"
+- ".env.example"
+- ".env.sample"
+- ".env.template"
 - ".*secret.*"
 - ".*key.*"
 - ".*credential.*"
