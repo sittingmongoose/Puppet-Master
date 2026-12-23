@@ -237,6 +237,9 @@ def cleanup_checks(m, original_ref, original, row):
         owner['operation']['outcome']['origin'] = origin
         refusal = m.worktree_event_outcome(owner['record'], current, original_ref, {original_ref: [owner]})
         yield original_ref + ': cleanup origin ' + origin, refusal == (None if origin == 'cleanup_rule' else expected)
+    owner['operation']['outcome'].update(origin='cleanup_rule', path_exists=True)
+    refusal = m.worktree_event_outcome(owner['record'], current, original_ref, {original_ref: [owner]})
+    yield original_ref + ': cleanup rule with a path that still exists', refusal == ('wt_unbound', 'WU02_missing_path', 'worktree_refused')
 
 
 def publication_checks(m):

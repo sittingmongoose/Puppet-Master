@@ -145,7 +145,7 @@ phase('wt_renamed', 'ACD-625 original successful rename and old/new branch copie
 ])
 phase('wt_unbound', 'ACD-626 explicit cleanup or verified missing-path origin.', [
     ('WU01_origin', '/operation/outcome/origin', 'unbind follows explicit cleanup or original path revalidation', 'worktree_refused', "value['origin'] != value['expected_origin']"),
-    ('WU02_missing_path', '/operation/outcome/path_exists', 'path_missing is supported by the original actual path observation', 'worktree_refused', "value['reason'] == 'path_missing' and value['path_exists'] is not False"),
+    ('WU02_missing_path', '/operation/outcome/path_exists', 'path_missing and cleanup_rule are supported by the original actual path observation', 'worktree_refused', "value['reason'] in ('path_missing', 'cleanup_rule') and value['path_exists'] is not False"),
 ])
 
 phase('wt_protocol', 'W.8/W.9 original guard, target, override and process trace evidence.', [
