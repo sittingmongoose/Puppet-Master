@@ -379,6 +379,22 @@ fx('RS03_approval_join', 'paired-request-other-approval', lambda w: (_request_pa
 fx('RS04_record_join', 'record-other-request', fact('record', 'request_id', 'req-9'), [RS])
 fx('RS05_request_digest', 'digest-not-request', setf('request_sha256', m.H('other-request')), [RS])
 fx('RS05_request_digest', 'digest-of-changed-request', lambda w: (_request_payload_change('tool_id', 'tool.other')(w)), [RS])
+for _field in ('tool_pattern', 'requesting_context'):
+    if _field in m.PAYLOAD_FIELDS[RS]:
+        for _decision in ('approved', 'declined'):
+            fx('RS05_request_digest', f'{_decision}-{_field}-not-request', setf(_field, 'other'), [RS], variant=_decision)
+
+
+def _request_waiting_in_first_edition(w):
+    request = facts(w)['request']
+    request['payload'] = m.in_first_edition(RQ, request['payload'])
+    setf('request_sha256', m.request_digest(request['payload']))(w)
+
+
+ANSWERED, ENDED = ('approved', 'declined'), ('expired', 'cancelled')
+PAIR_CHANGED_EDITION = m.SCHEMA_PATHS[RQ] != m.FIRST_SCHEMA_PATHS[RQ]
+for _decision in ANSWERED if PAIR_CHANGED_EDITION else ():
+    fx('RS05_request_digest', f'{_decision}-answers-a-request-waiting-in-the-first-edition', _request_waiting_in_first_edition, [RS], variant=_decision)
 fx('RS06_decision_terminal', 'record-still-pending', fact('record', 'decision', 'pending'), [RS])
 fx('RS06_decision_terminal', 'record-other-decision', fact('record', 'decision', 'declined'), [RS], variant='approved')
 fx('RS07_resolution_ref', 'record-resolution-other', fact('record', 'resolution_ref', 'resolution:req-9'), [RS])
@@ -443,6 +459,11 @@ def verify_positives():
                 for issued in w['storage']['receipts'].values():  # Storage issued that receipt (ST06 join)
                     issued['acknowledged_at_utc'] = value
                 out.append((f'verify/{f}/{scope}/settled/receipt-ack-{label}', f, w, ('accept',)))
+        for scope in m.SCOPES[RS] if f == RS and PAIR_CHANGED_EDITION else ():
+            for decision in ENDED:
+                w = m.build_world(f, scope, decision, 'prepared', False)
+                _request_waiting_in_first_edition(w)
+                out.append((f'verify/{f}/{scope}/{decision}-ends-a-request-waiting-in-the-first-edition', f, w, ('accept',)))
         if f == RQ:
             for label, value in (('offset', '2026-11-14T05:30:00-05:00'), ('lowercase-z', '2026-11-14T10:30:00z'),
                                  ('long-fraction', '2026-11-14T10:30:00.123456789012Z')):

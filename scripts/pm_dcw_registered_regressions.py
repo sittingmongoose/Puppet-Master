@@ -14,12 +14,14 @@ import json
 import pm_dcw_event_oracles as m
 import pm_dcw_event_numeric_cases as numeric
 import pm_dcw_registered_schemas as schemas
+import pm_event_index
 from pm_bundle_revision_events import main, validate
-from pm_dcw_registered_cases import cases, mixed
+from pm_dcw_registered_cases import cases, kept_original, mixed, registered_original, registered_row
 
-PATH = 'Plans/event_payload_run_started.schema.json'
+PATH = registered_row(registered_original()['event_type'])['payload_schema_ref']['path']
 REGISTRY = 'Plans/event_family_registry.json'
 EXTERNAL = 'Plans/run_started_consumer_contracts.schema.json'
+EDITIONS = 'Plans/ea_payload_edition_fixtures.json'
 FIXTURES = 'Plans/dcw_event_contract_fixtures.json'
 OPS = ('read', 'rebuild', 'compatibility_read')
 
@@ -111,7 +113,20 @@ def audit(family):
     changed['$defs']['checkpoint']['properties']['project_id']['const'] = 'another-project'
     variants.append(('external_target_validation', {PATH: linked, EXTERNAL: changed}, 'index_source_payload'))
 
+    captures = {}
+    kept_path, = pm_event_index.kept_payload_files(original_load, 'run.started')
+    foreign = dict(original_load(kept_path), **{'$id': 'urn:pm:wrong-kept-schema-id'})
+    unlisted = copy.deepcopy(original_load(EDITIONS))
+    for edition in unlisted['editions']:
+        edition['readers'] = [reader for reader in edition['readers'] if reader['path'] != kept_path]
+    for name, replacements, expected in (('kept_edition', {}, 'accept'),
+                                         ('kept_schema_id', {kept_path: foreign}, 'index_source_dispatch'),
+                                         ('kept_edition_unlisted', {EDITIONS: unlisted}, 'index_source_dispatch')):
+        captures[name] = mixed(row, kept_original)
+        variants.append((name, replacements, expected))
+
     for name, replacements, expected in variants:
+        capture = captures.get(name, value)
         replacements = dict(replacements)
         if name == 'exact_nonroot_pointer':
             changed = copy.deepcopy(registry)
@@ -123,7 +138,7 @@ def audit(family):
             fixtures = copy.deepcopy(original_load(FIXTURES))
             selected = next(r for r in fixtures['families'] if r['event_type'] == family)
             selected['cases'] = [dict(case_id='round9_' + name, operation=operation,
-                                      expected=expected, _value=copy.deepcopy(value))]
+                                      expected=expected, _value=copy.deepcopy(capture))]
             if operation == 'compatibility_read':
                 selected['cases'][0]['_value']['event']['replay_policy'] = 'projector_replay_only'
             inputs = dict(replacements, **{FIXTURES: fixtures})
@@ -133,7 +148,7 @@ def audit(family):
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
                     main(family)
-                actual = outcome(value, operation)
+                actual = outcome(capture, operation)
                 record('full_cli_' + name, operation, actual, expected, full_cli_exit=0)
                 if expected != 'accept':
                     # Repair only the defective reference/identity fact. The
@@ -149,13 +164,13 @@ def audit(family):
                         repaired = copy.deepcopy(replacements)
                         next(f for f in repaired[REGISTRY]['families'] if f['event_type'] == 'run.started')['payload_schema_ref']['json_pointer'] = '#/allOf/0'
                     m.load = lambda p: repaired[p] if p in repaired else original_load(p)
-                    record('single_fact_repair_' + name, operation, outcome(value, operation), 'accept')
+                    record('single_fact_repair_' + name, operation, outcome(capture, operation), 'accept')
                     m.load = lambda p: inputs[p] if p in inputs else original_load(p)
                 if expected == 'registered_schema_ref':
                     closure = schemas.reference_closure
                     schemas.reference_closure = lambda *a: None
                     try:
-                        record('closure_cut_' + name, operation, outcome(value, operation), 'accept')
+                        record('closure_cut_' + name, operation, outcome(capture, operation), 'accept')
                     finally:
                         schemas.reference_closure = closure
             finally:

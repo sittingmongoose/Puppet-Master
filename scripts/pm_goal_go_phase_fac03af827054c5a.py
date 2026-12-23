@@ -37,12 +37,12 @@ def row_05(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('run.started/lookup/project_id', g.Invariant('/run.started/lookup/project_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:185'), 'run.started/lookup/project_id', row_00),
-        g.Guard('run.started/payload/project_id', g.Invariant('/run.started/payload/project_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:186'), 'run.started/payload/project_id', row_01),
-        g.Guard('run.started/snapshot/project_id', g.Invariant('/run.started/snapshot/project_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:187'), 'run.started/snapshot/project_id', row_02),
-        g.Guard('run.started/lookup/run_id', g.Invariant('/run.started/lookup/run_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:185'), 'run.started/lookup/run_id', row_03),
-        g.Guard('run.started/payload/run_id', g.Invariant('/run.started/payload/run_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:186'), 'run.started/payload/run_id', row_04),
-        g.Guard('run.started/snapshot/run_id', g.Invariant('/run.started/snapshot/run_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:187'), 'run.started/snapshot/run_id', row_05),
+        g.Guard('run.started/lookup/project_id', g.Invariant('/run.started/lookup/project_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:191'), 'run.started/lookup/project_id', row_00),
+        g.Guard('run.started/payload/project_id', g.Invariant('/run.started/payload/project_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:192'), 'run.started/payload/project_id', row_01),
+        g.Guard('run.started/snapshot/project_id', g.Invariant('/run.started/snapshot/project_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:193'), 'run.started/snapshot/project_id', row_02),
+        g.Guard('run.started/lookup/run_id', g.Invariant('/run.started/lookup/run_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:191'), 'run.started/lookup/run_id', row_03),
+        g.Guard('run.started/payload/run_id', g.Invariant('/run.started/payload/run_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:192'), 'run.started/payload/run_id', row_04),
+        g.Guard('run.started/snapshot/run_id', g.Invariant('/run.started/snapshot/run_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:193'), 'run.started/snapshot/run_id', row_05),
     ])
 
     def check(value):

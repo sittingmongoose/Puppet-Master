@@ -5002,7 +5002,7 @@ acceptance_criteria:
 - ContractRefs, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "blocked_sequence is canonical per run_id/node_id blocked episode, so one episode of a node carries one blocked_sequence and no second one is minted for it."
-- "An unresolved blocked episode restores on restart without reminting, so its blocked_sequence after restart is the one it had before."
+- "An unresolved blocked episode restores on restart without reminting, so its blocked_sequence after restart is the one it had before. The count starts at 1, and no writer ever stored a 0. An anchor with 0 is damaged: it is shown as not recoverable and never resumed or renumbered."
 - "request_id is kept only as subordinate compatibility lookup metadata and does not identify the episode, which blocked_sequence does."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
@@ -7540,7 +7540,7 @@ Dedup identity is `event_name + node_id + attempt_id + event_sequence`. Timestam
 
 Status: `STATICALLY_MATERIALIZED`; dispatch/runtime behavior is `NOT_EXECUTABLE_UNDER_THIS_TRANSACTION`.
 
-Before `run.started`, Executor assembles and persists one complete immutable `pm.requested_effective_runtime@1.0.0` record, resolves its exact key/ref/digest and all six owner refs, copies the minimum v2 joins, and requires envelope/payload/snapshot equality. The sequence is `candidate -> admission_validated -> runtime_identity_resolved -> activated -> start_recorded`; the barrier event is durable before provider/tool execution attributable to the run. Same semantic start replays the original; a different digest is an idempotency conflict. Thin, missing, mutable, stale, secret-bearing, or historically unresolvable snapshots fail closed.
+Before `run.started`, Executor assembles and persists one complete immutable `pm.requested_effective_runtime@1.0.0` record, resolves its exact key/ref/digest and all six owner refs, copies the minimum runtime joins, and requires envelope/payload/snapshot equality. The Project-only `run.started` 3.0.0 payload records `instruction_bundle_ref`, `rules_application_sha256`, `rules_project_sha256`, `dry_method_effective_state` and `dry_method_reason` from the same frozen instruction bundle under ARC-003, CV-299 and PP-057. Both rule fingerprints are required. Each equals the `revision` of the same source in the frozen bundle's `source_revisions[]`: the application rules record and `.puppet-master/project-rules.md`. That is a lowercase SHA-256, or exactly `absent` when the source does not exist. The sequence is `candidate -> admission_validated -> runtime_identity_resolved -> activated -> start_recorded`; the barrier event is durable before provider/tool execution attributable to the run. Same semantic start replays the original; a different digest is an idempotency conflict. Thin, missing, mutable, stale, secret-bearing, or historically unresolvable snapshots fail closed.
 
 For a `recovery_unavailable` episode, Executor revalidates `project_id, run_id, node_id, blocked_sequence, safe_point_id, anchor_ref, snapshot_refs, reason`, current ordered membership, permission/storage access, exclusivity, and pre/post-attempt identity. Pre-attempt event/request/result omits `attempt_id`; its anchor/receipt carries required-present null. Post-attempt surfaces require the exact existing prior attempt ID.
 
@@ -7588,9 +7588,9 @@ ContractRef: ContractName:Plans/Executor_Protocol.md, ContractName:Plans/Shared_
 
 **Versioned run-start reader adoption.** For `run.started`, the current reader is `executor.run_start_recovery_evidence.v2@2.0.0` through `storage.run_started_index.v2@2.0.0` and the SP-265/SP-278 successor contract. The v1 identifiers in the following predecessor text are compatibility-only; its owner behavior and restrictions apply unchanged to v2. Current publication requires the actual admitted full rebuild and complete current index/source token. Substituting version strings or accepting an old stored digest does not upgrade a v1 reader.
 
-Under DL-045 this addendum newly defines `executor.run_start_recovery_evidence.v1@1.0.0`, a read-consumer binding through SP-265's `storage.run_started_index.v1@1.0.0` reducer and `run_started_index_checkpoint.v1:{storage_instance_id}:{scope_partition}`. It names the existing Executor restart/admission read path, not a new recovery service or handler. Its source is the CURRENT-selected EventRecord index **plus the verified source frame and immutable runtime snapshot**, not index-only run state. The consumer validates the requested run against `payload.run_id`, preserves envelope/project/thread joins, and reports the source event identity and snapshot ref. It cannot materialize missing intake, attempt, safe-point, permission or dispatch authority.
+Under DL-045 this addendum newly defines `executor.run_start_recovery_evidence.v1@1.0.0`, a read-consumer binding through SP-265's `storage.run_started_index.v1@1.0.0` reducer and `run_started_index_checkpoint.v1:{storage_instance_id}:{scope_partition}`. It names the existing Executor restart/admission read path, not a new recovery service or handler. Its source is the CURRENT-selected EventRecord index **plus the verified source frame and immutable runtime snapshot**, not index-only run state. The consumer validates the payload in the record's own edition (3.0.0, or the kept 2.0.0 and 1.0.0 readers, each by the form SP-265 names) and the requested run against `payload.run_id`, preserves envelope/project/thread joins, and reports the source event identity and snapshot ref. It cannot materialize missing intake, attempt, safe-point, permission or dispatch authority.
 
-The producer remains Executor's existing immutable start barrier. It still persists and verifies the complete `pm.requested_effective_runtime@1.0.0` snapshot and six owner joins before activation, follows `candidate -> admission_validated -> runtime_identity_resolved -> activated -> start_recorded`, and obtains the synced barrier AppendReceipt before attributable provider/tool work. No GUI/index refresh timing replaces that receipt or becomes an extra provider-start condition. The EventRecord envelope remains `2.0.0`, payload remains the current closed run-start v2 root, and source retention remains `RP-RUNTIME-365D@1.0.0`.
+The producer remains Executor's existing immutable start barrier. It still persists and verifies the complete `pm.requested_effective_runtime@1.0.0` snapshot and six owner joins before activation, follows `candidate -> admission_validated -> runtime_identity_resolved -> activated -> start_recorded`, and obtains the synced barrier AppendReceipt before attributable provider/tool work. No GUI/index refresh timing replaces that receipt or becomes an extra provider-start condition. The EventRecord envelope remains `2.0.0`, payload remains the current closed run-start v2 root only in starts written before DL-2626 (2026-12-23), after which a new start writes the closed 3.0.0 root `Plans/event_payload_run_started.v3.schema.json#` and the 2.0.0 and 1.0.0 forms only read, and source retention remains `RP-RUNTIME-365D@1.0.0`.
 
 To make the already required same-semantic-start idempotency concrete, newly define the mechanical start identity as `(storage_instance_id, project_id, run_id)` for this binding. Use `replay_policy=dedupe_by_idempotency_key`, `idempotency_key = "run-start:" + lowerhex(SHA256(RFC8785([project_id, run_id])))`, and `event_id = "evt_run_start_" + lowerhex(SHA256(RFC8785([storage_instance_id, project_id, run_id])))`. Storage supplies its actual instance ID and scopes the key by `(scope_partition, event_type, idempotency_key)` under the existing app-root lifetime rule. No account, timestamp, attempt, retry, selected tab or checkpoint generation enters those identities. These formulas are new owner definitions, not claims about existing bytes; historical event identities are never relabelled or rehashed.
 
@@ -7629,6 +7629,7 @@ canonical_text: >-
   Historical committed identities take precedence; retained-tail absence after lawful removal never proves
   a new run. Equal semantic retries return original durable results and preserve authored bytes, while
   conflicting or uncertain identity fails idempotency_conflict or dedupe_unavailable. The recovery reader
+  reads a run start in its own edition, 3.0.0 or the kept 2.0.0 and 1.0.0, by the form SP-265 names, and
   supplies verified historical start evidence only; canonical intake, attempt, permissions, safe-point and
   currentness authority remain independently required, with no replay dispatch, resume, canonical
   reconstruction or Usage charge. The v1 reader is compatibility-only for this family; current v2
@@ -10536,7 +10537,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "LocateAndVerifyRecoveryRequest requires anchor_ref (Plans/Commands_System.md:4374; Plans/Contracts_V0.md:334); the safe_point.recovery_unavailable payload's anchor_ref is a non-empty string (Plans/event_payload_safe_point_recovery_unavailable.schema.json)"
+          source: "LocateAndVerifyRecoveryRequest requires anchor_ref (Plans/Commands_System.md:4374; Plans/Contracts_V0.md:334); the safe_point.recovery_unavailable payload's anchor_ref is a non-empty string (Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json)"
         expected_snapshot_refs:
           type: list
           item: {type: ref}
@@ -10544,7 +10545,7 @@ command_payload_definitions:
           default: none
           constraints: {min_items: 1, unique_items: true}
           provenance: canon
-          source: "LocateAndVerifyRecoveryRequest requires expected_snapshot_refs, the exact snapshot set (Plans/Commands_System.md:4374; Plans/Contracts_V0.md:334); the snapshot set is exact and non-empty, a mismatched set refuses (Plans/Commands_System.md:4372); it matches the event's snapshot_refs, minItems 1 and uniqueItems (Plans/event_payload_safe_point_recovery_unavailable.schema.json)"
+          source: "LocateAndVerifyRecoveryRequest requires expected_snapshot_refs, the exact snapshot set (Plans/Commands_System.md:4374; Plans/Contracts_V0.md:334); the snapshot set is exact and non-empty, a mismatched set refuses (Plans/Commands_System.md:4372); it matches the event's snapshot_refs, minItems 1 and uniqueItems (Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json)"
         expected_recovery_unavailable_reason_code:
           type: enum
           values: [snapshot_missing, snapshot_corrupt, snapshot_scope_unsupported, snapshot_identity_stale, snapshot_unanchored]
@@ -10599,7 +10600,7 @@ command_payload_definitions:
           gap_note: "Canon requires command_kind metadata on recovery commands (UI_Command_Catalog.md:6852) but states no value here; domain_action because the command commits a typed result and receipt and releases the recovery anchor (Plans/Contracts_V0.md:336-338)."
         - key: field:blocked_sequence
           choice: "minimum 1"
-          gap_note: "Canon disagrees on the lower bound: Plans/Contracts_V0.md:600 says blocked_sequence starts at 1 (and OrchestratorNodeApprovalRequestV1 has minimum 1), while Plans/event_payload_safe_point_recovery_unavailable.schema.json, the event this command answers, allows minimum 0. The definition follows Contracts_V0.md:600; not settled here."
+          gap_note: "Resolved by DL-2630. Contracts_V0.md requires blocked_sequence to start at 1. The 3.0.0 recovery event enforces it. Historical readers retain their original bounds."
         - key: field:allowed_action_id
           choice: "required in args; not a field of the closed LocateAndVerifyRecoveryRequest"
           gap_note: "The overlay requires allowed_action_id on every runtime recovery command (UI_Command_Catalog.md:8858), but the closed request's field list (Plans/Commands_System.md:4374) has none; the handler admits the action from it and does not forward it."
@@ -10667,7 +10668,7 @@ command_payload_definitions:
           required: true
           default: none
           provenance: canon
-          source: "common exact episode field (Plans/Commands_System.md:4376; Plans/Contracts_V0.md:334); the safe_point.recovery_unavailable payload's anchor_ref is a non-empty string (Plans/event_payload_safe_point_recovery_unavailable.schema.json)"
+          source: "common exact episode field (Plans/Commands_System.md:4376; Plans/Contracts_V0.md:334); the safe_point.recovery_unavailable payload's anchor_ref is a non-empty string (Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json)"
         expected_snapshot_refs:
           type: list
           item: {type: ref}
@@ -10675,7 +10676,7 @@ command_payload_definitions:
           default: none
           constraints: {min_items: 1, unique_items: true}
           provenance: canon
-          source: "common exact episode field, the exact snapshot set (Plans/Commands_System.md:4376; Plans/Contracts_V0.md:334); exact and non-empty, a mismatched set refuses (Plans/Commands_System.md:4372); matches the event's snapshot_refs, minItems 1 and uniqueItems (Plans/event_payload_safe_point_recovery_unavailable.schema.json)"
+          source: "common exact episode field, the exact snapshot set (Plans/Commands_System.md:4376; Plans/Contracts_V0.md:334); exact and non-empty, a mismatched set refuses (Plans/Commands_System.md:4372); matches the event's snapshot_refs, minItems 1 and uniqueItems (Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json)"
         expected_recovery_unavailable_reason_code:
           type: enum
           values: [snapshot_missing, snapshot_corrupt, snapshot_scope_unsupported, snapshot_identity_stale, snapshot_unanchored]
@@ -10742,7 +10743,7 @@ command_payload_definitions:
           gap_note: "Canon requires command_kind metadata on recovery commands (UI_Command_Catalog.md:6852) but states no value here; domain_action because the command commits a typed result and receipt and releases the recovery anchor as abandoned_by_user (Plans/Contracts_V0.md:336-338)."
         - key: field:blocked_sequence
           choice: "minimum 1"
-          gap_note: "Canon disagrees on the lower bound: Plans/Contracts_V0.md:600 says blocked_sequence starts at 1, while Plans/event_payload_safe_point_recovery_unavailable.schema.json, the event this command answers, allows minimum 0. The definition follows Contracts_V0.md:600; not settled here."
+          gap_note: "Resolved by DL-2630. Contracts_V0.md requires blocked_sequence to start at 1. The 3.0.0 recovery event enforces it. Historical readers retain their original bounds."
         - key: field:allowed_action_id
           choice: "required in args; not a field of the closed AbandonRecoveryRequest"
           gap_note: "The overlay requires allowed_action_id on every runtime recovery command (UI_Command_Catalog.md:8858), but the closed request's field list (Plans/Commands_System.md:4376) has none; the handler admits the action from it and does not forward it."
@@ -10888,7 +10889,7 @@ command_payload_definitions:
         anchor_state: {type: enum, values: [released, recovery_unavailable], required: true, default: none, provenance: canon, source: "successful locate requires anchor_state = released; every nonsuccess leaves anchor_state = recovery_unavailable (Plans/Contracts_V0.md:336)"}
         release_reason: {type: const, value: resolved, required: false, default: none, required_when: {field: anchor_state, in: [released]}, forbidden_when: {field: anchor_state, in: [recovery_unavailable]}, provenance: canon, source: "successful locate requires release_reason = resolved; every nonsuccess has no release claim (Plans/Contracts_V0.md:336); locate releases only as resolved (Plans/Commands_System.md:4378)"}
         cleanup_performed: {type: const, value: false, required: true, default: none, provenance: canon, source: "cleanup_performed is always false (Plans/Contracts_V0.md:336; Plans/Commands_System.md:4378)"}
-        receipt_ref: {type: ref, required: false, default: none, required_when: {field: receipt_state, in: [committed]}, provenance: gap, gap_note: "Canon requires a committed recovery_unavailable_resolution_receipt (pm.storage_value.recovery_unavailable_resolution_receipt.v1, not an EventRecord) for any release, and replay returns the original receipt (Plans/Contracts_V0.md:336-338; Plans/Commands_System.md:4378), but names no result field for it; receipt_ref names it, required when receipt_state is committed."}
+        receipt_ref: {type: ref, required: false, default: none, required_when: {field: receipt_state, in: [committed]}, provenance: gap, gap_note: "Canon requires a committed recovery_unavailable_resolution_receipt (pm.storage_value.recovery_unavailable_resolution_receipt.v2, not an EventRecord) for any release, and replay returns the original receipt (Plans/Contracts_V0.md:336-338; Plans/Commands_System.md:4378), but names no result field for it; receipt_ref names it, required when receipt_state is committed."}
         verified_snapshot_refs: {type: list, item: {type: ref}, required: false, default: none, constraints: {min_items: 1}, required_when: {field: anchor_state, in: [released]}, provenance: gap, gap_note: "Successful locate requires owner-verified refs (Plans/Contracts_V0.md:336); canon names no field and no item type."}
         manifest_sha256: {type: sha256, required: false, default: none, required_when: {field: anchor_state, in: [released]}, provenance: gap, gap_note: "Successful locate requires the owner-verified manifest hash (Plans/Contracts_V0.md:336); canon names no field; sha256 follows the request's expected_manifest_sha256 (Plans/Commands_System.md:4374)."}
         verification_evidence_ref: {type: ref, required: false, default: none, required_when: {field: anchor_state, in: [released]}, provenance: gap, gap_note: "Successful locate requires owner verification evidence (Plans/Contracts_V0.md:336; Plans/Commands_System.md:4378); canon names no field or form."}
@@ -10906,7 +10907,7 @@ command_payload_definitions:
         anchor_state: {type: enum, values: [released, recovery_unavailable], required: true, default: none, provenance: canon, source: "successful abandonment requires anchor_state = released; every nonsuccess leaves anchor_state = recovery_unavailable (Plans/Contracts_V0.md:336)"}
         release_reason: {type: const, value: abandoned_by_user, required: false, default: none, required_when: {field: anchor_state, in: [released]}, forbidden_when: {field: anchor_state, in: [recovery_unavailable]}, provenance: canon, source: "successful abandonment requires release_reason = abandoned_by_user; every nonsuccess has no release claim (Plans/Contracts_V0.md:336); abandonment releases only as abandoned_by_user (Plans/Commands_System.md:4378)"}
         cleanup_performed: {type: const, value: false, required: true, default: none, provenance: canon, source: "cleanup_performed is always false (Plans/Contracts_V0.md:336; Plans/Commands_System.md:4378)"}
-        receipt_ref: {type: ref, required: false, default: none, required_when: {field: receipt_state, in: [committed]}, provenance: gap, gap_note: "Canon requires the committed recovery_unavailable_resolution_receipt family for a release (pm.storage_value.recovery_unavailable_resolution_receipt.v1, Plans/Contracts_V0.md:336-338; Plans/Commands_System.md:4378), but names no result field for it; receipt_ref names it, required when receipt_state is committed."}
+        receipt_ref: {type: ref, required: false, default: none, required_when: {field: receipt_state, in: [committed]}, provenance: gap, gap_note: "Canon requires the committed recovery_unavailable_resolution_receipt family for a release (pm.storage_value.recovery_unavailable_resolution_receipt.v2, Plans/Contracts_V0.md:336-338; Plans/Commands_System.md:4378), but names no result field for it; receipt_ref names it, required when receipt_state is committed."}
         command_id: {type: const, value: cmd.runtime.abandon_recovery, required: true, default: none, provenance: gap, gap_note: "Both results require command identity (Plans/Commands_System.md:4378); canon names no result field."}
         idempotency_key: {type: string, required: true, default: none, constraints: {max_length: 256}, provenance: gap, gap_note: "Both results require idempotency identity (Plans/Commands_System.md:4378); canon names no result field; the request field name and its UCC-230 bound are reused."}
         run_id: {type: id, required: true, default: none, provenance: gap, gap_note: "Episode identity is required in the result (Plans/Commands_System.md:4378); canon names no result fields; the request's episode field names are reused."}

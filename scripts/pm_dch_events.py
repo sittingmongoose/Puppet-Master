@@ -10,6 +10,7 @@ import importlib
 import json
 import math
 from pathlib import Path
+from pm_event_index import first_editions
 import re
 import sys
 from urllib.parse import unquote, urlparse
@@ -1224,7 +1225,7 @@ def semantic_body_mutation(record, event):
     raise AssertionError('No independent semantic-body fixture for '+event)
 
 def main():
-    contracts = json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']
+    contracts = first_editions(ROOT/'Plans/dch_event_contracts.json')
     fixtures = json.loads((ROOT/'Plans/dch_event_contract_fixtures.json').read_text())
     checkpoints = json.loads((ROOT/'Plans/dch_checkpoint_fixtures.json').read_text())
     stored = json.loads((ROOT/'Plans/storage_value_registry.json').read_text())['families']

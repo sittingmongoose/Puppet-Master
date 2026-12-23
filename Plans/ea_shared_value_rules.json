@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "stored_compositions": [
+    "boot_recovery_history_anchor",
+    "boot_recovery_history_floor",
+    "collaboration_prepared_source",
+    "coordination_event_records",
+    "coordination_read_model_projections",
+    "onboarding_state"
+  ],
+  "rules": [
+    {
+      "rule_id": "expired-cache-entry-label",
+      "field": "cache_state",
+      "value": "expired_used_for_diff",
+      "verdict": "accepted",
+      "owner": "Plans/Decision_Log.md#DL-2628",
+      "files": [
+        "Plans/evidence.schema.json",
+        "Plans/web_operation_contracts.schema.json"
+      ],
+      "open": [
+        {
+          "form": "Plans/evidence.schema.json#/$defs/CacheRecord",
+          "step": "the next Goal resource renewal"
+        }
+      ]
+    },
+    {
+      "rule_id": "first-blocked-episode-is-one",
+      "field": "blocked_sequence",
+      "value": 0,
+      "verdict": "refused",
+      "owner": "Plans/Decision_Log.md#DL-2625",
+      "files": [],
+      "open": [
+        {
+          "form": "Plans/dt_event_contracts.schema.json#/$defs/approval_timeout",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/dt_event_contracts.schema.json#/$defs/approval_timeout_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/event_payload_node_blocked.schema.json#",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/event_payload_node_unblocked.schema.json#",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/executor_cancellation_contracts/schemas/filesafe-injective-key-sources.v1.schema.json#/$defs/OriginalRestorePayload",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_denied",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_denied_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_granted",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_granted_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_requested",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/approval_requested_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied_application_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied_source",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/runtime_artifact_hitl_approval.schema.json#",
+          "step": "the next change of the stored approval and denial records"
+        },
+        {
+          "form": "Plans/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record",
+          "step": "the next change of the stored approval and denial records"
+        }
+      ]
+    }
+  ]
+}

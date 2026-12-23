@@ -33,7 +33,7 @@ def AD07_dedupe_available(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('AD01_family_registered', g.Invariant('/family_registered', 'the exact family is registered at 1.0.0 (DL-300)'), 'missing_event_registration', AD01_family_registered),
+        g.Guard('AD01_family_registered', g.Invariant('/family_registered', 'the exact family is registered at the checked edition (1.0.0 by DL-300)'), 'missing_event_registration', AD01_family_registered),
         g.Guard('AD02_edition_selected', g.Invariant('/edition_selected', 'the registry payload_versions select exactly this scope_kind and payload schema id (no fallback)'), 'missing_event_registration', AD02_edition_selected),
         g.Guard('AD03_producer_adopted', g.Invariant('/producer_adopted', "the native producer has adopted this contract (the registry's requires_owner_adoption)"), 'producer_not_adopted', AD03_producer_adopted),
         g.Guard('AD04_writer_enabled', g.Invariant('/writer_enabled', 'the exact writer edition is not withdrawn'), 'writer_withdrawn', AD04_writer_enabled),

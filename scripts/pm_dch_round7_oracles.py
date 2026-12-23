@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+from pm_event_index import first_editions
 from pm_dch_round5_oracles import Case, checkpoint_source, evaluate as evaluate5
 from pm_dch_formats import refused_by_predicate, validator as current_validator
 from jsonschema import Draft202012Validator
@@ -61,7 +62,7 @@ GOOD_URLS = ['https://host/pull/1', 'https://[2001:db8::1]:443/pull/1',
 
 
 def cases(m, Case=Case):
-    rows = json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']
+    rows = first_editions(ROOT/'Plans/dch_event_contracts.json')
     fs = json.loads((ROOT/'Plans/dch_event_contract_fixtures.json').read_text())
     cs = json.loads((ROOT/'Plans/dch_checkpoint_fixtures.json').read_text())
     originals = json.loads((ROOT/'Plans/dch_retained_history_fixtures.json').read_text())

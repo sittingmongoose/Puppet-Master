@@ -1,0 +1,867 @@
+{
+ "schema_id": "pm.assurance.event_authority.registered_revision_depth.v1",
+ "assessment_kind": "registered_family_twelve_criteria",
+ "native_execution": "NOT_RUN",
+ "registry_before": {
+  "revision": "2026-12-19.4",
+  "family_count": 518,
+  "sha256": "14d618147c9453ce08252dddb393f169e9de0ebb7c9f2e99ca5eb9c44684eabc"
+ },
+ "registry_after": {
+  "revision": "2026-12-19.5",
+  "family_count": 518,
+  "sha256": "0f24398412e96862c095b5e51de6bace9e4b9e9280f9ad06fcb9cbebee9a90a0"
+ },
+ "decision_ref": "Plans/Decision_Log.md#DL-2627",
+ "before_row": {
+  "family_id": "event-family-approval-granted",
+  "family_revision": "1.0.0",
+  "event_type": "approval.granted",
+  "scope_policy": "project_only",
+  "semantic_owner_doc": "Plans/Contracts_V0.md#CV-601",
+  "payload_owner_doc": "Plans/Contracts_V0.md#CV-601",
+  "payload_schema_id": "pm.event_payload.approval_granted.v1",
+  "payload_schema_ref": {
+   "path": "Plans/dt_event_contracts.schema.json",
+   "json_pointer": "#/$defs/approval_granted",
+   "schema_id": "pm.event_payload.approval_granted.v1"
+  },
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [],
+    "thread_id": [],
+    "run_id": [
+     "/payload/run_id"
+    ],
+    "node_id": [
+     "/payload/node_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Contracts_V0.md#CV-601",
+   "Plans/storage-plan.md#SP-581",
+   "Plans/dt_event_contracts.schema.json#/$defs/approval_granted",
+   "Plans/dt_event_contracts.json#/families/1",
+   "reports/event-authority-20261116/admission-merge-2/readiness-list.json"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-AUTHORITY-INDEFINITE",
+   "policy_version": "1.0.0"
+  }
+ },
+ "registry_row": {
+  "family_id": "event-family-approval-granted",
+  "family_revision": "2.0.0",
+  "event_type": "approval.granted",
+  "scope_policy": "project_only",
+  "semantic_owner_doc": "Plans/Contracts_V0.md#CV-601",
+  "payload_owner_doc": "Plans/Contracts_V0.md#CV-601",
+  "payload_schema_id": "pm.event_payload.approval_granted.v2",
+  "payload_schema_ref": {
+   "path": "Plans/permission_audit_payloads.schema.json",
+   "json_pointer": "#/$defs/approval_granted",
+   "schema_id": "pm.event_payload.approval_granted.v2"
+  },
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [],
+    "thread_id": [],
+    "run_id": [
+     "/payload/run_id"
+    ],
+    "node_id": [
+     "/payload/node_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Contracts_V0.md#CV-601",
+   "Plans/storage-plan.md#SP-581",
+   "Plans/dt_event_contracts.schema.json#/$defs/approval_granted",
+   "Plans/dt_event_contracts.json#/families/1",
+   "reports/event-authority-20261116/admission-merge-2/readiness-list.json",
+   "Plans/permission_audit_payloads.schema.json#/$defs/approval_granted"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-AUTHORITY-INDEFINITE",
+   "policy_version": "1.0.0"
+  }
+ },
+ "rows": [
+  {
+   "event_type": "approval.granted",
+   "family_id": "event-family-approval-granted",
+   "family_revision": "2.0.0",
+   "cells": {
+    "membership_version": {
+     "status": "PASS",
+     "representation": "exact_registry_membership",
+     "finding": "Revision 2026-12-19.5 replaces #/families/224 with approval.granted@2.0.0 (b420d6ee5fa25c367870931dbfa70a651ae3dcfe90f06fefcc8bd6d83c0676ef).",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "json_pointer": "#/families/224",
+       "line_start": 15749,
+       "line_end": 15795,
+       "quote": "\"event_type\": \"approval.granted\"",
+       "quote_line": 15752,
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
+       "quote_check": "exact"
+      }
+     ]
+    },
+    "owner_doc": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "CV-601/SP-581 govern this exact family independently.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-601",
+       "line_start": 35636,
+       "line_end": 35636,
+       "quote": "Newly authored owner contract under DL-045 for approval.granted@2.0.0 only",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-601",
+        "line_start": 34928,
+        "line_end": 34928,
+        "quote": "Newly authored owner contract under DL-045 for approval.granted@1.0.0 only",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       },
+       "selected_edition_maintenance": {
+        "authority": "Plans/Decision_Log.md#DL-2627",
+        "old_quote": "Newly authored owner contract under DL-045 for approval.granted@1.0.0 only",
+        "reason": "The cited owner sentence names the edition the registry selects."
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "owner_doc",
+      "status": "PASS"
+     }
+    },
+    "producer": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Exact original-owner/source custody, prepare/outcome/publication and SP-286/CV-339 receipt ordering remain explicit.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-581",
+       "line_start": 40506,
+       "line_end": 40506,
+       "quote": "For approval.granted alone, the newly authored original-source custody",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-581",
+        "line_start": 38476,
+        "line_end": 38476,
+        "quote": "For approval.granted alone, the newly authored original-source custody",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "producer",
+      "status": "PASS"
+     }
+    },
+    "closed_payload_schema": {
+     "status": "PASS",
+     "representation": "closed_successor",
+     "finding": "The original tool prompt, grant or denial carries the nonblank tool pattern and requesting context. No non-tool decision, timeout or cancellation is reclassified.",
+     "evidence": [
+      {
+       "path": "Plans/Permissions_System.md",
+       "sha256": "610d424f16babccbf79338e30dc41e12f14895c134b7390cbe367960aa950605",
+       "line_start": 5751,
+       "line_end": 5751,
+       "quote": "Every operationally meaningful permission grant, deny, or prompt",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/permission_audit_payloads.schema.json",
+       "sha256": "821ddfd47b9623d4b98ea3bcd95201fed5053d380a48eecbff503e892f019d0f",
+       "line_start": 1367,
+       "line_end": 1367,
+       "quote": "pm.event_payload.approval_granted.v2",
+       "quote_check": "exact"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "closed_payload_schema",
+      "status": "PASS"
+     }
+    },
+    "scope_identity": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Original subject, encoded Project scope and applicable distinct CV-366 app identity/codec are enforced. Sweep part 2B (CV-1100): the blocked_sequence identity subject is an exact integer in 0..2^64-1 (shared current_integer) spelled as its exact decimal string of any length; an integral float (1.0, 2^53.0, 2^64-2048.0) is refused at ID01 and by the source schema instead of sharing the integer identity, and exact u64 values never pass through float.",
+     "evidence": [
+      {
+       "path": "Plans/Permissions_System.md",
+       "sha256": "610d424f16babccbf79338e30dc41e12f14895c134b7390cbe367960aa950605",
+       "line_start": 5751,
+       "line_end": 5751,
+       "quote": "Every operationally meaningful permission grant, deny, or prompt",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-581",
+       "line_start": 40508,
+       "line_end": 40508,
+       "quote": "For approval.granted alone, source codec",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-581",
+        "line_start": 38478,
+        "line_end": 38478,
+        "quote": "For approval.granted alone, source codec",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "scripts/pm-dt-event-contracts.py",
+       "unit": "identity_subjects",
+       "line_start": 633,
+       "line_end": 633,
+       "quote": "return [canonical(payload[k]).decode('utf-8') if k == 'blocked_sequence' else payload[k]",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "path": "scripts/pm-dt-event-contracts.py",
+        "unit": "identity_subjects",
+        "line_start": 633,
+        "line_end": 633,
+        "quote": "return [canonical(payload[k]).decode('utf-8') if k == 'blocked_sequence' else payload[k]",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      },
+      {
+       "path": "scripts/pm-dt-event-contracts.py",
+       "unit": "sweep2b",
+       "line_start": 626,
+       "line_end": 626,
+       "quote": "'blocked_valid': unsigned_integer_valid(payload['blocked_sequence']) if blocked else True,",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "path": "scripts/pm-dt-event-contracts.py",
+        "unit": "sweep2b",
+        "line_start": 626,
+        "line_end": 626,
+        "quote": "'blocked_valid': unsigned_integer_valid(payload['blocked_sequence']) if blocked else True,",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-601",
+       "line_start": 35641,
+       "line_end": 35641,
+       "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-601",
+        "line_start": 34933,
+        "line_end": 34933,
+        "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "scope_identity",
+      "status": "PASS"
+     }
+    },
+    "replay_idempotency": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Original full-value retry/conflict custody remains; both current writer and retry refuse projector_replay_only as replay_only_not_appendable. Sweep part 2B: the producer digest is the shared producer_semantic_digest over the unchanged CV-317 projection (pinned bytes unchanged), and the current writer qualifies it before append: an exact integer the JCS route cannot preserve (2^53+1, 2^60, u64 max, a 4,400-digit integer) refuses number_domain at SV36 and the retry route has no digest (AM02); 2^53 is accepted; retained originals with those integers stay readable through SP-1101 custody (F16 closed).",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-601",
+       "line_start": 35636,
+       "line_end": 35636,
+       "quote": "For approval.granted alone, current writer and retry paths refuse",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-601",
+        "line_start": 34932,
+        "line_end": 34932,
+        "quote": "For approval.granted alone, current writer and retry paths refuse",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "path": "scripts/pm-dt-event-contracts.py",
+       "unit": "identity_subjects",
+       "line_start": 633,
+       "line_end": 633,
+       "quote": "return [canonical(payload[k]).decode('utf-8') if k == 'blocked_sequence' else payload[k]",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "path": "scripts/pm-dt-event-contracts.py",
+        "unit": "identity_subjects",
+        "line_start": 633,
+        "line_end": 633,
+        "quote": "return [canonical(payload[k]).decode('utf-8') if k == 'blocked_sequence' else payload[k]",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      },
+      {
+       "path": "scripts/pm-dt-event-contracts.py",
+       "unit": "sweep2b",
+       "line_start": 515,
+       "line_end": 515,
+       "quote": "return pm_event_numbers.producer_semantic_digest(event)",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "path": "scripts/pm-dt-event-contracts.py",
+        "unit": "sweep2b",
+        "line_start": 515,
+        "line_end": 515,
+        "quote": "return pm_event_numbers.producer_semantic_digest(event)",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      },
+      {
+       "path": "scripts/pm-dt-event-contracts.py",
+       "unit": "sweep2b",
+       "line_start": 882,
+       "line_end": 882,
+       "quote": "yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "path": "scripts/pm-dt-event-contracts.py",
+        "unit": "sweep2b",
+        "line_start": 882,
+        "line_end": 882,
+        "quote": "yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-601",
+       "line_start": 35637,
+       "line_end": 35637,
+       "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-601",
+        "line_start": 34933,
+        "line_end": 34933,
+        "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "replay_idempotency",
+      "status": "PASS"
+     }
+    },
+    "retention": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Existing exact policy and SP-349 counterpart binding, original anchor and holds are preserved. Sweep part 2B (CV-1101): the retention age compares exact instants after the shared predicate (offsets, complete fractions; RT05/RT06 refuse a malformed time) instead of host datetime arithmetic.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-581",
+       "line_start": 40514,
+       "line_end": 40514,
+       "quote": "  Current selected assignment (2026-12-23): approval.granted@2.0.0 with Plans/permission_audit_payloads.schema.json#/$defs/approval_granted is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2627; its 1.0.0 edition of DL-2142 is a kept reader. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-581 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-581, Plans/storage-plan.md:40242-40283",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-581",
+        "line_start": 38475,
+        "line_end": 38475,
+        "quote": "retention_policy_ref = RP-AUTHORITY-INDEFINITE",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       },
+       "locator_maintenance": {
+        "authority": "MERGE2-FIX3",
+        "reason": "Re-cite the same accepted retention claim at its current exact owner assignment; event and source/checkpoint authority remain separate."
+       },
+       "retention_range_maintenance": {
+        "authority": "MERGE3-POSTFIX finding 4",
+        "old_quote": "Current selected assignment (2026-11-19): approval.granted@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2142. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-581 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
+        "old_line_start": 39598,
+        "new_line_start": 39600,
+        "new_line_end": 39600,
+        "reason": "Expand the exact current assignment through its policy, scope, anchor and effective count in its own cited unit."
+       },
+       "selected_edition_maintenance": {
+        "authority": "Plans/Decision_Log.md#DL-2627",
+        "old_quote": "  Current selected assignment (2026-11-19): approval.granted@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2142. Its event history selects RP-AUTHORITY-INDEFINITE@1.0.0; Plans/storage-plan.md#SP-581 owns the event policy's existing anchors, counts, holds and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
+        "reason": "The cited owner sentence names the edition the registry selects."
+       }
+      },
+      {
+       "path": "scripts/pm-dt-event-contracts.py",
+       "unit": "sweep2b",
+       "line_start": 2576,
+       "line_end": 2576,
+       "quote": "now_refusal, now = exact_instant(value['now'])",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "22600bbd03cdd58a65de95caac79d0a206c34a51a3055cccabbf6c1be9a2b9e1",
+       "source_citation": {
+        "path": "scripts/pm-dt-event-contracts.py",
+        "unit": "sweep2b",
+        "line_start": 2486,
+        "line_end": 2486,
+        "quote": "now_refusal, now = exact_instant(value['now'])",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "retention",
+      "status": "PASS"
+     }
+    },
+    "redaction_custody": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Redacted metadata, permission-checked references and coherent original source/receipt backup closure remain explicit.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-581",
+       "line_start": 40506,
+       "line_end": 40506,
+       "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-581",
+        "line_start": 38476,
+        "line_end": 38476,
+        "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "redaction_custody",
+      "status": "PASS"
+     }
+    },
+    "transitions": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Exact-family original before/outcome predicates and publication barrier are checked, with no repeated side effects.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-601",
+       "line_start": 35639,
+       "line_end": 35639,
+       "quote": "For approval.granted alone, the explicit lifecycle transition is",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-601",
+        "line_start": 34931,
+        "line_end": 34931,
+        "quote": "For approval.granted alone, the explicit lifecycle transition is",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "transitions",
+      "status": "PASS"
+     }
+    },
+    "consumers_checkpoints": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Exact-family SP-278 adoption and complete globally examined prefix/CAS remain; full-string token hashes and source Storage identity are now enforced, including a coherent foreign-token negative.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-581",
+       "line_start": 40500,
+       "line_end": 40500,
+       "quote": "For approval.granted alone, its SP-278/DL-076 checkpoint",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-581",
+        "line_start": 38477,
+        "line_end": 38477,
+        "quote": "For approval.granted alone, its SP-278/DL-076 checkpoint",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "scripts/pm_dt_table_cp_token.py",
+       "unit": "CP14_token_storage",
+       "line_start": 20,
+       "line_end": 20,
+       "quote": "def CP14_token_storage(value, context):",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "3ffbb77f1d1cebde79dcad3337caf1c9909400c6711478d09f5f15d1f4b361fc",
+       "source_citation": {
+        "path": "scripts/pm_dt_table_cp_token.py",
+        "unit": "CP14_token_storage",
+        "line_start": 20,
+        "line_end": 20,
+        "quote": "def CP14_token_storage(value, context):",
+        "file_sha256": "3ffbb77f1d1cebde79dcad3337caf1c9909400c6711478d09f5f15d1f4b361fc"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "consumers_checkpoints",
+      "status": "PASS"
+     }
+    },
+    "compatibility_withdrawal": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Retain 1.0.0 and its earlier readers at the pinned predecessor path. Apply the original withdrawal protocol to the new writer. Version/withdrawal/read gates and governed source rebuild remain; no zero reset or history rewrite. Sweep part 2B (SP-1101): the historical reader resolves the sealed original and its frozen recipe and resources through the shared RetainedDispatcher for the binding the record claims (HR13); no caller-supplied original, flag or schema selects or narrows the recipe, and owner-valid broad timestamps stay readable with their exact spelling.",
+     "evidence": [
+      {
+       "path": "Plans/dt_event_contracts.schema.json",
+       "sha256": "ca7aa52feab9480b4e993e2b206e52a08cd5954bf2ca74fb812e7b3964c8754b",
+       "line_start": 321,
+       "line_end": 321,
+       "quote": "pm.event_payload.approval_granted.v1",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-581",
+       "line_start": 40505,
+       "line_end": 40505,
+       "quote": "Withdrawal first cuts off this family's append admission",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-581",
+        "line_start": 38475,
+        "line_end": 38475,
+        "quote": "Withdrawal first cuts off this family's append admission",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "scripts/pm-dt-event-contracts.py",
+       "unit": "sweep2b",
+       "line_start": 1247,
+       "line_end": 1247,
+       "quote": "custody = _CUSTODY['dispatcher'].resolve(original_ref(completed, event), binding, disclose=lambda b: True)",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "path": "scripts/pm-dt-event-contracts.py",
+        "unit": "sweep2b",
+        "line_start": 1224,
+        "line_end": 1224,
+        "quote": "custody = _CUSTODY['dispatcher'].resolve(original_ref(completed, event), binding, disclose=lambda b: True)",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-601",
+       "line_start": 35641,
+       "line_end": 35641,
+       "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-601, Plans/Contracts_V0.md:35532-35571",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-601",
+        "line_start": 34933,
+        "line_end": 34933,
+        "quote": "For approval.granted alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "compatibility_withdrawal",
+      "status": "PASS"
+     }
+    },
+    "positive_negative_oracles": {
+     "status": "PASS",
+     "representation": "integrated_criterion12_delta",
+     "finding": "Exact-family C12 PASS from reports/event-authority-20261114/C12-DT-self-grade.json The edition fixtures exercise the new boundary and unchanged neighbors.",
+     "evidence": [
+      {
+       "path": "Plans/ea_payload_edition_fixtures.json",
+       "sha256": "ef7cd2416060143bfee60c3ecee9fd2b3e0e85c1206a84780b7356a0ec2980b0",
+       "line_start": 1055,
+       "line_end": 1055,
+       "quote": "\"event_type\": \"approval.granted\"",
+       "quote_check": "exact"
+      },
+      {
+       "line_end": 9115,
+       "line_start": 9115,
+       "path": "Plans/Automated_Testing_System.md",
+       "quote": "For approval.granted alone, round-1 fixtures refuse",
+       "unit": "ATS-290",
+       "quote_check": "exact",
+       "quote_scope": "unit ATS-290, Plans/Automated_Testing_System.md:9075-9111",
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+       "source_citation": {
+        "line_end": 9045,
+        "line_start": 9045,
+        "path": "Plans/Automated_Testing_System.md",
+        "quote": "For approval.granted alone, round-1 fixtures refuse",
+        "unit": "ATS-290",
+        "file_sha256": "e1c8a84c145a3aaaa0738971f76db5fa0bf94f59c0149e76f4131e8579a6971d"
+       }
+      },
+      {
+       "line_end": 17003,
+       "line_start": 17003,
+       "path": "Plans/dt_event_contract_fixtures.json",
+       "quote": "\"producer_semantic_digest\": \"b35a08f5cf9adb9213145600e6099c299f2fe5a9af36d6dcb69ea34ea0abc1e5\"",
+       "unit": "#/families/1",
+       "quote_check": "exact",
+       "quote_scope": "unit #/families/1, Plans/dt_event_contract_fixtures.json:8757-17561",
+       "file_sha256": "dfffb41693d0ff84794855c680a139ded4395efe289c6aca3c529741c7321f4e",
+       "source_citation": {
+        "line_end": 17003,
+        "line_start": 17003,
+        "path": "Plans/dt_event_contract_fixtures.json",
+        "quote": "\"producer_semantic_digest\": \"b35a08f5cf9adb9213145600e6099c299f2fe5a9af36d6dcb69ea34ea0abc1e5\"",
+        "unit": "approval.granted retry_oracle",
+        "file_sha256": "b3432bfcdfc68263dcf0b00b8ed0c7d9ee518ed63f4132e146edc18ceca40365"
+       },
+       "json_pointer": "#/families/1"
+      },
+      {
+       "line_end": 40509,
+       "line_start": 40509,
+       "path": "Plans/storage-plan.md",
+       "quote": "For approval.granted, boolean authority/context flags are exact booleans",
+       "unit": "SP-581",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-581, Plans/storage-plan.md:40238-40279",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "line_end": 38479,
+        "line_start": 38479,
+        "path": "Plans/storage-plan.md",
+        "quote": "For approval.granted, boolean authority/context flags are exact booleans",
+        "unit": "SP-581",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "line_end": 2595,
+       "line_start": 2595,
+       "path": "scripts/pm-dt-event-contracts.py",
+       "quote": "def family_checks(c, inputs, check):",
+       "unit": "complete original suite",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "line_end": 2572,
+        "line_start": 2572,
+        "path": "scripts/pm-dt-event-contracts.py",
+        "quote": "def family_checks(c, inputs, check):",
+        "unit": "complete original suite",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      },
+      {
+       "line_end": 1411,
+       "line_start": 1411,
+       "path": "scripts/pm-dt-event-contracts.py",
+       "quote": "def retained_custody_checks(c, f, schemas, check):",
+       "unit": "sealed receipt and store",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "line_end": 1388,
+        "line_start": 1388,
+        "path": "scripts/pm-dt-event-contracts.py",
+        "quote": "def retained_custody_checks(c, f, schemas, check):",
+        "unit": "sealed receipt and store",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      },
+      {
+       "line_end": 242,
+       "line_start": 242,
+       "path": "scripts/pm_dt_c12_schema.py",
+       "quote": "def schema_witnesses(dt, inputs, out):",
+       "unit": "whole-definition covering",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "95ecbab453e7816c3fe3fa6863a6ae0aab2cf0a238636cdd52a7e62af99a8870",
+       "source_citation": {
+        "line_end": 242,
+        "line_start": 242,
+        "path": "scripts/pm_dt_c12_schema.py",
+        "quote": "def schema_witnesses(dt, inputs, out):",
+        "unit": "whole-definition covering",
+        "file_sha256": "95ecbab453e7816c3fe3fa6863a6ae0aab2cf0a238636cdd52a7e62af99a8870"
+       }
+      },
+      {
+       "line_end": 44,
+       "line_start": 44,
+       "path": "scripts/pm-dt-c12-closure.py",
+       "quote": "check(schema['uncontrolled_rules'] == 0",
+       "unit": "coverage control",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "fedacd8204d3579d61670ce2156b078fd3e2325b18ea7e74c1457b00eee96404",
+       "source_citation": {
+        "line_end": 44,
+        "line_start": 44,
+        "path": "scripts/pm-dt-c12-closure.py",
+        "quote": "check(schema['uncontrolled_rules'] == 0",
+        "unit": "coverage control",
+        "file_sha256": "fedacd8204d3579d61670ce2156b078fd3e2325b18ea7e74c1457b00eee96404"
+       }
+      },
+      {
+       "line_end": 2283,
+       "line_start": 2283,
+       "path": "scripts/pm-dt-event-contracts.py",
+       "quote": "def number_corpus_checks(c, f, schemas, check):",
+       "unit": "shared numbers",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "line_end": 2260,
+        "line_start": 2260,
+        "path": "scripts/pm-dt-event-contracts.py",
+        "quote": "def number_corpus_checks(c, f, schemas, check):",
+        "unit": "shared numbers",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      },
+      {
+       "line_end": 2134,
+       "line_start": 2134,
+       "path": "scripts/pm-dt-event-contracts.py",
+       "quote": "def datetime_checks(c, f, schemas, check):",
+       "unit": "shared datetime",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "8026dd00134c14ad8d1a19106f9a2b973e22fb58df8d9cdeb7819bfdf1ebb8d0",
+       "source_citation": {
+        "line_end": 2111,
+        "line_start": 2111,
+        "path": "scripts/pm-dt-event-contracts.py",
+        "quote": "def datetime_checks(c, f, schemas, check):",
+        "unit": "shared datetime",
+        "file_sha256": "47d57d00c34def0c241ccf8e0e982fa4c3782f6a4ad4fa16070ba473197eb152"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+      "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e",
+      "field": "positive_negative_oracles",
+      "status": "PASS"
+     }
+    }
+   }
+  }
+ ],
+ "manifest": {
+  "path": "reports/event-authority-20261116/admission-merge-2/DL-2627-revision-input.json",
+  "sha256": "29ed364e6c6e9f375426966919fa4085eade110ab2432ac286334196a33ae6c6"
+ }
+}

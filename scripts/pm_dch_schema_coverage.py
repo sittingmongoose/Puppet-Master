@@ -11,6 +11,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from pm_event_index import first_editions
 
 from jsonschema import Draft202012Validator
 from pm_dch_formats import effective_checkpoint_schema, validator
@@ -189,7 +190,7 @@ def boundaries(selected=None):
     from pm_dch_round7_oracles import OWNER_INVALID_ORIGINALS, OWNER_INVALID_CHECKPOINT_RETIRED
     retained=json.loads((ROOT/'Plans/dch_retained_history_fixtures.json').read_text())
     prior=json.loads((ROOT/'Plans/dch_prior_v4_checkpoint_fixtures.json').read_text())['checkpoints']
-    rows=json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']
+    rows=first_editions(ROOT/'Plans/dch_event_contracts.json')
     fs=json.loads((ROOT/'Plans/dch_event_contract_fixtures.json').read_text())
     cs=json.loads((ROOT/'Plans/dch_checkpoint_fixtures.json').read_text())
     originals=fixtures()

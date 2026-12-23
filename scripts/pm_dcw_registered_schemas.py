@@ -14,6 +14,7 @@ from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 from referencing.jsonschema import DRAFT202012
 import pm_dcw_event_oracles as m
+import pm_event_index
 HISTORICAL = {name: dict(path='Plans/event_payload_' + name.replace('.', '_') + '.schema.json', json_pointer='#/$defs/' + name.replace('.', '_') + '_1_0_0_compatibility_reader', schema_id='https://puppetmaster.local/schemas/event_payloads/' + name.replace('.', '_') + '/1.0.0') for name in ('platform.capability_evaluated', 'restore_point.corrupt', 'run.started', 'safe_point.recovery_unavailable', 'storage.boot_recovery', 'storage.integrity_detected', 'storage.recovery_applied')}
 
 def pointer(document, fragment):
@@ -89,10 +90,26 @@ def reference_closure(document, registry):
                 visit(child, resolver)
     visit(document, registry.resolver(document['$id']))
 
+def schema_identity(schema):
+    return schema.get('$id', schema.get('properties', {}).get('schema_id', {}).get('const')) if isinstance(schema, dict) else None
+
+def kept_edition(owner, event):
+    scope, wanted = event['scope_kind'], event['payload_schema_id']
+    selected = [v for v in owner.get('payload_versions') or [owner] if v.get('scope_kind', scope) == scope]
+    if all(v['payload_schema_id'] != wanted for v in selected):
+        for path in pm_event_index.kept_payload_files(m.load, owner['event_type']):
+            for place in {v['payload_schema_ref']['json_pointer'] for v in selected if v.get('payload_schema_ref')}:
+                if schema_identity(pointer(document_at(path), place)) == wanted:
+                    return dict(payload_schema_id=wanted, payload_schema_ref=dict(path=path, json_pointer=place, schema_id=wanted))
+    return None
+
 def validate_registered(owner, event):
     m.guard_rows.enforce('R004', {'site': 'R004', 'code': 'index_source_dispatch', 'v0': owner})
     editions = owner.get('payload_versions')
-    if editions:
+    kept = kept_edition(owner, event)
+    if kept:
+        edition = kept
+    elif editions:
         edition = next((v for v in editions if v['scope_kind'] == event['scope_kind'] and v['payload_schema_id'] == event['payload_schema_id']), None)
         m.guard_rows.enforce('R005', {'site': 'R005', 'code': 'index_source_dispatch', 'v0': edition})
     else:
@@ -111,8 +128,7 @@ def validate_registered(owner, event):
         m.guard_rows.enforce('R007', {'site': 'R007', 'code': 'registered_schema_id', 'v0': ref['schema_id'], 'v1': expected_id})
         document = document_at(ref['path'])
         schema = pointer(document, ref['json_pointer'])
-    identity = schema.get('$id', schema.get('properties', {}).get('schema_id', {}).get('const')) if isinstance(schema, dict) else None
-    m.guard_rows.enforce('R008', {'site': 'R008', 'code': 'registered_schema_identity', 'v0': identity, 'v1': expected_id})
+    m.guard_rows.enforce('R008', {'site': 'R008', 'code': 'registered_schema_identity', 'v0': schema_identity(schema), 'v1': expected_id})
     try:
         Draft202012Validator.check_schema(document)
         registry = catalog(m.load).with_resource(document['$id'], Resource.from_contents(document, default_specification=DRAFT202012)).crawl()

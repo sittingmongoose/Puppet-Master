@@ -13,7 +13,7 @@ from pm_dcw_blockage_fixtures import base, seal, sync_payload
 from pm_dcw_event_fixtures import event_slots, seal_originals
 from pm_dcw_event_regressions import scenario
 from pm_dcw_index_fixtures import rehash
-from pm_dcw_registered_cases import mixed
+from pm_dcw_registered_cases import mixed,registered_row
 
 
 def source_result(value, field, replacement):
@@ -193,7 +193,7 @@ def cases():
         yield dict(id='wizard.blocked/p2a/'+target,family='wizard.blocked',row=None,value=value,operation='publish',
                    expected=expected,target=target,repair=positive)
     # Exact registry/resource cases traverse the ordinary mixed retained-source reader.
-    reg=m.load('Plans/event_family_registry.json');path='Plans/event_payload_run_started.schema.json'
+    reg=m.load('Plans/event_family_registry.json');path=registered_row('run.started')['payload_schema_ref']['path']
     document=m.load(path);pointer=mixed(requested)
     def registered(target,overrides,expected):
         return dict(id=requested['event_type']+'/p2a/'+target,family=requested['event_type'],row=requested,

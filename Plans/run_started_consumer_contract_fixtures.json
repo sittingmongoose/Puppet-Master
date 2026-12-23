@@ -167,6 +167,59 @@
       "checkpoint_key": "run_started_index_checkpoint.v1:11111111-1111-4111-8111-111111111111:project~Zml4dHVyZS1wcm9qZWN0"
     }
   },
+  "editions": {
+    "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0": {
+      "payload": {
+        "schema_version": "3.0.0",
+        "run_id": "fixture-run",
+        "project_id": "fixture-project",
+        "requested_runtime_mode": "regular",
+        "runtime_mode": "regular",
+        "requested_mode_overlay": "none",
+        "effective_mode_overlay": "none",
+        "requested_strategy": null,
+        "strategy": "hte",
+        "strategy_resolution_reason": "regular_hte_default",
+        "requested_platform": "fixture-provider",
+        "effective_platform": "fixture-provider",
+        "requested_model": "fixture/model",
+        "effective_model": "fixture/model",
+        "requested_account_id": null,
+        "effective_account_id": null,
+        "requested_persona": "default",
+        "effective_persona": "default",
+        "ts": "2026-09-11T17:00:00Z",
+        "requested_effective_snapshot_ref": "requested_effective_runtime.v1:project~Zml4dHVyZS1wcm9qZWN0:fixture-snapshot:297855e19b0d92bc2b50670d7c673371abaa16d8d0a9d9d3f00822a11d30796c",
+        "instruction_bundle_ref": "fixture:instruction-bundle",
+        "rules_application_sha256": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4",
+        "rules_project_sha256": "absent",
+        "dry_method_effective_state": "applied",
+        "dry_method_reason": "fixture:dry-method-applied"
+      },
+      "instruction_bundle": {
+        "instruction_bundle_ref": "fixture:instruction-bundle",
+        "source_revisions": [
+          {
+            "source_ref": "app.agent_rules.application_markdown",
+            "revision": "a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4"
+          },
+          {
+            "source_ref": ".puppet-master/project-rules.md",
+            "revision": "absent"
+          }
+        ]
+      }
+    },
+    "https://puppetmaster.local/schemas/event_payloads/run_started/1.0.0": {
+      "payload": {
+        "run_id": "fixture-run",
+        "project_id": "fixture-project",
+        "runtime_mode": "regular",
+        "ts": "2026-09-11T17:00:00Z",
+        "requested_effective_snapshot_ref": "requested_effective_runtime.v1:project~Zml4dHVyZS1wcm9qZWN0:fixture-snapshot:297855e19b0d92bc2b50670d7c673371abaa16d8d0a9d9d3f00822a11d30796c"
+      }
+    }
+  },
   "schema_cases": [
     {
       "case_id": "schema-positive-event",

@@ -516,16 +516,7 @@ def test_owners(s, work):
 
 def test_source(s, work):
     registered, _unknown = G.event_family_registration()
-    replan_schema, = (schema for event, scope, schema in registered
-                      if (event, scope) == ('goal_run.replanned', 'project'))
-    payload_ids = {
-        'goal_run.started': 'pm.goal_runtime_event.goal_run_started.schema.v3',
-        'goal_run.cancelled': 'pm.goal_runtime_event.goal_run_cancelled.schema.v3',
-        'goal_run.certified': 'pm.goal_runtime_event.goal_run_certified.schema.v3',
-        'goal_run.replanned': replan_schema,
-        'run.started': 'https://puppetmaster.local/schemas/event_payloads/run_started/2.0.0',
-        'platform.capability_evaluated': 'https://puppetmaster.local/schemas/event_payloads/platform_capability_evaluated/2.0.0',
-    }
+    payload_ids = {event: schema for event, scope, schema in registered if scope == 'project'}
 
     def registered_candidate(tag, **edits):
         edits.setdefault('event_type', 'run.started')

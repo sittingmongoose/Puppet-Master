@@ -41,13 +41,13 @@ def row_06(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('run.started/runtime/effective_model', g.Invariant('/run.started/runtime/effective_model', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:189'), 'run.started/runtime/effective_model', row_00),
-        g.Guard('run.started/runtime/effective_account_id', g.Invariant('/run.started/runtime/effective_account_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:189'), 'run.started/runtime/effective_account_id', row_01),
-        g.Guard('run.started/runtime/requested_persona', g.Invariant('/run.started/runtime/requested_persona', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:189'), 'run.started/runtime/requested_persona', row_02),
-        g.Guard('run.started/runtime/effective_persona', g.Invariant('/run.started/runtime/effective_persona', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:189'), 'run.started/runtime/effective_persona', row_03),
-        g.Guard('run.started/snapshot_digest', g.Invariant('/run.started/snapshot_digest', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:192'), 'run.started/snapshot_digest', row_04),
-        g.Guard('run.started/snapshot_ref', g.Invariant('/run.started/snapshot_ref', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/snapshot_ref', row_05),
-        g.Guard('run.started/payload_snapshot_ref', g.Invariant('/run.started/payload_snapshot_ref', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:196'), 'run.started/payload_snapshot_ref', row_06),
+        g.Guard('run.started/runtime/effective_model', g.Invariant('/run.started/runtime/effective_model', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/runtime/effective_model', row_00),
+        g.Guard('run.started/runtime/effective_account_id', g.Invariant('/run.started/runtime/effective_account_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/runtime/effective_account_id', row_01),
+        g.Guard('run.started/runtime/requested_persona', g.Invariant('/run.started/runtime/requested_persona', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/runtime/requested_persona', row_02),
+        g.Guard('run.started/runtime/effective_persona', g.Invariant('/run.started/runtime/effective_persona', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:195'), 'run.started/runtime/effective_persona', row_03),
+        g.Guard('run.started/snapshot_digest', g.Invariant('/run.started/snapshot_digest', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:198'), 'run.started/snapshot_digest', row_04),
+        g.Guard('run.started/snapshot_ref', g.Invariant('/run.started/snapshot_ref', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:201'), 'run.started/snapshot_ref', row_05),
+        g.Guard('run.started/payload_snapshot_ref', g.Invariant('/run.started/payload_snapshot_ref', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:202'), 'run.started/payload_snapshot_ref', row_06),
     ])
 
     def check(value):

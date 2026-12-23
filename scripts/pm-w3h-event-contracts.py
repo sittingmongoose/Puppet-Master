@@ -11,18 +11,18 @@ integer slot (scripts/pm_w3h_numbers.py). Exit 0 only when everything agrees.
 """
 import argparse
 import json
+import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-import pm_w3h_events as m  # noqa: E402
-import pm_w3h_cases as c  # noqa: E402
-from pm_w3h_cases import all_cases, outcome  # noqa: E402
+import pm_w3h_payload_edition as edition_binding  # noqa: E402
 
 
-def run_cases(cases, record=None):
+def run_cases(m, outcome, cases):
     failures, rows_hit, per_family = [], {}, {}
     for cid, f, boundary, value, expected in cases:
         try:
@@ -40,17 +40,47 @@ def run_cases(cases, record=None):
     return failures, rows_hit, per_family
 
 
+def drafted_edition_runs(families, skip_numbers):
+    drafts = json.loads((ROOT / 'Plans/ea_payload_edition_fixtures.json').read_text())['editions']
+    runs = {}
+    for edition in drafts:
+        if edition['event_type'] not in families:
+            continue
+        with tempfile.TemporaryDirectory(prefix='pm-w3h-edition-') as scratch:
+            out = Path(scratch) / 'result.json'
+            command = [sys.executable, '-B', str(Path(__file__).resolve()), '--json', str(out),
+                       '--payload-edition', edition['event_type'] + '=' + edition['schema_path']]
+            child = subprocess.run(command + (['--skip-numbers'] if skip_numbers else []), capture_output=True, text=True)
+            got = json.loads(out.read_text()) if out.is_file() else {}
+        runs[edition['edition_id']] = dict(
+            event_type=edition['event_type'], schema_path=edition['schema_path'], exit_code=child.returncode,
+            status='pass' if child.returncode == 0 and got.get('status') == 'pass' else 'fail',
+            cases=got.get('cases'), failure_count=got.get('failure_count'), rows_unwitnessed=got.get('rows_unwitnessed'),
+            numbers=(got.get('numbers') or {}).get('status'), failures=(got.get('failures') or [])[:25],
+            stderr_tail=child.stderr[-2000:] if child.returncode else '')
+    return runs
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--json', type=Path)
     parser.add_argument('--skip-numbers', action='store_true')
+    parser.add_argument('--payload-edition', metavar='EVENT_TYPE=SCHEMA_PATH',
+                        help='check this drafted payload edition in place of the registered schema of its W3H family')
     args = parser.parse_args()
+    if args.payload_edition is not None:
+        event_type, separator, schema_path = args.payload_edition.partition('=')
+        if not separator or not event_type or not schema_path:
+            parser.error('--payload-edition needs EVENT_TYPE=SCHEMA_PATH')
+        edition_binding.bind(event_type, schema_path)
+    import pm_w3h_events as m
+    from pm_w3h_cases import all_cases, outcome
     started = time.monotonic()
     refs = m.assert_schema_closure()
     clocks = m.timestamp_inventory()
     registry = json.loads((ROOT / 'Plans/storage_value_registry.json').read_text())
     cases = all_cases(registry)
-    failures, rows_hit, per_family = run_cases(cases)
+    failures, rows_hit, per_family = run_cases(m, outcome, cases)
     all_rows = [r[0] for phase, (_c, _t, rows) in m.ROWS.items() for r in rows]
     unwitnessed = [r for r in all_rows if r not in rows_hit and r not in m.ENTAILED]
     result = dict(
@@ -73,6 +103,10 @@ def main():
         import pm_w3h_numbers as numbers
         result['numbers'] = numbers.run()
         if result['numbers']['status'] != 'pass':
+            result['status'] = 'fail'
+    if args.payload_edition is None:
+        result['payload_editions'] = drafted_edition_runs(m.FAMILIES, args.skip_numbers)
+        if any(run['status'] != 'pass' for run in result['payload_editions'].values()):
             result['status'] = 'fail'
     result['seconds'] = round(time.monotonic() - started, 1)
     text = json.dumps(result, indent=1, sort_keys=True, default=str)

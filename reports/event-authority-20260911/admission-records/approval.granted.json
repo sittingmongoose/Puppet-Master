@@ -3,8 +3,8 @@
  "event_type": "approval.granted",
  "family_id": "event-family-approval-granted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
- "decision_ref": "Plans/Decision_Log.md#DL-2142",
- "decision_section_sha256": "97f01aa243e93e4c5b269cc3548534d67c67ecbbadd0a662b45bfbbbd56cd46e",
+ "decision_ref": "Plans/Decision_Log.md#DL-2627",
+ "decision_section_sha256": "81322133ce61adc35852aebf08b477a2480a0d87cdbd43e79b10e27ae3b53bcd",
  "registry_before": {
   "revision": "2026-11-16.5",
   "sha256": "b355419159015fa6499e545ae460870b4be6a39d2bc044b8d7cf14341e4b773c",
@@ -15,10 +15,10 @@
   "sha256": "a079144181bcfafa6c45738cc135e641957e63119c8b1d66c88f805e2fb026f3",
   "family_count": 225
  },
- "registry_row_sha256": "dc1b28e29a2e74a6ee2cdd929795f083f73b66d4b757876450a2e9182c80f1c3",
+ "registry_row_sha256": "b420d6ee5fa25c367870931dbfa70a651ae3dcfe90f06fefcc8bd6d83c0676ef",
  "depth_assessment": {
-  "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
-  "sha256": "184695bdd9483970c246cfb21107f37f3d7abce90fb77a7f82ac16d8096ad1f8"
+  "path": "reports/event-authority-20261116/admission-merge-2/revisions/approval.granted.json",
+  "sha256": "a63d64f577e44b0d32fdbc04983fe7cc8b30a4e7c4f5c249ea5cd3329992c6af"
  },
  "admission_landing": {
   "branch": "plans/ea-merge2-apply-20261116",
@@ -43,5 +43,9 @@
   "source_assessment_sha256": "6ce129c2a4461121864ad8dcd21de7e7ba863995af90edced8c5ac977a32c4e6",
   "source_decision_section_sha256": "d134a6807b3ba0d9ae8d29d8560bb9c3ee71a8a5831b00793730273f3e51d7ff",
   "original_registry_checkpoints_preserved": true
+ },
+ "edition_manifest": {
+  "path": "reports/event-authority-20261116/admission-merge-2/DL-2627-revision-input.json",
+  "sha256": "29ed364e6c6e9f375426966919fa4085eade110ab2432ac286334196a33ae6c6"
  }
 }

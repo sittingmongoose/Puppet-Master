@@ -1,0 +1,4463 @@
+{
+  "schema_id": "pm.ea.payload_edition_fixtures.v1",
+  "schema_version": "1.0.0",
+  "status": "private_draft_pending_checks",
+  "authority": "E21-6 and E21-7 require complete checks, review and checkpoint steps before each landing. No live adoption.",
+  "editions": [
+    {
+      "edition_id": "F1-18",
+      "event_type": "safe_point.recovery_unavailable",
+      "owner_basis": "Plans/Contracts_V0.md#L600 blocked_sequence starts at 1",
+      "schema_path": "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
+      "json_pointer": "#",
+      "schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/3.0.0",
+      "readers": [
+        {
+          "path": "Plans/event_payload_safe_point_recovery_unavailable.schema.json",
+          "sha256": "c364eca2e479bcf826a58839228dd74685795ade8474ec96aced8cf8dd2a6e04",
+          "editions": [
+            "1.0.0",
+            "2.0.0"
+          ]
+        }
+      ],
+      "bases": {
+        "episode": {
+          "schema_version": "3.0.0",
+          "project_id": "project-A",
+          "safe_point_id": "safe-point-A",
+          "run_id": "run-A",
+          "node_id": "node-A",
+          "attempt_id": "attempt-A",
+          "blocked_sequence": 1,
+          "snapshot_refs": [
+            "snapshot-A"
+          ],
+          "preserved_local_work": true,
+          "recovery_unavailable_reason_code": "snapshot_missing",
+          "allowed_action_ids": [
+            "open_details",
+            "locate_and_verify_recovery",
+            "replan",
+            "abandon_recovery"
+          ],
+          "anchor_ref": "anchor-A",
+          "receipt_ref": "receipt-A"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "first-episode",
+          "base": "episode",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "later-episode",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 7
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "episode-zero",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 0
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "blocked_sequence"
+            ]
+          }
+        },
+        {
+          "case_id": "episode-negative",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": -1
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "blocked_sequence"
+            ]
+          }
+        },
+        {
+          "case_id": "prior-edition-version",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "2.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "F1-24",
+      "event_type": "goal.continuation_evaluated",
+      "owner_basis": "Plans/Goal_Runtime_System.md#GRS-1558 item 5: for the app source thread remains null",
+      "schema_path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+      "json_pointer": "#/$defs/payload",
+      "schema_id": "https://puppetmaster.local/schemas/event_payloads/w3h/goal_continuation_evaluated/2.0.0/schema.json",
+      "readers": [
+        {
+          "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.schema.json",
+          "sha256": "e4e131fb973a6cdff93018ea7cb523c2aec03e30d8195a3e83ecc2410c4f1af7",
+          "editions": [
+            "1.0.0"
+          ]
+        }
+      ],
+      "bases": {
+        "application": {
+          "schema_id": "pm.event_payload.goal_continuation_evaluated.application.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "application",
+          "project_id": null,
+          "server_id": "server-A",
+          "thread_id": null,
+          "owner_operation_id": "operation-A",
+          "source_record_ref": "source-record-A",
+          "source_receipt_ref": "source-receipt-A",
+          "continuation_id": "cont-1",
+          "goal_id": "goal-1",
+          "goal_revision": 5,
+          "owning_run_id": "run-9",
+          "result": "pause",
+          "next_attempt_ref": null,
+          "completion_evidence_refs": [],
+          "blocked_reason_ref": null,
+          "user_stop_epoch": 3
+        },
+        "project": {
+          "schema_id": "pm.event_payload.goal_continuation_evaluated.v2",
+          "schema_version": "2.0.0",
+          "scope_kind": "project",
+          "project_id": "project-A",
+          "server_id": "server-A",
+          "thread_id": "thread-A",
+          "owner_operation_id": "operation-A",
+          "source_record_ref": "source-record-A",
+          "source_receipt_ref": "source-receipt-A",
+          "continuation_id": "cont-1",
+          "goal_id": "goal-1",
+          "goal_revision": 5,
+          "owning_run_id": "run-9",
+          "result": "continue",
+          "next_attempt_ref": "attempt-2",
+          "completion_evidence_refs": [],
+          "blocked_reason_ref": null,
+          "user_stop_epoch": 3
+        }
+      },
+      "cases": [
+        {
+          "case_id": "application-source-null-thread",
+          "base": "application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "application-source-actual-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "thread_id"
+              ],
+              "value": "thread-A"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "project-thread",
+          "base": "project",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "project-null-thread",
+          "base": "project",
+          "changes": [
+            {
+              "path": [
+                "thread_id"
+              ],
+              "value": null
+            },
+            {
+              "path": [
+                "result"
+              ],
+              "value": "pause"
+            },
+            {
+              "path": [
+                "next_attempt_ref"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "thread_id"
+            ]
+          }
+        },
+        {
+          "case_id": "application-empty-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "thread_id"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "anyOf",
+            "instance_path": [
+              "thread_id"
+            ]
+          }
+        },
+        {
+          "case_id": "application-missing-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "thread_id"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "application-missing-server",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "server_id"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "prior-edition-version",
+          "base": "project",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "1.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "application-continue-without-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "result"
+              ],
+              "value": "continue"
+            },
+            {
+              "path": [
+                "next_attempt_ref"
+              ],
+              "value": "attempt-2"
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "thread_id"
+            ]
+          }
+        },
+        {
+          "case_id": "application-continue-with-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "result"
+              ],
+              "value": "continue"
+            },
+            {
+              "path": [
+                "next_attempt_ref"
+              ],
+              "value": "attempt-2"
+            },
+            {
+              "path": [
+                "thread_id"
+              ],
+              "value": "thread-A"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "application-complete-without-thread",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "result"
+              ],
+              "value": "complete"
+            },
+            {
+              "path": [
+                "completion_evidence_refs"
+              ],
+              "value": [
+                "evidence-A"
+              ]
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "E21-7-recovery_anchor_record",
+      "event_type": "recovery_anchor_record",
+      "owner_basis": "Contracts_V0 blocked_sequence starts at 1",
+      "schema_path": "Plans/storage_value_registry.json",
+      "storage_family_id": "recovery_anchor_record",
+      "schema_id": "pm.storage_value.recovery_anchor_record.v2",
+      "readers": [
+        {
+          "path": "Plans/storage_value_registry.json",
+          "storage_family_id": "recovery_anchor_record",
+          "definition": "recovery_anchor_record_1_0_0_compatibility_reader",
+          "sha256": "05ab91d3c2460ad15b5df61fa231464a588c03af272bcd123fdbb03007655a0c"
+        }
+      ],
+      "bases": {
+        "episode": {
+          "project_id": "project-A",
+          "anchor_id": "anchor-A",
+          "blocked_sequence": 1,
+          "run_id": "run-A",
+          "node_id": "node-A",
+          "attempt_id": null,
+          "safe_point_id": "safe-point-A",
+          "redaction_profile": "no_secrets",
+          "snapshot_refs": [
+            "snapshot-A"
+          ],
+          "anchor_state": "recovery_unavailable",
+          "set_event_ref": "event-A",
+          "release_event_ref": null,
+          "release_reason": null,
+          "schema_id": "pm.storage_value.recovery_anchor_record.v2",
+          "schema_version": "2.0.0"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "first",
+          "base": "episode",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "later",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 7
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "zero",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 0
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "blocked_sequence"
+            ]
+          }
+        },
+        {
+          "case_id": "wrong-version",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "1.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "E21-7-recovery_unavailable_resolution_receipt",
+      "event_type": "recovery_unavailable_resolution_receipt",
+      "owner_basis": "Contracts_V0 blocked_sequence starts at 1",
+      "schema_path": "Plans/storage_value_registry.json",
+      "storage_family_id": "recovery_unavailable_resolution_receipt",
+      "schema_id": "pm.storage_value.recovery_unavailable_resolution_receipt.v2",
+      "readers": [
+        {
+          "path": "Plans/storage_value_registry.json",
+          "storage_family_id": "recovery_unavailable_resolution_receipt",
+          "definition": "recovery_unavailable_resolution_receipt_1_0_0_compatibility_reader",
+          "sha256": "015b48e81d35f49cc81904f279504f4db361243c624308f03209d36a0c31f028"
+        }
+      ],
+      "bases": {
+        "episode": {
+          "project_id": "project-A",
+          "anchor_id": "anchor-A",
+          "blocked_sequence": 1,
+          "run_id": "run-A",
+          "node_id": "node-A",
+          "attempt_id": null,
+          "safe_point_id": "safe-point-A",
+          "redaction_profile": "no_secrets",
+          "receipt_id": "receipt-A",
+          "anchor_ref": "anchor-A",
+          "command_id": "cmd.runtime.locate_and_verify_recovery",
+          "idempotency_key": "operation-A",
+          "canonical_request_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "resolution_kind": "owner_verified_recovery",
+          "outcome": "applied",
+          "reason_code": null,
+          "actor_ref": "actor-A",
+          "confirmation_ref": null,
+          "recovery_source_ref": "recovery-A",
+          "before_anchor_state": "recovery_unavailable",
+          "after_anchor_state": "released",
+          "release_reason": "resolved",
+          "before_snapshot_refs": [
+            "snapshot-A"
+          ],
+          "after_snapshot_refs": [
+            "snapshot-A"
+          ],
+          "verified_manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "verification_evidence_ref": "proof-A",
+          "cleanup_performed": false,
+          "completed_at_utc": "2026-12-19T00:00:00Z",
+          "schema_id": "pm.storage_value.recovery_unavailable_resolution_receipt.v2",
+          "schema_version": "2.0.0"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "first",
+          "base": "episode",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "later",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 7
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "zero",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "blocked_sequence"
+              ],
+              "value": 0
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "blocked_sequence"
+            ]
+          }
+        },
+        {
+          "case_id": "wrong-version",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "1.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "episode",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "E21-1",
+      "event_type": "run.started",
+      "owner_basis": "ARC-003, CV-299 and PP-057",
+      "schema_path": "Plans/event_payload_run_started.v3.schema.json",
+      "json_pointer": "#",
+      "schema_id": "https://puppetmaster.local/schemas/event_payloads/run_started/3.0.0",
+      "readers": [
+        {
+          "path": "Plans/event_payload_run_started.schema.json",
+          "sha256": "2da4539e895411cc665128e3162d42244e730766dbafc48bdf844e2d357d7f13"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_version": "3.0.0",
+          "project_id": "project-A",
+          "run_id": "run-A",
+          "requested_effective_snapshot_ref": "requested_effective_runtime.v1:project~QQ:run-A:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "requested_runtime_mode": "ask",
+          "runtime_mode": "ask",
+          "requested_mode_overlay": "none",
+          "effective_mode_overlay": "none",
+          "strategy": "hte",
+          "requested_strategy": null,
+          "strategy_resolution_reason": "read_only_mode_forces_hte",
+          "requested_platform": "local",
+          "effective_platform": "local",
+          "requested_model": "local/model",
+          "effective_model": "local/model",
+          "requested_account_id": null,
+          "effective_account_id": null,
+          "requested_persona": "agent",
+          "effective_persona": "agent",
+          "ts": "2026-12-19T00:00:00Z",
+          "instruction_bundle_ref": "bundle-A",
+          "rules_application_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "rules_project_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "dry_method_effective_state": "applied",
+          "dry_method_reason": "Required by the active rules"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "state-applied",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "applied"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-not_material",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "not_material"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-degraded_rules_missing",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "degraded_rules_missing"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-degraded_rules_stale",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "degraded_rules_stale"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-disabled_by_user",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "disabled_by_user"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-blocked_owner_unresolved",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "blocked_owner_unresolved"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "state-caveated_owner_unresolved",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "caveated_owner_unresolved"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "missing-instruction_bundle_ref",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "instruction_bundle_ref"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "missing-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "missing-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "missing-dry_method_effective_state",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "missing-dry_method_reason",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_reason"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "short-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "null-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "newline-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "short-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "null-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "newline-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "empty-instruction_bundle_ref",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "instruction_bundle_ref"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "minLength",
+            "instance_path": [
+              "instruction_bundle_ref"
+            ]
+          }
+        },
+        {
+          "case_id": "empty-dry_method_reason",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_reason"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "minLength",
+            "instance_path": [
+              "dry_method_reason"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-state",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "dry_method_effective_state"
+              ],
+              "value": "unknown"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "dry_method_effective_state"
+            ]
+          }
+        },
+        {
+          "case_id": "no-project",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "project_id"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "project_id"
+            ]
+          }
+        },
+        {
+          "case_id": "absent-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "absent"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "empty-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "capital-absent-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "Absent"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "longer-absent-rules_application_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_application_sha256"
+              ],
+              "value": "absent-1"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_application_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "absent-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "absent"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "empty-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "capital-absent-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "Absent"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "longer-absent-rules_project_sha256",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "rules_project_sha256"
+              ],
+              "value": "absent-1"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "rules_project_sha256"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "E21-2-approval.requested",
+      "event_type": "approval.requested",
+      "owner_basis": "PS-076 and PS-145",
+      "schema_path": "Plans/permission_audit_payloads.schema.json",
+      "json_pointer": "#/$defs/approval_requested",
+      "schema_id": "https://puppetmaster.local/schemas/permission_audit_payloads/1.0.0",
+      "readers": [
+        {
+          "path": "Plans/dt_event_contracts.schema.json",
+          "sha256": "ca7aa52feab9480b4e993e2b206e52a08cd5954bf2ca74fb812e7b3964c8754b"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_id": "pm.event_payload.approval_requested.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "node_id": "node-1",
+          "blocked_sequence": 1,
+          "approval_scope_key": "scope-1",
+          "ts": "2026-11-04T00:00:00Z",
+          "allowed_action_ids": [
+            "approve",
+            "deny"
+          ],
+          "tool_use_id": "tool-1",
+          "tool_pattern": "tool.shell.*",
+          "requesting_context": "context:run-1/turn-9"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "audit",
+          "base": "valid",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "missing-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "tool_pattern"
+            ]
+          }
+        },
+        {
+          "case_id": "missing-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "requesting_context"
+            ]
+          }
+        },
+        {
+          "case_id": "other-approval",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_use_id"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unbound-context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_use_id"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ],
+      "resources": []
+    },
+    {
+      "edition_id": "E21-2-approval.granted",
+      "event_type": "approval.granted",
+      "owner_basis": "PS-076 and PS-145",
+      "schema_path": "Plans/permission_audit_payloads.schema.json",
+      "json_pointer": "#/$defs/approval_granted",
+      "schema_id": "https://puppetmaster.local/schemas/permission_audit_payloads/1.0.0",
+      "readers": [
+        {
+          "path": "Plans/dt_event_contracts.schema.json",
+          "sha256": "ca7aa52feab9480b4e993e2b206e52a08cd5954bf2ca74fb812e7b3964c8754b"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_id": "pm.event_payload.approval_granted.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "node_id": "node-1",
+          "blocked_sequence": 1,
+          "approval_scope_key": "scope-1",
+          "ts": "2026-11-04T00:00:00Z",
+          "approver_identity": "human-1",
+          "allowed_action_id": "approve",
+          "rationale_ref": "fixture-id",
+          "tool_use_id": "tool-1",
+          "tool_pattern": "tool.shell.*",
+          "requesting_context": "context:run-1/turn-9"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "audit",
+          "base": "valid",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "missing-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "tool_pattern"
+            ]
+          }
+        },
+        {
+          "case_id": "missing-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "requesting_context"
+            ]
+          }
+        },
+        {
+          "case_id": "other-approval",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_use_id"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unbound-context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_use_id"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ],
+      "resources": []
+    },
+    {
+      "edition_id": "E21-2-approval.denied",
+      "event_type": "approval.denied",
+      "owner_basis": "PS-076 and PS-145",
+      "schema_path": "Plans/permission_audit_payloads.schema.json",
+      "json_pointer": "#/$defs/approval_denied",
+      "schema_id": "https://puppetmaster.local/schemas/permission_audit_payloads/1.0.0",
+      "readers": [
+        {
+          "path": "Plans/dt_event_contracts.schema.json",
+          "sha256": "ca7aa52feab9480b4e993e2b206e52a08cd5954bf2ca74fb812e7b3964c8754b"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_id": "pm.event_payload.approval_denied.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "node_id": "node-1",
+          "blocked_sequence": 1,
+          "approval_scope_key": "scope-1",
+          "ts": "2026-11-04T00:00:00Z",
+          "denial_reason": "fixture-id",
+          "tool_use_id": "tool-1",
+          "tool_pattern": "tool.shell.*",
+          "requesting_context": "context:run-1/turn-9"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "audit",
+          "base": "valid",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "missing-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "tool_pattern"
+            ]
+          }
+        },
+        {
+          "case_id": "missing-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "requesting_context"
+            ]
+          }
+        },
+        {
+          "case_id": "other-approval",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_use_id"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unbound-context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_use_id"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ],
+      "resources": []
+    },
+    {
+      "edition_id": "E21-2-approval.chat_tool_requested",
+      "event_type": "approval.chat_tool_requested",
+      "owner_basis": "PS-076 and PS-145",
+      "schema_path": "Plans/chat_permission_audit_payloads.schema.json",
+      "json_pointer": "#/$defs/ChatToolApprovalRequest",
+      "schema_id": "https://puppetmaster.local/schemas/chat_permission_audit_payloads/1.0.0",
+      "readers": [
+        {
+          "path": "Plans/automation_authority_contracts.schema.json",
+          "sha256": "1b2b932edbf69eabffe33ab059e08ccab4768767a2aad7fa961e229bc24a3e26"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_id": "pm.chat_tool_approval_request.v2",
+          "schema_version": "2.0.0",
+          "context": {
+            "scope": {
+              "schema_id": "pm.workflow_scope.v2",
+              "schema_version": "2.0.0",
+              "scope_kind": "project",
+              "scope_partition": "project~cHJvai1hbHBoYQ",
+              "project_id": "proj-alpha",
+              "project_home_server_id": "server-3",
+              "named_plan_id": null,
+              "server_id": "server-1"
+            },
+            "storage_instance_id": "00000000-0000-4000-8000-0000000000a2",
+            "thread_id": "thread-1",
+            "execution_host_id": "host-1",
+            "execution_environment_id": "env-1",
+            "roots": [],
+            "command_instance_id": "cmd-inst-1",
+            "idempotency_key": "req-key-1",
+            "actor_ref": "agent:run-1",
+            "permission_evidence": {
+              "schema_id": "pm.owner_evidence_ref.v1",
+              "schema_version": "1.0.0",
+              "owner_ref": "owner.permissions",
+              "source_ref": "perm-snapshot:snap-1",
+              "source_sha256": "1b1cb0a26f2ca642b11a618cab36b9241978146052f909c623969fe327d2169d",
+              "revision": 3,
+              "generation": 1
+            },
+            "writer_evidence": {
+              "schema_id": "pm.owner_evidence_ref.v1",
+              "schema_version": "1.0.0",
+              "owner_ref": "owner.approval_host",
+              "source_ref": "writer:approval-host",
+              "source_sha256": "dab29297bbb3afd9f9f018d682977ec711c774d934ebf88d4bab5aac27bc3f72",
+              "revision": 1,
+              "generation": 1
+            },
+            "scope_stop_epoch": 2,
+            "task_stop_epoch": 5,
+            "expected_generation": 1,
+            "return_context_ref": "return:thread-1/turn-9"
+          },
+          "approval_id": "req-1",
+          "run_id": "run-1",
+          "tool_id": "tool.shell.exec",
+          "normalized_target_ref": "target:workspace/file.txt",
+          "target_sha256": "ca192d1cc349799d3568d8e79d7627f6d148345c404bfdb29deb6ae8c7f1bd18",
+          "request_evidence": {
+            "schema_id": "pm.owner_evidence_ref.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "owner.approval_host",
+            "source_ref": "request-source:req-1",
+            "source_sha256": "e829b567202ffdf1211ca780dc5b1c7f670b733fab1899b50723b508701bef43",
+            "revision": 1,
+            "generation": 1
+          },
+          "expires_at_utc": "2026-11-14T10:30:00Z",
+          "tool_pattern": "tool.shell.*",
+          "requesting_context": "context:run-1/turn-9"
+        },
+        "application": {
+          "schema_id": "pm.chat_tool_approval_request.v2",
+          "schema_version": "2.0.0",
+          "context": {
+            "scope": {
+              "schema_id": "pm.workflow_scope.v2",
+              "schema_version": "2.0.0",
+              "scope_kind": "application",
+              "scope_partition": "app",
+              "project_id": null,
+              "project_home_server_id": null,
+              "named_plan_id": null,
+              "server_id": "server-1"
+            },
+            "storage_instance_id": "00000000-0000-4000-8000-0000000000a2",
+            "thread_id": "thread-1",
+            "execution_host_id": "host-1",
+            "execution_environment_id": "env-1",
+            "roots": [],
+            "command_instance_id": "cmd-inst-1",
+            "idempotency_key": "req-key-1",
+            "actor_ref": "agent:run-1",
+            "permission_evidence": {
+              "schema_id": "pm.owner_evidence_ref.v1",
+              "schema_version": "1.0.0",
+              "owner_ref": "owner.permissions",
+              "source_ref": "perm-snapshot:snap-1",
+              "source_sha256": "1b1cb0a26f2ca642b11a618cab36b9241978146052f909c623969fe327d2169d",
+              "revision": 3,
+              "generation": 1
+            },
+            "writer_evidence": {
+              "schema_id": "pm.owner_evidence_ref.v1",
+              "schema_version": "1.0.0",
+              "owner_ref": "owner.approval_host",
+              "source_ref": "writer:approval-host",
+              "source_sha256": "dab29297bbb3afd9f9f018d682977ec711c774d934ebf88d4bab5aac27bc3f72",
+              "revision": 1,
+              "generation": 1
+            },
+            "scope_stop_epoch": 2,
+            "task_stop_epoch": 5,
+            "expected_generation": 1,
+            "return_context_ref": "return:thread-1/turn-9"
+          },
+          "approval_id": "req-1",
+          "run_id": "run-1",
+          "tool_id": "tool.shell.exec",
+          "normalized_target_ref": "target:workspace/file.txt",
+          "target_sha256": "ca192d1cc349799d3568d8e79d7627f6d148345c404bfdb29deb6ae8c7f1bd18",
+          "request_evidence": {
+            "schema_id": "pm.owner_evidence_ref.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "owner.approval_host",
+            "source_ref": "request-source:req-1",
+            "source_sha256": "e829b567202ffdf1211ca780dc5b1c7f670b733fab1899b50723b508701bef43",
+            "revision": 1,
+            "generation": 1
+          },
+          "expires_at_utc": "2026-11-14T10:30:00Z",
+          "tool_pattern": "tool.shell.*",
+          "requesting_context": "context:run-1/turn-9"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "audit",
+          "base": "valid",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "missing-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "tool_pattern"
+            ]
+          }
+        },
+        {
+          "case_id": "missing-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "requesting_context"
+            ]
+          }
+        },
+        {
+          "case_id": "application",
+          "base": "application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "application-missing-tool_pattern",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "application-missing-requesting_context",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "context",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "context"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-scope",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "context",
+                "scope",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "context",
+              "scope"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-permission_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "context",
+                "permission_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "context",
+              "permission_evidence"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-writer_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "context",
+                "writer_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "context",
+              "writer_evidence"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-request_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "request_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "request_evidence"
+            ]
+          }
+        }
+      ],
+      "resources": [
+        "Plans/shared_integration_runtime.schema.json"
+      ]
+    },
+    {
+      "edition_id": "E21-2-approval.chat_tool_resolved",
+      "event_type": "approval.chat_tool_resolved",
+      "owner_basis": "PS-076 and PS-145",
+      "schema_path": "Plans/chat_permission_audit_payloads.schema.json",
+      "json_pointer": "#/$defs/ChatToolApprovalResult",
+      "schema_id": "https://puppetmaster.local/schemas/chat_permission_audit_payloads/1.0.0",
+      "readers": [
+        {
+          "path": "Plans/automation_authority_contracts.schema.json",
+          "sha256": "1b2b932edbf69eabffe33ab059e08ccab4768767a2aad7fa961e229bc24a3e26"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_id": "pm.chat_tool_approval_result.v2",
+          "schema_version": "2.0.0",
+          "approval_id": "req-1",
+          "request_sha256": "da0b53140f183f6bbb0f92f5469876be7c1a7bef02dc5f3ff11f82be4f772913",
+          "decision": "declined",
+          "person_evidence": {
+            "schema_id": "pm.owner_evidence_ref.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "person:alice",
+            "source_ref": "decision:req-1:declined",
+            "source_sha256": "438e3a202ac42a7f1b1ef2dbe057466c1a0d2438e2d552ff87be0d81a50bd659",
+            "revision": 1,
+            "generation": 1
+          },
+          "result_evidence": {
+            "schema_id": "pm.owner_evidence_ref.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "owner.approval_host",
+            "source_ref": "resolution:req-1",
+            "source_sha256": "ba3d3fb83a8afda72f79812bf3b39e1b1655b4259b195677a145686b82ee4aed",
+            "revision": 1,
+            "generation": 1
+          },
+          "return_context_ref": "return:thread-1/turn-9",
+          "tool_pattern": "tool.shell.*",
+          "requesting_context": "context:run-1/turn-9"
+        },
+        "application": {
+          "schema_id": "pm.chat_tool_approval_result.v2",
+          "schema_version": "2.0.0",
+          "approval_id": "req-1",
+          "request_sha256": "cd432a93ba3e42f185cc094f430c01d62081fe316d5c397ff53f6e5fd44fe958",
+          "decision": "declined",
+          "person_evidence": {
+            "schema_id": "pm.owner_evidence_ref.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "person:alice",
+            "source_ref": "decision:req-1:declined",
+            "source_sha256": "438e3a202ac42a7f1b1ef2dbe057466c1a0d2438e2d552ff87be0d81a50bd659",
+            "revision": 1,
+            "generation": 1
+          },
+          "result_evidence": {
+            "schema_id": "pm.owner_evidence_ref.v1",
+            "schema_version": "1.0.0",
+            "owner_ref": "owner.approval_host",
+            "source_ref": "resolution:req-1",
+            "source_sha256": "ba3d3fb83a8afda72f79812bf3b39e1b1655b4259b195677a145686b82ee4aed",
+            "revision": 1,
+            "generation": 1
+          },
+          "return_context_ref": "return:thread-1/turn-9",
+          "tool_pattern": "tool.shell.*",
+          "requesting_context": "context:run-1/turn-9"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "audit",
+          "base": "valid",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "missing-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "tool_pattern"
+            ]
+          }
+        },
+        {
+          "case_id": "missing-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "requesting_context"
+            ]
+          }
+        },
+        {
+          "case_id": "granted",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "decision"
+              ],
+              "value": "approved"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "expired",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "decision"
+              ],
+              "value": "expired"
+            },
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "expired-not-a-decision",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "decision"
+              ],
+              "value": "expired"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "cancelled",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "decision"
+              ],
+              "value": "cancelled"
+            },
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "cancelled-not-a-decision",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "decision"
+              ],
+              "value": "cancelled"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "application",
+          "base": "application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "application-missing-tool_pattern",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "application-missing-requesting_context",
+          "base": "application",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-person_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "person_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "person_evidence"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field-in-result_evidence",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "result_evidence",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "result_evidence"
+            ]
+          }
+        }
+      ],
+      "resources": [
+        "Plans/shared_integration_runtime.schema.json"
+      ]
+    },
+    {
+      "edition_id": "E21-2-tool.denied",
+      "event_type": "tool.denied",
+      "owner_basis": "PS-076 and PS-145",
+      "schema_path": "Plans/permission_audit_payloads.schema.json",
+      "json_pointer": "#/$defs/tool_denied",
+      "schema_id": "https://puppetmaster.local/schemas/permission_audit_payloads/1.0.0",
+      "readers": [
+        {
+          "path": "Plans/dt_event_contracts.schema.json",
+          "sha256": "ca7aa52feab9480b4e993e2b206e52a08cd5954bf2ca74fb812e7b3964c8754b"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_id": "pm.event_payload.tool_denied.v3",
+          "schema_version": "3.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "fixture-id",
+          "attempt_id": "attempt-1",
+          "blocked_sequence": 1,
+          "approval_scope_key": "fixture-id",
+          "action_available": true,
+          "escalation_level": "info",
+          "denial_reason_code": "policy_denied",
+          "ts": "2026-11-04T00:00:00Z",
+          "blocked_reason_code": "permission_denied",
+          "failure_class": null,
+          "allowed_action_ids": [
+            "open_details",
+            "abort_run"
+          ],
+          "headless_denied": false,
+          "permission_snapshot_id": "permission-snapshot-1",
+          "executed_at_all": false,
+          "tool_pattern": "tool.shell.*",
+          "requesting_context": "context:run-1/turn-9"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "audit",
+          "base": "valid",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "missing-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-tool_pattern",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "tool_pattern"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "tool_pattern"
+            ]
+          }
+        },
+        {
+          "case_id": "missing-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "blank-requesting_context",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "requesting_context"
+              ],
+              "value": "  "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "requesting_context"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ],
+      "resources": []
+    },
+    {
+      "edition_id": "E21-3-4",
+      "event_type": "tool.invoked",
+      "owner_basis": "SP-211, CV-613 and DL-2620",
+      "schema_path": "Plans/tool_invoked.v2.schema.json",
+      "json_pointer": "#/$defs/tool_invoked",
+      "schema_id": "https://puppetmaster.local/schemas/tool_invoked/2.0.0",
+      "readers": [
+        {
+          "path": "Plans/dt_event_contracts.schema.json",
+          "sha256": "ca7aa52feab9480b4e993e2b206e52a08cd5954bf2ca74fb812e7b3964c8754b"
+        }
+      ],
+      "bases": {
+        "failed_attempt_is_counted_as_error": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "fixture-id",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false
+        },
+        "authenticated_application_source": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "fixture-id",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false
+        },
+        "web_map_edges_and_ref": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webmap",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "map",
+            "tool_id": "webmap",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_map_composed",
+            "provider_fallback_occurred": false,
+            "root_url": "https://example.com",
+            "nodes_count": 3,
+            "edges_count": 2,
+            "map_ref": "map:1",
+            "sources_ref": "sources:1",
+            "source_count": 3
+          }
+        },
+        "web_read_source_and_body_refs": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "status": 200,
+            "cache_state": "miss",
+            "content_ref": "payload:read-1",
+            "sources_ref": "sources:read-1",
+            "source_user_message_id": "message-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          }
+        },
+        "web_extract_content_ref": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webextract",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "extract",
+            "tool_id": "webextract",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_extract_composed",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "content_ref": "payload:extract-1",
+            "content_format": "structured",
+            "extract_receipt_ref": "extract:1"
+          }
+        },
+        "web_research_summary_refs": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "deep_research",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "research",
+            "tool_id": "deep_research",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_research_composed",
+            "provider_fallback_occurred": false,
+            "task_preview": "Compare stored sources",
+            "answer_summary_ref": "payload:summary-1",
+            "sources_ref": "sources:research-1",
+            "sources_used_count": 2
+          }
+        },
+        "batch_parent": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "batch_webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "batch_webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "parent",
+            "child_tool_use_ids": [
+              "tool-url-1",
+              "tool-url-2"
+            ],
+            "non_execution_reason": "batch_aggregate"
+          }
+        },
+        "batch_url_1": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "provider_firecrawl_scrape",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          },
+          "provider_attempt_ref": "provider-attempt-url-1"
+        },
+        "batch_url_2": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-2",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/2",
+            "status": 200,
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-2",
+            "formats_returned": [
+              "markdown"
+            ]
+          }
+        },
+        "web_no_route_capability_unavailable": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "cache_state": "miss",
+            "error_code": "adapter_unavailable",
+            "non_execution_reason": "capability_unavailable"
+          }
+        },
+        "batch_child_cache_hit": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "hit",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          }
+        },
+        "batch_child_unrouted": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "error_code": "adapter_unavailable",
+            "non_execution_reason": "capability_unavailable"
+          }
+        },
+        "web_read_cache_hit": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "status": 200,
+            "cache_state": "hit",
+            "content_ref": "payload:read-1",
+            "sources_ref": "sources:read-1",
+            "source_user_message_id": "message-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          }
+        },
+        "web_read_routed_failure": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "status": 404,
+            "cache_state": "miss",
+            "source_user_message_id": "message-1",
+            "error_code": "content_not_found"
+          }
+        },
+        "batch_child_cache_hit_application": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "provenance_badge": "read",
+            "execution_path": "pm_site_reader",
+            "status": 200,
+            "cache_state": "hit",
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          }
+        },
+        "batch_child_unrouted_application": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "provenance_badge": "read",
+            "cache_state": "miss",
+            "error_code": "adapter_unavailable",
+            "non_execution_reason": "capability_unavailable"
+          }
+        },
+        "batch_child_native_read": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          }
+        },
+        "batch_child_native_read_application": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "provenance_badge": "read",
+            "execution_path": "pm_site_reader",
+            "status": 200,
+            "cache_state": "miss",
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          }
+        },
+        "batch_parent_application": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "batch_webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "batch_webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "parent",
+            "child_tool_use_ids": [
+              "tool-url-1"
+            ],
+            "non_execution_reason": "batch_aggregate"
+          }
+        },
+        "batch_parent_application_failed": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "batch_webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "batch_webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "parent",
+            "child_tool_use_ids": [
+              "tool-url-1"
+            ],
+            "error_code": "adapter_unavailable",
+            "non_execution_reason": "batch_aggregate"
+          }
+        },
+        "batch_child_provider_fallback": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "pm_fetch_fallback",
+            "provider_fallback_occurred": true,
+            "provider_fallback_summary": "provider attempt failed; pm_fetch_fallback ran",
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "miss",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          },
+          "provider_attempt_ref": "provider-attempt-url-1"
+        },
+        "refused_batch": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "batch_webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "batch_webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "parent",
+            "child_tool_use_ids": [],
+            "non_execution_reason": "invalid_input",
+            "error_code": "invalid_input"
+          }
+        },
+        "refused_single": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": false,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "cache_state": "miss",
+            "error_code": "invalid_input",
+            "non_execution_reason": "invalid_input"
+          }
+        },
+        "expired": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-url-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "pm_composed",
+            "execution_path": "provider_firecrawl_scrape",
+            "provider_fallback_occurred": false,
+            "batch_id": "batch-1",
+            "batch_role": "child",
+            "parent_tool_use_id": "tool-use-1",
+            "url": "https://example.com/1",
+            "status": 200,
+            "cache_state": "expired_used_for_diff",
+            "provenance_badge": "read",
+            "sources_ref": "sources:child-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          },
+          "provider_attempt_ref": "provider-attempt-url-1"
+        },
+        "unavailable_native": {
+          "schema_id": "pm.event_payload.tool_invoked.v2",
+          "schema_version": "2.0.0",
+          "run_id": "run-1",
+          "tool_use_id": "tool-use-1",
+          "tool_name": "webfetch",
+          "attempt_id": "attempt-1",
+          "success": true,
+          "latency_ms": 42,
+          "ts": "2026-11-04T00:00:00Z",
+          "index_used": false,
+          "meta": {
+            "web_operation": "read",
+            "tool_id": "webfetch",
+            "operation_input_ref": "web-request-1",
+            "invocation_source": "assistant",
+            "support_tier": "unavailable",
+            "execution_path": "pm_site_reader",
+            "provider_fallback_occurred": false,
+            "url": "https://example.com/a",
+            "status": 200,
+            "cache_state": "miss",
+            "content_ref": "payload:read-1",
+            "sources_ref": "sources:read-1",
+            "source_user_message_id": "message-1",
+            "formats_returned": [
+              "markdown"
+            ]
+          }
+        }
+      },
+      "cases": [
+        {
+          "case_id": "failed_attempt_is_counted_as_error",
+          "base": "failed_attempt_is_counted_as_error",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "authenticated_application_source",
+          "base": "authenticated_application_source",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_map_edges_and_ref",
+          "base": "web_map_edges_and_ref",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_read_source_and_body_refs",
+          "base": "web_read_source_and_body_refs",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_extract_content_ref",
+          "base": "web_extract_content_ref",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_research_summary_refs",
+          "base": "web_research_summary_refs",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_parent",
+          "base": "batch_parent",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_url_1",
+          "base": "batch_url_1",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_url_2",
+          "base": "batch_url_2",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_no_route_capability_unavailable",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_cache_hit",
+          "base": "batch_child_cache_hit",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_unrouted",
+          "base": "batch_child_unrouted",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_read_cache_hit",
+          "base": "web_read_cache_hit",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "web_read_routed_failure",
+          "base": "web_read_routed_failure",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_cache_hit_application",
+          "base": "batch_child_cache_hit_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_unrouted_application",
+          "base": "batch_child_unrouted_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_native_read",
+          "base": "batch_child_native_read",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_native_read_application",
+          "base": "batch_child_native_read_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_parent_application",
+          "base": "batch_parent_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_parent_application_failed",
+          "base": "batch_parent_application_failed",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch_child_provider_fallback",
+          "base": "batch_child_provider_fallback",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused_batch",
+          "base": "refused_batch",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused_single",
+          "base": "refused_single",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "expired",
+          "base": "expired",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unavailable_native",
+          "base": "unavailable_native",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unexpected-cache-state",
+          "base": "expired",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "cache_state"
+              ],
+              "value": "expired"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "meta",
+              "cache_state"
+            ]
+          }
+        },
+        {
+          "case_id": "expired-provider-missing-ref",
+          "base": "expired",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unexplained",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "non_execution_reason"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "contradictory",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "execution_path"
+              ],
+              "value": "pm_site_reader"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "wrong-reason",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "error_code"
+              ],
+              "value": "adapter_unavailable"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "meta",
+              "error_code"
+            ]
+          }
+        },
+        {
+          "case_id": "refused-with-child",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": [
+                "child-one"
+              ]
+            }
+          ],
+          "expect": {
+            "keyword": "maxItems",
+            "instance_path": [
+              "meta",
+              "child_tool_use_ids"
+            ]
+          }
+        },
+        {
+          "case_id": "unprocessed-success",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "success"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "success"
+            ]
+          }
+        },
+        {
+          "case_id": "empty-processed",
+          "base": "batch_parent",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "minItems",
+            "instance_path": [
+              "meta",
+              "child_tool_use_ids"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-route-reason",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "non_execution_reason"
+              ],
+              "value": "undocumented"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "meta",
+              "non_execution_reason"
+            ]
+          }
+        },
+        {
+          "case_id": "nothing-delivered-success",
+          "base": "web_read_source_and_body_refs",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": []
+            },
+            {
+              "path": [
+                "meta",
+                "warnings_count"
+              ],
+              "value": 1
+            }
+          ],
+          "expect": {
+            "keyword": "minItems",
+            "instance_path": [
+              "meta",
+              "formats_returned"
+            ]
+          }
+        },
+        {
+          "case_id": "nothing-delivered-cache-success",
+          "base": "web_read_cache_hit",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "minItems",
+            "instance_path": [
+              "meta",
+              "formats_returned"
+            ]
+          }
+        },
+        {
+          "case_id": "success-without-formats",
+          "base": "web_read_source_and_body_refs",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "cache-success-without-formats",
+          "base": "web_read_cache_hit",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "batch-child-success-without-formats",
+          "base": "batch_url_1",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "batch-child-cache-success-without-formats",
+          "base": "batch_child_cache_hit_application",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "failure-without-formats",
+          "base": "web_read_routed_failure",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "error_code"
+              ],
+              "value": "capability_unavailable"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "failure-with-empty-formats",
+          "base": "web_read_routed_failure",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "failure-with-formats",
+          "base": "web_read_routed_failure",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": [
+                "markdown"
+              ]
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "batch-parent-with-formats",
+          "base": "batch_parent",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": [
+                "markdown"
+              ]
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "part-delivered-with-warning",
+          "base": "web_read_source_and_body_refs",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "warnings_count"
+              ],
+              "value": 1
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "all-delivered",
+          "base": "web_read_source_and_body_refs",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "formats_returned"
+              ],
+              "value": [
+                "markdown",
+                "pdf"
+              ]
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "single-cache-hit-with-empty-children",
+          "base": "web_read_cache_hit",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "minItems",
+            "instance_path": [
+              "meta",
+              "child_tool_use_ids"
+            ]
+          }
+        },
+        {
+          "case_id": "refused-single-with-empty-children",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": []
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "refused-batch-with-empty-children",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": []
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "processed-batch-with-one-child",
+          "base": "batch_parent",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "child_tool_use_ids"
+              ],
+              "value": [
+                "child-one"
+              ]
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused-single-unsupported-operation",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "error_code"
+              ],
+              "value": "unsupported_operation"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused-batch-unsupported-operation",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "error_code"
+              ],
+              "value": "unsupported_operation"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused-single-under-attempt",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "refused-batch-under-attempt",
+          "base": "refused_batch",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "batch-parent-under-attempt",
+          "base": "batch_parent",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unavailable-route-under-attempt",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unrouted-child-under-attempt",
+          "base": "batch_child_unrouted",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "cached-child-under-attempt",
+          "base": "batch_child_cache_hit",
+          "changes": [
+            {
+              "path": [
+                "provider_attempt_ref"
+              ],
+              "value": "provider-attempt-issued"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "failed_attempt_is_counted_as_error",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-meta",
+          "base": "web_map_edges_and_ref",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "meta"
+            ]
+          }
+        },
+        {
+          "case_id": "fallback-without-a-route",
+          "base": "web_no_route_capability_unavailable",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "provider_fallback_occurred"
+              ],
+              "value": true
+            },
+            {
+              "path": [
+                "meta",
+                "provider_fallback_summary"
+              ],
+              "value": "another provider ran"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "meta",
+              "provider_fallback_occurred"
+            ]
+          }
+        },
+        {
+          "case_id": "fallback-before-routing",
+          "base": "refused_single",
+          "changes": [
+            {
+              "path": [
+                "meta",
+                "provider_fallback_occurred"
+              ],
+              "value": true
+            },
+            {
+              "path": [
+                "meta",
+                "provider_fallback_summary"
+              ],
+              "value": "another provider ran"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "meta",
+              "provider_fallback_occurred"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "E21-5-project",
+      "event_type": "chat.thread_worktree_unbound",
+      "owner_basis": "ACD-626 and CV-646",
+      "schema_path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
+      "json_pointer": "#/$defs/project",
+      "schema_id": "pm.dch_event.chat_thread_worktree_unbound.schema.v2",
+      "readers": [
+        {
+          "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
+          "sha256": "868049dac35efce63de9de62e1878d7970780ce8e981d0e2cfe3c339d3169fea"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v2",
+          "schema_version": "2.0.0",
+          "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "operation_id": "fixture_operation_id",
+          "actor_ref": "pmref:fixture:actor_ref",
+          "ts": "2026-11-04T00:00:00Z",
+          "computer_id": "fixture_computer_id",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "scope_partition": "project~cDE",
+            "project_id": "p1",
+            "project_home_server_id": "server1",
+            "named_plan_id": null,
+            "server_id": "server1"
+          },
+          "worktree_id": "fixture_worktree_id",
+          "reason": "cleanup_rule"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "user_unbind",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "user_unbind"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "user_remove",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "user_remove"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "thread_delete",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "thread_delete"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "path_missing",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "path_missing"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "cleanup_rule",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "cleanup_rule"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unknown",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "policy_remove"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "case_id": "missing",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "old-version",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "1.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-scope",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "scope"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "E21-5-application",
+      "event_type": "chat.thread_worktree_unbound",
+      "owner_basis": "ACD-626 and CV-646",
+      "schema_path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
+      "json_pointer": "#/$defs/application",
+      "schema_id": "pm.dch_event.chat_thread_worktree_unbound.schema.v2",
+      "readers": [
+        {
+          "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
+          "sha256": "868049dac35efce63de9de62e1878d7970780ce8e981d0e2cfe3c339d3169fea"
+        }
+      ],
+      "bases": {
+        "valid": {
+          "schema_id": "pm.dch_event.chat_thread_worktree_unbound.application.v2",
+          "schema_version": "2.0.0",
+          "thread_id": "thr_01ARZ3NDEKTSV4RRFFQ69G5FAV",
+          "operation_id": "fixture_operation_id",
+          "actor_ref": "pmref:fixture:actor_ref",
+          "ts": "2026-11-04T00:00:00Z",
+          "computer_id": "fixture_computer_id",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "scope_partition": "app",
+            "project_id": null,
+            "project_home_server_id": null,
+            "named_plan_id": null,
+            "server_id": "server1"
+          },
+          "worktree_id": "fixture_worktree_id",
+          "reason": "cleanup_rule"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "user_unbind",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "user_unbind"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "user_remove",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "user_remove"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "thread_delete",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "thread_delete"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "path_missing",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "path_missing"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "cleanup_rule",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "cleanup_rule"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "unknown",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "value": "policy_remove"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "case_id": "missing",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "reason"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "old-version",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "1.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "unknown-field",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "unknown-field-in-scope",
+          "base": "valid",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "unknown_field"
+              ],
+              "value": true
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "scope"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

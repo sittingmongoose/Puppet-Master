@@ -25,6 +25,7 @@ from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
 from pm_event_datetime import EVENT_RECORD, STORAGE_UTC_Z, date_time
+from pm_event_index import first_edition
 from pm_event_numbers import Refusal, current_integer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -80,7 +81,7 @@ def family_sources(family, lane):
                     return schema, fixture, payloads
     if lane == 'DT':
         fixture = 'Plans/dt_event_contract_fixtures.json'
-        schema = find_row('Plans/dt_event_contracts.json', family)['payload_schema_ref']
+        schema = first_edition(find_row('Plans/dt_event_contracts.json', family))['payload_schema_ref']
         return schema, fixture, [find_row(fixture, family)['valid_payload']]
     if lane == 'DG6B':
         fixture = 'Plans/dg6b_event_contract_fixtures.json'
@@ -102,7 +103,7 @@ def family_sources(family, lane):
             data = read(fixture)
             return 'Plans/dch_stop_request.schema.json', fixture, [data['bases']['DCH9-0001']['record']['payload']]
         fixture = 'Plans/dch_event_contract_fixtures.json'
-        schema = find_row('Plans/dch_event_contracts.json', family, 'rows')['payload_schema_ref']
+        schema = first_edition(find_row('Plans/dch_event_contracts.json', family, 'rows'))['payload_schema_ref']
         return schema, fixture, [r['valid'] for r in read(fixture) if r['event_type'] == family]
     if lane == 'DCW':
         fixture = 'Plans/dcw_event_contract_fixtures.json'

@@ -11,6 +11,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from pm_event_index import first_editions
 
 from pm_dch_thread import FAMILIES, INPUTS, fixtures, branches
 from pm_event_numbers import full_value_commitment
@@ -191,7 +192,7 @@ def _intent_change(key, value):
 
 
 def ordinary_cases(selected=None):
-    rows = {r['event_type']: r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    rows = {r['event_type']: r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     data, branch_data = fixtures(), branches()
     for ref, values in data.items():
         base = values[0]
@@ -328,7 +329,7 @@ def cases(selected=None):
 
 def checks(m):
     selected = getattr(m, 'SELECTED_FAMILY', None)
-    rows = {r['event_type']: r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']}
+    rows = {r['event_type']: r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')}
     for c in cases(selected):
         before = copy.deepcopy(c.originals)
         got = m.thread_event_outcome(c.record, rows[c.family], c.original_ref, c.originals)

@@ -78,7 +78,7 @@ class DateTimeStandingChecksTests(unittest.TestCase):
 
     def test_standing_five_cuts_effective_checkpoint_max_length(self):
         dt = standing.dt
-        contract = next(row for row in dt.load("Plans/dt_event_contracts.json")["families"]
+        contract = next(row for row in dt.first_editions(dt.ROOT / "Plans/dt_event_contracts.json", "families")
                         if row["event_type"] == FAMILY)
         fixture = next(row for row in dt.load("Plans/dt_event_contract_fixtures.json")["families"]
                        if row["event_type"] == FAMILY)

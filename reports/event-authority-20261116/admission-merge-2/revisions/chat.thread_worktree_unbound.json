@@ -1,0 +1,1098 @@
+{
+ "schema_id": "pm.assurance.event_authority.registered_revision_depth.v1",
+ "assessment_kind": "registered_family_twelve_criteria",
+ "native_execution": "NOT_RUN",
+ "registry_before": {
+  "revision": "2026-12-19.10",
+  "family_count": 518,
+  "sha256": "fcd748f9dab6c7b64016a9ebb9d59a3473dfa4932a140f8b70f4fe62f5b4a4b0"
+ },
+ "registry_after": {
+  "revision": "2026-12-19.11",
+  "family_count": 518,
+  "sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51"
+ },
+ "decision_ref": "Plans/Decision_Log.md#DL-2629",
+ "before_row": {
+  "family_id": "event-family-chat-thread-worktree-unbound",
+  "family_revision": "1.0.0",
+  "event_type": "chat.thread_worktree_unbound",
+  "scope_policy": "application_or_project",
+  "semantic_owner_doc": "Plans/assistant-chat-design.md#ACD-626",
+  "payload_owner_doc": "Plans/Contracts_V0.md#CV-646",
+  "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v1",
+  "payload_schema_ref": {
+   "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
+   "json_pointer": "#/$defs/project",
+   "schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v1"
+  },
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/scope/project_id"
+    ],
+    "thread_id": [
+     "/payload/thread_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/assistant-chat-design.md#ACD-626",
+   "Plans/Contracts_V0.md#CV-646",
+   "Plans/storage-plan.md#SP-626",
+   "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json#/$defs/application",
+   "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json#/$defs/project",
+   "Plans/dch_event_contracts.json#/rows/16",
+   "reports/event-authority-20261116/admission-merge-2/readiness-list.json"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-CHAT-THREAD-LIFETIME",
+   "policy_version": "1.0.0"
+  },
+  "payload_versions": [
+   {
+    "scope_kind": "application",
+    "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.application.v1",
+    "payload_schema_ref": {
+     "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
+     "json_pointer": "#/$defs/application",
+     "schema_id": "pm.dch_event.chat_thread_worktree_unbound.application.v1"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/assistant-chat-design.md#ACD-626",
+    "read_owner_ref": "Plans/assistant-chat-design.md#ACD-626",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-CHAT-THREAD-LIFETIME",
+     "policy_version": "1.0.0"
+    }
+   },
+   {
+    "scope_kind": "project",
+    "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v1",
+    "payload_schema_ref": {
+     "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
+     "json_pointer": "#/$defs/project",
+     "schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v1"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/assistant-chat-design.md#ACD-626",
+    "read_owner_ref": "Plans/assistant-chat-design.md#ACD-626",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-CHAT-THREAD-LIFETIME",
+     "policy_version": "1.0.0"
+    }
+   }
+  ],
+  "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+ },
+ "registry_row": {
+  "family_id": "event-family-chat-thread-worktree-unbound",
+  "family_revision": "2.0.0",
+  "event_type": "chat.thread_worktree_unbound",
+  "scope_policy": "application_or_project",
+  "semantic_owner_doc": "Plans/assistant-chat-design.md#ACD-626",
+  "payload_owner_doc": "Plans/Contracts_V0.md#CV-646",
+  "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v2",
+  "payload_schema_ref": {
+   "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
+   "json_pointer": "#/$defs/project",
+   "schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v2"
+  },
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/scope/project_id"
+    ],
+    "thread_id": [
+     "/payload/thread_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/assistant-chat-design.md#ACD-626",
+   "Plans/Contracts_V0.md#CV-646",
+   "Plans/storage-plan.md#SP-626",
+   "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json#/$defs/application",
+   "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json#/$defs/project",
+   "Plans/dch_event_contracts.json#/rows/16",
+   "reports/event-authority-20261116/admission-merge-2/readiness-list.json",
+   "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json#/$defs/project",
+   "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json#/$defs/application"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-CHAT-THREAD-LIFETIME",
+   "policy_version": "1.0.0"
+  },
+  "payload_versions": [
+   {
+    "scope_kind": "application",
+    "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.application.v2",
+    "payload_schema_ref": {
+     "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
+     "json_pointer": "#/$defs/application",
+     "schema_id": "pm.dch_event.chat_thread_worktree_unbound.application.v2"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/assistant-chat-design.md#ACD-626",
+    "read_owner_ref": "Plans/assistant-chat-design.md#ACD-626",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-CHAT-THREAD-LIFETIME",
+     "policy_version": "1.0.0"
+    }
+   },
+   {
+    "scope_kind": "project",
+    "payload_schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v2",
+    "payload_schema_ref": {
+     "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
+     "json_pointer": "#/$defs/project",
+     "schema_id": "pm.dch_event.chat_thread_worktree_unbound.project.v2"
+    },
+    "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+    "producer_admission": "requires_owner_adoption",
+    "append_owner_ref": "Plans/assistant-chat-design.md#ACD-626",
+    "read_owner_ref": "Plans/assistant-chat-design.md#ACD-626",
+    "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-CHAT-THREAD-LIFETIME",
+     "policy_version": "1.0.0"
+    }
+   }
+  ],
+  "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+ },
+ "rows": [
+  {
+   "event_type": "chat.thread_worktree_unbound",
+   "family_id": "event-family-chat-thread-worktree-unbound",
+   "family_revision": "2.0.0",
+   "cells": {
+    "membership_version": {
+     "status": "PASS",
+     "representation": "exact_registry_membership",
+     "finding": "Revision 2026-12-19.11 replaces #/families/336 with chat.thread_worktree_unbound@2.0.0 (ce903d74f4ca9871fe1c4598b0004551b1684124d53056fe8e6942945b0c7c03).",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "json_pointer": "#/families/336",
+       "line_start": 22473,
+       "line_end": 22561,
+       "quote": "\"event_type\": \"chat.thread_worktree_unbound\"",
+       "quote_line": 22476,
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
+       "quote_check": "exact"
+      }
+     ]
+    },
+    "owner_doc": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "ACD-626/CV-646/SP-626 explicitly govern this exact family at 1.0.0; admission is still required.",
+     "evidence": [
+      {
+       "path": "Plans/assistant-chat-design.md",
+       "unit": "ACD-626",
+       "line_start": 33041,
+       "line_end": 33041,
+       "quote": "Newly authored owner contract under DL-045",
+       "quote_check": "exact",
+       "quote_scope": "unit ACD-626, Plans/assistant-chat-design.md:32986-33055",
+       "file_sha256": "ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec",
+       "source_citation": {
+        "path": "Plans/assistant-chat-design.md",
+        "unit": "ACD-626",
+        "line_start": 32858,
+        "line_end": 32858,
+        "quote": "Newly authored owner contract under DL-045",
+        "file_sha256": "e3f399b7ab0b3835eade30c9b24a3aa71efaca27f2a10db8654b811055cbb9ff"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "owner_doc",
+      "status": "PASS"
+     }
+    },
+    "producer": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "ACD-626 names the exact producer and original intent/commit/append/first-receipt ordering, adopting SP-286/CV-339.",
+     "evidence": [
+      {
+       "path": "Plans/assistant-chat-design.md",
+       "unit": "ACD-626",
+       "line_start": 33041,
+       "line_end": 33041,
+       "quote": "Exact producer:",
+       "quote_check": "exact",
+       "quote_scope": "unit ACD-626, Plans/assistant-chat-design.md:32986-33055",
+       "file_sha256": "ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec",
+       "source_citation": {
+        "path": "Plans/assistant-chat-design.md",
+        "unit": "ACD-626",
+        "line_start": 32858,
+        "line_end": 32858,
+        "quote": "Exact producer:",
+        "file_sha256": "e3f399b7ab0b3835eade30c9b24a3aa71efaca27f2a10db8654b811055cbb9ff"
+       }
+      },
+      {
+       "path": "Plans/assistant-chat-design.md",
+       "unit": "ACD-626",
+       "line_start": 33041,
+       "line_end": 33041,
+       "quote": "Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name",
+       "quote_check": "exact",
+       "quote_scope": "unit ACD-626, Plans/assistant-chat-design.md:32986-33055",
+       "file_sha256": "ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec",
+       "source_citation": {
+        "path": "Plans/assistant-chat-design.md",
+        "unit": "ACD-626",
+        "line_start": 32858,
+        "line_end": 32858,
+        "quote": "Adopt SP-286 and CV-339 full-value first-AppendReceipt custody by name",
+        "file_sha256": "e3f399b7ab0b3835eade30c9b24a3aa71efaca27f2a10db8654b811055cbb9ff"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "producer",
+      "status": "PASS"
+     }
+    },
+    "closed_payload_schema": {
+     "status": "PASS",
+     "representation": "closed_successor",
+     "finding": "The 2.0.0 payload admits `cleanup_rule` in both Project and application scope. Keep both 1.0.0 readers for historical records.",
+     "evidence": [
+      {
+       "path": "Plans/assistant-chat-design.md",
+       "sha256": "e7b839e667318369f5941942e818a41d7216519e37fdab855088b3ca90476c95",
+       "line_start": 3321,
+       "line_end": 3321,
+       "quote": "Use `cleanup_rule` only when an enabled Workspace cleanup rule actually removes the workspace.",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json",
+       "sha256": "14b30a4ca6708be0ec242bb842e4f06e5e8142af6b3d3f51f46acee83955c5d4",
+       "line_start": 31,
+       "line_end": 31,
+       "quote": "pm.dch_event.chat_thread_worktree_unbound.project.v2",
+       "quote_check": "exact"
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "closed_payload_schema",
+      "status": "PASS"
+     }
+    },
+    "scope_identity": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "SP-626 verifies the actual Storage instance in every event identity and original-record commitment. Both payload editions, two independent Stores, and coherent foreign identities exercise history and checkpoint paths; Server/Computer/thread and Project/application key joins remain explicit.",
+     "evidence": [
+      {
+       "path": "Plans/assistant-chat-design.md",
+       "sha256": "e7b839e667318369f5941942e818a41d7216519e37fdab855088b3ca90476c95",
+       "line_start": 3321,
+       "line_end": 3321,
+       "quote": "Use `cleanup_rule` only when an enabled Workspace cleanup rule actually removes the workspace.",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-646",
+       "line_start": 40090,
+       "line_end": 40090,
+       "quote": "Application explicitly adopts CV-366:",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-646",
+        "line_start": 37424,
+        "line_end": 37424,
+        "quote": "Application explicitly adopts CV-366:",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-646",
+       "line_start": 40090,
+       "line_end": 40090,
+       "quote": "unpadded base64url(UTF-8(project_id))",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-646",
+        "line_start": 37424,
+        "line_end": 37424,
+        "quote": "unpadded base64url(UTF-8(project_id))",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47143,
+       "line_end": 47143,
+       "quote": "For chat.thread_worktree_unbound, the complete encoded checkpoint includes every retained history entry and projection reference.",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44380,
+        "line_end": 44380,
+        "quote": "For chat.thread_worktree_unbound, the complete encoded checkpoint includes every retained history entry and projection reference.",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47145,
+       "line_end": 47145,
+       "quote": "Before any source resolution or identity hashing",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44382,
+        "line_end": 44382,
+        "quote": "Before any source resolution or identity hashing",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "scope_identity",
+      "status": "PASS"
+     }
+    },
+    "replay_idempotency": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "CV-646 selects dedupe_by_idempotency_key, refuses compatibility-only replay before append/retry, compares the exact 21 owner semantic fields while excluding Storage metadata, and retains independent global event-ID integrity.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-646",
+       "line_start": 40090,
+       "line_end": 40090,
+       "quote": "Same operation and semantic digest returns the original result and first receipt without a new effect",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-646",
+        "line_start": 37424,
+        "line_end": 37424,
+        "quote": "Same operation and semantic digest returns the original result and first receipt without a new effect",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47129,
+       "line_end": 47129,
+       "quote": "Replay of this event through",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44366,
+        "line_end": 44366,
+        "quote": "Replay of this event through",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-646",
+       "line_start": 40086,
+       "line_end": 40086,
+       "quote": "This family selects current replay_policy=dedupe_by_idempotency_key",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-646",
+        "line_start": 37428,
+        "line_end": 37428,
+        "quote": "This family selects current replay_policy=dedupe_by_idempotency_key",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-646",
+       "line_start": 40088,
+       "line_end": 40088,
+       "quote": "For new writes and current identity/idempotency inputs",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-646",
+        "line_start": 37430,
+        "line_end": 37430,
+        "quote": "For new writes and current identity/idempotency inputs",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-646",
+       "line_start": 40088,
+       "line_end": 40088,
+       "quote": "For new writes and current identity/idempotency inputs",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-646",
+        "line_start": 37430,
+        "line_end": 37430,
+        "quote": "For new writes and current identity/idempotency inputs",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-646",
+       "line_start": 40088,
+       "line_end": 40088,
+       "quote": "no 2^53 ceiling applies to Storage metadata",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-646",
+        "line_start": 37430,
+        "line_end": 37430,
+        "quote": "no 2^53 ceiling applies to Storage metadata",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "replay_idempotency",
+      "status": "PASS"
+     }
+    },
+    "retention": {
+     "status": "PASS",
+     "representation": "integrated_retention_delta",
+     "finding": "Current exact-family BOUND retention assignment: {\"application_policy_ref\": null, \"decisions\": [\"DL-401\"], \"event_type\": \"chat.thread_worktree_unbound\", \"existing_checkpoints\": [{\"family_id\": \"dch_chat_thread_worktree_unbound_checkpoint\", \"policy_ref\": \"RP-PROJECTION-3GEN@1.0.0\"}], \"grade_source\": \"reports/event-authority-20261104/DCH-self-grade.json\", \"history_policy_ref\": \"RP-CHAT-THREAD-LIFETIME@1.0.0\", \"lane\": \"DCH\", \"original_and_checkpoint_assignments\": [], \"owner\": \"Plans/storage-plan.md#SP-626\", \"owner_line\": 39959, \"prior_finding\": \"SP-626 leaves the exact source policy object assignment pending RT and adopts RP-PROJECTION-3GEN for the derived checkpoint. No expiry is authorized.\", \"question\": null, \"status\": \"BOUND\"}",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47406,
+       "line_end": 47416,
+       "quote": "  Current selected assignment (2026-12-23): chat.thread_worktree_unbound@2.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json with Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json#/$defs/project and Plans/dch_event_payloads/chat_thread_worktree_unbound.v2.schema.json#/$defs/application, as recorded by Plans/Decision_Log.md#DL-2629; its 1.0.0 edition of DL-2254 is a kept reader. Its event history selects Application\n  = RP-CHAT-THREAD-LIFETIME@1.0.0 (anchor_kind=explicit_delete, cardinality_scope=thread), Project = RP-CHAT-THREAD-LIFETIME@1.0.0\n  (anchor_kind=explicit_delete, cardinality_scope=thread); Plans/storage-plan.md#SP-626 owns the event policy''s\n  existing anchors, counts, holds and deletion rules. Separate checkpoint assignment: dch_chat_thread_worktree_unbound_checkpoint\n  uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-626 contract; checkpoint retention grants\n  no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event\n  lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope,\n  original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46872-47217",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 46507,
+        "line_end": 46507,
+        "quote": "Current selected assignment (2026-11-19): chat.thread_worktree_unbound@1.0.0 is registered for application_or_project",
+        "quote_check": "exact",
+        "quote_scope": "unit SP-626, Plans/storage-plan.md@10ba97e699d51287673d6f1db4d994f54c59b4ed:46227-46573",
+        "file_sha256": "8d92b84427758b88f2d6b3f970a7c7aa542ad9e3fb4afe0b89c4c613e853e537",
+        "source_citation": {
+         "path": "Plans/storage-plan.md",
+         "unit": "SP-626",
+         "line_start": 44660,
+         "line_end": 44660,
+         "quote": "Event history `retention_policy_ref = RP-CHAT-THREAD-LIFETIME@1.0.0`, under DL-401.",
+         "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+        },
+        "locator_maintenance": {
+         "authority": "MERGE2-FIX4",
+         "reason": "Re-cite the same accepted retention claim at its current exact owner assignment; event and source/checkpoint authority remain separate."
+        },
+        "commit": "10ba97e699d51287673d6f1db4d994f54c59b4ed",
+        "sha256": "8d92b84427758b88f2d6b3f970a7c7aa542ad9e3fb4afe0b89c4c613e853e537",
+        "line": 46507
+       },
+       "retention_range_maintenance": {
+        "authority": "MERGE3-POSTFIX / post-landing Astra findings",
+        "source_commit": "894505e56694f8ba3043668ea109334bb0fc13c8",
+        "old_quote": "Current selected assignment (2026-11-19): chat.thread_worktree_unbound@1.0.0 is registered for application_or_project",
+        "old_path": "Plans/storage-plan.md",
+        "old_unit": "SP-626",
+        "old_line_start": 46507,
+        "reason": "Complete current wrapped assignment inside its original unit."
+       },
+       "selected_edition_maintenance": {
+        "authority": "Plans/Decision_Log.md#DL-2629",
+        "old_quote": "  Current selected assignment (2026-11-19): chat.thread_worktree_unbound@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2254. Its event history selects Application\n  = RP-CHAT-THREAD-LIFETIME@1.0.0 (anchor_kind=explicit_delete, cardinality_scope=thread), Project = RP-CHAT-THREAD-LIFETIME@1.0.0\n  (anchor_kind=explicit_delete, cardinality_scope=thread); Plans/storage-plan.md#SP-626 owns the event policy''s\n  existing anchors, counts, holds and deletion rules. Separate checkpoint assignment: dch_chat_thread_worktree_unbound_checkpoint\n  uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-626 contract; checkpoint retention grants\n  no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event\n  lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope,\n  original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
+        "reason": "The cited owner sentence names the edition the registry selects."
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "retention",
+      "status": "PASS"
+     }
+    },
+    "redaction_custody": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "SP-626 binds original producer custody, coherent backup/restore, no secrets/ref-only source and current permission/deletion checks.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47129,
+       "line_end": 47129,
+       "quote": "coherent backup/restore includes those dependencies and deletion records before any visible read.",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44366,
+        "line_end": 44366,
+        "quote": "coherent backup/restore includes those dependencies and deletion records before any visible read.",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "redaction_custody",
+      "status": "PASS"
+     }
+    },
+    "transitions": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "ACD-626 states the exact original outcome and transition barrier; SP-626 limits projection to that owner transition and current canonical state.",
+     "evidence": [
+      {
+       "path": "Plans/assistant-chat-design.md",
+       "unit": "ACD-626",
+       "line_start": 33041,
+       "line_end": 33041,
+       "quote": "Exact producer:",
+       "quote_check": "exact",
+       "quote_scope": "unit ACD-626, Plans/assistant-chat-design.md:32986-33055",
+       "file_sha256": "ce453d7ca0acafc79622d7c6a86207b6573ad9950b0ce9f817374c9fd1ea0aec",
+       "source_citation": {
+        "path": "Plans/assistant-chat-design.md",
+        "unit": "ACD-626",
+        "line_start": 32858,
+        "line_end": 32858,
+        "quote": "Exact producer:",
+        "file_sha256": "e3f399b7ab0b3835eade30c9b24a3aa71efaca27f2a10db8654b811055cbb9ff"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "transitions",
+      "status": "PASS"
+     }
+    },
+    "consumers_checkpoints": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "SP-626 retains its exact reader/projector/key/schema and SP-278 CAS/source obligations. The complete current/history value and physical pointer obey SP-340; verified SP-337 references handle large values. Original edition, custody and actual-instance joins precede publication. Native execution remains NOT_RUN.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47126,
+       "line_end": 47126,
+       "quote": "domain projection binding (newly authored owner contract)",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44370,
+        "line_end": 44370,
+        "quote": "domain projection binding (newly authored owner contract)",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47129,
+       "line_end": 47129,
+       "quote": "Explicitly adopt SP-278 including DL-076 nine-field durable read token",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44366,
+        "line_end": 44366,
+        "quote": "Explicitly adopt SP-278 including DL-076 nine-field durable read token",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47134,
+       "line_end": 47134,
+       "quote": "Checkpoint acceptance compares original source facts independently of the candidate:",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44378,
+        "line_end": 44378,
+        "quote": "Checkpoint acceptance compares original source facts independently of the candidate:",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "scripts/pm_dch_events.py",
+       "unit": "companion",
+       "line_start": 46,
+       "line_end": 46,
+       "quote": "def schema_reference_errors(schema, path):",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "f291110bf3105920287a2af4f701dc066126a164bc34677441bcf65f4be225b1",
+       "source_citation": {
+        "path": "scripts/pm_dch_events.py",
+        "unit": "companion",
+        "line_start": 46,
+        "line_end": 46,
+        "quote": "def schema_reference_errors(schema, path):",
+        "file_sha256": "637e0d80cdaa216480afdc34dd530a3b099af49f54c6c9a4da43393ccc961cbf"
+       }
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-305",
+       "line_start": 9450,
+       "line_end": 9450,
+       "quote": "Review round 3 requires exact object equality",
+       "quote_check": "exact",
+       "quote_scope": "unit ATS-305, Plans/Automated_Testing_System.md:9415-9659",
+       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+       "source_citation": {
+        "path": "Plans/Automated_Testing_System.md",
+        "unit": "ATS-305",
+        "line_start": 9380,
+        "line_end": 9380,
+        "quote": "Review round 3 requires exact object equality",
+        "file_sha256": "e1c8a84c145a3aaaa0738971f76db5fa0bf94f59c0149e76f4131e8579a6971d"
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47136,
+       "line_end": 47136,
+       "quote": "For chat.thread_worktree_unbound, the complete encoded checkpoint includes every retained history entry and projection reference.",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44380,
+        "line_end": 44380,
+        "quote": "For chat.thread_worktree_unbound, the complete encoded checkpoint includes every retained history entry and projection reference.",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "consumers_checkpoints",
+      "status": "PASS"
+     }
+    },
+    "compatibility_withdrawal": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Retain 1.0.0 and its earlier readers at the pinned predecessor path. Apply the original withdrawal protocol to the new writer. Every retained source, saved retry original, checkpoint/history value and terminal start is resolved through the shared SP-1101 RetainedDispatcher: one selection from the sealed write custody (RN01-RN06; a Store outside the custody is unavailable and an uninstalled recipe unsupported, with no fallback), then the frozen verifier of that recipe tuple with its original schema/type/domain/bytes, the CV-1101 date-time predicate on the pinned original resources and current custody. Caller recipe flags, forged bytes and withdrawal cannot bypass it.",
+     "evidence": [
+      {
+       "path": "Plans/dch_event_payloads/chat_thread_worktree_unbound.schema.json",
+       "sha256": "868049dac35efce63de9de62e1878d7970780ce8e981d0e2cfe3c339d3169fea",
+       "line_start": 31,
+       "line_end": 31,
+       "quote": "pm.dch_event.chat_thread_worktree_unbound.project.v1",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47129,
+       "line_end": 47129,
+       "quote": "Withdrawal cuts off this exact family before new operations",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44366,
+        "line_end": 44366,
+        "quote": "Withdrawal cuts off this exact family before new operations",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-646",
+       "line_start": 40090,
+       "line_end": 40090,
+       "quote": "A payload change requires a new version/edition and governed migration",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-646",
+        "line_start": 37424,
+        "line_end": 37424,
+        "quote": "A payload change requires a new version/edition and governed migration",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47143,
+       "line_end": 47143,
+       "quote": "For chat.thread_worktree_unbound, the complete encoded checkpoint includes every retained history entry and projection reference.",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44380,
+        "line_end": 44380,
+        "quote": "For chat.thread_worktree_unbound, the complete encoded checkpoint includes every retained history entry and projection reference.",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47149,
+       "line_end": 47149,
+       "quote": "Retained and compatibility originals use the schema, numeric domain, runtime type policy, format validator and physical encoder in force when written.",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44386,
+        "line_end": 44386,
+        "quote": "Retained and compatibility originals use the schema, numeric domain, runtime type policy, format validator and physical encoder in force when written.",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "path": "scripts/pm_dch_events.py",
+       "unit": "companion",
+       "line_start": 410,
+       "line_end": 410,
+       "quote": "def resolve_original(provenance, record, rule, verify):",
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "f291110bf3105920287a2af4f701dc066126a164bc34677441bcf65f4be225b1",
+       "source_citation": {
+        "path": "scripts/pm_dch_events.py",
+        "unit": "companion",
+        "line_start": 410,
+        "line_end": 410,
+        "quote": "def resolve_original(provenance, record, rule, verify):",
+        "file_sha256": "637e0d80cdaa216480afdc34dd530a3b099af49f54c6c9a4da43393ccc961cbf"
+       }
+      },
+      {
+       "path": "Plans/Contracts_V0.md",
+       "unit": "CV-646",
+       "line_start": 40098,
+       "line_end": 40098,
+       "quote": "Each retained read composes the shared SP-1101",
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "path": "Plans/Contracts_V0.md",
+        "unit": "CV-646",
+        "line_start": 37432,
+        "line_end": 37432,
+        "quote": "Each retained read composes the shared SP-1101",
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-626",
+       "line_start": 47149,
+       "line_end": 47149,
+       "quote": "A skipped format check never authenticates invalid history",
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "path": "Plans/storage-plan.md",
+        "unit": "SP-626",
+        "line_start": 44386,
+        "line_end": 44386,
+        "quote": "A skipped format check never authenticates invalid history",
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "compatibility_withdrawal",
+      "status": "PASS"
+     }
+    },
+    "positive_negative_oracles": {
+     "status": "PASS",
+     "representation": "integrated_criterion12_delta",
+     "finding": "Exact-family C12 PASS from reports/event-authority-20261114/c12-ch1/C12-GRADES.json The edition fixtures exercise the new boundary and unchanged neighbors.",
+     "evidence": [
+      {
+       "path": "Plans/ea_payload_edition_fixtures.json",
+       "sha256": "2f74f7d2ea5d63018a45317bafbdae8f063163d42fc76f945b786beb27be8948",
+       "line_start": 4082,
+       "line_end": 4082,
+       "quote": "\"event_type\": \"chat.thread_worktree_unbound\"",
+       "quote_check": "exact"
+      },
+      {
+       "line": 33028,
+       "path": "Plans/assistant-chat-design.md",
+       "quote": "Newly authored owner contract under DL-045",
+       "unit": "ACD-626",
+       "line_start": 33041,
+       "line_end": 33041,
+       "quote_check": "exact",
+       "quote_scope": "unit ACD-626, Plans/assistant-chat-design.md:32986-33055",
+       "file_sha256": "e7b839e667318369f5941942e818a41d7216519e37fdab855088b3ca90476c95",
+       "source_citation": {
+        "line": 32838,
+        "path": "Plans/assistant-chat-design.md",
+        "quote": "Newly authored owner contract under DL-045",
+        "unit": "ACD-626",
+        "line_start": 32858,
+        "line_end": 32858,
+        "file_sha256": "e3f399b7ab0b3835eade30c9b24a3aa71efaca27f2a10db8654b811055cbb9ff"
+       }
+      },
+      {
+       "line": 39990,
+       "path": "Plans/Contracts_V0.md",
+       "quote": "Newly authored closed payload contract",
+       "unit": "CV-646",
+       "line_start": 40090,
+       "line_end": 40090,
+       "quote_check": "exact",
+       "quote_scope": "unit CV-646, Plans/Contracts_V0.md:39353-39549",
+       "file_sha256": "85ed206d71a84fd7ae0e66c60d59185e32880860e7bf6f5ae8a66b0301833fe6",
+       "source_citation": {
+        "line": 34103,
+        "path": "Plans/Contracts_V0.md",
+        "quote": "Newly authored closed payload contract",
+        "unit": "CV-646",
+        "line_start": 37424,
+        "line_end": 37424,
+        "file_sha256": "e90982fd28f1120e5f55e072d26f80ed89ce0f43052b5b0763408c67ac057e7a"
+       }
+      },
+      {
+       "line": 47105,
+       "path": "Plans/storage-plan.md",
+       "quote": "Newly authored persistence/read contract",
+       "unit": "SP-626",
+       "line_start": 47129,
+       "line_end": 47129,
+       "quote_check": "exact",
+       "quote_scope": "unit SP-626, Plans/storage-plan.md:46884-47230",
+       "file_sha256": "9bd03d184222a752aa265b4ee0862da630ac9332fd933698c804995f909e4c97",
+       "source_citation": {
+        "line": 37532,
+        "path": "Plans/storage-plan.md",
+        "quote": "Newly authored persistence/read contract",
+        "unit": "SP-626",
+        "line_start": 44366,
+        "line_end": 44366,
+        "file_sha256": "bb2befc61890fac049fc492625ceceaa7d72fc6cc843ab0ce95e34b638392707"
+       }
+      },
+      {
+       "line": 1071,
+       "path": "scripts/pm_dch_events.py",
+       "quote": "def current_record_valid(",
+       "unit": null,
+       "line_start": 1071,
+       "line_end": 1071,
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "f291110bf3105920287a2af4f701dc066126a164bc34677441bcf65f4be225b1",
+       "source_citation": {
+        "line": 1066,
+        "path": "scripts/pm_dch_events.py",
+        "quote": "def current_record_valid(",
+        "unit": null,
+        "line_start": 1071,
+        "line_end": 1071,
+        "file_sha256": "637e0d80cdaa216480afdc34dd530a3b099af49f54c6c9a4da43393ccc961cbf"
+       }
+      },
+      {
+       "line": 1097,
+       "path": "scripts/pm_dch_events.py",
+       "quote": "def worktree_event_outcome(",
+       "unit": null,
+       "line_start": 1097,
+       "line_end": 1097,
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "f291110bf3105920287a2af4f701dc066126a164bc34677441bcf65f4be225b1",
+       "source_citation": {
+        "line": 1092,
+        "path": "scripts/pm_dch_events.py",
+        "quote": "def worktree_event_outcome(",
+        "unit": null,
+        "line_start": 1097,
+        "line_end": 1097,
+        "file_sha256": "637e0d80cdaa216480afdc34dd530a3b099af49f54c6c9a4da43393ccc961cbf"
+       }
+      },
+      {
+       "line": 147,
+       "path": "scripts/pm_dch_worktree.py",
+       "quote": "def check_original(",
+       "unit": null,
+       "line_start": 147,
+       "line_end": 147,
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "84d1c044f9385cb2b8e10b19786113c8d6fcaa3b0516d1a0ce42868e088711e0",
+       "source_citation": {
+        "line": 147,
+        "path": "scripts/pm_dch_worktree.py",
+        "quote": "def check_original(",
+        "unit": null,
+        "line_start": 147,
+        "line_end": 147,
+        "file_sha256": "84d1c044f9385cb2b8e10b19786113c8d6fcaa3b0516d1a0ce42868e088711e0"
+       }
+      },
+      {
+       "line": 356,
+       "path": "scripts/pm_dch_schema_coverage.py",
+       "quote": "def run(m,selected=None):",
+       "unit": null,
+       "line_start": 356,
+       "line_end": 356,
+       "quote_check": "exact",
+       "quote_scope": "document",
+       "file_sha256": "39ce74df03f2a14a1d4ad420ea6135ccb6b29385ea0f54fe9fde16460621cea6",
+       "source_citation": {
+        "line": 278,
+        "path": "scripts/pm_dch_schema_coverage.py",
+        "quote": "def run(m,selected=None):",
+        "unit": null,
+        "line_start": 356,
+        "line_end": 356,
+        "file_sha256": "39ce74df03f2a14a1d4ad420ea6135ccb6b29385ea0f54fe9fde16460621cea6"
+       }
+      }
+     ],
+     "carried_from": {
+      "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
+      "sha256": "6a95d423a677f1edc057d0956e40188a4d208db7a3c50ad55a04dce4ad7e3c2e",
+      "field": "positive_negative_oracles",
+      "status": "PASS"
+     }
+    }
+   }
+  }
+ ],
+ "manifest": {
+  "path": "reports/event-authority-20261116/admission-merge-2/DL-2629-revision-input.json",
+  "sha256": "a8f73dbe8f518b1709664054c6279805878f64f8a3e5185fc7c6b63be3e78bda"
+ }
+}

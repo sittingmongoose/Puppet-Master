@@ -1,8 +1,8 @@
 """C12-GO run.started complete boundary (lane 18).
 
 * Consumer contract boundary (Plans/run_started_consumer_contract_fixtures.json):
-  owner schemas as whole-definition rows (EventRecord envelope, the selected
-  run.started v2 payload, requested_effective_runtime snapshot, the
+  owner schemas as whole-definition rows (EventRecord envelope, the
+  run.started payload in its own edition, requested_effective_runtime snapshot, the
   event_record_index value schema and the run-started checkpoint), the s3ao
   `run_joins` distinct-copy joins (envelope, payload, snapshot, index,
   checkpoint and lookup copies, hashes recomputed from real preimages) and
@@ -19,6 +19,7 @@ import hashlib
 import os
 from pathlib import Path
 
+import pm_event_index as editions
 import pm_event_numbers as n
 import pm_goal_guard_tables as tables
 import pm_goal_oracle_common as c
@@ -68,26 +69,31 @@ SHAPES = {('successor_handoff', 'run_generation_admission'): 'run generation adm
           ('generic', 'checkpoint'): 'generic schema'}
 
 
+FORMS = editions.payload_forms(ROOT, FAMILY)
+SELECTED = next(iter(FORMS))
+RULE_SOURCES = {'rules_application_sha256': 'app.agent_rules.application_markdown',
+                'rules_project_sha256': '.puppet-master/project-rules.md'}
+
+
 def consumer_checks(registry):
     run = schemas.checker(PLANS / 'event_record.schema.json', '#', registry)
-    payload_schema = c.load(PLANS / 'event_payload_run_started.schema.json')
-    payload = schemas.checker(PLANS / 'event_payload_run_started.schema.json', '#', registry)
+    payloads = {identity: schemas.checker(ROOT / path, pointer, registry) for identity, (path, pointer) in FORMS.items()}
 
     def event(value):
         errors = run(value)
         if not errors:
             gate = c.Gates()
-            gate.require('run.started/selected_payload_schema', value['payload_schema_id'] == payload_schema['$id'])
+            gate.require('run.started/selected_payload_schema', value['payload_schema_id'] in payloads)
             errors |= gate.errors
         if not errors:
-            errors |= payload(value['payload'])
+            errors |= payloads.get(value['payload_schema_id'], payloads[SELECTED])(value['payload'])
         return errors
     index_schema = next(row['value_schema'] for row in c.load(PLANS / 'storage_value_registry.json')['families']
                         if row['family_id'] == 'event_record_index')
     index = schemas.checker(PLANS / 'storage_value_registry.json', '#/families/event_record_index/value_schema', registry,
                             current=False, schema=index_schema,
                             row='complete/owner_schema/Plans/storage_value_registry.json#/families/event_record_index/value_schema')
-    return dict(event=event, payload=payload, envelope=run,
+    return dict(event=event, payloads=payloads, envelope=run,
                 snapshot=schemas.checker(PLANS / 'requested_effective_runtime.schema.json', '#', registry),
                 checkpoint=schemas.checker(PLANS / 'run_started_consumer_contracts.schema.json', '#/$defs/checkpoint', registry),
                 index=index)
@@ -103,7 +109,8 @@ def build_rule(checks):
 
     def schema_row(case):
         if case['target'] == 'event':
-            return checks['payload' if case['case_id'].startswith('payload-') else 'envelope'].row
+            return (checks['payloads'][case['value']['payload_schema_id']] if case['case_id'].startswith('payload-')
+                    else checks['envelope']).row
         return checks[case['target']].row
 
     def rule(label, value):
@@ -174,13 +181,12 @@ def digest_or_none(fn, value):
         return None
 
 
-def run_joins(bundle):
+def run_joins(bundle, payload):
     """s3ao's run.started consumer joins (scripts/pm_goal_complete_oracles.py run_joins), unchanged row for row,
     except that its two digests are total (GH1 defect class 6): an event whose payload or producer
     semantic digest the producer could not form refuses at that digest row instead of raising."""
     g = c.Gates()
     ev, snapshot, index, checkpoint, lookup = (bundle[k] for k in ('event', 'snapshot', 'index', 'checkpoint', 'lookup'))
-    payload = ev['payload']
     for key in ('project_id', 'run_id'):
         g.require('run.started/lookup/' + key, lookup['requested_' + key] == ev[key])
         g.require('run.started/payload/' + key, payload[key] == ev[key])
@@ -193,11 +199,18 @@ def run_joins(bundle):
     part = 'project~' + base64.urlsafe_b64encode(ev['project_id'].encode()).decode().rstrip('=')
     ref = 'requested_effective_runtime.v1:' + part + ':' + snapshot['snapshot_id'] + ':' + str(digest)
     g.require('run.started/snapshot_ref', snapshot['snapshot_ref'] == ref)
-    g.require('run.started/payload_snapshot_ref', payload['requested_effective_snapshot_ref'] == snapshot['snapshot_ref'])
+    g.require('run.started/payload_snapshot_ref', payload.get('requested_effective_snapshot_ref') == snapshot['snapshot_ref'])
+    instruction = bundle.get('instruction_bundle') or {'instruction_bundle_ref': None, 'source_revisions': []}
+    if 'instruction_bundle_ref' in payload:
+        g.require('run.started/instruction_bundle_ref', payload['instruction_bundle_ref'] == instruction['instruction_bundle_ref'])
+    for field, source in RULE_SOURCES.items():
+        if field in payload:
+            g.require('run.started/' + field, [payload[field]] == [entry['revision'] for entry in instruction['source_revisions']
+                                                                  if entry['source_ref'] == source])
     for key in ('event_id', 'sequence_id', 'event_type', 'project_id', 'idempotency_key', 'correlation_id',
                 'causation_event_id', 'persisted_at_utc', 'redaction_profile'):
         g.require('run.started/index/' + key, c.same_json_value(index[key], ev[key]))
-    payload_digest = digest_or_none(lambda x: hashlib.sha256(n.qualified_jcs(x)).hexdigest(), payload)
+    payload_digest = digest_or_none(lambda x: hashlib.sha256(n.qualified_jcs(x)).hexdigest(), ev['payload'])
     g.require('run.started/index_payload_digest', payload_digest is not None and index['payload_sha256'] == payload_digest)
     producer = digest_or_none(n.producer_semantic_digest, ev)
     g.require('run.started/index_producer_digest', producer is not None and index['producer_semantic_digest'] == producer)
@@ -215,9 +228,18 @@ def run_joins(bundle):
     return g.errors
 
 
+def payload_view(event, snapshot):
+    path, pointer = FORMS.get(event['payload_schema_id'], FORMS[SELECTED])
+    if pointer == '#':
+        return event['payload'], None
+    target = c.load(ROOT / path)
+    return dict({key: snapshot[key] for key in RUNTIME}, **event['payload'],
+                schema_version=target['properties']['schema_version']['const']), target['$id']
+
+
 def bundle_boundary(bundle):
     """The complete run.started consumer boundary: every independently held copy's owner schema
-    (EventRecord envelope + selected v2 payload, snapshot, index value, checkpoint), the Storage
+    (EventRecord envelope + payload in its own edition, snapshot, index value, checkpoint), the Storage
     uint64 sequence, then the joins."""
     errors = set()
     for key, check in (('event', CHECKS['event']), ('snapshot', CHECKS['snapshot']), ('index', CHECKS['index']),
@@ -232,7 +254,12 @@ def bundle_boundary(bundle):
     gate.require('run.started/storage_sequence_uint64', storage_u64(bundle['event']['sequence_id']))
     if gate.errors:
         return gate.errors
-    return run_joins(bundle)
+    payload, upgraded = payload_view(bundle['event'], bundle['snapshot'])
+    if upgraded is not None:
+        gate.require('run.started/run_started_v1_upgrade_unresolvable', CHECKS['payloads'][upgraded].validator.is_valid(payload))
+        if gate.errors:
+            return gate.errors
+    return run_joins(bundle, payload)
 
 
 def storage_u64(value):
@@ -284,8 +311,9 @@ def runtime_witnesses(collector, base):
     set of the differing join rows (the judge then requires the joint cut to accept and each
     join to refuse alone). Uncoupled fields take one pattern-valid alternative in the payload."""
     import itertools
-    payload_schema = c.load(PLANS / 'event_payload_run_started.schema.json')['properties']
-    snapshot_v, payload_v = CHECKS['snapshot'].validator, CHECKS['payload'].validator
+    edition = base['event']['payload_schema_id']
+    payload_schema = c.load(ROOT / FORMS[edition][0])['properties']
+    snapshot_v, payload_v = CHECKS['snapshot'].validator, CHECKS['payloads'][edition].validator
     domains = [choices(payload_schema[f]) for f in COUPLED]
     valid = []
     for combo in itertools.product(*domains):
@@ -343,6 +371,58 @@ class Proxy:
         return self.collector.invoke(label, bundle_boundary, value, valid, family=FAMILY, **kwargs)
 
 
+def edition_bundles(run):
+    yield run['base']['event']['payload_schema_id'], run['base']
+    for identity, example in run['editions'].items():
+        bundle = copy.deepcopy(run['base'])
+        bundle['event'].update(payload_schema_id=identity, payload=copy.deepcopy(example['payload']))
+        bundle['instruction_bundle'] = copy.deepcopy(example.get('instruction_bundle'))
+        yield identity, coherent(bundle)
+
+
+def edition_checks(collector, run):
+    bundles = dict(edition_bundles(run))
+    if set(bundles) != set(FORMS):
+        collector.failures.append(dict(kind='run_start_edition_without_example', editions=sorted(set(bundles) ^ set(FORMS))))
+
+    def case(label, bundle, target=None):
+        collector.invoke('run.started/edition/' + label, bundle_boundary, bundle, target is None, target=target, family=FAMILY)
+
+    def changed(identity, payload=(), revisions=None, **event):
+        bundle = copy.deepcopy(bundles[identity])
+        bundle['event'].update(event)
+        bundle['event']['payload'].update(payload)
+        if revisions is not None:
+            bundle['instruction_bundle']['source_revisions'] = revisions
+        return coherent(bundle)
+    for identity, bundle in bundles.items():
+        name = identity.rsplit('/', 1)[1]
+        case('read/' + name, bundle)
+        for other in bundles:
+            if other != identity:
+                case('payload-of-another-edition/' + other.rsplit('/', 1)[1] + '-as-' + name,
+                     changed(other, payload_schema_id=identity), CHECKS['payloads'][identity].row)
+        if FORMS[identity][1] != '#':
+            unresolved = 'run.started/run_started_v1_upgrade_unresolvable'
+            case('upgrade/no-time/' + name, changed(identity, dict(ts='yesterday')), unresolved)
+            bundle = copy.deepcopy(bundle)
+            del bundle['event']['payload']['requested_effective_snapshot_ref']
+            case('upgrade/no-snapshot/' + name, bundle, unresolved)
+    case('unknown', changed(SELECTED, payload_schema_id=SELECTED + '-unknown'), 'run.started/selected_payload_schema')
+    case('instruction_bundle_ref/another', changed(SELECTED, dict(instruction_bundle_ref='fixture:another-bundle')),
+         'run.started/instruction_bundle_ref')
+    revision, frozen = 'c' * 64, bundles[SELECTED]['instruction_bundle']['source_revisions']
+    for field, source in RULE_SOURCES.items():
+        others = [entry for entry in frozen if entry['source_ref'] != source]
+        for label, written, revisions in (('equal', revision, [revision]), ('absent', 'absent', ['absent']),
+                                          ('one-digit-off', revision[:-1] + 'd', [revision]), ('written-absent', 'absent', [revision]),
+                                          ('frozen-absent', revision, ['absent']), ('not-frozen', revision, []),
+                                          ('frozen-twice', revision, [revision, revision])):
+            case(field + '/' + label, changed(SELECTED, {field: written},
+                                              others + [dict(source_ref=source, revision=value) for value in revisions]),
+                 None if [written] == revisions else 'run.started/' + field)
+
+
 def consumer(collector, checks):
     from pm_goal_complete_oracles import extra_joins
     run = c.load(PLANS / 'run_started_consumer_contract_fixtures.json')
@@ -363,9 +443,7 @@ def consumer(collector, checks):
         bundle['index']['redaction_profile'] = value
         collector.invoke('run.started/index-witness/redaction_profile/' + value, bundle_boundary, bundle, False,
                          target='run.started/index/redaction_profile', family=FAMILY)
-    foreign = copy.deepcopy(run['base']['event'])
-    foreign['payload_schema_id'] = 'https://puppetmaster.local/schemas/event_payloads/run_started/foreign'
-    collector.invoke('run.started/single-defect/selected_payload_schema', checks['event'], foreign, False, family=FAMILY)
+    edition_checks(collector, run)
 
 
 def install_generic_capture(dep, frozen):
@@ -473,7 +551,7 @@ def main():
     start = len(collector.failures)
     schemas.install_frozen_hooks(frozen)
     registry = resources({PLANS / p for p in ('event_record.schema.json', 'requested_effective_runtime.schema.json',
-                                               'run_started_consumer_contracts.schema.json', 'event_payload_run_started.schema.json')})
+                                               'run_started_consumer_contracts.schema.json')} | {ROOT / path for path, _ in FORMS.values()})
     checks = consumer_checks(registry)
     CHECKS.clear()
     CHECKS.update(checks)

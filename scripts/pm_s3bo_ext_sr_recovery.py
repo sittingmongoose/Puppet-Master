@@ -27,8 +27,10 @@ FAMILIES = (SRU,)
 REGISTRY = {f['family_id']: f for f in w.read_json('Plans/storage_value_registry.json')['families']}
 # The registry's inline value schemas carry no $id; a base URI naming their exact
 # registry pointer is added for the validator registry only (no keyword changes).
+FIRST_BLOCKED_SEQUENCE = 1
 ANCHOR_SCHEMA = dict(REGISTRY['recovery_anchor_record']['value_schema'],
                      **{'$id': 'https://puppetmaster.local/Plans/storage_value_registry.json/families/recovery_anchor_record/value_schema'})
+KEPT_ANCHOR_SCHEMA, = [form for name, form in ANCHOR_SCHEMA['$defs'].items() if name.endswith('_compatibility_reader')]
 RECEIPT_SCHEMA = dict(REGISTRY['recovery_unavailable_resolution_receipt']['value_schema'],
                       **{'$id': 'https://puppetmaster.local/Plans/storage_value_registry.json/families/recovery_unavailable_resolution_receipt/value_schema'})
 ANCHOR = 'anchor-A'
@@ -90,7 +92,7 @@ def episode(attempt=None):
 
 
 def anchor_value(ep, event_id, state='recovery_unavailable', release=None, release_ref=None):
-    return {'schema_id': 'pm.storage_value.recovery_anchor_record.v1', 'schema_version': '1.0.0',
+    return {'schema_id': ANCHOR_SCHEMA['properties']['schema_id']['const'], 'schema_version': ANCHOR_SCHEMA['properties']['schema_version']['const'],
             'anchor_id': ep['anchor_id'], 'project_id': ep['project_id'], 'blocked_sequence': ep['blocked_sequence'],
             'run_id': ep['run_id'], 'node_id': ep['node_id'], 'attempt_id': ep['attempt_id'],
             'safe_point_id': ep['safe_point_id'], 'snapshot_refs': list(ep['snapshot_refs']), 'anchor_state': state,
@@ -143,6 +145,14 @@ VERIFIED = {'snapshot_refs': ['snapshot-A', 'snapshot-B', 'snapshot-C'], 'manife
 
 # ---------------------------------------------------------------- expectations
 
+def recoverable(anchor):
+    return isinstance(anchor, dict) and anchor.get('anchor_state') == 'recovery_unavailable' and not damaged(anchor)
+
+
+def damaged(anchor):
+    return anchor['blocked_sequence'] < FIRST_BLOCKED_SEQUENCE
+
+
 def failing(sr, run, anchor):
     """The single failed owner precondition of a command run (inputs only)."""
     req = run['request']; checks = run['checks']; ep = sr['episode']
@@ -152,7 +162,7 @@ def failing(sr, run, anchor):
         return 'storage_io_exhausted'
     if checks['permission'] != 'allowed':
         return 'permission_denied'
-    if anchor is None or anchor.get('anchor_state') != 'recovery_unavailable':
+    if not recoverable(anchor):
         return 'blocked_state_required'
     current = (ep['project_id'], ep['run_id'], ep['node_id'], ep['blocked_sequence'], ep['safe_point_id'], ANCHOR_REF,
                list(anchor['snapshot_refs']), sr['classification']['reason'], ep['attempt_id'])
@@ -199,13 +209,13 @@ def expect_run(sr, run):
             out['anchor'] = dict(anchor, anchor_state='released', release_reason=reason,
                                  release_event_ref=run['receipt_key'])
     elif kind == 'replan':
-        if run['replan']['admitted'] and run['replan']['recorded'] and anchor['anchor_state'] == 'recovery_unavailable':
+        if run['replan']['admitted'] and run['replan']['recorded'] and recoverable(anchor):
             out['anchor'] = dict(anchor, anchor_state='released', release_reason='resolved',
                                  release_event_ref=run['replan']['record_ref'])
     elif kind == 'successor':
         member = 'start_fresh_attempt' in expected_actions(sr)
         if member and run['successor']['distinct'] and run['successor']['successor_receipt'] \
-                and run['successor']['baseline_receipt'] and anchor['anchor_state'] == 'recovery_unavailable':
+                and run['successor']['baseline_receipt'] and recoverable(anchor):
             out['anchor'] = dict(anchor, anchor_state='released', release_reason='superseded_with_verified_successor',
                                  release_event_ref=run['successor']['receipt_ref'])
     elif kind == 'restore_retry':
@@ -216,7 +226,7 @@ def expect_run(sr, run):
 def receipt_for(sr, run, outcome, reason, anchor_before, anchor_after):
     ep = sr['episode']; req = run['request']; locate = req['command_id'] == 'cmd.runtime.locate_and_verify_recovery'
     success = outcome in SUCCESS
-    return {'schema_id': 'pm.storage_value.recovery_unavailable_resolution_receipt.v1', 'schema_version': '1.0.0',
+    return {'schema_id': RECEIPT_SCHEMA['properties']['schema_id']['const'], 'schema_version': RECEIPT_SCHEMA['properties']['schema_version']['const'],
             'receipt_id': run['receipt_id'], 'project_id': ep['project_id'], 'anchor_id': ep['anchor_id'],
             'anchor_ref': ANCHOR_REF, 'safe_point_id': ep['safe_point_id'], 'run_id': ep['run_id'],
             'node_id': ep['node_id'], 'blocked_sequence': ep['blocked_sequence'], 'attempt_id': ep['attempt_id'],
@@ -384,9 +394,9 @@ def operands(case, put, common):
     receipts = [r['receipt'] for r in runs if isinstance(r.get('receipt'), dict)]
     numbers = []
     for receipt in receipts:
-        numbers += s.integer_errors(receipt, [('blocked_sequence', 0, None)])
+        numbers += s.integer_errors(receipt, [('blocked_sequence', FIRST_BLOCKED_SEQUENCE, None)])
     for _name, value in anchors(sr):
-        numbers += s.integer_errors(value, [('blocked_sequence', 0, None)])
+        numbers += s.integer_errors(value, [('blocked_sequence', FIRST_BLOCKED_SEQUENCE, None)])
     put('sr_sru_numbers', numbers)
     # An unadmitted integer is refused by the shared number row first.
     put('sr_sru_receipt_join', left if not numbers else [], right if not numbers else [], applies=not numbers)
@@ -415,8 +425,9 @@ def anchors(sr):
     if isinstance(sr['establish'].get('anchor_after'), dict):
         out.append(('established', sr['establish']['anchor_after']))
     for i, r in enumerate(sr['runs']):
-        if isinstance(r.get('anchor_after'), dict) and r['anchor_after'] is not r.get('anchor_before'):
-            out.append(('run-' + str(i), r['anchor_after']))
+        after, before = r.get('anchor_after'), r.get('anchor_before')
+        if isinstance(after, dict) and after is not before and not (after == before and damaged(before)):
+            out.append(('run-' + str(i), after))
     return out
 
 
@@ -491,7 +502,7 @@ def scenario(case, runs, attempt=None, reason='snapshot_missing', isolated=False
     current = copy.deepcopy(anchor)
     for i, spec in enumerate(runs):
         run = copy.deepcopy(spec)
-        run['anchor_before'] = copy.deepcopy(current)
+        run['anchor_before'] = dict(copy.deepcopy(current), **run.pop('found', {}))
         if run['kind'] in ('locate', 'abandon') and 'request' not in run:
             command = 'cmd.runtime.locate_and_verify_recovery' if run['kind'] == 'locate' else 'cmd.runtime.abandon_recovery'
             run['request'] = request(sr, command, run.pop('key', 'request-' + str(i)), **run.pop('changes', {}))
@@ -659,6 +670,21 @@ def cases():
                      {'kind': 'replan', 'replan': {'admitted': True, 'recorded': True, 'record_ref': 'replan:A'}}])
     control = s.control(SRU, 'sr/replan', value); controls.append(control)
     negatives.append(c.mutate(control, 'sr_sru_release', R(0, 'anchor_after', 'anchor_state'), 'released', 'replan-release-before-record'))
+    for edition in (ANCHOR_SCHEMA, KEPT_ANCHOR_SCHEMA):
+        consts = {key: edition['properties'][key]['const'] for key in ('schema_id', 'schema_version')}
+        value = w.build(SRU)
+        scenario(value, [{'kind': 'locate', 'key': 'locate-damaged', 'found': dict(consts, blocked_sequence=0)}, {'kind': 'abandon', 'key': 'abandon-damaged'},
+                         {'kind': 'replan', 'replan': {'admitted': True, 'recorded': True, 'record_ref': 'replan:A'}},
+                         {'kind': 'successor', 'successor': {'distinct': True, 'successor_receipt': True, 'baseline_receipt': True,
+                                                             'receipt_ref': 'successor-receipt:A'}},
+                         ui('refused', 'not_committed')], isolated=True)
+        found = value['sr']['runs'][0]['anchor_before']
+        control = s.control(SRU, 'sr/anchor-found-with-zero/' + consts['schema_version'], value); controls.append(control)
+        negatives.append(c.mutate(control, 'sr_sru_outcome', R(0, 'result', 'outcome'), 'applied', 'damaged-anchor-is-resumed'))
+        negatives.append(c.mutate(control, 'sr_sru_ui', R(4, 'ui_status'), 'success', 'damaged-anchor-is-shown-as-recovered'))
+        for i, label in enumerate(('locate', 'abandon', 'replan', 'successor')):
+            renumbered = dict(found, blocked_sequence=FIRST_BLOCKED_SEQUENCE, **{key: ANCHOR_SCHEMA['properties'][key]['const'] for key in consts})
+            negatives.append(c.mutate(control, 'sr_sru_release', R(i, 'anchor_after'), renumbered, label + '-renumbers-a-damaged-anchor'))
     # Abandonment: refusals, success, replay.
     value = w.build(SRU)
     runs = [{'kind': 'abandon', 'key': 'abandon-' + label, **change} for label, change in ABANDON_FAILURES]

@@ -11,6 +11,7 @@ from pm_event_numbers import Refusal, loads_current_json
 import hashlib
 import json
 from pathlib import Path
+from pm_event_index import first_editions
 from jsonschema import Draft202012Validator
 from pm_dch_formats import validator as current_validator
 
@@ -90,7 +91,7 @@ def sized_checkpoint(m, base, size):
 def cases(m, Case=Case):
     fs = json.loads((ROOT/'Plans/dch_event_contract_fixtures.json').read_text())
     cs = json.loads((ROOT/'Plans/dch_checkpoint_fixtures.json').read_text())
-    rows = json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']
+    rows = first_editions(ROOT/'Plans/dch_event_contracts.json')
     if getattr(m, 'SELECTED_FAMILY', None):
         rows = [r for r in rows if r['event_type'] == m.SELECTED_FAMILY]
     result = []

@@ -77,7 +77,7 @@
       ],
       "required": ["cache_state"],
       "properties": {
-        "cache_state": {"type": "string", "enum": ["hit", "miss", "bypassed", "stored", "not_stored"]},
+        "cache_state": {"type": "string", "enum": ["hit", "miss", "bypassed", "stored", "not_stored", "expired_used_for_diff"]},
         "cache_ref": {"type": "string"},
         "content_hash": {"type": "string"},
         "ttl_seconds": {"type": "integer", "minimum": 0},

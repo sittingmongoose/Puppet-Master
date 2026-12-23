@@ -11,6 +11,7 @@ import hashlib
 import json
 import msgpack
 from pathlib import Path
+from pm_event_index import first_editions
 from jsonschema import Draft202012Validator
 from pm_dch_formats import validator as current_validator
 from pm_dch_round5_oracles import checkpoint_source, reference_storage, evaluate as evaluate5
@@ -48,7 +49,7 @@ def integer_paths(value, path=()):
         for k, v in enumerate(value): yield from integer_paths(v, path+(k,))
 
 def cases(m, Case=Case):
-    rows = json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']
+    rows = first_editions(ROOT/'Plans/dch_event_contracts.json')
     if getattr(m, 'SELECTED_FAMILY', None): rows = [r for r in rows if r['event_type'] == m.SELECTED_FAMILY]
     fs = json.loads((ROOT/'Plans/dch_event_contract_fixtures.json').read_text())
     cs = json.loads((ROOT/'Plans/dch_checkpoint_fixtures.json').read_text())
@@ -111,7 +112,7 @@ def cases(m, Case=Case):
                     payload=copy.deepcopy(f['valid']);source=copy.deepcopy(f['test_source'])
                     payload['exit_code']=source['outcome']['exit_code']=n
                     add(prefix+'signed_exit_boundary/'+str(n),'test',payload,source,event,payload_schema,expected=True)
-                start_row = next(r for r in json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']
+                start_row = next(r for r in first_editions(ROOT/'Plans/dch_event_contracts.json')
                                  if r['event_type']=='chat.thread_worktree_pre_merge_test_started')
                 start_fixture = next(g for g in fs if g['event_type']==start_row['event_type'] and g['edition']==f['edition'])
                 start_checkpoint = next(g for g in cs if g['event_type']==start_row['event_type'])

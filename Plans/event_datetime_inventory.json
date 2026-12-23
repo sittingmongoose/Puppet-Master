@@ -9615,7 +9615,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "pm.web_operation_contracts.schema.v1",
-      "resource_sha256": "98513048936363524831e2c7b68234d2008a671e4c24cb2cc49913d42af2214f",
+      "resource_sha256": "5fb1213b1aca80582e3b70667863a59d9deeda78ff4b0a0bbbd76d7ab458b8f6",
       "node_sha256": "88a0656ba06245ab60c5f5dab710d432591de89f4af1e452a2cc7e3ababec30f",
       "profile": "owner_schema",
       "classification": "other_owner_observation",
@@ -67373,6 +67373,222 @@
           "raw_payload_ref",
           "redaction_status",
           "provider_payload_hash"
+        ]
+      }
+    },
+    {
+      "path": "Plans/event_payloads/s2/approval_chat_tool_requested.v2.schema.json",
+      "origin": "json",
+      "pointer": "/$defs/external_prepared_event",
+      "fields": [
+        "observed_at_utc",
+        "persisted_at_utc"
+      ],
+      "resource_pointer": "",
+      "resource_id": "https://puppetmaster.local/schemas/event_payloads/s2/approval_chat_tool_requested/2.0.0/schema.json",
+      "resource_sha256": "9ac9864513a11516037f2e9a4a9d8dea11b0b6c1b1218aae4ddadf4684c3dc59",
+      "node_sha256": "f9c7d0c83ad1dd6851a794f776f68510bfd4a650f976e69ebc24df3501cd2283",
+      "profile": "storage_utc_z",
+      "classification": "EventRecord",
+      "owner": "Plans/Contracts_V0.md#CV-253; CV-1101; Plans/storage-plan.md#SP-1101",
+      "citation": [
+        {
+          "path": "Plans/event_payloads/s2/approval_chat_tool_requested.v2.schema.json",
+          "pointer": "/$defs/external_prepared_event/properties/observed_at_utc",
+          "value": {
+            "$ref": "https://puppetmaster.local/schemas/event_record/2.0.0/event_record.schema.json#/properties/observed_at_utc"
+          }
+        },
+        {
+          "path": "Plans/event_payloads/s2/approval_chat_tool_requested.v2.schema.json",
+          "pointer": "/$defs/external_prepared_event/properties/persisted_at_utc",
+          "value": {
+            "$ref": "https://puppetmaster.local/schemas/event_record/2.0.0/event_record.schema.json#/properties/persisted_at_utc"
+          }
+        },
+        {
+          "path": "Plans/Contracts_V0.md",
+          "quote": "CV-253 binds Storage-assigned observed_at_utc and persisted_at_utc to the storage_utc_z profile: UTC with a terminal uppercase Z only; nonzero offsets, +00:00, -00:00 and lowercase z refuse."
+        }
+      ],
+      "role_evidence": {
+        "resource_title": "approval.chat_tool_requested publication 2.0.0",
+        "schema_identity": {
+          "$ref": "https://puppetmaster.local/schemas/event_record/2.0.0/event_record.schema.json#/properties/schema_id"
+        },
+        "required": [
+          "schema_id",
+          "schema_version",
+          "scope_kind",
+          "event_id",
+          "event_type",
+          "project_id",
+          "thread_id",
+          "run_id",
+          "node_id",
+          "attempt_id",
+          "actor_ref",
+          "requested_account_ref",
+          "effective_account_ref",
+          "occurred_at_utc",
+          "observed_at_utc",
+          "persisted_at_utc",
+          "sequence_id",
+          "producer_sequence_id",
+          "correlation_id",
+          "causation_event_id",
+          "parent_event_id",
+          "idempotency_key",
+          "payload_schema_id",
+          "payload",
+          "payload_ref",
+          "redaction_profile",
+          "replay_policy",
+          "migration"
+        ]
+      }
+    },
+    {
+      "path": "Plans/event_payloads/s2/approval_chat_tool_resolved.v2.schema.json",
+      "origin": "json",
+      "pointer": "/$defs/external_prepared_event",
+      "fields": [
+        "observed_at_utc",
+        "persisted_at_utc"
+      ],
+      "resource_pointer": "",
+      "resource_id": "https://puppetmaster.local/schemas/event_payloads/s2/approval_chat_tool_resolved/2.0.0/schema.json",
+      "resource_sha256": "554ac611a23af8700302fe4f7024c5f96dc10a65d6d77e92532cc5197e294175",
+      "node_sha256": "ca6770b418f20fd0d98850b5d3eca7461fd925f3bd7bccfe03f509f4cf11d884",
+      "profile": "storage_utc_z",
+      "classification": "EventRecord",
+      "owner": "Plans/Contracts_V0.md#CV-253; CV-1101; Plans/storage-plan.md#SP-1101",
+      "citation": [
+        {
+          "path": "Plans/event_payloads/s2/approval_chat_tool_resolved.v2.schema.json",
+          "pointer": "/$defs/external_prepared_event/properties/observed_at_utc",
+          "value": {
+            "$ref": "https://puppetmaster.local/schemas/event_record/2.0.0/event_record.schema.json#/properties/observed_at_utc"
+          }
+        },
+        {
+          "path": "Plans/event_payloads/s2/approval_chat_tool_resolved.v2.schema.json",
+          "pointer": "/$defs/external_prepared_event/properties/persisted_at_utc",
+          "value": {
+            "$ref": "https://puppetmaster.local/schemas/event_record/2.0.0/event_record.schema.json#/properties/persisted_at_utc"
+          }
+        },
+        {
+          "path": "Plans/Contracts_V0.md",
+          "quote": "CV-253 binds Storage-assigned observed_at_utc and persisted_at_utc to the storage_utc_z profile: UTC with a terminal uppercase Z only; nonzero offsets, +00:00, -00:00 and lowercase z refuse."
+        }
+      ],
+      "role_evidence": {
+        "resource_title": "approval.chat_tool_resolved publication 2.0.0",
+        "schema_identity": {
+          "$ref": "https://puppetmaster.local/schemas/event_record/2.0.0/event_record.schema.json#/properties/schema_id"
+        },
+        "required": [
+          "schema_id",
+          "schema_version",
+          "scope_kind",
+          "event_id",
+          "event_type",
+          "project_id",
+          "thread_id",
+          "run_id",
+          "node_id",
+          "attempt_id",
+          "actor_ref",
+          "requested_account_ref",
+          "effective_account_ref",
+          "occurred_at_utc",
+          "observed_at_utc",
+          "persisted_at_utc",
+          "sequence_id",
+          "producer_sequence_id",
+          "correlation_id",
+          "causation_event_id",
+          "parent_event_id",
+          "idempotency_key",
+          "payload_schema_id",
+          "payload",
+          "payload_ref",
+          "redaction_profile",
+          "replay_policy",
+          "migration"
+        ]
+      }
+    },
+    {
+      "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+      "origin": "json",
+      "pointer": "/$defs/external_prepared_event",
+      "fields": [
+        "observed_at_utc",
+        "persisted_at_utc"
+      ],
+      "resource_pointer": "",
+      "resource_id": "https://puppetmaster.local/schemas/event_payloads/w3h/goal_continuation_evaluated/2.0.0/schema.json",
+      "resource_sha256": "1e0f7c59df9b7ebdd55e09d584889ca90f4114db88b23de46fe0e1401ea349ed",
+      "node_sha256": "3c906fa95511507e239ce098737572179e2e651da5a73b9d2f2e6be38cf0920d",
+      "profile": "storage_utc_z",
+      "classification": "EventRecord",
+      "owner": "Plans/Contracts_V0.md#CV-253; CV-1101; Plans/storage-plan.md#SP-1101",
+      "citation": [
+        {
+          "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+          "pointer": "/$defs/external_prepared_event/properties/observed_at_utc",
+          "value": {
+            "$ref": "https://puppetmaster.local/schemas/event_record/2.0.0/event_record.schema.json#/properties/observed_at_utc"
+          }
+        },
+        {
+          "path": "Plans/event_payloads/w3h/goal_continuation_evaluated.v2.schema.json",
+          "pointer": "/$defs/external_prepared_event/properties/persisted_at_utc",
+          "value": {
+            "$ref": "https://puppetmaster.local/schemas/event_record/2.0.0/event_record.schema.json#/properties/persisted_at_utc"
+          }
+        },
+        {
+          "path": "Plans/Contracts_V0.md",
+          "quote": "CV-253 binds Storage-assigned observed_at_utc and persisted_at_utc to the storage_utc_z profile: UTC with a terminal uppercase Z only; nonzero offsets, +00:00, -00:00 and lowercase z refuse."
+        }
+      ],
+      "role_evidence": {
+        "resource_title": "goal.continuation_evaluated \u2014 prepared W3H payload and publication custody, 2.0.0",
+        "schema_identity": {
+          "$ref": "https://puppetmaster.local/schemas/event_record/2.0.0/event_record.schema.json#/properties/schema_id"
+        },
+        "required": [
+          "schema_id",
+          "schema_version",
+          "scope_kind",
+          "event_id",
+          "event_type",
+          "project_id",
+          "thread_id",
+          "run_id",
+          "node_id",
+          "attempt_id",
+          "actor_ref",
+          "requested_account_ref",
+          "effective_account_ref",
+          "occurred_at_utc",
+          "observed_at_utc",
+          "persisted_at_utc",
+          "sequence_id",
+          "producer_sequence_id",
+          "correlation_id",
+          "causation_event_id",
+          "parent_event_id",
+          "idempotency_key",
+          "payload_schema_id",
+          "payload",
+          "payload_ref",
+          "redaction_profile",
+          "replay_policy",
+          "migration"
         ]
       }
     }

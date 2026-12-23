@@ -843,6 +843,155 @@ def run_predecessor_scenarios(module, repo: Path = REPO) -> list[dict]:
     return results
 
 
+class EditionHistory(unittest.TestCase):
+    def landing_case(self, change=lambda landing: None, pinned=True, before=None, after=None, event="approval.chat_tool_requested"):
+        from pm_ea_postfix_corrections import git_bytes
+
+        record = _read(REPO, RECORDS + "/" + event + ".json")
+        path = record[admission_mode.LANDING_FIELD]["path"]
+        landing = _read(REPO, path)
+        raws = [git_bytes(REPO, landing[side], REGISTRY) for side in ("parent", "commit")]
+        change(landing)
+        raw = json.dumps(landing).encode()
+        original = dict(record, decision_ref=record["admission_landing"]["record"])
+        original[admission_mode.LANDING_FIELD] = {"path": path, "sha256": hashlib.sha256(raw).hexdigest()}
+        if not pinned:
+            original[admission_mode.LANDING_FIELD]["sha256"] = "0" * 64
+        read_bytes = Path.read_bytes
+        with mock.patch.object(Path, "read_bytes", lambda candidate: raw if candidate == REPO / path else read_bytes(candidate)):
+            return admission_mode.recorded_landing_problem(original, REPO, before or raws[0], after or raws[1])
+
+    def test_a_landing_is_accepted_exactly_as_its_record_names_it(self):
+        self.assertIsNone(self.landing_case())
+        self.assertIsNone(self.landing_case(event="approval.chat_tool_resolved"))
+
+        def one_name_less(landing):
+            landing["changed_rows"].pop()
+
+        def one_name_more(landing):
+            landing["changed_rows"].append({"event_type": "goal.paused", "before_sha256": "1" * 64, "after_sha256": "1" * 64})
+
+        def one_hash_off(landing):
+            landing["changed_rows"][0]["after_sha256"] = "0" * 64
+
+        def appended_differs(landing):
+            landing["appended"].pop()
+
+        def other_decision(landing):
+            landing["decision"]["section_sha256"] = "0" * 64
+
+        changed_rows, appended = "the landing changed other rows than its record names", "the landing appended other rows than its record names"
+        for change, reason in ((one_name_less, changed_rows), (one_name_more, changed_rows), (one_hash_off, changed_rows),
+                               (appended_differs, appended), (other_decision, "the decision of the landing differs from its pin")):
+            with self.subTest(change.__name__):
+                code, detail = self.landing_case(change)
+                self.assertEqual((code, detail["reason"]), ("registry_before_mismatch", reason))
+
+    def test_a_landing_record_counts_only_with_its_pin_and_its_own_bytes(self):
+        code, detail = self.landing_case(pinned=False)
+        self.assertEqual((code, detail["reason"]), ("registry_before_mismatch", "the landing record differs from its pin"))
+        code, detail = self.landing_case(after=b"{}")
+        self.assertEqual((code, detail["reason"]), ("registry_before_mismatch", "the landing holds other registry bytes"))
+
+    def test_a_stored_record_names_the_real_states_of_its_registry(self):
+        found = admission_mode.stored_revision_records(REPO)
+        self.assertEqual(sorted(found), ["recovery_anchor_record", "recovery_unavailable_resolution_receipt"])
+        read_bytes, log = Path.read_bytes, REPO / admission_mode.DECISION_LOG
+        for family, path in found.items():
+            self.assertEqual(admission_mode.stored_revision_problems(path, REPO), [])
+            pins = [_read(REPO, path)[side]["sha256"] for side in ("registry_before", "registry_after")]
+            states = {}
+            for raw in admission_mode.stored_registry_states(REPO):
+                states[hashlib.sha256(raw).hexdigest()] = raw
+                if states.keys() >= set(pins):
+                    break
+            for pin in pins:
+                wrong = ("0" if pin[0] != "0" else "1") + pin[1:]
+                for changed, reason in ((log, "does not say: Storage registry SHA-256 changes from"), (REPO / path, "is no state of " + admission_mode.STORED_REGISTRY)):
+                    with self.subTest(family=family, pin=pin[:8], changed=changed.name):
+                        with mock.patch.object(Path, "read_bytes", lambda candidate: read_bytes(candidate).replace(pin.encode(), wrong.encode()) if candidate == changed else read_bytes(candidate)):
+                            problem, = admission_mode.stored_revision_problems(path, REPO, states.values())
+                        self.assertIn(reason, problem)
+
+    def test_a_landing_record_counts_only_when_its_decision_pins_it(self):
+        read_text, read_bytes = Path.read_text, Path.read_bytes
+        for event in ("approval.chat_tool_requested", "approval.chat_tool_resolved"):
+            record_path = REPO / RECORDS / (event + ".json")
+            record = json.loads(record_path.read_text())
+            pin = record[admission_mode.LANDING_FIELD]
+            raw = (REPO / pin["path"]).read_bytes()
+            other_path = str(Path(pin["path"]).with_name("no-decision-names-this.json"))
+            for path, held, missing in ((pin["path"], raw, None), (other_path, raw, other_path), (pin["path"], raw + b"\n", "its hash")):
+                sha256 = hashlib.sha256(held).hexdigest()
+                text = json.dumps(dict(record, **{admission_mode.LANDING_FIELD: {"path": path, "sha256": sha256}}))
+                with self.subTest(event=event, missing=missing), \
+                        mock.patch.object(Path, "read_text", lambda candidate, *args, **kwargs: text if candidate == record_path else read_text(candidate, *args, **kwargs)), \
+                        mock.patch.object(Path, "read_bytes", lambda candidate: held if candidate == REPO / path else read_bytes(candidate)):
+                    result = admission_mode.verdict(event)
+                    if missing is None:
+                        self.assertEqual(result["mode"], "admitted", result)
+                    else:
+                        self.assertEqual(result["code"], "decision_entry_does_not_pin_admission", result)
+                        self.assertEqual(result["detail"]["missing"], [other_path if missing == other_path else sha256])
+
+    def test_a_landing_without_git_is_never_accepted(self):
+        import pm_ea_postfix_corrections as corrections
+
+        for condition, code in (("refused", "git_refused"), ("missing_revision", "registry_before_mismatch")):
+            with self.subTest(condition), mock.patch.object(corrections, "git_output", side_effect=corrections.GitUnavailable(condition, "no history")):
+                corrections.git_bytes.cache_clear()
+                record = _read(REPO, RECORDS + "/approval.chat_tool_requested.json")
+                original = dict(record, decision_ref=record["admission_landing"]["record"])
+                found, detail = admission_mode.recorded_landing_problem(original, REPO, b"", b"")
+                self.assertEqual((found, detail["git"]), (code, condition))
+        corrections.git_bytes.cache_clear()
+
+    def test_the_landing_record_admits_only_the_families_that_pin_it(self):
+        for event in ("approval.chat_tool_requested", "approval.chat_tool_resolved"):
+            self.assertEqual(admission_mode.verdict(event)["mode"], "admitted", event)
+        self.assertNotIn(admission_mode.LANDING_FIELD, _read(REPO, RECORDS + "/settings.layer.changed.json"))
+        self.assertEqual(admission_mode.verdict("settings.layer.changed")["code"], "registry_before_mismatch")
+
+    def test_edition_admission_needs_the_exact_revision_manifest(self):
+        family = "goal.continuation_evaluated"
+        path = REPO / RECORDS / (family + ".json")
+        record = json.loads(path.read_text())
+        self.assertEqual(admission_mode.verdict(family)["mode"], "admitted")
+        record["edition_manifest"]["sha256"] = "0" * 64
+        read_text = Path.read_text
+
+        def changed(candidate, *args, **kwargs):
+            if candidate == path:
+                return json.dumps(record)
+            return read_text(candidate, *args, **kwargs)
+
+        with mock.patch.object(Path, "read_text", changed):
+            result = admission_mode.verdict(family)
+        self.assertEqual(result["code"], "admission_record_incomplete")
+        self.assertEqual(result["detail"], "edition pins differ from admission")
+
+    def test_revision_reveals_only_the_exact_preceding_correction(self):
+        from pm_ea_postfix_corrections import DIRECTORY, RegistryHashes, pin
+
+        def registry(revision):
+            return dict(registry_revision=str(revision), families=[
+                dict(event_type="one", family_revision=str(revision)), dict(event_type="two")])
+
+        with tempfile.TemporaryDirectory(prefix="pm-ea-history-") as scratch:
+            root = Path(scratch)
+            for step, directory in enumerate((DIRECTORY, REVISION_DIR), 1):
+                before, after = registry(step), registry(step + 1)
+                record = dict(event_type="one", registry_row=after["families"][0], before_row=before["families"][0],
+                              registry_before=pin(admission_mode.rendered(before)),
+                              registry_after=pin(admission_mode.rendered(after)))
+                (root / directory).mkdir(parents=True)
+                (root / directory / "one.json").write_text(json.dumps(record))
+            self.assertEqual(admission_mode.revision_states(registry(3), root, RegistryHashes()), [registry(2), registry(1)])
+            changed = registry(3)
+            changed["families"][1]["event_type"] = "other"
+            self.assertEqual(admission_mode.revision_states(changed, root, RegistryHashes()), [])
+
+
 class AdmissionModeStandingNegatives(unittest.TestCase):
     def test_every_scenario_has_its_expected_verdict(self):
         results = run_scenarios(admission_mode)

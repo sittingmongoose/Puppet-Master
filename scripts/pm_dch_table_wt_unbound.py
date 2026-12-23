@@ -18,14 +18,14 @@ def WU01_origin(value, context):
 
 
 def WU02_missing_path(value, context):
-    return 'worktree_refused' if value['reason'] == 'path_missing' and value['path_exists'] is not False else None
+    return 'worktree_refused' if value['reason'] in ('path_missing', 'cleanup_rule') and value['path_exists'] is not False else None
 
 
 def case(value):
     context = None
     table = g.GuardTable([
         g.Guard('WU01_origin', g.Invariant('/operation/outcome/origin', 'unbind follows explicit cleanup or original path revalidation'), 'worktree_refused', WU01_origin),
-        g.Guard('WU02_missing_path', g.Invariant('/operation/outcome/path_exists', 'path_missing is supported by the original actual path observation'), 'worktree_refused', WU02_missing_path),
+        g.Guard('WU02_missing_path', g.Invariant('/operation/outcome/path_exists', 'path_missing and cleanup_rule are supported by the original actual path observation'), 'worktree_refused', WU02_missing_path),
     ])
 
     def check(value):

@@ -12,6 +12,7 @@ import ast
 import base64
 import blake3
 import copy
+import dataclasses
 import hashlib
 import importlib
 import json
@@ -26,6 +27,7 @@ from pm_event_numbers import (
     APP_PHYSICAL, EVENT_VALUE, UINT64_MAX, FrozenRecipe, JsonNumber, OriginalBinding, OriginalCustody, RecipeTuple,
     Refusal, RetainedDispatcher, current_integer, decode_storage_value, storage_uint64, storage_value_bytes)
 import pm_event_numbers
+from pm_event_index import all_editions, first_editions
 from pm_event_datetime import EVENT_RECORD, STORAGE_UTC_Z, date_time, format_checker
 from pm_checker_parts import part_from_command_line, share_of
 from pm_schema_verdicts import OncePerContent, VerdictOncePerContent
@@ -942,8 +944,48 @@ def batch_child_provider_join(prepared, request, completed, verified_attempt_fac
             and bool(meta.get('execution_path')) and meta.get('cache_state') != 'hit')
 
 
+def delivered_a_requested_format(meta, request):
+    requested = request.get('formats') or ['markdown']
+    return bool(set(requested) & set(meta.get('formats_returned') or ()))
+
+
+OWN_FIELDS_OF_EACH_RECORD = ('schema_id', 'schema_version', 'ts')
+
+
+def request_form(schemas, answer, before):
+    return schemas.get(answer.partition('_')[0] + '_' + before['episode_state'])
+
+
+def answer_mismatches(form, request, payload, payload_fields, captured, captured_fields):
+    if form is None or not schema_valid(lane_validator(form), request):
+        yield 'original_request'
+        return
+    for field in form['properties']:
+        if field in OWN_FIELDS_OF_EACH_RECORD:
+            continue
+        for role, fields, values in (('answered_', payload_fields, payload), ('captured_', captured_fields, captured)):
+            if field in fields and canonical(values.get(field)) != canonical(request.get(field)):
+                yield role + field
+
+
+def resolved_request_mismatches(schemas, slug, payload, before, resolved_request):
+    ref = resolved_request['ref'] if resolved_request else None
+    request = resolved_request['body'] if resolved_request else {}
+    fields, meta = schemas[slug]['properties'], payload.get('meta') or {}
+    web = before.get('web_request') or {}
+    if ('non_execution_reason' in fields.get('meta', {}).get('properties', {}) and web.get('web_operation') == 'read'
+            and web.get('batch_role') != 'parent' and payload['success'] is True):
+        if ref != web['operation_input_ref'] or not delivered_a_requested_format(meta, request):
+            yield 'formats_returned'
+    if 'tool_pattern' in fields and 'request_event_id' in before:
+        if ref != before['request_event_id']:
+            yield 'request_event_id'
+        yield from answer_mismatches(request_form(schemas, slug, before), request, payload, fields, before,
+                                     schemas[slug + '_source']['properties']['before']['properties'])
+
+
 def source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical,
-                 verified_attempt_facts=()):
+                 verified_attempt_facts=(), resolved_request=None):
     yield 'src_envelope', {'historical_type': type_name(historical), 'event_schema_errors': event_schema_errors(event)}
     yield 'src_replay', {'historical': historical, 'replay_policy': event['replay_policy'], 'producer_refusal': producer_refusal(event)}
     inline = event['payload_ref'] is None
@@ -1002,6 +1044,10 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
                            'captured_key': completed['idempotency_key'], 'captured_event_id': completed['event_id']}
     web = completed['before'].get('web_request') if c['event_type'] == 'tool.invoked' else None
     runtime_mismatches = [k for k, v in completed['runtime_context'].items() if canonical(p.get(k)) != canonical(v)]
+    for field in ('tool_pattern', 'requesting_context'):
+        if p.get(field) != completed['before'].get(field):
+            runtime_mismatches.append(field)
+    runtime_mismatches.extend(resolved_request_mismatches(schemas, slug, p, completed['before'], resolved_request))
     if (child_request is not None and 'provider_attempt_ref' not in runtime_mismatches
             and not batch_child_provider_join(prepared, child_request, completed, verified_attempt_facts)):
         runtime_mismatches.append('provider_attempt_ref')
@@ -1016,10 +1062,10 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
 
 
 def source_valid(c, prepared, completed, event, schemas, resolved_payload=None, payload_ref_verified=False, *, historical=False,
-                 verified_attempt_facts=()):
+                 verified_attempt_facts=(), resolved_request=None):
     try:
         run_steps(source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical,
-                               verified_attempt_facts))
+                               verified_attempt_facts, resolved_request))
     except TableRefusal as refusal:
         if refusal.phase == 'id_inputs':
             return 'identity_refused'
@@ -1030,12 +1076,16 @@ def source_valid(c, prepared, completed, event, schemas, resolved_payload=None, 
 
 
 PM_NATIVE_EXECUTION_PATHS = ('pm_site_reader', 'pm_fetch_fallback')
+UNPROCESSED_BATCH_ERRORS = ('invalid_input', 'unsupported_operation')
 
 
 def batch_steps(parent, children, attempt_facts=()):
     p = parent['event']['payload']; pm = p['meta']
     declared = pm['child_tool_use_ids']
+    refused = (pm.get('non_execution_reason') == 'invalid_input' and pm.get('error_code') in UNPROCESSED_BATCH_ERRORS
+               and p['success'] is False and 'execution_path' not in pm)
     yield 'batch_parent', {'parent_role': pm.get('batch_role'), 'child_count': len(children),
+                           'refused_before_processing': refused,
                            'declared_child_ids': declared, 'child_ids': [v['event']['payload']['tool_use_id'] for v in children],
                            'distinct_declared': len(set(declared)),
                            'nonbool_success': [i for i, child in enumerate(children) if type(child['event']['payload']['success']) is not bool]}
@@ -1069,7 +1119,7 @@ def batch_steps(parent, children, attempt_facts=()):
             route_facts['route_missing'].append(index)
     yield 'batch_child', facts
     yield 'batch_child_route', route_facts
-    yield 'batch_success', {'parent_success': p['success'], 'any_child_succeeded': any(v['event']['payload']['success'] is True for v in children), 'all_children_succeeded': all(v['event']['payload']['success'] is True for v in children)}
+    yield 'batch_success', {'parent_success': p['success'], 'any_child_succeeded': any(v['event']['payload']['success'] is True for v in children), 'all_children_succeeded': bool(children) and all(v['event']['payload']['success'] is True for v in children)}
 
 
 def batch_join(parent, children, attempt_facts=()):
@@ -1107,7 +1157,7 @@ def recovery_flow(c, f, case, schemas, *, verified_attempt_facts=()):
     # The complete source chain decides the candidate; its refusal is a source row.
     if source_valid(c, prepared, completed, event, schemas,
                     case.get('resolved_payload'), case.get('payload_ref_verified', False),
-                    verified_attempt_facts=verified_attempt_facts) != 'accepted':
+                    verified_attempt_facts=verified_attempt_facts, resolved_request=case.get('resolved_request')) != 'accepted':
         return {'result': 'unavailable', 'external_effects': 0, 'append_count': 0, 'value': None}
     require('rec_original', {'prepared_digest': source_digest(prepared), 'original_prepared_digest': source_digest(original['prepared']),
                              'completed_digest': source_digest(completed), 'original_completed_digest': source_digest(original['completed']),
@@ -1179,8 +1229,7 @@ def checkpoint_result(c, old, proposed, context, schema):
 # original at its seglog ref. Finite fixtures model the native owner with a
 # sealed lookup that only the lane's writer composition fills (seal_original);
 # a context dict, historical flag or caller-supplied original selects nothing.
-FROZEN_EDITION = '1.0.0'
-_CUSTODY = {'worlds': [], 'dispatcher': None, 'contracts': {}, 'frozen': {}}
+_CUSTODY = {'worlds': [], 'dispatcher': None, 'editions': {}, 'frozen': {}}
 _WRITER_RECEIPT = object()
 
 
@@ -1205,12 +1254,12 @@ def original_binding(completed, event):
 
 def recipe_for(contract, scope_kind, frozen_sha256):
     """The frozen recipe tuple of one DT family edition and source scope."""
-    app = scope_kind == 'application'
+    app, edition = scope_kind == 'application', contract['family_revision']
     return RecipeTuple(
         envelope_schema_id='pm.event.v0', envelope_schema_version='2.0.0',
-        payload_schema_id=contract['payload_schema_id'], payload_schema_version=FROZEN_EDITION,
+        payload_schema_id=contract['payload_schema_id'], payload_schema_version=edition,
         owner_source_id=contract['event_type'].replace('.', '_') + ('_application_source' if app else '_source'),
-        owner_edition=contract['event_type'] + '@' + FROZEN_EDITION, registry_revision='pm.dt.contracts@' + FROZEN_EDITION,
+        owner_edition=contract['event_type'] + '@' + edition, registry_revision='pm.dt.contracts@' + edition,
         identity_recipe='application@1' if app else 'dt:sha256-rfc8785-strings', producer_recipe='CV-317 RFC 8785 producer projection',
         physical_profile=EVENT_VALUE, full_value_profile='CV-339 original_event_value_commitment.v1',
         local_source_profile=APP_PHYSICAL if app else 'pm.dt.source.json.v1', payload_profile='SP-337',
@@ -1259,7 +1308,7 @@ def frozen_verifier(contract):
 
 def seal_original(store, prepared, completed, event, receipt=_WRITER_RECEIPT):
     """Writer composition only: seal one original the lane's writer built, at its seglog ref."""
-    contract = _CUSTODY['contracts'][event['event_type']]
+    contract, frozen_sha256 = _CUSTODY['editions'][event['event_type'], event['payload_schema_id']]
     if receipt is _WRITER_RECEIPT:
         # Scenario construction, outside reads: the modeled writer's first
         # receipt for this separately written original. Explicit None models
@@ -1267,7 +1316,7 @@ def seal_original(store, prepared, completed, event, receipt=_WRITER_RECEIPT):
         receipt = copy.deepcopy(_CUSTODY['receipt_templates'][event['event_type']])
         receipt['event_id'] = event['event_id']
         receipt['sequence_id'] = event['sequence_id']
-    recipe = recipe_for(contract, completed['envelope_context']['scope_kind'], _CUSTODY['frozen_sha256'])
+    recipe = recipe_for(contract, completed['envelope_context']['scope_kind'], frozen_sha256)
     store[original_ref(completed, event)] = OriginalCustody(
         binding=original_binding(completed, event), recipe=recipe,
         record_bytes=storage_value_bytes(event, profile=EVENT_VALUE),
@@ -1286,25 +1335,29 @@ class SealedOriginalOwner:
         return original
 
 
-def install_original_custody(contracts, fixtures, schema_document, event_schema):
+def install_original_custody(families, fixtures, documents, event_schema):
     """Composition, outside request data: frozen resources, recipe map and the committed originals."""
     receipt_document = load('Plans/event_append_receipt_contracts.schema.json')
-    frozen = {'schemas': copy.deepcopy(schema_document['$defs']), 'event_schema': copy.deepcopy(event_schema),
-              'receipt_schema': copy.deepcopy(receipt_document['$defs']['AppendReceipt'])}
-    frozen_sha256 = hashlib.sha256(canonical([schema_document, event_schema, receipt_document])).hexdigest()
-    _CUSTODY['contracts'] = {c['event_type']: copy.deepcopy(c) for c in contracts}
-    _CUSTODY['receipt_templates'] = {name: copy.deepcopy(f['first_append_receipt']) for name, f in fixtures.items()}
-    _CUSTODY['frozen'] = {frozen_sha256: frozen}
-    _CUSTODY['frozen_sha256'] = frozen_sha256
-    recipes = {recipe_for(c, scope, frozen_sha256): FrozenRecipe(frozen_verifier(c))
-               for c in _CUSTODY['contracts'].values() for scope in ('project', 'application')}
+    _CUSTODY.update(editions={}, frozen={},
+                    receipt_templates={name: copy.deepcopy(f['first_append_receipt']) for name, f in fixtures.items()})
+    recipes, manifests = {}, {}
+    for contract in (edition for editions in families for edition in editions):
+        path = contract['payload_schema_ref'].partition('#')[0]
+        if path not in manifests:
+            document = documents[path]
+            manifests[path] = hashlib.sha256(canonical([document, event_schema, receipt_document])).hexdigest()
+            _CUSTODY['frozen'][manifests[path]] = {'schemas': copy.deepcopy(document['$defs']), 'event_schema': copy.deepcopy(event_schema),
+                                                   'receipt_schema': copy.deepcopy(receipt_document['$defs']['AppendReceipt'])}
+        contract = copy.deepcopy(contract)
+        _CUSTODY['editions'][contract['event_type'], contract['payload_schema_id']] = contract, manifests[path]
+        for scope in ('project', 'application'):
+            recipes[recipe_for(contract, scope, manifests[path])] = FrozenRecipe(frozen_verifier(contract))
     _CUSTODY['dispatcher'] = RetainedDispatcher(SealedOriginalOwner(), recipes)
     # The committed base original of every family. Positive variants reuse the base
     # event identity with other closures (separate scenarios), so each is sealed in
     # its own world by the writer composition that reads it (retained_world).
     store = {}
-    for c in contracts:
-        f = fixtures[c['event_type']]
+    for f in fixtures.values():
         seal_original(store, f['prepared_source'], f['completed_source'], f['event_record'], f['first_append_receipt'])
     _CUSTODY['worlds'] = [store]
 
@@ -1385,9 +1438,9 @@ def historical_read(c, prepared, completed, event, schemas, context, *, verified
     except TableRefusal:
         return unavailable
     # The complete source chain in historical mode, on the frozen resources; its refusal is a source row.
-    if source_valid(c, prepared, completed, event, frozen['schemas'],
+    if source_valid(dict(c, payload_schema_id=custody.recipe.payload_schema_id), prepared, completed, event, frozen['schemas'],
                     context.get('resolved_payload'), context.get('payload_ref_verified', False), historical=True,
-                    verified_attempt_facts=verified_attempt_facts) != 'accepted':
+                    verified_attempt_facts=verified_attempt_facts, resolved_request=context.get('resolved_request')) != 'accepted':
         return unavailable
     return {'result': 'retained', 'value': event, 'external_effects': 0, 'append_count': 0}
 
@@ -2666,21 +2719,249 @@ def references_refusal(errors):
 
 def checker_inputs():
     schema_document = load('Plans/dt_event_contracts.schema.json')
-    storage_schemas = {f['value_schema_ref']: f for f in load('Plans/storage_value_registry.json')['families']}
+    storage_schemas = {}
+    documents = {'Plans/dt_event_contracts.schema.json': schema_document}
+    mirrors, copy_drift = [], []
+    for row in load('Plans/storage_value_registry.json')['families']:
+        ref = row['value_schema_ref']
+        if not row['family_id'].startswith('dt_'):
+            continue
+        path, pointer = ref.split('#', 1)
+        if path not in documents:
+            documents[path] = load(path)
+        source = documents[path]
+        for part in pointer.split('/')[1:]:
+            source = source[part]
+        if source != row['value_schema']:
+            copy_drift.append('Storage schema differs from owner: ' + ref)
+        mirrors.append((row['family_id'], row['value_schema'], ref))
+        storage_schemas[ref] = row
+        key = pointer.split('/')[-1]
+        for name, reader in source.get('$defs', {}).items():
+            if name.endswith('_compatibility_reader'):
+                old_ref = 'Plans/dt_event_contracts.schema.json#' + pointer
+                if old_ref in storage_schemas or reader != schema_document['$defs'][key]:
+                    copy_drift.append('Inexact or duplicate DT compatibility reader: ' + ref)
+                storage_schemas[old_ref] = dict(row, value_schema=reader)
     event_schema = load('Plans/event_record.schema.json')
-    contracts = load('Plans/dt_event_contracts.json')['families']
+    families = all_editions(ROOT / 'Plans/dt_event_contracts.json', 'families')
     fixtures = {f['event_type']: f for f in load('Plans/dt_event_contract_fixtures.json')['families']}
     # SP-1101 composition happens here, before any read and outside request data.
-    install_original_custody(contracts, fixtures, schema_document, event_schema)
-    return {'contracts': contracts, 'schema_document': schema_document,
+    install_original_custody(families, fixtures, documents, event_schema)
+    return {'contracts': [editions[-1] for editions in families], 'schema_document': schema_document,
             'schemas': schema_document['$defs'],
             'fixtures': fixtures,
             'registered': {f['event_type'] for f in load('Plans/event_family_registry.json')['families']},
             'storage_schemas': storage_schemas, 'event_schema': event_schema,
             'event_validator': EventRecordValidator(event_schema),
-            'documents': {'Plans/dt_event_contracts.schema.json': schema_document, 'Plans/event_record.schema.json': event_schema},
-            'mirrors': [(row['family_id'], row['value_schema'], ref) for ref, row in storage_schemas.items()
-                        if ref.startswith('Plans/dt_event_contracts.schema.json#')]}
+            'documents': {**documents, 'Plans/event_record.schema.json': event_schema},
+            'mirrors': mirrors, 'copy_drift': copy_drift}
+
+
+def history_checks(contract, values, fixture, schemas, check, label, request=None, unlike=(), verified_attempt_facts=()):
+    event, scope = values[2], values[2]['scope_kind']
+
+    def read(resolved=request, inspected=event, recipe=None):
+        context = dict(fixture['historical_reader_oracle']['context'], live_before=None, resolved_request=resolved)
+        with retained_world(values):
+            store, ref = _CUSTODY['worlds'][-1], original_ref(values[1], event)
+            if recipe is not None:
+                store[ref] = dataclasses.replace(store[ref], recipe=recipe)
+            return historical_read(contract, *values[:2], inspected, schemas, context, verified_attempt_facts=verified_attempt_facts)
+    label += ': history of ' + event['payload_schema_id']
+    whole = read()
+    check(whole['result'] == 'retained' and whole['value'] == event, label + ' gives the whole record back')
+    check(read(inspected=dict(event, correlation_id='forged-correlation'))['result'] == 'unavailable', label + ' refuses a changed record')
+    for difference, changed in unlike:
+        check(read(changed)['result'] == 'unavailable', label + ' refuses the original request, ' + difference)
+    for (family, identity_of_form), (edition, frozen_sha256) in _CUSTODY['editions'].items():
+        if family == event['event_type'] and identity_of_form != event['payload_schema_id']:
+            check(read(recipe=recipe_for(edition, scope, frozen_sha256))['result'] == 'unavailable',
+                  label + ' refuses the recipe of ' + identity_of_form)
+
+
+def issuing_attempt_checks(result, prepared, completed, event, label, check):
+    records, payload = (prepared, completed), event['payload']
+    attempt, another = 'provider-attempt-issued', 'provider-attempt-other'
+    variant = dict(prepared=prepared, completed=completed, event=event)
+
+    def outcome(captured, written):
+        for record in records:
+            record['runtime_context']['provider_attempt_ref'] = captured
+        payload.pop('provider_attempt_ref', None)
+        if written is not None:
+            payload['provider_attempt_ref'] = written
+        completed['prepared_sha256'] = source_digest(prepared)
+        return result()
+    if batch_child_request(prepared) is not None:
+        for captured in (None, attempt):
+            check(outcome(captured, attempt) == 'schema_refused', label + ': a child without a route names no provider attempt')
+    else:
+        for captured in (None, attempt):
+            check(outcome(captured, captured) == 'accepted', label + ': issued under ' + str(captured))
+            capture = dict(prepared['runtime_context'])
+            check(capture_corroborates(capture, variant), label + ': equals its step-1 capture under ' + str(captured))
+            check(not capture_corroborates(dict(capture, provider_attempt_ref=another), variant), label + ': differs from its step-1 capture')
+            for written in [ref for ref in (None, attempt, another) if ref != captured]:
+                check(outcome(captured, written) == 'join_refused', label + ': issued under ' + str(captured) + ', written ' + str(written))
+    check(outcome(None, None) == 'accepted', label + ': no provider attempt')
+
+
+def dispatch_source_checks(contract, fixture, schemas, check):
+    key = contract['event_type'].replace('.', '_')
+    props = schemas[key]['properties']
+    selected = dict(contract, payload_schema_id=props['schema_id']['const'])
+    for variant in fixture['positive_variants']:
+        prepared, completed, event = [copy.deepcopy(variant[k]) for k in ('prepared', 'completed', 'event')]
+        payload = event['payload']
+        meta = payload.get('meta')
+        if not meta:
+            continue
+        kind = '_application_source' if event['scope_kind'] == 'application' else '_source'
+        source = schemas[key + kind]['properties']
+        for field in ('schema_id', 'schema_version'):
+            prepared[field] = completed[field] = source[field]['const']
+            payload[field] = props[field]['const']
+        event['payload_schema_id'] = selected['payload_schema_id']
+        if meta.get('batch_role') == 'parent':
+            meta['non_execution_reason'] = 'batch_aggregate'
+        elif 'execution_path' not in meta:
+            meta['non_execution_reason'] = 'capability_unavailable'
+        elif meta.get('cache_state') == 'miss':
+            meta['cache_state'] = 'expired_used_for_diff'
+        read = meta['web_operation'] == 'read' and meta.get('batch_role') != 'parent' and payload['success'] is True
+        if read:
+            meta['formats_returned'] = ['markdown']
+        completed['payload'] = payload
+        completed['owner_result']['meta'] = copy.deepcopy(meta)
+        completed['prepared_sha256'] = source_digest(prepared)
+        facts = verified_fixture_attempt_facts(fixture, variant['case'])
+        original = dict(ref=meta['operation_input_ref'], body=dict(formats=['markdown', 'pdf']))
+        def result(request=original):
+            return source_valid(selected, prepared, completed, event, schemas, verified_attempt_facts=facts,
+                                resolved_request=request)
+        check(result() == 'accepted', variant['case'] + ': actual dispatch outcome')
+        others = [('no requested format delivered', dict(original, body=dict(formats=['pdf']))), ('unresolved', None),
+                  ('another request', dict(original, ref=original['ref'] + '-other'))] if read else []
+        for difference, other in others:
+            check(result(other) == 'join_refused', variant['case'] + ': original request, ' + difference)
+        if read:
+            check(result(dict(original, body={})) == 'accepted', variant['case'] + ': markdown is the format of a request that names none')
+        history_checks(contract, [variant[k] for k in ('prepared', 'completed', 'event')], fixture, schemas, check, variant['case'],
+                       verified_attempt_facts=facts)
+        history_checks(contract, [prepared, completed, event], fixture, schemas, check, variant['case'], original, others, facts)
+        if 'non_execution_reason' in meta:
+            issuing_attempt_checks(result, prepared, completed, event, variant['case'], check)
+        if meta.get('batch_role') == 'parent':
+            payload['success'] = completed['owner_result']['success'] = False
+            meta.update(child_tool_use_ids=[], non_execution_reason='invalid_input', error_code='invalid_input')
+            completed['owner_result']['meta'] = copy.deepcopy(meta)
+            for record in (prepared, completed):
+                record['before']['web_request']['child_tool_use_ids'] = []
+            completed['prepared_sha256'] = source_digest(prepared)
+            check(result() == 'accepted', variant['case'] + ': refused before processing')
+            issuing_attempt_checks(result, prepared, completed, event, variant['case'] + ': refused before processing', check)
+            parent = dict(event=event)
+            for code in UNPROCESSED_BATCH_ERRORS:
+                meta['error_code'] = completed['owner_result']['meta']['error_code'] = code
+                check(result() == 'accepted', variant['case'] + ': refused with ' + code)
+                check(batch_join(parent, []), variant['case'] + ': no children on refusal with ' + code)
+            meta['error_code'] = completed['owner_result']['meta']['error_code'] = 'capability_unavailable'
+            check(not batch_join(parent, []), variant['case'] + ': another error is no refusal before processing')
+            meta['error_code'] = completed['owner_result']['meta']['error_code'] = 'invalid_input'
+            meta['non_execution_reason'] = 'batch_aggregate'
+            check(not batch_join(parent, []), variant['case'] + ': no empty processed batch')
+        elif 'execution_path' in meta:
+            route = meta['execution_path']
+            meta['execution_path'] = (next(path for path in PM_NATIVE_EXECUTION_PATHS if path != route)
+                                      if route in PM_NATIVE_EXECUTION_PATHS else route + '-different')
+            check(result() == 'transition_refused', variant['case'] + ': owner route differs')
+        else:
+            meta.update(non_execution_reason='invalid_input', error_code='invalid_input')
+            check(result() == 'transition_refused', variant['case'] + ': owner refusal differs')
+
+
+def changed_value(value):
+    if type(value) is list:
+        return value[::-1]
+    return value + 1 if type(value) is int else value + '-different'
+
+
+def requests_unlike(form, request, compared):
+    shared = [field for field in form['properties'] if field in compared and field not in OWN_FIELDS_OF_EACH_RECORD]
+    optional = [field for field in shared if field not in form['required']]
+    for field in shared:
+        if field in request:
+            yield field + ' differs', dict(request, **{field: changed_value(request[field])})
+        if type(request.get(field)) is list:
+            yield field + ' has one more', dict(request, **{field: request[field] + ['another']})
+            yield field + ' has one less', dict(request, **{field: request[field][1:]})
+    if any(field in request for field in optional):
+        yield 'without ' + ', '.join(optional), {k: v for k, v in request.items() if k not in optional}
+    else:
+        yield 'with ' + ', '.join(optional), dict(request, **{field: 'another' for field in optional})
+
+
+def in_edition(form, body, details):
+    return dict(body, **details, **{field: form['properties'][field]['const'] for field in ('schema_id', 'schema_version')})
+
+
+def audit_source_checks(contract, fixtures, schemas, check):
+    name = contract['event_type']
+    key = name.replace('.', '_')
+    selected = dict(contract, payload_schema_id=schemas[key]['properties']['schema_id']['const'])
+    audit = dict(tool_pattern='tool.shell.*', requesting_context='context:run-1/turn-9')
+
+    def examples_of(family):
+        f = fixtures[family]
+        return [dict(prepared=f['prepared_source'], completed=f['completed_source'], event=f['event_record'])] + f.get('positive_variants', [])
+
+    def details_of(prepared):
+        return audit if prepared['before'].get('request_kind', 'tool') == 'tool' else {}
+
+    for item in examples_of(name):
+        prepared, completed, event = [copy.deepcopy(item[k]) for k in ('prepared', 'completed', 'event')]
+        source = schemas[key + ('_application_source' if event['scope_kind'] == 'application' else '_source')]
+        fields, before = details_of(prepared), prepared['before']
+        for record in (prepared, completed):
+            record.update(in_edition(source, record, {}))
+            record['before'].update(fields)
+        event['payload_schema_id'] = selected['payload_schema_id']
+        body = event['payload'] = completed['payload'] = in_edition(schemas[key], event['payload'], fields)
+        completed['prepared_sha256'] = source_digest(prepared)
+        form = request_form(schemas, key, before) if 'request_event_id' in before else None
+        original = None
+        if form is not None:
+            asked, = [example for example in examples_of(name.partition('.')[0] + '.' + before['episode_state'])
+                      if example['prepared']['before']['request_kind'] == before['request_kind']]
+            original = dict(ref=before['request_event_id'], body=in_edition(form, asked['event']['payload'], fields))
+
+        def result(request=original):
+            return source_valid(selected, prepared, completed, event, schemas, resolved_request=request)
+        label = name + (': audit source' if fields else ': audit source of ' + str(before.get('request_kind')))
+        check(result() == 'accepted', label)
+        for field in fields:
+            body[field] += '-different'
+            check(result() == 'join_refused', label + ' mismatch ' + field)
+            body[field] = fields[field]
+        others = []
+        if form is not None:
+            others = [('unresolved', None), ('another request', dict(original, ref=original['ref'] + '-other')),
+                      ('an answer is no request', dict(original, body=copy.deepcopy(body)))]
+            compared = set(schemas[key]['properties']) | set(source['properties']['before']['properties'])
+            for difference, changed in requests_unlike(form, original['body'], compared):
+                check(schema_accepts(lane_validator(form), changed), label + ': the changed request is a valid request, ' + difference)
+                others.append((difference, dict(original, body=changed)))
+        for difference, other in others:
+            check(result(other) == 'join_refused', label + ': original request, ' + difference)
+        history_checks(contract, [item[k] for k in ('prepared', 'completed', 'event')], fixtures[name], schemas, check, label)
+        history_checks(contract, [prepared, completed, event], fixtures[name], schemas, check, label, original, others)
+        if 'allowed_action_id' in body:
+            offered = [action for action in before['allowed_action_ids'] if action != body['allowed_action_id']]
+            prepared['before']['allowed_action_ids'] = completed['before']['allowed_action_ids'] = offered
+            completed['prepared_sha256'] = source_digest(prepared)
+            check(result(dict(original, body=dict(original['body'], allowed_action_ids=offered))) == 'transition_refused',
+                  label + ': the chosen action was never offered')
 
 
 def family_checks(c, inputs, check):
@@ -2692,6 +2973,13 @@ def family_checks(c, inputs, check):
         if definition in schemas:
             ref = 'Plans/dt_event_contracts.schema.json#/$defs/' + definition
             check(storage_schemas[ref]['value_schema'] == schemas[definition], name + ': exact Storage schema mirror ' + definition)
+    for document in inputs['documents'].values():
+        definitions = document.get('$defs', {})
+        meta = definitions.get(slug, {}).get('properties', {}).get('meta', {})
+        if 'non_execution_reason' in meta.get('properties', {}):
+            dispatch_source_checks(c, f, definitions, check)
+        if 'tool_pattern' in definitions.get(slug, {}).get('properties', {}):
+            audit_source_checks(c, inputs['fixtures'], definitions, check)
     identifier_checks(c, f, schemas, check)
     technical_checks(c, f, schemas, check)
     round6_checks(c, f, schemas, check)
@@ -3103,6 +3391,8 @@ def main(part=1, parts=1):
                           'failures': failures, 'schema_reference_errors': reference_errors,
                           'native_execution': 'NOT_RUN'}, indent=2))
         return checker_exit_code(failures)
+    for message in inputs['copy_drift']:
+        check(False, message)
     order = table_order_errors()
     check(not order, 'shared: every table factory requires its rows in table order ' + ','.join(order))
     for c in contracts:

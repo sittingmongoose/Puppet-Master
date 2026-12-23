@@ -1,0 +1,730 @@
+{
+ "revisions": [
+  {
+   "event_type": "approval.requested",
+   "before_row_sha256": "8bb7728dfcb8172f2ff162a77a219e2429d47b0beea57e5e9a01511651c2fb45",
+   "registry_row": {
+    "family_id": "event-family-approval-requested",
+    "family_revision": "2.0.0",
+    "event_type": "approval.requested",
+    "scope_policy": "project_only",
+    "semantic_owner_doc": "Plans/Contracts_V0.md#CV-600",
+    "payload_owner_doc": "Plans/Contracts_V0.md#CV-600",
+    "payload_schema_id": "pm.event_payload.approval_requested.v2",
+    "payload_schema_ref": {
+     "path": "Plans/permission_audit_payloads.schema.json",
+     "json_pointer": "#/$defs/approval_requested",
+     "schema_id": "pm.event_payload.approval_requested.v2"
+    },
+    "legacy": {
+     "aliases": [],
+     "admitted_extensions": [],
+     "identity_json_pointers": {
+      "project_id": [],
+      "thread_id": [],
+      "run_id": [
+       "/payload/run_id"
+      ],
+      "node_id": [
+       "/payload/node_id"
+      ]
+     },
+     "referenced_event_id_pointer": null,
+     "redaction": {
+      "mode": "reject_unhandled_secrets",
+      "transform_id": null,
+      "transform_version": null
+     }
+    },
+    "source_refs": [
+     "Plans/Contracts_V0.md#CV-600",
+     "Plans/storage-plan.md#SP-580",
+     "Plans/dt_event_contracts.schema.json#/$defs/approval_requested",
+     "Plans/dt_event_contracts.json#/families/0",
+     "reports/event-authority-20261116/admission-merge-2/readiness-list.json",
+     "Plans/permission_audit_payloads.schema.json#/$defs/approval_requested"
+    ],
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-AUTHORITY-INDEFINITE",
+     "policy_version": "1.0.0"
+    }
+   },
+   "grade_source": {
+    "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.requested.json",
+    "sha256": "b5d277307f3e27b58b8cda70ccbca132288813dfc12166d357995016676a636a"
+   },
+   "predecessor_admission": {
+    "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
+    "event_type": "approval.requested",
+    "family_id": "event-family-approval-requested",
+    "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
+    "decision_ref": "Plans/Decision_Log.md#DL-2143",
+    "decision_section_sha256": "036ebd0584ca0873b18480b33010c17143673e89fd942941809b60c97731dbf4",
+    "registry_before": {
+     "revision": "2026-11-16.6",
+     "sha256": "a079144181bcfafa6c45738cc135e641957e63119c8b1d66c88f805e2fb026f3",
+     "family_count": 225
+    },
+    "registry_after": {
+     "revision": "2026-11-16.7",
+     "sha256": "6be7c6179462e600ef0e49744f61a2bbe3de7ec6b1772bbf5ca1c0c0a8a91384",
+     "family_count": 226
+    },
+    "registry_row_sha256": "8bb7728dfcb8172f2ff162a77a219e2429d47b0beea57e5e9a01511651c2fb45",
+    "depth_assessment": {
+     "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.requested.json",
+     "sha256": "b5d277307f3e27b58b8cda70ccbca132288813dfc12166d357995016676a636a"
+    },
+    "admission_landing": {
+     "branch": "plans/ea-merge2-apply-20261116",
+     "commit": null,
+     "record": "reports/event-authority-20261116/admission-merge-2/LANDING.md",
+     "note": "The landing commit is this family's commit on the branch once the merge lands. A record cannot name the commit that contains it, so the landing record names it."
+    },
+    "criteria_not_passing_at_recording": [],
+    "status_at_recording": "complete_depth",
+    "recorded_by": "codex-gpt-6.1-sol:ea-merge2-apply-20261116",
+    "recorded_at_utc": "2026-11-16T04:20:00Z",
+    "notes": [
+     "admission-merge-2 (EA-P2 B), written by pm-ea-admission-writer.v1 from the manifest row for this family; one commit holds the registry append, this record, its Decision Log entry, its depth assessment, its KEEP_REGISTERED ledger row and the DL-078 checkpoint pins.",
+     "The decision entry is DL-2143, which DL-096 makes Jared's decision entry for this family.",
+     "registry_before is the registry at this commit's parent. If main's registry moves before the landing, the writer runs again on the new base and this record, its entry and the pins are taken again.",
+     "Written under DL-077. The seal check recomputes completeness from the pinned assessment; the two fields ending in _at_recording are informational only."
+    ],
+    "evidence_maintenance": {
+     "authority": "MERGE3A R3 / refresh existing Storage citation locators and pins",
+     "source_commit": "b0406eb571822837b6e09415da4bf3446a58619d",
+     "source_record_sha256": "584bdb8360ef6b2e27e6600272845b5efae2ad721116b694b5cf0eba51f01f42",
+     "source_assessment_sha256": "e4a29148dfa72896ca63678f4e221ab8e081906e9009061938c4b458311e9d32",
+     "source_decision_section_sha256": "6c7cc7a8031cd5be2bb7c1db4e8014ecf802e86d4364cc949e1af43d7f2869e6",
+     "original_registry_checkpoints_preserved": true
+    }
+   },
+   "predecessor_admission_canonical_sha256": "2b5657c2f5101c9b46bebb0ef11122b03421cf3cfefd7316f9847de14b4d1a30"
+  },
+  {
+   "event_type": "approval.granted",
+   "before_row_sha256": "dc1b28e29a2e74a6ee2cdd929795f083f73b66d4b757876450a2e9182c80f1c3",
+   "registry_row": {
+    "family_id": "event-family-approval-granted",
+    "family_revision": "2.0.0",
+    "event_type": "approval.granted",
+    "scope_policy": "project_only",
+    "semantic_owner_doc": "Plans/Contracts_V0.md#CV-601",
+    "payload_owner_doc": "Plans/Contracts_V0.md#CV-601",
+    "payload_schema_id": "pm.event_payload.approval_granted.v2",
+    "payload_schema_ref": {
+     "path": "Plans/permission_audit_payloads.schema.json",
+     "json_pointer": "#/$defs/approval_granted",
+     "schema_id": "pm.event_payload.approval_granted.v2"
+    },
+    "legacy": {
+     "aliases": [],
+     "admitted_extensions": [],
+     "identity_json_pointers": {
+      "project_id": [],
+      "thread_id": [],
+      "run_id": [
+       "/payload/run_id"
+      ],
+      "node_id": [
+       "/payload/node_id"
+      ]
+     },
+     "referenced_event_id_pointer": null,
+     "redaction": {
+      "mode": "reject_unhandled_secrets",
+      "transform_id": null,
+      "transform_version": null
+     }
+    },
+    "source_refs": [
+     "Plans/Contracts_V0.md#CV-601",
+     "Plans/storage-plan.md#SP-581",
+     "Plans/dt_event_contracts.schema.json#/$defs/approval_granted",
+     "Plans/dt_event_contracts.json#/families/1",
+     "reports/event-authority-20261116/admission-merge-2/readiness-list.json",
+     "Plans/permission_audit_payloads.schema.json#/$defs/approval_granted"
+    ],
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-AUTHORITY-INDEFINITE",
+     "policy_version": "1.0.0"
+    }
+   },
+   "grade_source": {
+    "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+    "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e"
+   },
+   "predecessor_admission": {
+    "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
+    "event_type": "approval.granted",
+    "family_id": "event-family-approval-granted",
+    "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
+    "decision_ref": "Plans/Decision_Log.md#DL-2142",
+    "decision_section_sha256": "97f01aa243e93e4c5b269cc3548534d67c67ecbbadd0a662b45bfbbbd56cd46e",
+    "registry_before": {
+     "revision": "2026-11-16.5",
+     "sha256": "b355419159015fa6499e545ae460870b4be6a39d2bc044b8d7cf14341e4b773c",
+     "family_count": 224
+    },
+    "registry_after": {
+     "revision": "2026-11-16.6",
+     "sha256": "a079144181bcfafa6c45738cc135e641957e63119c8b1d66c88f805e2fb026f3",
+     "family_count": 225
+    },
+    "registry_row_sha256": "dc1b28e29a2e74a6ee2cdd929795f083f73b66d4b757876450a2e9182c80f1c3",
+    "depth_assessment": {
+     "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.granted.json",
+     "sha256": "97c406d6afae7f446b72368f0a92ed253e8dafa5c36ad1c2f57e69290228ba8e"
+    },
+    "admission_landing": {
+     "branch": "plans/ea-merge2-apply-20261116",
+     "commit": null,
+     "record": "reports/event-authority-20261116/admission-merge-2/LANDING.md",
+     "note": "The landing commit is this family's commit on the branch once the merge lands. A record cannot name the commit that contains it, so the landing record names it."
+    },
+    "criteria_not_passing_at_recording": [],
+    "status_at_recording": "complete_depth",
+    "recorded_by": "codex-gpt-6.1-sol:ea-merge2-apply-20261116",
+    "recorded_at_utc": "2026-11-16T04:20:00Z",
+    "notes": [
+     "admission-merge-2 (EA-P2 B), written by pm-ea-admission-writer.v1 from the manifest row for this family; one commit holds the registry append, this record, its Decision Log entry, its depth assessment, its KEEP_REGISTERED ledger row and the DL-078 checkpoint pins.",
+     "The decision entry is DL-2142, which DL-096 makes Jared's decision entry for this family.",
+     "registry_before is the registry at this commit's parent. If main's registry moves before the landing, the writer runs again on the new base and this record, its entry and the pins are taken again.",
+     "Written under DL-077. The seal check recomputes completeness from the pinned assessment; the two fields ending in _at_recording are informational only."
+    ],
+    "evidence_maintenance": {
+     "authority": "MERGE3A R3 / refresh existing Storage citation locators and pins",
+     "source_commit": "b0406eb571822837b6e09415da4bf3446a58619d",
+     "source_record_sha256": "3434551d07f99cdd3b49f2fa7b2413d45043c6fe6d9cbbf132b994851b46e840",
+     "source_assessment_sha256": "6ce129c2a4461121864ad8dcd21de7e7ba863995af90edced8c5ac977a32c4e6",
+     "source_decision_section_sha256": "d134a6807b3ba0d9ae8d29d8560bb9c3ee71a8a5831b00793730273f3e51d7ff",
+     "original_registry_checkpoints_preserved": true
+    }
+   },
+   "predecessor_admission_canonical_sha256": "021b30bb3b92d29470926b7fb611358fbd563a0a6b24f3904db0dbe54e406896"
+  },
+  {
+   "event_type": "approval.denied",
+   "before_row_sha256": "35a2da011f49c011efa5fdcbf90a42623d2092c7c35b816ec6e4a7e61dd6e23d",
+   "registry_row": {
+    "family_id": "event-family-approval-denied",
+    "family_revision": "2.0.0",
+    "event_type": "approval.denied",
+    "scope_policy": "project_only",
+    "semantic_owner_doc": "Plans/Contracts_V0.md#CV-602",
+    "payload_owner_doc": "Plans/Contracts_V0.md#CV-602",
+    "payload_schema_id": "pm.event_payload.approval_denied.v2",
+    "payload_schema_ref": {
+     "path": "Plans/permission_audit_payloads.schema.json",
+     "json_pointer": "#/$defs/approval_denied",
+     "schema_id": "pm.event_payload.approval_denied.v2"
+    },
+    "legacy": {
+     "aliases": [],
+     "admitted_extensions": [],
+     "identity_json_pointers": {
+      "project_id": [],
+      "thread_id": [],
+      "run_id": [
+       "/payload/run_id"
+      ],
+      "node_id": [
+       "/payload/node_id"
+      ]
+     },
+     "referenced_event_id_pointer": null,
+     "redaction": {
+      "mode": "reject_unhandled_secrets",
+      "transform_id": null,
+      "transform_version": null
+     }
+    },
+    "source_refs": [
+     "Plans/Contracts_V0.md#CV-602",
+     "Plans/storage-plan.md#SP-582",
+     "Plans/dt_event_contracts.schema.json#/$defs/approval_denied",
+     "Plans/dt_event_contracts.json#/families/2",
+     "reports/event-authority-20261116/admission-merge-2/readiness-list.json",
+     "Plans/permission_audit_payloads.schema.json#/$defs/approval_denied"
+    ],
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-AUTHORITY-INDEFINITE",
+     "policy_version": "1.0.0"
+    }
+   },
+   "grade_source": {
+    "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
+    "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9"
+   },
+   "predecessor_admission": {
+    "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
+    "event_type": "approval.denied",
+    "family_id": "event-family-approval-denied",
+    "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
+    "decision_ref": "Plans/Decision_Log.md#DL-2141",
+    "decision_section_sha256": "67b37ea38c17df4cf01b28a8bbb60958bdb486d94d7514523e7dc218dc706564",
+    "registry_before": {
+     "revision": "2026-11-16.4",
+     "sha256": "22ad70bc92a7f3e3f182910477eef56c918874f94eef031e3713cedcbd655c39",
+     "family_count": 223
+    },
+    "registry_after": {
+     "revision": "2026-11-16.5",
+     "sha256": "b355419159015fa6499e545ae460870b4be6a39d2bc044b8d7cf14341e4b773c",
+     "family_count": 224
+    },
+    "registry_row_sha256": "35a2da011f49c011efa5fdcbf90a42623d2092c7c35b816ec6e4a7e61dd6e23d",
+    "depth_assessment": {
+     "path": "reports/event-authority-20261116/admission-merge-2/depth/approval.denied.json",
+     "sha256": "124d5c9dacb7be1aa1578216ce9d9caba736041864cdbe78c4694805be3dcea9"
+    },
+    "admission_landing": {
+     "branch": "plans/ea-merge2-apply-20261116",
+     "commit": null,
+     "record": "reports/event-authority-20261116/admission-merge-2/LANDING.md",
+     "note": "The landing commit is this family's commit on the branch once the merge lands. A record cannot name the commit that contains it, so the landing record names it."
+    },
+    "criteria_not_passing_at_recording": [],
+    "status_at_recording": "complete_depth",
+    "recorded_by": "codex-gpt-6.1-sol:ea-merge2-apply-20261116",
+    "recorded_at_utc": "2026-11-16T04:20:00Z",
+    "notes": [
+     "admission-merge-2 (EA-P2 B), written by pm-ea-admission-writer.v1 from the manifest row for this family; one commit holds the registry append, this record, its Decision Log entry, its depth assessment, its KEEP_REGISTERED ledger row and the DL-078 checkpoint pins.",
+     "The decision entry is DL-2141, which DL-096 makes Jared's decision entry for this family.",
+     "registry_before is the registry at this commit's parent. If main's registry moves before the landing, the writer runs again on the new base and this record, its entry and the pins are taken again.",
+     "Written under DL-077. The seal check recomputes completeness from the pinned assessment; the two fields ending in _at_recording are informational only."
+    ],
+    "evidence_maintenance": {
+     "authority": "MERGE3A R3 / refresh existing Storage citation locators and pins",
+     "source_commit": "b0406eb571822837b6e09415da4bf3446a58619d",
+     "source_record_sha256": "d2436b28354225a12a0e0dec1a17eb1491424318fcda8d9b15d400be96388b8e",
+     "source_assessment_sha256": "ca16ce42e9d3a790191137f40a1ba4c63c6b66daf6d0ec3709ce887b98de9c1c",
+     "source_decision_section_sha256": "7faae5f1082f70262aa073acbe7b8707416b8d8a4311aa65cef3202739ca8247",
+     "original_registry_checkpoints_preserved": true
+    }
+   },
+   "predecessor_admission_canonical_sha256": "0c556303ffac16e11d1268cfc185cfe316300e992bf9bbd2e4abe2b56c8be1f5"
+  },
+  {
+   "event_type": "approval.chat_tool_requested",
+   "before_row_sha256": "378699b25be007f3491484166d7757f33d47668eee17b76277b93658399e573b",
+   "registry_row": {
+    "family_id": "event-family-approval-chat-tool-requested",
+    "family_revision": "2.0.0",
+    "event_type": "approval.chat_tool_requested",
+    "scope_policy": "application_or_project",
+    "semantic_owner_doc": "Plans/Permissions_System.md#PS-145",
+    "payload_owner_doc": "Plans/Permissions_System.md#PS-145",
+    "payload_schema_id": "pm.chat_tool_approval_request.v2",
+    "payload_schema_ref": {
+     "path": "Plans/chat_permission_audit_payloads.schema.json",
+     "json_pointer": "#/$defs/ChatToolApprovalRequest",
+     "schema_id": "pm.chat_tool_approval_request.v2"
+    },
+    "legacy": {
+     "aliases": [],
+     "admitted_extensions": [],
+     "identity_json_pointers": {
+      "project_id": [
+       "/payload/scope/project_id"
+      ],
+      "thread_id": []
+     },
+     "referenced_event_id_pointer": null,
+     "redaction": {
+      "mode": "reject_unhandled_secrets",
+      "transform_id": null,
+      "transform_version": null
+     }
+    },
+    "source_refs": [
+     "Plans/Permissions_System.md#PS-145",
+     "Plans/Contracts_V0.md#CV-366",
+     "Plans/chat_permission_audit_payloads.schema.json#/$defs/ChatToolApprovalRequest"
+    ],
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-AUTHORITY-INDEFINITE",
+     "policy_version": "1.0.0"
+    },
+    "payload_versions": [
+     {
+      "scope_kind": "application",
+      "payload_schema_id": "pm.chat_tool_approval_request.v2",
+      "payload_schema_ref": {
+       "path": "Plans/chat_permission_audit_payloads.schema.json",
+       "json_pointer": "#/$defs/ChatToolApprovalRequest",
+       "schema_id": "pm.chat_tool_approval_request.v2"
+      },
+      "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+      "producer_admission": "requires_owner_adoption",
+      "append_owner_ref": "Plans/Permissions_System.md#PS-145",
+      "read_owner_ref": "Plans/Permissions_System.md#PS-145",
+      "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+      "retention_policy_ref": {
+       "registry_schema_id": "pm.storage_value_registry.v2",
+       "policy_id": "RP-AUTHORITY-INDEFINITE",
+       "policy_version": "1.0.0"
+      }
+     },
+     {
+      "scope_kind": "project",
+      "payload_schema_id": "pm.chat_tool_approval_request.v2",
+      "payload_schema_ref": {
+       "path": "Plans/chat_permission_audit_payloads.schema.json",
+       "json_pointer": "#/$defs/ChatToolApprovalRequest",
+       "schema_id": "pm.chat_tool_approval_request.v2"
+      },
+      "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+      "producer_admission": "requires_owner_adoption",
+      "append_owner_ref": "Plans/Permissions_System.md#PS-145",
+      "read_owner_ref": "Plans/Permissions_System.md#PS-145",
+      "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+      "retention_policy_ref": {
+       "registry_schema_id": "pm.storage_value_registry.v2",
+       "policy_id": "RP-AUTHORITY-INDEFINITE",
+       "policy_version": "1.0.0"
+      }
+     }
+    ],
+    "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+   },
+   "grade_source": {
+    "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+    "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f"
+   },
+   "predecessor_admission": {
+    "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
+    "event_type": "approval.chat_tool_requested",
+    "family_id": "event-family-approval-chat-tool-requested",
+    "implementation_receipt_sha256": "5fa9bc51f4bfa9dfcc19cb1cc2c51ea40cbbd7a94b2c9fa339268e7d2c87245e",
+    "decision_ref": "Plans/Decision_Log.md#DL-300",
+    "decision_section_sha256": "ad16a9a99cb26525cd6fe57868ec2615acb6c23de25e2ac6657c5d512a328e9a",
+    "registry_before": {
+     "revision": "2026-10-09.1",
+     "sha256": "4ffde4e80c0671c7240c65b7903e6cabc0c6112bc88afc3fc2faca2a044370fe",
+     "family_count": 43
+    },
+    "registry_after": {
+     "revision": "2026-10-09.1",
+     "sha256": "65c9d2df4966d24ffb4baa700ac778a25ca6620a2866873c3359f66c0cd59a95",
+     "family_count": 46
+    },
+    "registry_step_event_types": [
+     "approval.chat_tool_requested",
+     "approval.chat_tool_resolved",
+     "settings.layer.changed"
+    ],
+    "registry_row_sha256": "378699b25be007f3491484166d7757f33d47668eee17b76277b93658399e573b",
+    "depth_assessment": {
+     "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+     "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f"
+    },
+    "admission_landing": {
+     "commit": "102a7e99e80aa159f98e685a6730b2245056a49b",
+     "relabel_commit": "5375bfd2a7",
+     "record": "Plans/Decision_Log.md#DL-300",
+     "note": "102a7e99e8 appended the three rows (43 -> 46, label 2026-10-09.1 on both sides); 5375bfd2a7, DL-300's landing, only relabeled the registry to 2026-11-04.1 and added no family."
+    },
+    "criteria_not_passing_at_recording": [],
+    "status_at_recording": "complete_depth",
+    "recorded_by": "claude-opus-5.5:ea-pnc-s2-20261114",
+    "recorded_at_utc": "2026-11-14T20:14:04Z",
+    "notes": [
+     "Written under DL-412 (step form) for the DL-300 registration step 102a7e99e8~1 -> 102a7e99e8. The same step also changed eleven existing Goal rows (their application scope editions); the seal check does not examine that, and this record makes no claim about them.",
+     "implementation_receipt_sha256 pins the DL-412 receipt bytes this record is written under. DL-412 re-pin rule: when the CA-SEAL landing fills lander_task (or any later receipt rewrite), run python3 scripts/pm-s2-dl300-step-records.py --repin and commit the three records together.",
+     "The depth assessment is the PNC-019 S2 lane grade (twelve PASS cells per family); the two fields ending in _at_recording are informational only."
+    ]
+   },
+   "predecessor_admission_canonical_sha256": "03c93be3246aa9fbe4b055cd080d1fc7ed02f132417c49fd0b6355a3f21fe1b4"
+  },
+  {
+   "event_type": "approval.chat_tool_resolved",
+   "before_row_sha256": "4f91ed5da384c9466f15945a5775888232a2cfe611da011d9d36b09cdf7b33c2",
+   "registry_row": {
+    "family_id": "event-family-approval-chat-tool-resolved",
+    "family_revision": "2.0.0",
+    "event_type": "approval.chat_tool_resolved",
+    "scope_policy": "application_or_project",
+    "semantic_owner_doc": "Plans/Permissions_System.md#PS-145",
+    "payload_owner_doc": "Plans/Permissions_System.md#PS-145",
+    "payload_schema_id": "pm.chat_tool_approval_result.v2",
+    "payload_schema_ref": {
+     "path": "Plans/chat_permission_audit_payloads.schema.json",
+     "json_pointer": "#/$defs/ChatToolApprovalResult",
+     "schema_id": "pm.chat_tool_approval_result.v2"
+    },
+    "legacy": {
+     "aliases": [],
+     "admitted_extensions": [],
+     "identity_json_pointers": {
+      "project_id": [
+       "/payload/scope/project_id"
+      ],
+      "thread_id": []
+     },
+     "referenced_event_id_pointer": null,
+     "redaction": {
+      "mode": "reject_unhandled_secrets",
+      "transform_id": null,
+      "transform_version": null
+     }
+    },
+    "source_refs": [
+     "Plans/Permissions_System.md#PS-145",
+     "Plans/Contracts_V0.md#CV-366",
+     "Plans/chat_permission_audit_payloads.schema.json#/$defs/ChatToolApprovalResult"
+    ],
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-AUTHORITY-INDEFINITE",
+     "policy_version": "1.0.0"
+    },
+    "payload_versions": [
+     {
+      "scope_kind": "application",
+      "payload_schema_id": "pm.chat_tool_approval_result.v2",
+      "payload_schema_ref": {
+       "path": "Plans/chat_permission_audit_payloads.schema.json",
+       "json_pointer": "#/$defs/ChatToolApprovalResult",
+       "schema_id": "pm.chat_tool_approval_result.v2"
+      },
+      "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+      "producer_admission": "requires_owner_adoption",
+      "append_owner_ref": "Plans/Permissions_System.md#PS-145",
+      "read_owner_ref": "Plans/Permissions_System.md#PS-145",
+      "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+      "retention_policy_ref": {
+       "registry_schema_id": "pm.storage_value_registry.v2",
+       "policy_id": "RP-AUTHORITY-INDEFINITE",
+       "policy_version": "1.0.0"
+      }
+     },
+     {
+      "scope_kind": "project",
+      "payload_schema_id": "pm.chat_tool_approval_result.v2",
+      "payload_schema_ref": {
+       "path": "Plans/chat_permission_audit_payloads.schema.json",
+       "json_pointer": "#/$defs/ChatToolApprovalResult",
+       "schema_id": "pm.chat_tool_approval_result.v2"
+      },
+      "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+      "producer_admission": "requires_owner_adoption",
+      "append_owner_ref": "Plans/Permissions_System.md#PS-145",
+      "read_owner_ref": "Plans/Permissions_System.md#PS-145",
+      "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+      "retention_policy_ref": {
+       "registry_schema_id": "pm.storage_value_registry.v2",
+       "policy_id": "RP-AUTHORITY-INDEFINITE",
+       "policy_version": "1.0.0"
+      }
+     }
+    ],
+    "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+   },
+   "grade_source": {
+    "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+    "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f"
+   },
+   "predecessor_admission": {
+    "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
+    "event_type": "approval.chat_tool_resolved",
+    "family_id": "event-family-approval-chat-tool-resolved",
+    "implementation_receipt_sha256": "5fa9bc51f4bfa9dfcc19cb1cc2c51ea40cbbd7a94b2c9fa339268e7d2c87245e",
+    "decision_ref": "Plans/Decision_Log.md#DL-300",
+    "decision_section_sha256": "ad16a9a99cb26525cd6fe57868ec2615acb6c23de25e2ac6657c5d512a328e9a",
+    "registry_before": {
+     "revision": "2026-10-09.1",
+     "sha256": "4ffde4e80c0671c7240c65b7903e6cabc0c6112bc88afc3fc2faca2a044370fe",
+     "family_count": 43
+    },
+    "registry_after": {
+     "revision": "2026-10-09.1",
+     "sha256": "65c9d2df4966d24ffb4baa700ac778a25ca6620a2866873c3359f66c0cd59a95",
+     "family_count": 46
+    },
+    "registry_step_event_types": [
+     "approval.chat_tool_requested",
+     "approval.chat_tool_resolved",
+     "settings.layer.changed"
+    ],
+    "registry_row_sha256": "4f91ed5da384c9466f15945a5775888232a2cfe611da011d9d36b09cdf7b33c2",
+    "depth_assessment": {
+     "path": "reports/event-authority-20261114/s2-depth-dl300.json",
+     "sha256": "6e4b0e7fd4bd96176caeb40edcdb275d8c26b7f9c0eed401b9f5f1f0b9e19c6f"
+    },
+    "admission_landing": {
+     "commit": "102a7e99e80aa159f98e685a6730b2245056a49b",
+     "relabel_commit": "5375bfd2a7",
+     "record": "Plans/Decision_Log.md#DL-300",
+     "note": "102a7e99e8 appended the three rows (43 -> 46, label 2026-10-09.1 on both sides); 5375bfd2a7, DL-300's landing, only relabeled the registry to 2026-11-04.1 and added no family."
+    },
+    "criteria_not_passing_at_recording": [],
+    "status_at_recording": "complete_depth",
+    "recorded_by": "claude-opus-5.5:ea-pnc-s2-20261114",
+    "recorded_at_utc": "2026-11-14T20:14:04Z",
+    "notes": [
+     "Written under DL-412 (step form) for the DL-300 registration step 102a7e99e8~1 -> 102a7e99e8. The same step also changed eleven existing Goal rows (their application scope editions); the seal check does not examine that, and this record makes no claim about them.",
+     "implementation_receipt_sha256 pins the DL-412 receipt bytes this record is written under. DL-412 re-pin rule: when the CA-SEAL landing fills lander_task (or any later receipt rewrite), run python3 scripts/pm-s2-dl300-step-records.py --repin and commit the three records together.",
+     "The depth assessment is the PNC-019 S2 lane grade (twelve PASS cells per family); the two fields ending in _at_recording are informational only."
+    ]
+   },
+   "predecessor_admission_canonical_sha256": "56b48ed370711c55dfd845080fae1d71567413f02ffcb9282d325229b4a70b8f"
+  },
+  {
+   "event_type": "tool.denied",
+   "before_row_sha256": "89cba62d04987d23e2bf771d959863f9c273a01b36e75580f6a32d56dd34ed9c",
+   "registry_row": {
+    "family_id": "event-family-tool-denied",
+    "family_revision": "3.0.0",
+    "event_type": "tool.denied",
+    "scope_policy": "application_or_project",
+    "semantic_owner_doc": "Plans/Contracts_V0.md#CV-610",
+    "payload_owner_doc": "Plans/Contracts_V0.md#CV-610",
+    "payload_schema_id": "pm.event_payload.tool_denied.v3",
+    "payload_schema_ref": {
+     "path": "Plans/permission_audit_payloads.schema.json",
+     "json_pointer": "#/$defs/tool_denied",
+     "schema_id": "pm.event_payload.tool_denied.v3"
+    },
+    "legacy": {
+     "aliases": [],
+     "admitted_extensions": [],
+     "identity_json_pointers": {
+      "project_id": [],
+      "thread_id": [
+       "/payload/thread_id"
+      ],
+      "run_id": [
+       "/payload/run_id"
+      ],
+      "node_id": [
+       "/payload/node_id"
+      ],
+      "attempt_id": [
+       "/payload/attempt_id"
+      ]
+     },
+     "referenced_event_id_pointer": null,
+     "redaction": {
+      "mode": "reject_unhandled_secrets",
+      "transform_id": null,
+      "transform_version": null
+     }
+    },
+    "source_refs": [
+     "Plans/Contracts_V0.md#CV-610",
+     "Plans/storage-plan.md#SP-590",
+     "Plans/dt_event_contracts.schema.json#/$defs/tool_denied",
+     "Plans/dt_event_contracts.json#/families/10",
+     "reports/event-authority-20261116/admission-merge-2/readiness-list.json",
+     "Plans/permission_audit_payloads.schema.json#/$defs/tool_denied"
+    ],
+    "retention_policy_ref": {
+     "registry_schema_id": "pm.storage_value_registry.v2",
+     "policy_id": "RP-RUNTIME-365D",
+     "policy_version": "1.0.0"
+    },
+    "payload_versions": [
+     {
+      "scope_kind": "application",
+      "payload_schema_id": "pm.event_payload.tool_denied.v3",
+      "payload_schema_ref": {
+       "path": "Plans/permission_audit_payloads.schema.json",
+       "json_pointer": "#/$defs/tool_denied",
+       "schema_id": "pm.event_payload.tool_denied.v3"
+      },
+      "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+      "producer_admission": "requires_owner_adoption",
+      "append_owner_ref": "Plans/Contracts_V0.md#CV-610",
+      "read_owner_ref": "Plans/Contracts_V0.md#CV-610",
+      "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+      "retention_policy_ref": {
+       "registry_schema_id": "pm.storage_value_registry.v2",
+       "policy_id": "RP-RUNTIME-365D",
+       "policy_version": "1.0.0"
+      }
+     },
+     {
+      "scope_kind": "project",
+      "payload_schema_id": "pm.event_payload.tool_denied.v3",
+      "payload_schema_ref": {
+       "path": "Plans/permission_audit_payloads.schema.json",
+       "json_pointer": "#/$defs/tool_denied",
+       "schema_id": "pm.event_payload.tool_denied.v3"
+      },
+      "source_graph_ref": "Plans/Contracts_V0.md#CV-366",
+      "producer_admission": "requires_owner_adoption",
+      "append_owner_ref": "Plans/Contracts_V0.md#CV-610",
+      "read_owner_ref": "Plans/Contracts_V0.md#CV-610",
+      "backup_owner_ref": "Plans/Backup_Restore_System.md#BRS-033",
+      "retention_policy_ref": {
+       "registry_schema_id": "pm.storage_value_registry.v2",
+       "policy_id": "RP-RUNTIME-365D",
+       "policy_version": "1.0.0"
+      }
+     }
+    ],
+    "payload_selection_policy": "exact_scope_and_schema_id_no_fallback"
+   },
+   "grade_source": {
+    "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.denied.json",
+    "sha256": "8e6054abc7f412032ca70e6d3153fec23e126564047ede19c45c5f2d2e1672d1"
+   },
+   "predecessor_admission": {
+    "schema_id": "pm.assurance.event_authority.post_august_admission_record.v1",
+    "event_type": "tool.denied",
+    "family_id": "event-family-tool-denied",
+    "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
+    "decision_ref": "Plans/Decision_Log.md#DL-2587",
+    "decision_section_sha256": "8161853b42e3a47cf6b48610023d7c06bcbd527062ad207475969dcee022f8b0",
+    "registry_before": {
+     "revision": "2026-11-16.288",
+     "sha256": "2af0157daa2c66604012c1bc01dc4f9ce7402d6d731f17c7aaaaab7859577835",
+     "family_count": 507
+    },
+    "registry_after": {
+     "revision": "2026-11-16.289",
+     "sha256": "b70b778d811fc11bf541106f1e536da2240ab22e2f5cbddfa09ec2d8b2641611",
+     "family_count": 508
+    },
+    "registry_row_sha256": "89cba62d04987d23e2bf771d959863f9c273a01b36e75580f6a32d56dd34ed9c",
+    "depth_assessment": {
+     "path": "reports/event-authority-20261116/admission-merge-2/depth/tool.denied.json",
+     "sha256": "8e6054abc7f412032ca70e6d3153fec23e126564047ede19c45c5f2d2e1672d1"
+    },
+    "admission_landing": {
+     "branch": "plans/ea-merge2-apply-20261116",
+     "commit": null,
+     "record": "reports/event-authority-20261116/admission-merge-2/LANDING.md",
+     "note": "The landing commit is this family's commit on the branch once the merge lands. A record cannot name the commit that contains it, so the landing record names it."
+    },
+    "criteria_not_passing_at_recording": [],
+    "status_at_recording": "complete_depth",
+    "recorded_by": "codex-gpt-6.1-sol:ea-merge2-apply-20261116",
+    "recorded_at_utc": "2026-11-16T04:20:00Z",
+    "notes": [
+     "admission-merge-2 (EA-P2 B), written by pm-ea-admission-writer.v1 from the manifest row for this family; one commit holds the registry append, this record, its Decision Log entry, its depth assessment, its KEEP_REGISTERED ledger row and the DL-078 checkpoint pins.",
+     "The decision entry is DL-2425, which DL-096 makes Jared's decision entry for this family.",
+     "registry_before is the registry at this commit's parent. If main's registry moves before the landing, the writer runs again on the new base and this record, its entry and the pins are taken again.",
+     "Written under DL-077. The seal check recomputes completeness from the pinned assessment; the two fields ending in _at_recording are informational only."
+    ],
+    "evidence_maintenance": {
+     "authority": "MERGE3A R3 / refresh existing Storage citation locators and pins",
+     "source_commit": "b0406eb571822837b6e09415da4bf3446a58619d",
+     "source_record_sha256": "b98aabb21cc7ae90d335a787faab1d884b12a92c635afb92983e629d4f2b06ca",
+     "source_assessment_sha256": "51030fb12f2848c14f3ef8148dd772314bb69f521d1e43560115406ff294eec8",
+     "source_decision_section_sha256": "81db5f59651720284c8c0be8c7dd3086655ec07ec8346995d7d95f13a12626dd",
+     "original_registry_checkpoints_preserved": true
+    },
+    "original_admission_decision_ref": "Plans/Decision_Log.md#DL-2425",
+    "postfix_correction": "reports/event-authority-20261116/admission-merge-3/corrections/tool.denied.json"
+   },
+   "predecessor_admission_canonical_sha256": "d78dc27d5b9c1bb958df5362f3f693cbe279d2c9f8fcd1d6b7c25f3ac45536eb"
+  }
+ ]
+}

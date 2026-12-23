@@ -45,14 +45,14 @@ def row_07(value, context):
 def case(value):
     context = None
     table = g.GuardTable([
-        g.Guard('run.started/source_cursor/sequence_id', g.Invariant('/run.started/source_cursor/sequence_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:208'), 'run.started/source_cursor/sequence_id', row_00),
-        g.Guard('run.started/publication/manifest_generation', g.Invariant('/run.started/publication/manifest_generation', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:210'), 'run.started/publication/manifest_generation', row_01),
-        g.Guard('run.started/publication/recovery_epoch', g.Invariant('/run.started/publication/recovery_epoch', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:210'), 'run.started/publication/recovery_epoch', row_02),
-        g.Guard('run.started/publication/survivor_prefix_sha256', g.Invariant('/run.started/publication/survivor_prefix_sha256', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:210'), 'run.started/publication/survivor_prefix_sha256', row_03),
-        g.Guard('run.started/full_index_checkpoint', g.Invariant('/run.started/full_index_checkpoint', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:211'), 'run.started/full_index_checkpoint', row_04),
-        g.Guard('run.started/coverage', g.Invariant('/run.started/coverage', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:212'), 'run.started/coverage', row_05),
-        g.Guard('run.started/index_key', g.Invariant('/run.started/index_key', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:213'), 'run.started/index_key', row_06),
-        g.Guard('run.started/checkpoint_key', g.Invariant('/run.started/checkpoint_key', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:214'), 'run.started/checkpoint_key', row_07),
+        g.Guard('run.started/source_cursor/sequence_id', g.Invariant('/run.started/source_cursor/sequence_id', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:221'), 'run.started/source_cursor/sequence_id', row_00),
+        g.Guard('run.started/publication/manifest_generation', g.Invariant('/run.started/publication/manifest_generation', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:223'), 'run.started/publication/manifest_generation', row_01),
+        g.Guard('run.started/publication/recovery_epoch', g.Invariant('/run.started/publication/recovery_epoch', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:223'), 'run.started/publication/recovery_epoch', row_02),
+        g.Guard('run.started/publication/survivor_prefix_sha256', g.Invariant('/run.started/publication/survivor_prefix_sha256', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:223'), 'run.started/publication/survivor_prefix_sha256', row_03),
+        g.Guard('run.started/full_index_checkpoint', g.Invariant('/run.started/full_index_checkpoint', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:224'), 'run.started/full_index_checkpoint', row_04),
+        g.Guard('run.started/coverage', g.Invariant('/run.started/coverage', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:225'), 'run.started/coverage', row_05),
+        g.Guard('run.started/index_key', g.Invariant('/run.started/index_key', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:226'), 'run.started/index_key', row_06),
+        g.Guard('run.started/checkpoint_key', g.Invariant('/run.started/checkpoint_key', 'complete checker predicate holds at scripts/pm_goal_go_run_started.py:227'), 'run.started/checkpoint_key', row_07),
     ])
 
     def check(value):

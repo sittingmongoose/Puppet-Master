@@ -9,6 +9,7 @@ import hashlib
 import json
 from dataclasses import asdict
 from pathlib import Path
+import pm_event_index as editions
 import pm_event_numbers as n
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,7 +19,7 @@ def recipe(event):
     payload_name = event['event_type'].replace('.', '_') + '.schema.json'
     payload = ROOT / 'Plans/event_payloads/goal_runtime' / payload_name
     if event['event_type'] == 'run.started':
-        payload = ROOT / 'Plans/event_payload_run_started.schema.json'
+        payload = ROOT / editions.payload_forms(ROOT, 'run.started')[event['payload_schema_id']][0]
     if event['event_type'] == 'restore_point.deleted':
         row = next(r for r in json.loads((ROOT/'Plans/event_family_registry.json').read_text())['families']
                    if r['event_type'] == 'restore_point.deleted')

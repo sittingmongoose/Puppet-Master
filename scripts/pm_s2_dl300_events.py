@@ -40,6 +40,7 @@ from pm_event_numbers import (  # noqa: E402
     current_append_policy, current_integer, decode_storage_value, full_value_commitment, producer_semantic_bytes,
     producer_semantic_digest, qualified_jcs, storage_uint64, storage_value_bytes, verify_payload_bytes,
 )
+from pm_s2_payload_edition import BOUND  # noqa: E402
 
 INLINE_LIMIT = 16384
 MEDIA = 'application/msgpack'
@@ -68,8 +69,16 @@ def _read(path):
 
 ENVELOPE = _read('Plans/event_record.schema.json')
 RECEIPTS = _read('Plans/event_append_receipt_contracts.schema.json')
-SCHEMAS = {f: _read('Plans/event_payloads/s2/%s.schema.json' % FAMILY_ROWS[f]['slug']) for f in FAMILIES}
+if not set(BOUND) <= set(FAMILIES):
+    raise ValueError('bound payload edition for a non-S2 family: ' + ', '.join(sorted(set(BOUND) - set(FAMILIES))))
+FIRST_SCHEMA_PATHS = {f: 'Plans/event_payloads/s2/%s.schema.json' % FAMILY_ROWS[f]['slug'] for f in FAMILIES}
+SCHEMA_PATHS = {f: BOUND.get(f, FIRST_SCHEMA_PATHS[f]) for f in FAMILIES}
+SCHEMAS = {f: _read(SCHEMA_PATHS[f]) for f in FAMILIES}
+for _family in BOUND:
+    _selected, = SCHEMAS[_family]['$defs']['logical_event']['allOf'][1]['properties']['payload_schema_id']['enum']
+    FAMILY_ROWS[_family] = dict(FAMILY_ROWS[_family], payload_schema_id=_selected)
 OWNER_FILES = ('Plans/settings_system_contracts.schema.json', 'Plans/automation_authority_contracts.schema.json',
+               'Plans/chat_permission_audit_payloads.schema.json',
                'Plans/shared_integration_runtime.schema.json')
 OWNER = {p: _read(p) for p in OWNER_FILES}
 # Each owner resource is registered under its $id and under the repository URI its referrers use.
@@ -77,7 +86,25 @@ _resources = [(ENVELOPE['$id'], ENVELOPE), (RECEIPTS['$id'], RECEIPTS)] + [(s['$
 for _path, _doc in OWNER.items():
     _resources += [(_doc['$id'], _doc), ('https://puppetmaster.local/' + _path, _doc)]
 REGISTRY = Registry().with_resources([(uri, Resource.from_contents(doc)) for uri, doc in _resources])
-REGISTRY_ROWS = {f['event_type']: f for f in _read('Plans/event_family_registry.json')['families']}
+def admitted_editions():
+    import pm_ea_admission_mode as admission
+    registry = _read('Plans/event_family_registry.json')
+    rows = {row['event_type']: row for row in registry['families']}
+    for family in FAMILIES:
+        if rows[family]['payload_schema_id'] == FAMILY_ROWS[family]['payload_schema_id']:
+            continue
+        result = admission.verdict(family, registry=registry)
+        if result['mode'] != 'admitted':
+            raise ValueError(result)
+        path, = admission.revision_records(family)
+        revision = _read(path)
+        if revision['registry_row'] != rows[family]:
+            raise ValueError('Registry does not select the assessed edition')
+        rows[family] = revision['before_row']
+    return rows
+
+
+REGISTRY_ROWS = admitted_editions()
 
 
 def _validator(uri):
@@ -90,6 +117,7 @@ V_COMMIT = _validator(RECEIPTS['$id'] + '#/$defs/original_event_value_commitment
 V_PAYLOAD = {f: _validator(SCHEMAS[f]['$id'] + '#/$defs/payload') for f in FAMILIES}
 V_DESCRIPTOR = {f: _validator(SCHEMAS[f]['$id'] + '#/$defs/payload_reference') for f in FAMILIES}
 PUB_DEF = {f: SCHEMAS[f]['$defs']['publication'] for f in FAMILIES}
+PUBLICATION_EDITION = {f: {k: PUB_DEF[f]['properties'][k]['const'] for k in ('schema_id', 'schema_version')} for f in FAMILIES}
 JOURNAL_SCALARS = ('schema_id', 'schema_version', 'storage_instance_id', 'scope_partition', 'physical_key',
                    'owner_operation_id', 'source_record_ref', 'source_receipt_ref', 'state')
 V_JOURNAL_FIELD = {f: {k: _validator(SCHEMAS[f]['$id'] + '#/$defs/publication/properties/' + k) for k in JOURNAL_SCALARS}
@@ -123,6 +151,17 @@ def _resolve(node, base):
         base = ref.split('#')[0] or base
         node = resolved.contents
     return node, base
+
+
+PAYLOAD_FIELDS = {f: _resolve({'$ref': SCHEMAS[f]['$id'] + '#/$defs/payload'}, SCHEMAS[f]['$id'])[0]['properties']
+                  for f in FAMILIES}
+PAYLOAD_EDITION = {f: {k: PAYLOAD_FIELDS[f][k]['const'] for k in ('schema_id', 'schema_version')} for f in FAMILIES}
+
+
+def in_first_edition(f, payload):
+    first = _read(FIRST_SCHEMA_PATHS[f])
+    fields = _resolve(first['$defs']['payload'], first['$id'])[0]['properties']
+    return {k: fields[k].get('const', v) for k, v in payload.items() if k in fields}
 
 
 def assert_schema_closure():
@@ -160,11 +199,21 @@ def assert_schema_closure():
         assert tuple(pub['required']) == JOURNAL_SCALARS + ('prepared_event', 'first_append_receipt', 'full_value_commitment'), f
         assert pub['additionalProperties'] is False and set(pub['properties']) == set(pub['required']), f
         row = REGISTRY_ROWS[f]
-        assert row['payload_schema_id'] == FAMILY_ROWS[f]['payload_schema_id'], f
+        assert row['payload_schema_id'] == FAMILY_ROWS[f]['payload_schema_id'] == PAYLOAD_EDITION[f]['schema_id'], f
+        assert row['family_revision'] == PAYLOAD_EDITION[f]['schema_version'], f
         assert sorted(v['scope_kind'] for v in row['payload_versions']) == sorted(SCOPES[f]), f
         for _path, uri, _minimum in INT_SLOTS[f]:
             node, _ = _resolve({'$ref': uri}, SCHEMAS[f]['$id'])
             assert node.get('type') == 'integer', (f, uri)
+    fixtures = _read('Plans/ea_payload_edition_fixtures.json')['editions']
+    editions = {item['event_type']: item for item in fixtures}
+    for scope in ('valid', 'application'):
+        request = editions[REQUESTED]['bases'][scope]
+        resolution = editions[RESOLVED]['bases'][scope]
+        assert request_matches_resolution(request, resolution)
+        for field in ('tool_pattern', 'requesting_context'):
+            changed = dict(resolution, **{field: resolution[field] + '-different'})
+            assert not request_matches_resolution(request, changed)
     return count
 
 
@@ -242,6 +291,14 @@ def idempotency_key_of(scope_kind, server_id, operation):
     return f's2dl300@1:{hx(operation)}'
 
 
+def request_matches_resolution(request, result):
+    if result['request_sha256'] != request_digest(request):
+        return False
+    if result['decision'] in ('approved', 'declined'):
+        return all(request.get(k) == result.get(k) for k in ('tool_pattern', 'requesting_context'))
+    return True
+
+
 def request_digest(payload):
     """CV-2302 (newly authored): request_sha256 is SHA-256 of the CV-1100 qualified RFC 8785 bytes of the exact
     approval.chat_tool_requested payload."""
@@ -249,9 +306,10 @@ def request_digest(payload):
 
 
 def recipe_tuple(f, scope_kind):
-    manifest = hashlib.sha256((ROOT / ('Plans/event_payloads/s2/%s.schema.json' % FAMILY_ROWS[f]['slug'])).read_bytes()
+    manifest = hashlib.sha256((ROOT / SCHEMA_PATHS[f]).read_bytes()
                               + (ROOT / 'Plans/event_record.schema.json').read_bytes()).hexdigest()
-    return RecipeTuple('pm.event.v0', '2.0.0', FAMILY_ROWS[f]['payload_schema_id'], '1.0.0', FAMILY_ROWS[f]['producer'],
+    return RecipeTuple('pm.event.v0', '2.0.0', FAMILY_ROWS[f]['payload_schema_id'], PAYLOAD_EDITION[f]['schema_version'],
+                       FAMILY_ROWS[f]['producer'],
                        scope_kind, '2026-11-04.1', 's2dl300@1', 'cv317-producer-jcs-cv1100', EVENT_VALUE,
                        'cv339-original-event-value-commitment-v1', 'none', 'sp337-payload-v1-blake3-msgpack', manifest)
 
@@ -394,7 +452,7 @@ def refusal(phase, facts):
 # phase: (code, title, [(row, field, invariant[, code]), ...])
 ROWS = {
     'ad': ('admission_refused', 'Current writer admission before any effect (CV-2300..2302 producer ordering)', [
-        ('AD01_family_registered', 'family_registered', 'the exact family is registered at 1.0.0 (DL-300)', 'missing_event_registration'),
+        ('AD01_family_registered', 'family_registered', 'the exact family is registered at the checked edition (1.0.0 by DL-300)', 'missing_event_registration'),
         ('AD02_edition_selected', 'edition_selected', 'the registry payload_versions select exactly this scope_kind and payload schema id (no fallback)', 'missing_event_registration'),
         ('AD03_producer_adopted', 'producer_adopted', "the native producer has adopted this contract (the registry's requires_owner_adoption)", 'producer_not_adopted'),
         ('AD04_writer_enabled', 'writer_enabled', 'the exact writer edition is not withdrawn', 'writer_withdrawn'),
@@ -597,7 +655,7 @@ FX = {
         ('RS04_record_join', 'record_join', 'approval_id is the record request_id',
          lambda p, x, s: p['approval_id'] == x['record']['request_id']),
         ('RS05_request_digest', 'request_digest', 'request_sha256 is the CV-2302 digest of the exact paired request payload',
-         lambda p, x, s: type(x['request']) is not dict or p['request_sha256'] == request_digest(x['request']['payload'])),
+         lambda p, x, s: type(x['request']) is not dict or request_matches_resolution(x['request']['payload'], p)),
         ('RS06_decision_terminal', 'decision_terminal', 'the record decision is terminal and equals the payload decision',
          lambda p, x, s: x['record']['decision'] != 'pending' and p['decision'] == x['record']['decision']),
         ('RS07_resolution_ref', 'resolution_ref', 'the record carries the resolution_ref of this decision',
@@ -666,6 +724,13 @@ def settings_target(variant):
 SETTINGS_WRITER = {'everywhere': SERVER, 'computer_server': 'server-2', 'computer_host': SERVER, 'project': 'server-3'}
 
 
+AUDIT = dict(tool_pattern='shell.exec:git status', requesting_context='thread-1/run-1')
+
+
+def audit_fields(f):
+    return {k: v for k, v in AUDIT.items() if k in PAYLOAD_FIELDS[f]}
+
+
 def request_payload(scope_kind, pad=0, fine=0):
     roots = [dict(execution_host_id='host-1', execution_environment_id='env-1', root_ref='root:granted/%04d/' % i + 'r' * 50,
                   root_sha256=H('root-%d' % i), grant_ref='grant:%04d' % i, kind='granted_directory') for i in range(pad)]
@@ -674,7 +739,7 @@ def request_payload(scope_kind, pad=0, fine=0):
                actor_ref='agent:run-1', permission_evidence=evidence('owner.permissions', 'perm-snapshot:snap-1', 3),
                writer_evidence=evidence('owner.approval_host', 'writer:approval-host', 1), scope_stop_epoch=2,
                task_stop_epoch=5, expected_generation=1, return_context_ref='return:thread-1/turn-9' + ('r' * fine))
-    return dict(schema_id='pm.chat_tool_approval_request.v1', schema_version='1.0.0', context=ctx, approval_id='req-1',
+    return dict(PAYLOAD_EDITION[REQUESTED], **audit_fields(REQUESTED), context=ctx, approval_id='req-1',
                 run_id='run-1', tool_id='tool.shell.exec', normalized_target_ref='target:workspace/file.txt',
                 target_sha256=H('target:workspace/file.txt'), request_evidence=evidence('owner.approval_host', 'request-source:req-1', 1),
                 expires_at_utc=EXPIRES)
@@ -695,7 +760,7 @@ def family_result(f, variant, scope_kind, pad=0, fine=0):
         return request_payload(scope_kind, pad, fine)
     request = request_payload(scope_kind)
     human = variant in ('approved', 'declined')
-    return dict(schema_id='pm.chat_tool_approval_result.v1', schema_version='1.0.0', approval_id='req-1',
+    return dict(PAYLOAD_EDITION[RESOLVED], **(audit_fields(RESOLVED) if human else {}), approval_id='req-1',
                 request_sha256=request_digest(request), decision=variant,
                 person_evidence=evidence('person:alice' if human else 'owner.approval_host', 'decision:req-1:' + variant, 1),
                 result_evidence=evidence('owner.approval_host', 'resolution:req-1' + ('x' * fine), 1),
@@ -808,8 +873,7 @@ def build_world(f, scope=None, variant=None, state='settled', external=False, pa
     if state != 'prepared':
         storage['receipts'][event_id] = copy.deepcopy(receipt)
         storage['commitments'][event_id] = copy.deepcopy(commitment)
-    publication = dict(schema_id=f"pm.storage_value.s2.{FAMILY_ROWS[f]['slug']}.publication.v1", schema_version='1.0.0',
-                       storage_instance_id=INSTANCE, scope_partition=partition, physical_key=key, owner_operation_id=operation,
+    publication = dict(PUBLICATION_EDITION[f], storage_instance_id=INSTANCE, scope_partition=partition, physical_key=key, owner_operation_id=operation,
                        source_record_ref=record_ref, source_receipt_ref=receipt_ref, state=state,
                        prepared_event=prepared, first_append_receipt=None if state == 'prepared' else receipt,
                        full_value_commitment=None if state == 'prepared' else commitment)
@@ -858,7 +922,8 @@ def observe_publication(w, mode):
     row = REGISTRY_ROWS.get(f)
     registered = adm['registered_family']
     obs['family_registered'] = (row is not None and registered.get('event_type') == f
-                                and registered.get('family_revision') == row['family_revision'] == '1.0.0')
+                                and registered.get('family_revision') == row['family_revision']
+                                == PAYLOAD_EDITION[f]['schema_version'])
     selected = dict(scope_kind=w['scope'], payload_schema_id=FAMILY_ROWS[f]['payload_schema_id'])
     obs['edition_selected'] = sum(1 for e in adm['editions'] if exact(e, selected)) == 1
     obs.update(producer_adopted=adm['producer_adopted'] is True, writer_enabled=adm['writer_enabled'] is True,

@@ -3,8 +3,8 @@
  "event_type": "chat.thread_worktree_unbound",
  "family_id": "event-family-chat-thread-worktree-unbound",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
- "decision_ref": "Plans/Decision_Log.md#DL-2491",
- "decision_section_sha256": "d85ccc8689d6692d302a584ad41bd5eac51d5ca5c25760d32e7f8ccafa6490cf",
+ "decision_ref": "Plans/Decision_Log.md#DL-2629",
+ "decision_section_sha256": "e6bb989346a8c4f4a316e20ffc84eeb9ae2d50768d1a09a6226c8b752c9b567f",
  "registry_before": {
   "revision": "2026-11-16.117",
   "sha256": "d958488e8b810d0094c4c071d8e10ecbaaaff136a6ccebb85ad30a78fcd43934",
@@ -15,10 +15,10 @@
   "sha256": "7fabbcdb79da535eff7c88ba3cae7378a123d2f3beae3dc10263c21b64ccad7e",
   "family_count": 337
  },
- "registry_row_sha256": "99cee1a9498a8fc0856e015840e7aa13c80c61148e5e9701a523f6206aaf3fd1",
+ "registry_row_sha256": "ce903d74f4ca9871fe1c4598b0004551b1684124d53056fe8e6942945b0c7c03",
  "depth_assessment": {
-  "path": "reports/event-authority-20261116/admission-merge-2/depth/chat.thread_worktree_unbound.json",
-  "sha256": "3a4548d33d1ba3ea1ea30a8e5f9b93a1227a3e806e0bfce396de271adc2ef88d"
+  "path": "reports/event-authority-20261116/admission-merge-2/revisions/chat.thread_worktree_unbound.json",
+  "sha256": "d6e4a4086ec7919585a9df5761083343ff4c5c82d6eb73ab0b3ca04df5b69da6"
  },
  "admission_landing": {
   "branch": "plans/ea-merge2-apply-20261116",
@@ -45,5 +45,9 @@
   "original_registry_checkpoints_preserved": true
  },
  "original_admission_decision_ref": "Plans/Decision_Log.md#DL-2254",
- "postfix_correction": "reports/event-authority-20261116/admission-merge-3/corrections/chat.thread_worktree_unbound.json"
+ "postfix_correction": "reports/event-authority-20261116/admission-merge-3/corrections/chat.thread_worktree_unbound.json",
+ "edition_manifest": {
+  "path": "reports/event-authority-20261116/admission-merge-2/DL-2629-revision-input.json",
+  "sha256": "a8f73dbe8f518b1709664054c6279805878f64f8a3e5185fc7c6b63be3e78bda"
+ }
 }

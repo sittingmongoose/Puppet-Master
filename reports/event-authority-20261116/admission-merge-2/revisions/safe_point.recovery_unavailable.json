@@ -1,0 +1,1005 @@
+{
+ "schema_id": "pm.assurance.event_authority.registered_revision_depth.v1",
+ "assessment_kind": "registered_family_twelve_criteria",
+ "native_execution": "NOT_RUN",
+ "registry_before": {
+  "revision": "2026-11-19.145",
+  "family_count": 518,
+  "sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30"
+ },
+ "registry_after": {
+  "revision": "2026-12-19.1",
+  "family_count": 518,
+  "sha256": "f1393611d799ee0b64334fe8433fae2a0d9416b86499a5413584af047a3413b5"
+ },
+ "decision_ref": "Plans/Decision_Log.md#DL-2630",
+ "before_row": {
+  "family_id": "event-family-safe-point-recovery-unavailable",
+  "family_revision": "2.0.0",
+  "event_type": "safe_point.recovery_unavailable",
+  "scope_policy": "project_only",
+  "semantic_owner_doc": "Plans/FileSafe.md",
+  "payload_owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+  "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/2.0.0",
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/project_id"
+    ],
+    "run_id": [
+     "/payload/run_id"
+    ],
+    "node_id": [
+     "/payload/node_id"
+    ],
+    "attempt_id": [
+     "/payload/attempt_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Contracts_V0.md#retention-compaction-deletion-quarantine-and-recovery-unavailable-events",
+   "Plans/storage-plan.md#case-l-6-safe-point-restore-transaction-restore-point-and-required-mvp-persistence"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-SAFEPOINT-90D-AFTER-RELEASE",
+   "policy_version": "1.0.0"
+  },
+  "payload_schema_ref": {
+   "path": "Plans/event_payload_safe_point_recovery_unavailable.schema.json",
+   "json_pointer": "#",
+   "schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/2.0.0"
+  }
+ },
+ "registry_row": {
+  "family_id": "event-family-safe-point-recovery-unavailable",
+  "family_revision": "3.0.0",
+  "event_type": "safe_point.recovery_unavailable",
+  "scope_policy": "project_only",
+  "semantic_owner_doc": "Plans/FileSafe.md",
+  "payload_owner_doc": "Plans/storage-plan.md#case-l-5-eventrecord-persistence-legacy-normalization-and-dedupe",
+  "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/3.0.0",
+  "legacy": {
+   "aliases": [],
+   "admitted_extensions": [],
+   "identity_json_pointers": {
+    "project_id": [
+     "/payload/project_id"
+    ],
+    "run_id": [
+     "/payload/run_id"
+    ],
+    "node_id": [
+     "/payload/node_id"
+    ],
+    "attempt_id": [
+     "/payload/attempt_id"
+    ]
+   },
+   "referenced_event_id_pointer": null,
+   "redaction": {
+    "mode": "reject_unhandled_secrets",
+    "transform_id": null,
+    "transform_version": null
+   }
+  },
+  "source_refs": [
+   "Plans/Contracts_V0.md#retention-compaction-deletion-quarantine-and-recovery-unavailable-events",
+   "Plans/storage-plan.md#case-l-6-safe-point-restore-transaction-restore-point-and-required-mvp-persistence",
+   "Plans/Contracts_V0.md#L600",
+   "Plans/event_payload_safe_point_recovery_unavailable.schema.json#",
+   "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json#"
+  ],
+  "retention_policy_ref": {
+   "registry_schema_id": "pm.storage_value_registry.v2",
+   "policy_id": "RP-SAFEPOINT-90D-AFTER-RELEASE",
+   "policy_version": "1.0.0"
+  },
+  "payload_schema_ref": {
+   "path": "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
+   "json_pointer": "#",
+   "schema_id": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/3.0.0"
+  }
+ },
+ "rows": [
+  {
+   "event_type": "safe_point.recovery_unavailable",
+   "family_id": "event-family-safe-point-recovery-unavailable",
+   "family_revision": "3.0.0",
+   "cells": {
+    "membership_version": {
+     "status": "PASS",
+     "representation": "exact_registry_membership",
+     "finding": "Revision 2026-12-19.1 replaces #/families/28 with safe_point.recovery_unavailable@3.0.0 (eab4400837ccc74be5c9db890cc6054e2771b962971b97501c4f19c4f21f2938).",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "json_pointer": "#/families/28",
+       "line_start": 1951,
+       "line_end": 2000,
+       "quote": "\"event_type\": \"safe_point.recovery_unavailable\"",
+       "quote_line": 1954,
+       "file_sha256": "da5ec5f874ee75acd5b08df6e6e5bad19d10ef9c360f2e2bc290e3a118145d51",
+       "quote_check": "exact"
+      }
+     ]
+    },
+    "owner_doc": {
+     "status": "PASS",
+     "representation": "registry_structured",
+     "finding": "The whole-document semantic anchor FileSafe.md holds the governing reasons, preserved-work and anchor rules (Known-37 section, F2-203). The Case L-5 payload route is acceptable (clarification 1). Storage and Executor hold the receipt/release and admission contracts.",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/28",
+       "line_start": 1955,
+       "line_end": 1955,
+       "quote": "\"semantic_owner_doc\": \"Plans/FileSafe.md\"",
+       "excerpt_sha256": "9a3e845d341a98ba8d507b054a33087915ba8f75b8eabd69eb30330b79a5df59",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
+        "graded_line_start": 1911,
+        "graded_line_end": 1911
+       },
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30"
+      },
+      {
+       "path": "Plans/FileSafe.md",
+       "unit": "Known-37 corruption evidence and recovery-unavailable owner completion",
+       "line_start": 14753,
+       "line_end": 14753,
+       "quote": "For `safe_point.recovery_unavailable`, FileSafe owns the five exact reasons",
+       "excerpt_sha256": "e8c90ba032a668aa70e8c25bd02ce88dea93adeb00c3e0a2d66b1794aa188c6f",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "cbe99c4cf8900fcc2dbe2827d70696e73d04ae91515257644b4fff9311e010c0",
+        "graded_line_start": 14791,
+        "graded_line_end": 14791
+       },
+       "file_sha256": "87d4f2ca192fa9ba261496442e8d09b5b4e4de584991f36ac4db2c2552c04d8e"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Case L-5",
+       "line_start": 18451,
+       "line_end": 18451,
+       "quote": "### Case L-5. EventRecord persistence, legacy normalization, and dedupe",
+       "excerpt_sha256": "9ee76de1c36cdeca7642b5a3c7708c1e930ed76a670d813c322adf7c50a537da",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 18435,
+        "graded_line_end": 18435
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Cited text re-read at this head; unchanged.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "owner_doc",
+      "status": "PASS"
+     }
+    },
+    "producer": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Sole emitter is the FileSafe durability-unit writer; Executor supplies facts. Anchor, holds and actions commit with a pending obligation, then barrier append and SP-286 first receipt, which is the establishing receipt; actions are offered only after it.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Recovery-unavailable event, receipt, and release",
+       "line_start": 19049,
+       "line_end": 19049,
+       "quote": "Its allowed actions are exactly the base or conditional isolated-successor arrays issued by FileSafe/Executor.",
+       "excerpt_sha256": "3c7745f8fb6636677565420531557c718914ad8334e540065dcdbec3e104fe18",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 19033,
+        "graded_line_end": 19033
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Holds and recovery anchors",
+       "line_start": 18040,
+       "line_end": 18040,
+       "quote": "A blocked episode with `requires_safe_point_restore = true`, its canonical safe-point record, snapshot/blob refs, and `recovery_anchor_record` publish as one durability unit.",
+       "excerpt_sha256": "d900a19d1f015a6fff4a3c9ead127ad211ceca3e5bebd671dc6e8c06a4488fd0",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 18024,
+        "graded_line_end": 18024
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/FileSafe.md",
+       "unit": "F2-203 Recovery holds, retention, and cleanup interaction",
+       "line_start": 1520,
+       "line_end": 1520,
+       "quote": "FileSafe co-owns only the trigger and release request for recovery holds",
+       "excerpt_sha256": "fccaeda5479244c22e53ca09c57066abbfa8ac3e44ac28d5d4afe29ed231d8da",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "cbe99c4cf8900fcc2dbe2827d70696e73d04ae91515257644b4fff9311e010c0",
+        "graded_line_start": 1560,
+        "graded_line_end": 1560
+       },
+       "file_sha256": "87d4f2ca192fa9ba261496442e8d09b5b4e4de584991f36ac4db2c2552c04d8e"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2204",
+       "line_start": 28025,
+       "line_end": 28025,
+       "quote": "The sole emitter is `filesafe.recovery_unavailable.durability_unit.v1`",
+       "excerpt_sha256": "e47b3031b7fab92fc79867c3df95a9875bd9e9e74f62fa6d00a7c95cb2c120f0",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 28009,
+        "graded_line_end": 28009
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2204",
+       "line_start": 28027,
+       "line_end": 28027,
+       "quote": "The \"establishing receipt\" of the durability unit is exactly this event's own SP-286 first AppendReceipt.",
+       "excerpt_sha256": "17cd05a3682d97585252de9aca992d87f0eec49f1abaca299c7f6a4aaea3654f",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 28011,
+        "graded_line_end": 28011
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "producer",
+      "status": "PASS"
+     }
+    },
+    "closed_payload_schema": {
+     "status": "PASS",
+     "representation": "closed_successor",
+     "finding": "The closed v3 payload requires blocked_sequence >= 1. The original actions, reasons and episode joins remain intact.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "sha256": "b91d7ea5b3ddcbfdbe9cba55d5d2559014996600f695e9947c826837bd514664",
+       "line_start": 600,
+       "line_end": 600,
+       "quote": "`blocked_sequence` is monotonic per",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/event_payload_safe_point_recovery_unavailable.v3.schema.json",
+       "sha256": "fb6402f89214da011f3e71e068bf9ea9644bfa7cc0d5f47cc08cdac7d0af11fd",
+       "line_start": 2,
+       "line_end": 2,
+       "quote": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/3.0.0",
+       "quote_check": "exact"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Cited text re-read at this head; unchanged.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "closed_payload_schema",
+      "status": "PASS"
+     }
+    },
+    "scope_identity": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "One event per anchor: event_id er_sru_ and key sru_ derive from project and anchor_id; re-detection mints nothing; envelope run, node and attempt joins follow Executor admission.",
+     "evidence": [
+      {
+       "path": "Plans/Contracts_V0.md",
+       "sha256": "b91d7ea5b3ddcbfdbe9cba55d5d2559014996600f695e9947c826837bd514664",
+       "line_start": 600,
+       "line_end": 600,
+       "quote": "`blocked_sequence` is monotonic per",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/28",
+       "line_start": 1954,
+       "line_end": 1954,
+       "quote": "\"scope_policy\": \"project_only\"",
+       "excerpt_sha256": "8472a5d51eb53462551949130f1f8bd4f09280814f6c7f854cccadb4de30bc95",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "decision:within_registry_family",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
+        "graded_line_start": 1412,
+        "graded_line_end": 1412,
+        "why": "Grader line error: the generic quote was cited at a line inside the restore_point.applied row. The cell's finding is about safe_point.recovery_unavailable, whose own registry row carries the identical value at the head; the citation is re-scoped to that row."
+       },
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30"
+      },
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Known-37 run-start and recovery-unavailable admission",
+       "line_start": 7305,
+       "line_end": 7305,
+       "quote": "Pre-attempt event/request/result omits `attempt_id`; its anchor/receipt carries required-present null.",
+       "excerpt_sha256": "25fe5793a7eb2c9f4995a692f7f0297516b9076e21806ebe4fa1ef2e887d3af9",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "abd395ea9120a1e020240c663816cd390aac571f804a4ff6b97accb2b456ddf3",
+        "graded_line_start": 7305,
+        "graded_line_end": 7305
+       },
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c"
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "Recovery-unavailable owner-oracle contract",
+       "line_start": 2782,
+       "line_end": 2782,
+       "quote": "Pre-attempt event: a valid event omits `attempt_id`",
+       "excerpt_sha256": "1fce3252cd87c17bee815c542983b4f8fa6b571cb6648788d1b41b54ae5353d7",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "c2af0dedf955033c5a325da1a7a2ed72f8d3edef977438160db83ff564d21514",
+        "graded_line_start": 2782,
+        "graded_line_end": 2782
+       },
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2204",
+       "line_start": 28029,
+       "line_end": 28029,
+       "quote": "`event_id` is `er_sru_` plus lowercase SHA-256",
+       "excerpt_sha256": "60226842649f92c3ba0fd4d0efbe76e81ac9c2b9a1f4f042f30c9f699465ba5b",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 28013,
+        "graded_line_end": 28013
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "scope_identity",
+      "status": "PASS"
+     }
+    },
+    "replay_idempotency": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Family identity, replay, conflict, dedupe-unavailable, replay-only refusal and crash convergence are explicit.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Recovery-unavailable event, receipt, and release",
+       "line_start": 19053,
+       "line_end": 19053,
+       "quote": "Replay returns the original result/receipt and performs no second transition.",
+       "excerpt_sha256": "dd7eabac4d89e165b428841a3215d0491252003324e8250db84861168414292e",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 19037,
+        "graded_line_end": 19037
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Case L-5",
+       "line_start": 18493,
+       "line_end": 18493,
+       "quote": "Same identity+semantic digest returns the original result; different digest is `idempotency_conflict`.",
+       "excerpt_sha256": "2d031fab47a54abaee77715f2cdc425ec149590b56fd02d21bf8f082311affca",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 18477,
+        "graded_line_end": 18477
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2204",
+       "line_start": 28025,
+       "line_end": 28025,
+       "quote": "A crash resumes the obligation or resolves the original receipt; it never releases the anchor",
+       "excerpt_sha256": "e47b3031b7fab92fc79867c3df95a9875bd9e9e74f62fa6d00a7c95cb2c120f0",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 28009,
+        "graded_line_end": 28009
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "replay_idempotency",
+      "status": "PASS"
+     }
+    },
+    "retention": {
+     "status": "PASS",
+     "representation": "registry_structured",
+     "finding": "RP-SAFEPOINT-90D-AFTER-RELEASE@1.0.0 is registered and matches the Storage assignment. Released safe points have 90 days after last hold release and 64/run plus 2,048/project; the retained hash summary lasts 365 days from first durable publication (DL-069, answered 2026-09-23). The resolution receipt and anchor are indefinite authority. No open choice.",
+     "evidence": [
+      {
+       "path": "Plans/event_family_registry.json",
+       "unit": "#/families/28",
+       "line_start": 1988,
+       "line_end": 1988,
+       "quote": "\"policy_id\": \"RP-SAFEPOINT-90D-AFTER-RELEASE\"",
+       "excerpt_sha256": "e67672736eb108b7c7302b9aa08bfd06e4e0097b8728ffaab99d7a3872d13d62",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "443ae71d7e6326c3673a409f63950b9f33713c67f43c256fed6efa1c0d03a653",
+        "graded_line_start": 1944,
+        "graded_line_end": 1944
+       },
+       "file_sha256": "e9eb5cc0d292efbc6c0b452928ece0a93fb0744be43066ed446128d5d2cd3e30"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Known-37 retention assignment",
+       "line_start": 19008,
+       "line_end": 19008,
+       "quote": "| `safe_point.recovery_unavailable` | `RP-SAFEPOINT-90D-AFTER-RELEASE@1.0.0` | 1 |",
+       "excerpt_sha256": "ccd685dbe5c69f52598f72cfac1d72908ea50ab6c70301211897ae4d8efd2c30",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 18992,
+        "graded_line_end": 18992
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Retention authority and defaults",
+       "line_start": 17871,
+       "line_end": 17871,
+       "quote": "retained hash summary 365 days after its first durable publication (DL-069)",
+       "excerpt_sha256": "20aa633fdc8d3d8653b8d133052e3f40758154af4043a628632004ebb84b5b11",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 17855,
+        "graded_line_end": 17855
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/Decision_Log.md",
+       "unit": "DL-069",
+       "line_start": 1229,
+       "line_end": 1229,
+       "quote": "### DL-069: The SafePoint summary's 365 days start when it is first saved",
+       "excerpt_sha256": "b6f4355771d77a5e082f12c54b2c008b5f9b73fe988b4dce5a54f53569e4de13",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "e6d22399262fb02cf6d4920dbe1363aa9b27ff323c9bb60a9e88c237388fc97d",
+        "graded_line_start": 1229,
+        "graded_line_end": 1229
+       },
+       "file_sha256": "363b18b5929c0a1b6dcafb275e8b8cdf4ee7e13abd0f707e48a236d626cdd98f"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Cited text re-read at this head; unchanged.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "retention",
+      "status": "PASS"
+     }
+    },
+    "redaction_custody": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Anchor and receipt custody unchanged and now with read-time access, scope and deletion checks at every disclosure.",
+     "evidence": [
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Recovery-unavailable event, receipt, and release",
+       "line_start": 19053,
+       "line_end": 19053,
+       "quote": "The authority is indefinite, `canonical_dual_homed`, `restore_backup_then_replay`, mandatory-backup, fail-closed",
+       "excerpt_sha256": "dd7eabac4d89e165b428841a3215d0491252003324e8250db84861168414292e",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 19037,
+        "graded_line_end": 19037
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/FileSafe.md",
+       "unit": "Known-37 corruption evidence and recovery-unavailable owner completion",
+       "line_start": 14755,
+       "line_end": 14755,
+       "quote": "accepts only a FileSafe-normalized non-secret `recovery_source_ref`",
+       "excerpt_sha256": "98ff6e435020bd6284cf9a54ca79596af56c6fb386d05f9c5dc9cddf6093ed5c",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "cbe99c4cf8900fcc2dbe2827d70696e73d04ae91515257644b4fff9311e010c0",
+        "graded_line_start": 14793,
+        "graded_line_end": 14793
+       },
+       "file_sha256": "87d4f2ca192fa9ba261496442e8d09b5b4e4de584991f36ac4db2c2552c04d8e"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2204",
+       "line_start": 28033,
+       "line_end": 28033,
+       "quote": "a deleted run's episode is shown only as unavailable",
+       "excerpt_sha256": "d91509f7e5854c90db6b2abd5e9250cc495a5d612c485b91456835c41b26df90",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 28017,
+        "graded_line_end": 28017
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "redaction_custody",
+      "status": "PASS"
+     }
+    },
+    "transitions": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "The episode stays blocked/anchored with preserved local work. Release happens only as resolved, superseded_with_verified_successor or abandoned_by_user, after a durable typed result and committed receipt. Admission, verification, receipt, atomic anchor release and projection refresh are ordered. Age, exit, archive, cleanup or pressure never release.",
+     "evidence": [
+      {
+       "path": "Plans/Executor_Protocol.md",
+       "unit": "Known-37 run-start and recovery-unavailable admission",
+       "line_start": 7307,
+       "line_end": 7307,
+       "quote": "durable typed result and `recovery_unavailable_resolution_receipt`, atomic anchor release, then projection refresh/downstream admission",
+       "excerpt_sha256": "b2235231d14114326f597c557fadb3d03ea6c67847eecad8140f8542bf82741d",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "abd395ea9120a1e020240c663816cd390aac571f804a4ff6b97accb2b456ddf3",
+        "graded_line_start": 7307,
+        "graded_line_end": 7307
+       },
+       "file_sha256": "5ba01ae8ac5e1541aba94efc2f78809afbedf59c605ff179a55f587da865803c"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Holds and recovery anchors",
+       "line_start": 18040,
+       "line_end": 18040,
+       "quote": "Release is allowed only for `resolved | superseded_with_verified_successor | abandoned_by_user`",
+       "excerpt_sha256": "d900a19d1f015a6fff4a3c9ead127ad211ceca3e5bebd671dc6e8c06a4488fd0",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 18024,
+        "graded_line_end": 18024
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/FileSafe.md",
+       "unit": "Known-37 corruption evidence and recovery-unavailable owner completion",
+       "line_start": 14757,
+       "line_end": 14757,
+       "quote": "Age, exit, archive, completion, pressure, compaction, or cleanup never releases the anchor.",
+       "excerpt_sha256": "77316f6e11e66ac3b884d5975f6cd7518b0f95c0762a1a7a9bc43f447c742fc4",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "cbe99c4cf8900fcc2dbe2827d70696e73d04ae91515257644b4fff9311e010c0",
+        "graded_line_start": 14795,
+        "graded_line_end": 14795
+       },
+       "file_sha256": "87d4f2ca192fa9ba261496442e8d09b5b4e4de584991f36ac4db2c2552c04d8e"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PASS"
+     },
+     "change": "carried",
+     "change_reason": "Cited text re-read at this head; unchanged.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "transitions",
+      "status": "PASS"
+     }
+    },
+    "consumers_checkpoints": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "UI, Run Graph, Runtime Artifacts and Executor read canonical anchor state; the one event consumer is a passive SP-278 reader with the nine-field token.",
+     "evidence": [
+      {
+       "path": "Plans/Run_Graph_View.md",
+       "unit": "Known-37 recovery-unavailable graph actions",
+       "line_start": 203,
+       "line_end": 203,
+       "quote": "For a graph node bound to `safe_point.recovery_unavailable`, the graph consumes the current canonical blocked episode and exact ordered owner actions",
+       "excerpt_sha256": "f54ee8813707e0190b59bf87b97bb07e40dc04ff3498a10f8a3c0b764bfb2ff8",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "unchanged",
+        "head": "dd999be14f3f78d79e5c72e0cd53145af55e790e",
+        "graded_blob_sha256": "2e313dd145a70c97b08265328941a91390451c105bd0c8ab01c57a7d5deded18",
+        "graded_line_start": 203,
+        "graded_line_end": 203
+       },
+       "file_sha256": "2e313dd145a70c97b08265328941a91390451c105bd0c8ab01c57a7d5deded18"
+      },
+      {
+       "path": "Plans/Runtime_Artifacts_Panel.md",
+       "unit": "Known-37 recovery artifact projection",
+       "line_start": 439,
+       "line_end": 439,
+       "quote": "The Runtime Artifacts panel exposes, by stable non-secret ref, the `safe_point.recovery_unavailable` event",
+       "excerpt_sha256": "8be358c80bb1a5503a2acc6ec61cb7917a3689596057a231a84a34e8099ab47b",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "27d5680bbb7e65b143de99d8f12198cffadc4cb6cd207ccf58e749406862f5be",
+        "graded_line_start": 424,
+        "graded_line_end": 424
+       },
+       "file_sha256": "79385d5dd0cbc81e3787e41e03f6e72d19d2c2f074cae3acfe42836eeb31699f"
+      },
+      {
+       "path": "Plans/assistant-chat-design.md",
+       "unit": "Immutable conversation restore-point lifecycle - Known-37 completion",
+       "line_start": 25148,
+       "line_end": 25148,
+       "quote": "Recovery-unavailable UI consumes, without reordering",
+       "excerpt_sha256": "219cde46e4521da7c9ef9584caf64088f830c6dff370cfd85873002de27183be",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "20c96bdb26c9ac5f88361328754920e6154f7f8cce5011645b7f670a9fa2e7c3",
+        "graded_line_start": 25127,
+        "graded_line_end": 25127
+       },
+       "file_sha256": "a7df66759d4e40b8fc92a318a3fad4efe814c8a7220dc486f946850a931eb569"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2204",
+       "line_start": 28035,
+       "line_end": 28035,
+       "quote": "The only event consumer is `reader.storage.recovery_unavailable_history@1.0.0`",
+       "excerpt_sha256": "9ad87ac2398e2a5fbb6dfe897dbe9c1257f1652138d7ff5448b253c066de1775",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 28019,
+        "graded_line_end": 28019
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "consumers_checkpoints",
+      "status": "PASS"
+     }
+    },
+    "compatibility_withdrawal": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "Retain 2.0.0 and its earlier readers at the pinned predecessor path. Apply the original withdrawal protocol to the new writer. v1 reader and upgrader unchanged; v2 withdrawal sets a writer cutoff, drains through SP-286 and fences the history reader without releasing anchors.",
+     "evidence": [
+      {
+       "path": "Plans/event_payload_safe_point_recovery_unavailable.schema.json",
+       "sha256": "c364eca2e479bcf826a58839228dd74685795ade8474ec96aced8cf8dd2a6e04",
+       "line_start": 67,
+       "line_end": 67,
+       "quote": "https://puppetmaster.local/schemas/event_payloads/safe_point_recovery_unavailable/2.0.0",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Event-specific v1 reader to v2 writer bindings",
+       "line_start": 19030,
+       "line_end": 19030,
+       "quote": "`MIG-SAFE-POINT-RECOVERY-UNAVAILABLE-PAYLOAD-001@1.0.0` | `safe_point_recovery_unavailable_v1_upgrade_unresolvable`",
+       "excerpt_sha256": "7beab8bdee8e19e634a34081d9763eb49a5a7977444a39cedd919183da054340",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 19014,
+        "graded_line_end": 19014
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Event-specific v1 reader to v2 writer bindings",
+       "line_start": 19023,
+       "line_end": 19023,
+       "quote": "New append admission accepts only root `#`.",
+       "excerpt_sha256": "7e713f02f08e9a24cf29f80410e0850a2c217b61bfb6a0a3f17c54d35ae0c42a",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 19007,
+        "graded_line_end": 19007
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "Event-specific v1 reader to v2 writer bindings",
+       "line_start": 19035,
+       "line_end": 19035,
+       "quote": "never appends a replacement event",
+       "excerpt_sha256": "d2b6bc3d85c2aab49b5d800ed1b877e414ffceabb54dbb8c94a8cb819d2b5834",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 19019,
+        "graded_line_end": 19019
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2204",
+       "line_start": 28037,
+       "line_end": 28037,
+       "quote": "keeps every anchor, hold and receipt (withdrawal never releases an anchor)",
+       "excerpt_sha256": "09aee58a793b45183c8d4c5397b29994fb2f9bff49e108dfadf08ba400148217",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 28021,
+        "graded_line_end": 28021
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      }
+     ],
+     "prior": {
+      "source": "before.json",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "SP-2204 (newly authored under DL-045, PNC-019 S3) closes the open part of the prior grade.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "compatibility_withdrawal",
+      "status": "PASS"
+     }
+    },
+    "positive_negative_oracles": {
+     "status": "PASS",
+     "representation": "exact_normative_owner",
+     "finding": "ATS-3880 binds the complete executable family boundary in scripts/pm_s3bo_ext_sr_recovery.py: every owner branch has a real table predicate, an independently labelled single-defect witness and a gated cut; the full shared corpus runs through the boundary. Proof: 23/23 rows in 3 tables, none unproved. Native execution remains NOT_RUN. The edition fixtures exercise the new boundary and unchanged neighbors.",
+     "evidence": [
+      {
+       "path": "Plans/ea_payload_edition_fixtures.json",
+       "sha256": "a708a8b31888bb8c2a8ea3f892ca8e07358fb004224cdadedc0c052f8a7e6984",
+       "line_start": 9,
+       "line_end": 9,
+       "quote": "\"event_type\": \"safe_point.recovery_unavailable\"",
+       "quote_check": "exact"
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-3880",
+       "line_start": 16028,
+       "line_end": 16028,
+       "quote": "For `safe_point.recovery_unavailable`, establishment runs classify, durability commit, barrier append, first receipt and only then offers actions",
+       "excerpt_sha256": "b041c7ed38074157a709cc8fb24285baef8091321b640ef4b22b1902bda9fde8",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "c2af0dedf955033c5a325da1a7a2ed72f8d3edef977438160db83ff564d21514",
+        "graded_line_start": 16027,
+        "graded_line_end": 16027
+       },
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635"
+      },
+      {
+       "path": "Plans/Automated_Testing_System.md",
+       "unit": "ATS-3880",
+       "line_start": 16028,
+       "line_end": 16028,
+       "quote": "withdrawal never release the anchor, and restore or ordinary retry refuses while it is unavailable",
+       "excerpt_sha256": "b041c7ed38074157a709cc8fb24285baef8091321b640ef4b22b1902bda9fde8",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "c2af0dedf955033c5a325da1a7a2ed72f8d3edef977438160db83ff564d21514",
+        "graded_line_start": 16027,
+        "graded_line_end": 16027
+       },
+       "file_sha256": "c410594518918ec9cf51d83ec7baf4a6bfe99c3b1ffd1a495403e838e0e26635"
+      },
+      {
+       "path": "Plans/storage-plan.md",
+       "unit": "SP-2204",
+       "line_start": 28037,
+       "line_end": 28037,
+       "quote": "withdrawal never releases an anchor",
+       "excerpt_sha256": "09aee58a793b45183c8d4c5397b29994fb2f9bff49e108dfadf08ba400148217",
+       "quote_check": "exact_at_head",
+       "reanchor": {
+        "method": "diff_mapped",
+        "head": "cc704bc8c26864a9b9657960265dd932954d9e6b",
+        "graded_blob_sha256": "0babc62806b508105ce22b31c95c5d9ba3dcea2f7a184848038ced7cd8e4e888",
+        "graded_line_start": 28021,
+        "graded_line_end": 28021
+       },
+       "file_sha256": "c77fd8208a939105a953e22cc9ccc9827b68b58512c90085c7036972a66c8f7a"
+      }
+     ],
+     "prior": {
+      "source": "reports/event-authority-20261114/depth-s3bo-registered-families.json",
+      "status": "PARTIAL"
+     },
+     "change": "upgraded",
+     "change_reason": "The family boundary named as the C12 gap is executed and proved; see the C12-SR report.",
+     "carried_from": {
+      "path": "reports/event-authority-20261124/s8-depth/DEPTH-ASSESSMENT-39.json",
+      "sha256": "c68f9d5ee668d8b81c4b4cd3471326ba3bb66178f31452b80b67de18bdabb22b",
+      "field": "positive_negative_oracles",
+      "status": "PASS"
+     }
+    }
+   }
+  }
+ ],
+ "manifest": {
+  "path": "reports/event-authority-20261116/admission-merge-2/DL-2630-revision-input.json",
+  "sha256": "00d68e5df3a3643ef60a3ea288d75d137f9ce8452da63ab407a29c0bbbb60043"
+ }
+}

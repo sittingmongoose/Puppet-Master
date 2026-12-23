@@ -15,6 +15,7 @@ import io
 import inspect
 import json
 from pathlib import Path
+from pm_event_index import first_editions
 import time
 from unittest.mock import patch
 
@@ -34,7 +35,7 @@ def run(job, family_only=False):
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     if family_only:m.SELECTED_FAMILY=family
-    contracts = json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())
+    contracts = dict(json.loads((ROOT/'Plans/dch_event_contracts.json').read_text()), rows=first_editions(ROOT/'Plans/dch_event_contracts.json'))
     fixtures = json.loads((ROOT/'Plans/dch_event_contract_fixtures.json').read_text())
     checkpoints = json.loads((ROOT/'Plans/dch_checkpoint_fixtures.json').read_text())
     stored = json.loads((ROOT/'Plans/storage_value_registry.json').read_text())
@@ -214,7 +215,7 @@ def main():
     parser.add_argument('--workers',type=int,default=1)
     parser.add_argument('--out',type=Path,required=True)
     args = parser.parse_args()
-    rows = json.loads((ROOT/'Plans/dch_event_contracts.json').read_text())['rows']
+    rows = first_editions(ROOT/'Plans/dch_event_contracts.json')
     negative = ['1_replay_only','2_old_application_key','3_raw_project_partition',
                 '4_inline_size_guard_removed','5_payload_identifier_lf','5_registry_pattern_regression',
                 '5_history_identifier_lf','6_whole_record_retry','7_checkpoint_storage_mismatch',
