@@ -1687,14 +1687,27 @@
       ]
     },
     "planned_build_rules": {
-      "description": "What the plan settles for the unit_stage_card and the feature_folder of every request that builds the unit (PWIZ-117 to PWIZ-121).",
+      "description": "What the plan settles for the unit_stage_card and the feature_folder of every request that builds the unit (PWIZ-117 to PWIZ-121, PWIZ-124). recording_recipe_ref: the recipe of a unit with screen work, null for any other (PWIZ-124). The compile binds rule fixtures and reused tests later, so the plan names none (PNC-038).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["feature_ref", "feature_folder", "feature_map_entry_ref", "driver", "comment_rule", "document_refs", "silencing_switch_refs", "heavier_testing_refs"],
+      "required": [
+        "feature_ref",
+        "feature_folder",
+        "feature_map_entry_ref",
+        "document_rule_ref",
+        "recording_recipe_ref",
+        "driver",
+        "comment_rule",
+        "document_refs",
+        "silencing_switch_refs",
+        "heavier_testing_refs"
+      ],
       "properties": {
         "feature_ref": {"$ref": "#/$defs/binding_text"},
         "feature_folder": {"$ref": "#/$defs/feature_layout"},
         "feature_map_entry_ref": {"$ref": "#/$defs/binding_text"},
+        "document_rule_ref": {"$ref": "#/$defs/binding_text"},
+        "recording_recipe_ref": {"anyOf": [{"$ref": "#/$defs/binding_text"}, {"type": "null"}]},
         "driver": {"$ref": "#/$defs/planned_driver"},
         "comment_rule": {"$ref": "#/$defs/compiled_comment_rule"},
         "document_refs": {"$ref": "#/$defs/binding_refs"},

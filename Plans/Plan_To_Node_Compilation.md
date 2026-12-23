@@ -2710,8 +2710,9 @@ canonical_text: >-
      and no hole is left. A request builds nothing that the plan excludes for it, be it an item, a journey, a sentence,
      a PlanUnit, a requirement, a file, a folder or a document. not_built_here lists it with the plan's reason, and
      what another request holds with that request, and nothing else. Each check belongs to an item held here. Every
-     place, wall, document and heavier test among its build rules is one of the plan's. Every PlanUnit, decision and
-     earlier request it names exists, and no request waits for itself.
+     place, wall, document, heavier test and recording recipe among its build rules is one of the plan's, and every
+     rule fixture and reused test among them is one its test_binding lists, because the compile binds those (PNC-038).
+     Every PlanUnit, decision and earlier request it names exists, and no request waits for itself.
 
   A packet never gets a whole list of the plan. It gets the entries that name its own units or requirements, and those
   that name none because they bind the whole product, such as "no packages from outside". The carried text of one
@@ -2761,6 +2762,7 @@ acceptance_criteria:
   - "A wish of the user whose account names itself, an earlier sentence, an older message, a PlanUnit, a decision or a list of words of the planner, a card or the question as the words that replaced it is refused, and so are two wishes that replace each other. One that names a later sentence, a later message or an answer of the user passes."
   - "A pack is refused by the name of the source when user_sources leaves out one that holds a wish or an answer, or names one that nobody has or that holds a PlanUnit, an amendment of the plan or a card. With the user's own sources in it, and no others, it passes."
   - "A pack whose decision names a PlanUnit the pack does not have is refused by that name, and passes once the decision names only what stands there. The same holds for the names in an exclusion, a journey, an input, a card, a must-call entry and a sentence."
+  - "A request is refused when its card names a recording recipe the plan does not give the unit, leaves out the one the plan gives, or names a rule fixture or a reused test that its test_binding does not list. With the plan's recipe and the tests of its test_binding it passes. A pack that does not say whether a unit has a recording recipe is refused."
   - "A pack that has only the names of the project's files passes while no must-call list names one of them as there already. With such an entry it is refused by the name of that file until it holds the file's text."
   - "A request that explains a term with a definition the user amended later is refused without that amendment and passes with it. The same holds for a definition that is a part of an amended PlanUnit or decision, and for a wish listed as not built here that a later message changes or takes back."
   - "A pack is refused when one of its sources holds an amendment of a PlanUnit under the title Amendment to PU-1 and its amendments leave it out. With the entry it passes."
@@ -2794,7 +2796,7 @@ source_lineage:
   - "First reading of the plan stack, 2026-12-23, points H1 to H5, M1, M3, M4, M7 and M8 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-1/RULINGS-worknode.md)"
   - "Second reading of the plan stack, 2026-12-23, points 1 to 8 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-2/RULINGS-programs.md)"
   - "Third reading of the plan stack, 2026-12-23, points P1 to P5 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-3/RULINGS.md)"
-  - "Order for the next plan change, 2026-12-23: every name in the pack is in the pack (pm-mail 1223151122-da96)"
+  - "Order for the next plan change, 2026-12-23: every name in the pack is in the pack, and what the second reading left for later (pm-mail 1223151122-da96, /mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/next-plan-change.md, part B, point 4)"
 preserved_exact_tokens:
   - "request_carry_check"
   - "not_built_here"
@@ -2830,6 +2832,7 @@ checks (PNC-043); its yes stands in the check_acceptance_receipt and needs no ne
 | `carried.unit_splits` | For each of its PlanUnits that another request builds too: the requests and why one builder cannot hold it | Program: the unit and the requests, from the WorkGraph. Writer: the reason | `request_carry_check`; a weak reason: the acceptor | The acceptor, in every request of the split at once |
 | `carried.context_records` | Each card nobody was asked about that cites one of its PlanUnits (PNC-041): decision id, card version, the cited units and the place of its question, options and suggested answer | Program, from the pack | `request_carry_check` | New plan version |
 | `feature_folder`, `unit_stage_card` | The build rules of its unit: its place (PWIZ-118), which is its feature folder with the walls, or where no layout applies its files and its folders in `paths`, a folder with a slash at its end; driver and map entry (PWIZ-117), silencing switches (PWIZ-119), heavier tests (PWIZ-120), comment rule and documents (PWIZ-121) | Program, from the plan | A missing field: schema. An entry of the plan that is left out or changed, and a place, wall, document or heavier test the plan does not have: `request_carry_check`. A rule the plan forgot: the Auditor | New plan version; a switch added during the build: PWIZ-119 |
+| `document_rule_ref`, `recording_recipe_ref`, `rule_fixture_refs` and `reused_oracle_refs` in `unit_stage_card` | The document rule (PWIZ-121), the recording recipe of a unit with screen work (PWIZ-124), and the rule fixtures and the project's own tests that its `test_binding` lists (PNC-038) | Program, from the plan and from the test binding | A rule or a recipe that differs from the plan, and a fixture or test that the test binding does not list: `request_carry_check`. Whether the test binding lists the right ones: PNC-038 | New plan version; what the compile binds: PNC-038 |
 
 ContractRef: ContractName:Plans/Plan_To_Node_Compilation.md#PNC-012, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-013, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-015, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-113, ContractName:Plans/Planning_Wizard.md#PWIZ-118, ContractName:Plans/Planning_Wizard.md#PWIZ-130
 

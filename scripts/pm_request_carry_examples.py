@@ -136,6 +136,8 @@ def build_rules(*paths: str) -> Record:
         "feature_ref": "FEAT-phone",
         "feature_folder": place_without_a_layout(*paths),
         "feature_map_entry_ref": "MAP-phone",
+        "document_rule_ref": "PWIZ-121",
+        "recording_recipe_ref": None,
         "driver": PROVEN_DRIVER,
         "comment_rule": COMMENT_RULE,
         "document_refs": [],
@@ -558,6 +560,18 @@ BROKEN_COPIES: list[tuple[str, list[Change], dict[str, list[str]]]] = [
         [(1, ("unit_stage_card", "heavier_testing_refs"), ["HT-1", "HT-9"])],
         {"WR-2": ["build_rule_the_plan_does_not_give: HT-9 in heavier_testing_refs"]},
     ),
+    ("rule_fixture_nobody_bound", [(0, ("unit_stage_card", "rule_fixture_refs"), ["FIX-9"])], {"WR-1": ["test_nobody_bound: FIX-9 in rule_fixture_refs"]}),
+    ("reused_test_nobody_bound", [(1, ("unit_stage_card", "reused_oracle_refs"), ["OLD-9"])], {"WR-2": ["test_nobody_bound: OLD-9 in reused_oracle_refs"]}),
+    (
+        "recording_recipe_nobody_planned",
+        [(0, ("unit_stage_card", "recording_recipe_ref"), "FILM-9")],
+        {"WR-1": ["build_rule_the_plan_does_not_give: FILM-9 in recording_recipe_ref"]},
+    ),
+    (
+        "document_rule_nobody_planned",
+        [(1, ("unit_stage_card", "document_rule_ref"), "PWIZ-9")],
+        {"WR-2": ["build_rule_not_carried: document_rule_ref of PU-2"]},
+    ),
     ("depends_on_a_request_nobody_wrote", [(1, ("dependency_refs",), ["WR-1", "WR-9"])], {"workgraph": ["waits_for_no_request: WR-9 in WR-2"]}),
     ("decision_under_a_name_the_plan_does_not_have", [(0, ("decisions", 0, "decision_ref"), "DEC-9")], {"WR-1": ["decision_of_another_request: DEC-9"]}),
     (
@@ -910,6 +924,15 @@ SOUND_COPIES: list[tuple[str, list[Change]]] = [
         [(0, ("agreements", 2), {**SAVED_ELEMENT, "agreement_id": "AG-3", "value": "phone_number", "filled": BY_THE_PROGRAM})],
     ),
     ("shared_name_shown_by_a_check", [(0, ("agreements", 1), SHARED_ELEMENT), (1, ("agreements", 1), SHARED_ELEMENT)]),
+    (
+        "rule_fixture_and_reused_test_of_the_test_binding",
+        [
+            (0, ("test_binding", "generated_test_ids"), ["check-AI-1", "check-AI-2", "FIX-1"]),
+            (0, ("unit_stage_card", "rule_fixture_refs"), ["FIX-1"]),
+            (0, ("test_binding", "reused_test_ids"), ["OLD-1"]),
+            (0, ("unit_stage_card", "reused_oracle_refs"), ["OLD-1"]),
+        ],
+    ),
     (
         "sentence_listed_as_context_with_its_reason",
         [
@@ -1393,6 +1416,8 @@ NAMES_NOBODY_HAS: list[tuple[PlanChange, list[Change], str]] = [
     ((("plan_units", 0, "build_rules", "driver"), DRIVER_MADE_BEFORE), [], "PU-0 in plan_units/PU-1"),
     ((("plan_units", 1, "build_rules", "driver"), MAKES_THE_DRIVER), [], "AI-0 in plan_units/PU-2"),
 ]
+
+PAGE_IS_FILMED: PlanChange = (("plan_units", 0, "build_rules", "recording_recipe_ref"), "FILM-1")
 
 CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[str]]]] = [
     (
@@ -2041,6 +2066,14 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         (f"pack_names_nobody_{number}", [change], filled_from_it, {"workgraph": [f"name_not_in_the_pack: {found}"]})
         for number, (change, filled_from_it, found) in enumerate(NAMES_NOBODY_HAS, start=1)
     ),
+    (
+        "pack_silent_on_a_recording_recipe",
+        [(("plan_units", 0, "build_rules", "recording_recipe_ref"), None)],
+        [],
+        {"workgraph": ["pack_does_not_say: recording_recipe_ref of plan_units/PU-1/build_rules"]},
+    ),
+    ("recording_recipe_left_out", [PAGE_IS_FILMED], [], {"WR-1": ["build_rule_not_carried: recording_recipe_ref of PU-1"]}),
+    ("recording_recipe_the_plan_gives", [PAGE_IS_FILMED], [(0, ("unit_stage_card", "recording_recipe_ref"), "FILM-1")], {}),
     (
         "decision_that_names_a_unit_outside_the_pack",
         [(("decisions", 0, "names"), ["PU-1", "PU-9"])],

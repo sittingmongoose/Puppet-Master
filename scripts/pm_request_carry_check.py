@@ -64,7 +64,8 @@ STATED_ONCE = (
     ("unit_splits", ("plan_unit_id",)),
 )
 
-ONLY_AS_PLANNED = ("paths", "wall_refs", "document_refs", "heavier_testing_refs")
+ONLY_AS_PLANNED = ("paths", "wall_refs", "document_refs", "heavier_testing_refs", "recording_recipe_ref")
+ONLY_AS_BOUND = {"rule_fixture_refs": "generated_test_ids", "reused_oracle_refs": "reused_test_ids"}
 
 
 @functools.cache
@@ -561,7 +562,7 @@ def is_carried(planned: Any, given: Any) -> bool:
         return set(planned) <= set(given)
     if isinstance(planned, dict):
         return planned.keys() == given.keys() and all(is_carried(value, given[key]) for key, value in planned.items())
-    return planned == given
+    return planned is None or planned == given
 
 
 def driver_is_carried(planned: Record, given: Record, requests: dict[str, Record]) -> bool:
@@ -572,9 +573,10 @@ def driver_is_carried(planned: Record, given: Record, requests: dict[str, Record
     return given["command"] == planned["command"] and maker in built
 
 
-def lists_of(rules: Record) -> dict[str, list[str]]:
-    both = {**rules, **rules["feature_folder"]}
-    return {field: both.get(field, []) for field in ONLY_AS_PLANNED}
+def refs_of(rules: Record) -> dict[str, list[str]]:
+    given = {**rules, **rules["feature_folder"]}
+    named = {field: given.get(field) or [] for field in ONLY_AS_PLANNED}
+    return {field: [refs] if isinstance(refs, str) else refs for field, refs in named.items()}
 
 
 def build_rule_findings(request: Record, pack: Record, requests: dict[str, Record]) -> list[str]:
@@ -583,13 +585,18 @@ def build_rule_findings(request: Record, pack: Record, requests: dict[str, Recor
         f"build_rule_not_carried: {field} of {unit['plan_unit_id']}"
         for unit in units_of(request, pack)
         for field, planned in unit.get("build_rules", {}).items()
-        if not (driver_is_carried(planned, given[field], requests) if field == "driver" else is_carried(planned, given[field]))
+        if not (driver_is_carried(planned, given[field], requests) if field == "driver" else is_carried(planned, given.get(field)))
     ]
-    planned_lists = [lists_of(unit["build_rules"]) for unit in units_of(request, pack) if "build_rules" in unit]
-    for field, refs in lists_of(given).items():
-        known = {ref for planned in planned_lists for ref in planned[field]}
+    planned_refs = [refs_of(unit["build_rules"]) for unit in units_of(request, pack) if "build_rules" in unit]
+    for field, refs in refs_of(given).items():
+        known = {ref for planned in planned_refs for ref in planned[field]}
         findings += [f"build_rule_the_plan_does_not_give: {ref} in {field}" for ref in refs if ref not in known]
-    return findings
+    return findings + [
+        f"test_nobody_bound: {ref} in {field}"
+        for field, bound in ONLY_AS_BOUND.items()
+        for ref in request["unit_stage_card"].get(field, [])
+        if ref not in request["test_binding"][bound]
+    ]
 
 
 def file_findings(request: Record, pack: Record, folders: set[str]) -> list[str]:
