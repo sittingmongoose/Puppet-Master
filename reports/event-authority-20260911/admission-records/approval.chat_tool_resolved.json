@@ -4,7 +4,7 @@
  "family_id": "event-family-approval-chat-tool-resolved",
  "implementation_receipt_sha256": "5fa9bc51f4bfa9dfcc19cb1cc2c51ea40cbbd7a94b2c9fa339268e7d2c87245e",
  "decision_ref": "Plans/Decision_Log.md#DL-2627",
- "decision_section_sha256": "411a5f37b2b58d9e440dfa331929297bbc75f9622db58295428e4e57245048bb",
+ "decision_section_sha256": "3213ec4be634357132ba79ea26a6ab495189e78c89d3fd0ba1549fa33adb941d",
  "registry_before": {
   "revision": "2026-10-09.1",
   "sha256": "4ffde4e80c0671c7240c65b7903e6cabc0c6112bc88afc3fc2faca2a044370fe",
@@ -23,7 +23,7 @@
  "registry_row_sha256": "13437b318ad8908779bb78a6740b9c0b0eb79b63b991913b73e42654cfe0ad56",
  "depth_assessment": {
   "path": "reports/event-authority-20261116/admission-merge-2/revisions/approval.chat_tool_resolved.json",
-  "sha256": "e6b99bf074f5cb581889c03ad2ab37d6fe6458c24430d6c413ce8a93672f32a9"
+  "sha256": "5a6ad6143f1a61fcc1999701992f00bd33ed389c62a8e065f91012bd3da2b1e6"
  },
  "admission_landing": {
   "commit": "102a7e99e80aa159f98e685a6730b2245056a49b",

@@ -259,7 +259,7 @@
        "quote": "The producer is the shared approval host (HITL-038), `ApprovalHost::open_chat_tool_request`",
        "excerpt_sha256": "69e233d1b90073e7726221f1a42c174253b9b705c7b5da4b87a684f4d831cf56",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -269,7 +269,7 @@
        "quote": "The host presents the ask only after `settled`.",
        "excerpt_sha256": "8084b8e893869f495a4d30ab322f59afe665bdc5f805a4ea2da5947b67479b99",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -279,7 +279,7 @@
        "quote": "plan_unit_id: SP-2303",
        "excerpt_sha256": "dd52996eac9db071e9688c6005a3bd8a1986e25c07fdc12b7ab49d338d3611f3",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "prior": {
@@ -361,7 +361,7 @@
        "quote": "with the declared component `approval.chat_tool_requested` and the exact `request_id` included before issuance",
        "excerpt_sha256": "b7b650a6a0c2db438c7c01da16384388b7beb2e86cc1d5c4c5f7ad69e38b3325",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -371,7 +371,7 @@
        "quote": "the Project key is `s2dl300@1:{hex(owner_operation_id)}`",
        "excerpt_sha256": "a838866aec4b3d1cf6ca97a15bcd3dcd4fe4b8c6c399d22c61eb8320e6e345bf",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -381,7 +381,7 @@
        "quote": "and its `scope_kind` and `project_id` are the event",
        "excerpt_sha256": "ba88eb71ed58c48f5911f9f9619169c41583465617ec2027b9dcb78620d1edef",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       }
      ],
      "prior": {
@@ -410,7 +410,7 @@
        "quote": "no retry opens a second ask or reprompts a person",
        "excerpt_sha256": "52662914da8d99c061a986940283ca445474fd53aec90ce7e2722ceaff0522ea",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       }
      ],
      "prior": {
@@ -449,17 +449,17 @@
        "quote": "binds `RP-AUTHORITY-INDEFINITE@1.0.0` directly, the policy the DL-300 registry row assigns to `approval.chat_tool_requested`",
        "excerpt_sha256": "cac03c0c0ef6450f98175bd02b4ce3e78fcafeda83bdd6be4cdc5a8e15bb0cb1",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage_value_registry.json",
        "unit": "ea_s2_approval_chat_tool_requested_publication",
-       "line_start": 277507,
-       "line_end": 277507,
+       "line_start": 277735,
+       "line_end": 277735,
        "quote": "\"retention_policy_ref\": \"RP-AUTHORITY-INDEFINITE\",",
        "excerpt_sha256": "30efce93203d663b4c47c85b0d5341a9c29437a52149b9ac6a37e6a2c18d173c",
        "quote_check": "exact",
-       "file_sha256": "0fb151120668c05b371f7df7d9d7f0b641bc73f958b3eb5c2b003cb33df23f0a"
+       "file_sha256": "702c80ee202e92f37e50df767e0a1ee6912d2c8563ef1d8a60bda20f21249ffe"
       }
      ],
      "prior": {
@@ -498,7 +498,7 @@
        "quote": "Reads require current access to the approval's thread and scope under PS-145, rechecked at final release; protected",
        "excerpt_sha256": "fe3232e4ede4cb3ce3f2660d545c0a3d77120c2da48e1a553fc877a3f83af957",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -508,7 +508,7 @@
        "quote": "The application edition is backed up with the Full Server app backup and the Project edition with Project Backup",
        "excerpt_sha256": "0a91d88fe1fea6fdf6fa3c90dae10717a3de2d02472de5f281538d600fac0bd7",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "prior": {
@@ -537,7 +537,7 @@
        "quote": "with `decision` `pending` and null `resolution_ref`",
        "excerpt_sha256": "109b8b4081d21fe4f75ed557580235179cbfafd2cffaa9b9343be8266aa303c6",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -547,7 +547,7 @@
        "quote": "An action that task-scoped mode authority or a previously approved build grant covers opens no request",
        "excerpt_sha256": "19a3d82f90bc2ed99a89682fb3594073768ef56e04b8b1c31673fb17c7c4e5f7",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -557,7 +557,7 @@
        "quote": "is after the accepted request time",
        "excerpt_sha256": "d0188ef8f1e1e3ccd6e2c836a0b2094fb8a11dfbd5bd95515ae608ff43446597",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -567,7 +567,7 @@
        "quote": "Legal writes are absent to prepared, prepared to appended, appended to settled",
        "excerpt_sha256": "5f2a3a2a85cf828ccbc9700f87177c74e4990aeb5acb5a6395edbb83ccfbf729",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "prior": {
@@ -596,7 +596,7 @@
        "quote": "`storage.s2.approval_chat_tool_requested.recovery_read.v1@1.0.0` is the family",
        "excerpt_sha256": "a37368a93bb4c7aca15a70d5b1f8cca9dda48d2b84e31e001aa8b421968c4f40",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -606,7 +606,7 @@
        "quote": "**No family projector, projection, checkpoint key or durable advance exists**",
        "excerpt_sha256": "503da6004b105a2f023bea4f1a8bfb78a0e13a181efa55b38884909e896d4549",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -616,7 +616,7 @@
        "quote": "Each read captures the live ten-field SP-278 `read_token`",
        "excerpt_sha256": "1362fd2174ed0542381c874fd7d1cb366f0bc43dc1bfb4be963fc9a5311bf10c",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -626,7 +626,7 @@
        "quote": "Generic index CAS and rebuild stay SP-278",
        "excerpt_sha256": "11cc73c58db0ec380998590460389ccba0dae308b735284fc8a0e7f950693faa",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "prior": {
@@ -663,7 +663,7 @@
        "quote": "no fallback between scope editions (`exact_scope_and_schema_id_no_fallback`)",
        "excerpt_sha256": "fc9be5dde8d5385dd1ab3244443065c50efa13479a4fd05f8c7153f1dd57b1eb",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/Contracts_V0.md",
@@ -673,7 +673,7 @@
        "quote": "a withdrawn writer leaves pending asks to resolve through CV-2302",
        "excerpt_sha256": "f1fa90010ef68e1c3ebcd64ed18a6f45794d3229f0f918a1fd0abe7aff2926a7",
        "quote_check": "exact",
-       "file_sha256": "955f2e8476a59b10fafc68ba970bd61ddcd67d75155a2603b34b3261ce3656a0"
+       "file_sha256": "9c1e96b4c0eafa71455d72f187f6099caf67ed7e8bdbc7a5df342776e1765e5c"
       },
       {
        "path": "Plans/storage-plan.md",
@@ -683,7 +683,7 @@
        "quote": "a successor installs only through a new registry revision and the StorageMigrationCoordinator",
        "excerpt_sha256": "a28a7da2dad72cdfc1ec3f13d7d0a7f338d427bb731162314869aa44e406d397",
        "quote_check": "exact",
-       "file_sha256": "58a4d65188fb0b5a1ebaebe2aee59920871981399d61b672696fab2934b486c0"
+       "file_sha256": "159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26"
       }
      ],
      "prior": {
