@@ -3015,6 +3015,9 @@ canonical_text: >-
   The first request has no review_ref. The Skills owner reads and checks the source under SS-035, keeps it
   aside, adds nothing, and returns needs_review with a review_ref and, for each skill, its name, its
   description, its source, its tools and what is wrong with it.
+  The UICommandResponse of that request is no_op, and its owner_result_ref names the review: result needs_review,
+  review_ref, and skills[] with name, description, source_ref, tools[] and problems[]. An empty problems[] means that
+  nothing is wrong. The answer to the second request is succeeded with result added and added_skill_names[].
   The person reads that list, picks the skills, says where they are available and whether they are on, and
   presses Add skill. The second request carries review_ref and the picked skill names. Only then are the
   skills written.
@@ -3033,6 +3036,7 @@ depends_on: [SS-028, SS-035, SS-039]
 unblocks: []
 acceptance_criteria:
   - "A folder with two skills: the list shows both, the person picks one, and one is written. Wrong: both are written after the first request."
+  - "A folder with one good skill and one without a description: the review has two entries in skills[], one with an empty problems[] and one that names the missing description, and the good one can be added. Wrong: one text for the whole folder, or the answer says succeeded before anything was added."
   - "The person closes the review: no skill was added. Wrong: a skill stands in the list as off."
   - "The file is changed between review and Add: the request is refused and the new content is shown. Wrong: the changed content is written under the old review."
   - "A skill docs-writer exists and another docs-writer comes: the three answers are asked. Wrong: the old one is replaced without a question."

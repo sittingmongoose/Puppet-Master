@@ -6090,7 +6090,7 @@ This addendum states the production wiring of the redesigned Assistant wand modu
 
 ### WM-062 - Wand Module Producer Surfaces
 
-The wand-module redesign changes producer surfaces, not handlers. For every row UCC-169 names, the production wiring entry's "the surfaces that may raise it are exactly: …" list gains the surfaces UCC-169 adds to that row, and no others. The `assistant.redesign.cmd.chat_teach_open_memory` entry uses `wand`, `chat_header` and `memory_save_receipt`, with the saved note selected for View; `memory_proposal_line` is retired; `cmd.runtime.approve`, `cmd.runtime.decline` and `cmd.permissions.review_request` gain `workflow_card`, and never `run_dock`; `cmd.chat.revert` gains `revert_confirm` as its only GUI dispatcher, with `message_files_row` recorded as an entry to that sheet and not as a dispatcher. BrainStorm "Answer now" binds `cmd.questionnaire.resume` from `run_dock` and `brainstorm_card` under the questionnaire family's existing exact exclusion: the control reads availability and renders disabled with `command_not_registered` until the family's command and handler admission removes that exclusion. A control that CDRY-021 lists as view state or draft state gets no production wiring entry. The wiring entries themselves are written in `Plans/Wiring_Matrix.production.json` by the companion task, not by this unit.
+The wand-module redesign changes producer surfaces, not handlers. For every row UCC-169 names, the production wiring entry's "the surfaces that may raise it are exactly: …" list gains the surfaces UCC-169 adds to that row, and no others. The `assistant.redesign.cmd.chat_teach_open_memory` entry uses `wand`, `chat_header` and `memory_save_receipt`, with the saved note selected for View; `memory_proposal_line` is retired; `cmd.runtime.approve`, `cmd.runtime.decline` and `cmd.permissions.review_request` gain `workflow_card`, and never `run_dock`, and the first two also gain `usage_alert` (UF-129); `cmd.chat.revert` gains `revert_confirm` as its only GUI dispatcher, with `message_files_row` recorded as an entry to that sheet and not as a dispatcher. BrainStorm "Answer now" binds `cmd.questionnaire.resume` from `run_dock` and `brainstorm_card` under the questionnaire family's existing exact exclusion: the control reads availability and renders disabled with `command_not_registered` until the family's command and handler admission removes that exclusion. A control that CDRY-021 lists as view state or draft state gets no production wiring entry. The wiring entries themselves are written in `Plans/Wiring_Matrix.production.json` by the companion task, not by this unit.
 
 ```yaml
 plan_unit_id: WM-062
@@ -9217,7 +9217,8 @@ unblocks: []
 acceptance_criteria:
   - "Each row that the table names is in the production list, carries the command the table names, and has the place of the table in ui_location. Wrong: a button in the table whose place the row does not name."
   - "cmd.tool.discover has one row, and Find tools in this project stands in it. Wrong: a second row settings.toolchain.find_tools."
-  - "Allow once on a usage alert reaches handlers::runtime::approve. Wrong: a handler of the usage page."
+  - "Allow once on a usage alert reaches handlers::runtime::approve. Wrong: a handler of the usage page, or a refusal because the alert is no workflow_card. The same request from run_dock is still refused."
+  - "Sign in again on Docker Hub reaches the handler of cmd.docker.browser_login, and on another registry that of cmd.auth_profile.retry. Wrong: Docker Hub's sign-in opens for a registry of the person's own."
   - "Pull has its row catalog.docker_image_pull with the place Docker Manager > Images > Pull. Wrong: it shares the row of push."
   - "No row names cmd.source_control.branch.rename or cmd.source_control.branch.merge. Wrong: a row before Jared's answer."
 validation_surfaces:
@@ -9247,6 +9248,9 @@ preserved_exact_tokens:
   - "catalog.chat_duplicate"
   - "catalog.integration_connection_add"
   - "catalog.integration_connection_test"
+  - "catalog.integration_connection_update"
+  - "catalog.docker_browser_login"
+  - "catalog.auth_profile_retry"
   - "catalog.tool_discover"
   - "catalog.settings_transaction_apply"
   - "catalog.runtime_approve"
@@ -9271,6 +9275,9 @@ owner_hints:
 | Settings > Providers & Accounts > Add a service | `cmd.integration.connection.add` | `catalog.integration_connection_add` | from before, place added | `Plans/Models_System.md#MS-221` |
 | Settings > Providers & Accounts > Check service | `cmd.integration.connection.test` | `catalog.integration_connection_test` | from before, place added | `Plans/Models_System.md#MS-221` |
 | Docker Manager > Registries > Reconnect | `cmd.integration.connection.test` | `catalog.integration_connection_test` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
+| Docker Manager > Registries > Sign in again, for Docker Hub | `cmd.docker.browser_login` | `catalog.docker_browser_login` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
+| Docker Manager > Registries > Sign in again, for the others | `cmd.auth_profile.retry` | `catalog.auth_profile_retry` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
+| Docker Manager > Registries > Change address | `cmd.integration.connection.update` | `catalog.integration_connection_update` | from before, place added | `Plans/Containers_Registry_and_Unraid.md#CRAU-141` |
 | Settings > Toolchain > Find tools in this project | `cmd.tool.discover` | `catalog.tool_discover` | from before, place added | `Plans/LSPSupport.md#LSPS-194` |
 | Settings > Toolchain > Add language server | `cmd.settings.transaction.apply` | `catalog.settings_transaction_apply` | from before, place added | `Plans/LSPSupport.md#LSPS-194` |
 | Settings > Permissions > Use this profile | `cmd.settings.transaction.apply` | `catalog.settings_transaction_apply` | from before, place added | `Plans/Permissions_System.md#PS-169` |

@@ -17137,22 +17137,27 @@ canonical_text: >-
   The profiles check resolves the effective settings of every profile that an ordinary test or lint uses. It reads
   the manifests, the Cargo configuration files, the CI files and the repository's build and test scripts. It reports
   a release profile, or one that inherits from it, chosen by flag, by profile name or by a configuration or
-  environment override. It accepts a release command only when it is the exact command of a row in ATS-414's speed
-  budget file or a release build of a shipped program. The test-programs check reads every crate's test targets and
-  their roots. Both checks run in CI and in the landing run.
+  environment override. It accepts a release build of a shipped program and no other release command. ATS-414 adds the
+  commands of its speed budget file. The test-programs check reads every crate's test targets and their roots. Both
+  checks run in CI and in the landing run.
+
+  cargo run -p workspace-checks -- test-run <crate> <module>::<check_id> runs one test through the default program with
+  the exact Cargo command of INV-028. It fails when any other number of tests than one ran, although Cargo itself ends
+  with zero when no test has that name.
 gui_related: false
 gui_classification_reason: Defines workspace manifests and a command-line check without a visible surface.
 depends_on: [AI-070]
 unblocks: [ATS-412, ATS-413, ATS-414, ATS-415]
 acceptance_criteria:
   - "Run the profiles check on the workspace. It passes and prints each ordinary profile with its link-time optimization, codegen unit and debug values. In a copy, add --release to one ordinary test script. The check fails and names that script and line. In a second copy, set codegen-units = 1 on the test profile. The check fails and names the profile."
-  - "In a copy, turn on fat link-time optimization for ordinary tests through an environment override in a CI file. The check fails and names that file. The release build of a shipped program and the exact release command of a listed speed check still pass."
+  - "In a copy, turn on fat link-time optimization for ordinary tests through an environment override in a CI file. The check fails and names that file. The release build of a shipped program still passes."
   - "Run the test-programs check on the workspace. It passes and lists one default program per crate with integration tests. In a copy, put a test function in a default program's root. The check fails and names the root. In a second copy, add a second program with no entry in test-programs.toml. The check fails and names the program. With an entry that names the test and its reason, the same second program passes."
-  - "Run one test by its <module>::<check_id> name through the default program. Exactly one test runs. Remove its registration line in a copy. The same command reports that no test ran, and the run counts as failed."
+  - "Run one test with cargo run -p workspace-checks -- test-run <crate> <module>::<check_id>. Exactly one test runs and the command passes. Remove its registration line in a copy. The same command reports that no test ran and fails."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
   - "cargo run -p workspace-checks -- profiles"
   - "cargo run -p workspace-checks -- test-programs"
+  - "cargo run -p workspace-checks -- test-run <crate> <module>::<check_id>"
 risk_class: build_throughput_and_host_neutrality
 reasoning_tier: medium
 context_scope: rust_workspace_build
@@ -17257,8 +17262,10 @@ canonical_text: >-
   allowed there. In tests, benchmarks
   and test-only modules it reports the same calls and an async timer that is not paused. The timed function of a check
   listed in ATS-414's speed budget file is the only place in tests where it accepts them. For the build of a WorkNode,
-  the clock scan of the WorkNode format stays the gate step and worknode-lead owns it. This check covers the whole
-  workspace, code that no WorkNode wrote included. Both scans give the same verdict on the example files in
+  the clock scan of the WorkNode format stays the gate step and worknode-lead owns it. Its command is
+  python3 scripts/pm-worknode-compile.py clock-scan <worknode file> --checkout <folder>. It ends with 0 when it finds
+  nothing, with 2 when it finds a call and with 1 when the scan itself fails. This check covers the whole workspace,
+  code that no WorkNode wrote included. Both scans give the same verdict on the example files in
   crates/workspace-checks/tests.
 gui_related: false
 gui_classification_reason: Defines a core time interface and a source check without a visible surface.
@@ -17270,7 +17277,7 @@ acceptance_criteria:
   - "Run the clock-scan check on the workspace. It passes. In a copy, call the real clock from an ordinary test through a renamed import. The check fails and names the file, line and call. Repeat with a real sleep in a test-only module and with an async timer that is not paused. Both fail. The same async timer in paused time passes."
   - "In a copy, mint a timestamp in application code from the system time directly. The check fails and names the line. The same timestamp from now_utc_z passes, and so do the real reads inside SystemClock."
   - "Read the real clock inside the timed function of a listed speed check. The scan passes. Move the same read to a helper test beside it. The scan fails."
-  - "Run the clock scan of the WorkNode format and this check on the shared example files. Their verdicts agree on every file."
+  - "Run the clock scan of the WorkNode format, with an example WorkNode that names the shared example files, and this check on the same files. Their verdicts agree on every file. A scan that ends with 1 counts as no verdict and fails the comparison."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
   - "cargo run -p workspace-checks -- clock-scan"
@@ -17294,6 +17301,7 @@ preserved_exact_tokens:
   - "now_utc_z"
   - "monotonic_millis"
   - "clock-scan"
+  - "scripts/pm-worknode-compile.py clock-scan"
 negative_constraints:
   - "Do not add a second clock interface to a crate."
   - "Do not let a file the scan cannot parse count as clean."
@@ -17320,13 +17328,22 @@ canonical_text: >-
   lists such a row as not built and never as passed, and the release gate that owns the budget stays blocked. A
   WorkNode whose check carries a speed budget adds its row or completes the waiting row in the same change.
 
-  A speed check's test is marked ignored with its reason, so that every ordinary run skips it, the full landing run
-  included.
+  The check also reads the plan units that the WorkNodes of the workspace name and finds each number with a unit of
+  time in them. Each one needs a row or an exemption in the same file. An exemption names the plan unit, quotes its
+  text and says why it is no speed budget, for example because it is a timeout or a batch window. A time with neither
+  fails the check. The check also prints how many plan units no WorkNode names yet.
+
+  A speed check's test is marked ignored with its reason, or left out by the speed-mode selection of the WorkNode
+  format that INV-028 also allows, so that every ordinary run skips it, the full landing run included.
   Its own run uses
   cargo test --release -p <crate> --test <program> <module>::<check_id> -- --exact --ignored,
   or one of the exact benchmark or custom-runner commands of the WorkNode format. It checks the result of
   the timed work as well as its time. It runs on a quiet host under the run-validity rules of ATS-024 and ATS-086. The
-  release gate that owns the budget still requires the receipt.
+  release gate that owns the budget still requires the receipt. The profiles check of ATS-411 accepts the exact command
+  of a row beside the release build of a shipped program.
+
+  cargo run -p workspace-checks -- speed-run <row> is the program that judges a speed run. It runs the exact command of
+  the row, writes the speed receipt and fails when the named test did not run.
 
   The speed-budgets check joins the rows, the plan text, the tests and the commands in both directions. The speed
   receipt records the row, the command, the commit, the profile, the named test that ran, each sample, the statistic,
@@ -17338,14 +17355,17 @@ depends_on: [AI-070, ATS-024, ATS-086, ATS-411]
 unblocks: []
 acceptance_criteria:
   - "Run the speed-budgets check on the workspace. It passes and lists each budget with its plan unit and command. In a copy, delete the test of one row. The check fails and names the budget. In a second copy, add a WorkNode check with a speed budget and no row. The check fails and names that check. In a third copy, change the quoted number. The check fails because the plan unit does not hold that text."
+  - "In a copy, add a WorkNode that names a plan unit with the budget 200 ms and give it neither a row nor an exemption. The check fails and names the unit and the text, also when the four first rows are there. A plan unit with a batch window of 50 ms that has a written exemption passes. Take the reason out of that exemption. The check fails."
+  - "Put the exact command of a row in a script. The profiles check passes. Change one word of that command, so that no row holds it. The profiles check fails and names the script and line. The release build of a shipped program passes in both cases."
   - "Run the speed-budgets check before the storage crate exists. The rows of SP-338 are listed as not built, the check passes and the release gate of SP-344 stays blocked. In a copy, add the named crate and leave the row as it is. The check fails and names the budget. With the speed check and its command in the row, it passes."
-  - "Run the ordinary tests of the whole workspace. Each speed check is shown as ignored and none runs. In a copy, remove the ignored mark from one. The speed-budgets check fails and names it."
-  - "Run one speed check by its exact command. Its receipt shows the release profile, that exactly the named test ran, its samples and its verdict. Give the command a name that matches no test. The run fails with no test ran, although the test command itself exits with zero."
+  - "Run the ordinary tests of the whole workspace. Each speed check is shown as ignored and none runs. In a copy, remove the ignored mark from one. The speed-budgets check fails and names it. A speed check that only the speed mode of its runner selects passes without the mark."
+  - "Run one row with cargo run -p workspace-checks -- speed-run <row>. Its receipt shows the release profile, that exactly the named test ran, its samples and its verdict. Misspell the test in the row of a copy. The same command fails with no test ran, although the test command itself exits with zero."
   - "Slow the timed work beyond its budget in a copy. The speed check fails on time. Replace the work with a stub that returns at once. It fails on the result. The unchanged work passes on the same quiet host."
   - "Run a speed check while the host is above the allowed load. The receipt says inconclusive, the check runs again, and the release gate stays blocked until a valid run passes."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
   - "cargo run -p workspace-checks -- speed-budgets"
+  - "cargo run -p workspace-checks -- speed-run <row>"
 risk_class: build_throughput_and_host_neutrality
 reasoning_tier: high
 context_scope: rust_workspace_build
@@ -17360,9 +17380,11 @@ source_lineage:
   - "/mnt/Cursor/share/puppet-master/2026-12-03-worknodes/FORMAT.md, sections 3 and 9, SHA-256 adab4a0691408cf0da1700a20018c2b1fc215fad1a7ce2611d3e96b5d4607c5c"
 preserved_exact_tokens:
   - "speed-budgets.toml"
+  - "speed-run"
   - "--exact --ignored"
   - "inconclusive"
 negative_constraints:
+  - "Do not exempt a speed budget because its check is slow or fails."
   - "Do not widen, round or drop a budget to make its check pass."
   - "Do not run a speed check inside an ordinary test run or beside another build or test job."
   - "Do not report a run that executed no test as a pass."
@@ -17382,18 +17404,24 @@ canonical_text: >-
   Build the repository side of AI-070's build route: the scripts that hand jobs to fleet-build and the check that no
   other route exists.
 
-  scripts/pm-build is the one entry for build, test, lint, speed and release jobs of the workspace. It passes the
-  commit and the exact Cargo command to fleet-build, asks for an exclusive run when the job is a speed run and for a
-  platform when the job needs one, and returns fleet-build's exit code, output and the path of its job record. It
-  never chooses or names a host. fleet-build chooses the host, applies the cap of that host and gives every running
-  job its own Cargo target folder. tools-lead owns that part. CI files, gates and other scripts reach Cargo
+  scripts/pm-build is the one entry for build, test, lint, speed and release jobs of the workspace. It calls
+  fleet-build run --notes --repo <git folder> --commit <sha> -- <the exact Cargo command>, adds --exclusive for a speed
+  run and --needs windows or --needs mac for a job that needs that platform. fleet-build 1.0.1 passes on the output and
+  the exit code of the job, and with --notes it writes the path of the job record to the error output. The entry
+  returns all three. It never chooses or names a host. fleet-build chooses the host, applies the cap of that host, runs
+  the job in a fresh worktree at the commit and gives every job its own Cargo target folder. tools-lead owns that part.
+  Not yet: fleet-build 1.0.1 refuses --exclusive for Windows and the Mac, because it has no load reading there. The
+  entry then fails with that reason and does not send the speed run without --exclusive. CI files, gates and other
+  scripts reach Cargo
   through this entry. The command in a WorkNode is the Cargo command the coordinator passes to it. A Cargo command that
   fleet-build itself starts on the chosen host is the job, not a second route.
 
   The build-route check reads the repository's scripts, CI files and build steps. It reports a Cargo build, test,
   lint, benchmark or run command outside this entry, a wrapper made for one host, a fixed target folder and a build
-  host's name. In WorkNode files it reports the last three. It reads the host names from the table that fleet-build publishes. An unreadable table fails
-  the check. Commands in this document and its siblings show the Cargo command that the entry passes on.
+  host's name. In WorkNode files it reports the last three. It reads the host names from hosts[].names in the host
+  table of fleet-build, which is hosts.json beside the program. fleet-build validate names that file and ends with 3
+  when it refuses it, and then the check fails. Commands in this document and its siblings show the Cargo command that
+  the entry passes on.
 
   This unit covers the build of Puppet Master itself. SIR-056 decides where the work of a person's Project runs.
 gui_related: false
@@ -17404,7 +17432,8 @@ acceptance_criteria:
   - "Run the build-route check on the repository. It passes and lists the files it read. In a copy, call cargo test directly in one CI file. The check fails and names the file and line. In a second copy, put a build host's name in a build step, in other letter case. The check fails and names it. The same step through scripts/pm-build passes, and so does a WorkNode whose command is an exact host-neutral cargo test."
   - "Start two jobs at once through the entry. Their job records show two different Cargo target folders and both finish with the result of a job run alone. In a copy, set one fixed target folder for both. The check fails and names the setting."
   - "Send a job whose test fails. The entry returns the exit code of the test command, passes on its output with the name of the failed test and prints where fleet-build wrote the job record. In a copy that returns zero after a failed job, the same case fails. Send the same job with fleet-build absent. The entry fails with that reason and starts no local build in its place."
-  - "Make the host table unreadable. The check fails and says so. Restore it. The check passes again."
+  - "Send a speed run for Linux. fleet-build gets --exclusive. Send one that needs Windows. The entry fails with the reason of fleet-build and starts nothing. In a copy that leaves --exclusive out for Windows, the same case fails. An ordinary test job with --needs windows runs."
+  - "Make the host table unreadable in a copy of fleet-build. fleet-build validate ends with 3, and the check fails and says so. Restore it. The check passes again."
 validation_surfaces:
   - "python3 scripts/pm-plan-index.py validate"
   - "cargo run -p workspace-checks -- build-route"
@@ -17421,6 +17450,10 @@ source_lineage:
   - "Plans/Decision_Log.md#DL-2622"
 preserved_exact_tokens:
   - "fleet-build"
+  - "fleet-build run"
+  - "fleet-build validate"
+  - "hosts[].names"
+  - "--exclusive"
   - "scripts/pm-build"
 negative_constraints:
   - "Do not keep a second list of build hosts in the repository."

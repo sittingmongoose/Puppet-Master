@@ -3630,16 +3630,16 @@ canonical_text: >-
   The draft that is saved carries the same kind as the request. The kind never changes afterwards.
   ConnectionDraftRecord in Plans/shared_integration_runtime.schema.json still lists only forge, automation and
   backup. Its connection_kind must take the same values as IntegrationConnectionCommandRequest. That file's
-  hash stands in other contracts, so the change is made together with their next renewal and not here.
-  Until that change a request with one of these kinds answers handler_unavailable before anything is saved.
+  hash stands in other contracts, so the change has a step of its own, SP-3208.
+  Until SP-3208 is done a request with one of these kinds answers handler_unavailable before anything is saved.
 gui_related: false
 gui_classification_reason: Fixes a data rule that a visible button relies on.
 split_recommended: false
 depends_on: [SIR-035]
 unblocks: []
 acceptance_criteria:
-  - "With the schema changed, a request with provider_service saves a draft with provider_service. Wrong: the draft says forge to pass the old list."
-  - "With the schema not changed, the request answers handler_unavailable and no draft exists. Wrong: a draft without a kind."
+  - "After SP-3208 is done, a request with provider_service saves a draft with provider_service. Wrong: the draft says forge to pass the old list."
+  - "Before SP-3208 is done, the same request answers handler_unavailable and no draft exists, and a request with forge saves its draft as before. Wrong: a draft without a kind, or a refused forge."
   - "The kinds of the draft and of the request are compared and are the same list. Wrong: the request takes a kind that the draft refuses."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -3663,10 +3663,11 @@ preserved_exact_tokens:
   - "other_registered"
   - "ConnectionDraftRecord"
   - "handler_unavailable"
+  - "SP-3208"
 negative_constraints:
   - "Do not map a kind to another one to pass validation."
 owner_hints:
   - Plans/Shared_Integration_Runtime.md
 ```
 
-ContractRef: ContractName:Plans/Shared_Integration_Runtime.md#SIR-035, ContractName:Plans/Models_System.md#MS-221, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-141
+ContractRef: ContractName:Plans/Shared_Integration_Runtime.md#SIR-035, ContractName:Plans/Models_System.md#MS-221, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-141, ContractName:Plans/storage-plan.md#SP-3208

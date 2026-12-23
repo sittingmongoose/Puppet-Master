@@ -20718,7 +20718,7 @@ gui_classification_reason: Stale lock recovery includes a visible toast.
 depends_on: [ACD-354]
 unblocks: []
 acceptance_criteria:
-  - Startup lazily removes stale merge locks when PID is dead or lock is older than five minutes.
+  - Startup lazily removes stale merge locks when PID is dead or lock is older than five minutes, unless its merge or pre-merge test still runs in a live Puppet Master process.
   - "Let a pre-merge test run for longer than five minutes and ask for a second merge meanwhile. The lock stays and the second merge is refused. A lock of the same age whose process number now belongs to another program is removed and the merge starts."
   - Stale lock cleanup happens before new merge execution proceeds.
   - Cleanup toasts `Stale merge lock cleaned up.`
@@ -34010,6 +34010,9 @@ canonical_text: >-
   cmd.chat.duplicate with the thread_id and the revision of the thread the person saw.
   The copy holds the finished messages up to that moment, with their attachments, citations and the chosen
   model, Persona and working folder. A reply that is still being written is left out and the copy says so.
+  A worktree is not copied. The copy of a thread that works in a worktree has none. Its working folder is the
+  project folder, it says so, and it offers Create worktree, which is cmd.chat.worktree.create. Nothing in the copy
+  can write into the first thread's worktree.
   The copy starts paused. Nothing in it runs, and queued messages, open questions, permission answers, Goals,
   plans in work and running commands stay with the first thread.
   The copy is a thread of its own and not a branch: it has no link to a message of the first one, and restore
@@ -34022,9 +34025,11 @@ canonical_text: >-
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
-depends_on: [ACD-443, ACD-087]
+depends_on: [ACD-443, ACD-087, ACD-327]
 unblocks: []
 acceptance_criteria:
+  - "The first thread works in the worktree fix-login: the copy is made, has no worktree, says so and offers Create worktree, and a file it writes is not in fix-login. Wrong: the copy is refused because fix-login is taken, or both threads write there."
+  - "The first thread has no worktree: the copy has the same working folder and says nothing about a worktree. Wrong: a new worktree is made for it."
   - "A thread with 40 messages while the 41st is being written: the copy has 40 and says that the last reply is not in it. Wrong: half of the 41st is in it."
   - "The first thread runs a command: it goes on there, and the copy leaves it out because its message is not finished. Wrong: the command runs twice."
   - "A permission given for the first thread does not count in the copy. Wrong: the copy writes a file without asking."
@@ -34053,14 +34058,16 @@ preserved_exact_tokens:
   - "cmd.chat.duplicate"
   - "Duplicate thread"
   - "thread_id"
+  - "cmd.chat.worktree.create"
 negative_constraints:
   - "Do not build the copy from a restore point."
+  - "Do not bind the copy to the first thread's worktree."
   - "Do not copy permissions or running work."
 owner_hints:
   - Plans/assistant-chat-design.md
 ```
 
-ContractRef: ContractName:Plans/assistant-chat-design.md#ACD-443, ContractName:Plans/assistant-chat-design.md#ACD-087, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+ContractRef: ContractName:Plans/assistant-chat-design.md#ACD-443, ContractName:Plans/assistant-chat-design.md#ACD-087, ContractName:Plans/assistant-chat-design.md#ACD-327, ContractName:Plans/UI_Command_Catalog.md#UCC-252
 
 ## Whole-plan gap addendum - 2026-12-22
 

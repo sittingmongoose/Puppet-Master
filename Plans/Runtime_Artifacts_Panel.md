@@ -4551,13 +4551,16 @@ canonical_text: >-
   The buttons are not offered on a row that has no expiry, on a usage row and on a row whose content is gone.
   In viewer mode and when storage cannot be written they are greyed out with storage_read_only. An artifact
   that is gone by the time of the press answers: This artifact is no longer there.
+  Not yet: a hold in retention_hold_record cannot name an artifact, and no unit writes manual_keep. SP-3208 is the
+  step that brings both. Until it is done, Pin and Unpin are greyed out with handler_unavailable and save nothing.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
 depends_on: [RAP-010, RAP-051, RAP-052, SP-288]
 unblocks: []
 acceptance_criteria:
-  - "An artifact with 2 days left is pinned: it is there after 30 days. Wrong: the row says Pinned and the content is gone on day 3."
+  - "Before SP-3208 is done: Pin is greyed out with handler_unavailable, no hold is written, and the expires-in line stays. A legal hold on a run is set and cleared as before. Wrong: the row says Pinned and nothing keeps the artifact."
+  - "After SP-3208 is done: an artifact with 2 days left is pinned and is there after 30 days. Wrong: the row says Pinned and the content is gone on day 3."
   - "Unpin on an artifact with a legal hold: the legal hold stays and so does the artifact. Wrong: both holds are cleared."
   - "Two presses on Pin give one hold, and one Unpin clears it. Wrong: the artifact stays because a second hold is left."
   - "Unpin after the time is over asks before anything is removed. Wrong: it is removed at once."
@@ -4587,11 +4590,14 @@ preserved_exact_tokens:
   - "manual_keep"
   - "retention_hold_record"
   - "storage_read_only"
+  - "handler_unavailable"
+  - "SP-3208"
 negative_constraints:
   - "Do not use cmd.storage.legal_hold.manage for this button."
+  - "Do not store a pin on a run or a receipt because a hold cannot name an artifact."
 owner_hints:
   - Plans/Runtime_Artifacts_Panel.md
   - Plans/storage-plan.md
 ```
 
-ContractRef: ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-052, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+ContractRef: ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-052, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/storage-plan.md#SP-3208, ContractName:Plans/UI_Command_Catalog.md#UCC-252
