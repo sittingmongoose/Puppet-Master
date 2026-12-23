@@ -824,7 +824,8 @@ def transition_steps(name, payload, before, outcome):
             'tool_name': payload['tool_name'] if both else None, 'meta_tool_id': meta.get('tool_id') if both else None,
             'web_mismatches': [k for k, v in request.items() if k != 'parent_event_id' and canonical(meta.get(k)) != canonical(v)] if both else [],
             'dispatch_state': before['dispatch_state'], 'outcome_dispatch_state': outcome['dispatch_state'],
-            'copy_mismatches': copy_mismatches(payload, outcome, ['success', 'latency_ms', 'index_used', 'meta'], missing=True)}
+            'copy_mismatches': copy_mismatches(payload, outcome, ['success', 'latency_ms', 'index_used', 'meta']
+                                               + [field for field in ('error',) if field in outcome], missing=True)}
     elif name == 'usage.event':
         yield 'tr_usage_a', {'previous': before['prior_settlement_status'], 'state': payload['settlement_status'],
                              'prior_ref_truthy': bool(before['prior_usage_event_ref']),
@@ -950,25 +951,93 @@ def delivered_a_requested_format(meta, request):
 
 
 OWN_FIELDS_OF_EACH_RECORD = ('schema_id', 'schema_version', 'ts')
+OFFERED_AFTER_A_REFUSAL = ('allowed_action_ids',)
+LOCAL_FORMS = 'https://puppetmaster.local/'
 
 
-def request_form(schemas, answer, before):
-    return schemas.get(answer.partition('_')[0] + '_' + before['episode_state'])
+def form_at(reference):
+    home, _, pointer = reference.removeprefix(LOCAL_FORMS).partition('#')
+    form = load(home)
+    for part in pointer.split('/')[1:]:
+        form = form[part]
+    return form
 
 
-def answer_mismatches(form, request, payload, payload_fields, captured, captured_fields):
+def whole_form(node):
+    if type(node) is list:
+        return [whole_form(part) for part in node]
+    if type(node) is not dict:
+        return node
+    if '$ref' not in node:
+        return {key: whole_form(part) for key, part in node.items()}
+    if len(node) > 1:
+        raise ValueError('a reference with conditions beside it: ' + node['$ref'])
+    return whole_form(form_at(node['$ref']))
+
+
+def tool_request_forms(registry):
+    forms = {}
+    for row in registry['families']:
+        if row['event_type'].endswith('requested'):
+            place = row['payload_schema_ref']
+            form = form_at(place['path'] + place['json_pointer'])
+            if 'tool_pattern' in form.get('properties', {}):
+                forms[row['event_type'].replace('.', '_')] = whole_form(form)
+    return forms
+
+
+def forms_beside(document, asked):
+    forms = document.get('$defs', {})
+    return {**asked, **forms} if any('tool_pattern' in form.get('properties', {}) for form in forms.values()) else forms
+
+
+def request_forms(schemas, answer, before):
+    if 'episode_state' in before:
+        return [schemas.get(answer.partition('_')[0] + '_' + before['episode_state'])]
+    return [form for key, form in schemas.items() if key.endswith('_requested')]
+
+
+def request_form(schemas, answer, before, request):
+    forms = [form for form in request_forms(schemas, answer, before) if form is not None]
+    return next((form for form in forms if form['properties']['schema_id']['const'] == request.get('schema_id')), None)
+
+
+def refused_without_a_request(before):
+    return (before['request_event_id'] is None and before['denial_origin'] == 'policy'
+            and before['blocked_reason_code'] != 'user_declined')
+
+
+def fields_of_its_own(before):
+    return OWN_FIELDS_OF_EACH_RECORD + (OFFERED_AFTER_A_REFUSAL if 'denial_origin' in before else ())
+
+
+def answer_mismatches(form, request, payload, payload_fields, source, captured_fields):
+    captured = source['before']
     if form is None or not schema_valid(lane_validator(form), request):
         yield 'original_request'
         return
     for field in form['properties']:
-        if field in OWN_FIELDS_OF_EACH_RECORD:
+        if field in fields_of_its_own(captured):
             continue
         for role, fields, values in (('answered_', payload_fields, payload), ('captured_', captured_fields, captured)):
             if field in fields and canonical(values.get(field)) != canonical(request.get(field)):
                 yield role + field
+    if 'context' in form['properties']:
+        yield from prompt_mismatches(request['context'], source)
 
 
-def resolved_request_mismatches(schemas, slug, payload, before, resolved_request):
+def prompt_mismatches(asked, source):
+    envelope = source['envelope_context']
+    if asked['thread_id'] != envelope['thread_id']:
+        yield 'asked_thread_id'
+    scope = source.get('application_scope') or {'project_id': envelope['project_id']}
+    for field, value in scope.items():
+        if canonical(asked['scope'][field]) != canonical(value):
+            yield 'asked_' + field
+
+
+def resolved_request_mismatches(schemas, slug, payload, source, resolved_request):
+    before = source['before']
     ref = resolved_request['ref'] if resolved_request else None
     request = resolved_request['body'] if resolved_request else {}
     fields, meta = schemas[slug]['properties'], payload.get('meta') or {}
@@ -978,10 +1047,12 @@ def resolved_request_mismatches(schemas, slug, payload, before, resolved_request
         if ref != web['operation_input_ref'] or not delivered_a_requested_format(meta, request):
             yield 'formats_returned'
     if 'tool_pattern' in fields and 'request_event_id' in before:
-        if ref != before['request_event_id']:
+        alone = refused_without_a_request(before)
+        if ref != before['request_event_id'] or ref is None and not alone:
             yield 'request_event_id'
-        yield from answer_mismatches(request_form(schemas, slug, before), request, payload, fields, before,
-                                     schemas[slug + '_source']['properties']['before']['properties'])
+        if not alone:
+            yield from answer_mismatches(request_form(schemas, slug, before, request), request, payload, fields, source,
+                                         schemas[slug + '_source']['properties']['before']['properties'])
 
 
 def source_steps(c, prepared, completed, event, schemas, resolved_payload, payload_ref_verified, historical,
@@ -1047,7 +1118,7 @@ def source_steps(c, prepared, completed, event, schemas, resolved_payload, paylo
     for field in ('tool_pattern', 'requesting_context'):
         if p.get(field) != completed['before'].get(field):
             runtime_mismatches.append(field)
-    runtime_mismatches.extend(resolved_request_mismatches(schemas, slug, p, completed['before'], resolved_request))
+    runtime_mismatches.extend(resolved_request_mismatches(schemas, slug, p, completed, resolved_request))
     if (child_request is not None and 'provider_attempt_ref' not in runtime_mismatches
             and not batch_child_provider_join(prepared, child_request, completed, verified_attempt_facts)):
         runtime_mismatches.append('provider_attempt_ref')
@@ -1335,7 +1406,7 @@ class SealedOriginalOwner:
         return original
 
 
-def install_original_custody(families, fixtures, documents, event_schema):
+def install_original_custody(families, fixtures, documents, event_schema, asked):
     """Composition, outside request data: frozen resources, recipe map and the committed originals."""
     receipt_document = load('Plans/event_append_receipt_contracts.schema.json')
     _CUSTODY.update(editions={}, frozen={},
@@ -1344,7 +1415,7 @@ def install_original_custody(families, fixtures, documents, event_schema):
     for contract in (edition for editions in families for edition in editions):
         path = contract['payload_schema_ref'].partition('#')[0]
         if path not in manifests:
-            document = documents[path]
+            document = dict(documents[path], **{'$defs': forms_beside(documents[path], asked)})
             manifests[path] = hashlib.sha256(canonical([document, event_schema, receipt_document])).hexdigest()
             _CUSTODY['frozen'][manifests[path]] = {'schemas': copy.deepcopy(document['$defs']), 'event_schema': copy.deepcopy(event_schema),
                                                    'receipt_schema': copy.deepcopy(receipt_document['$defs']['AppendReceipt'])}
@@ -2746,12 +2817,15 @@ def checker_inputs():
     event_schema = load('Plans/event_record.schema.json')
     families = all_editions(ROOT / 'Plans/dt_event_contracts.json', 'families')
     fixtures = {f['event_type']: f for f in load('Plans/dt_event_contract_fixtures.json')['families']}
+    registry = load('Plans/event_family_registry.json')
+    asked = tool_request_forms(registry)
     # SP-1101 composition happens here, before any read and outside request data.
-    install_original_custody(families, fixtures, documents, event_schema)
+    install_original_custody(families, fixtures, documents, event_schema, asked)
     return {'contracts': [editions[-1] for editions in families], 'schema_document': schema_document,
             'schemas': schema_document['$defs'],
             'fixtures': fixtures,
-            'registered': {f['event_type'] for f in load('Plans/event_family_registry.json')['families']},
+            'registered': {f['event_type'] for f in registry['families']},
+            'asked': asked,
             'storage_schemas': storage_schemas, 'event_schema': event_schema,
             'event_validator': EventRecordValidator(event_schema),
             'documents': {**documents, 'Plans/event_record.schema.json': event_schema},
@@ -2807,6 +2881,27 @@ def issuing_attempt_checks(result, prepared, completed, event, label, check):
     check(outcome(None, None) == 'accepted', label + ': no provider attempt')
 
 
+def error_text_checks(result, completed, event, label, check):
+    payload, outcome = event['payload'], completed['owner_result']
+    text, another = 'the command ended with code 2', 'the command ended with code 3'
+
+    def told(written, kept):
+        payload.pop('error', None)
+        if written is not None:
+            payload['error'] = written
+        outcome['error'] = kept
+        return result()
+    if payload['success'] is True:
+        for written, kept in ((text, text), (text, None), (None, text)):
+            check(told(written, kept) == 'schema_refused', label + ': a successful call has no error text, ' + str((written, kept)))
+    else:
+        for written, kept in ((text, another), (text, None), (None, text)):
+            check(told(written, kept) == 'transition_refused', label + ': the error text is the text of the outcome, ' + str((written, kept)))
+    check(told(None, None) == 'accepted', label + ': no error text')
+    if payload['success'] is False:
+        check(told(text, text) == 'accepted', label + ': the error text of the outcome')
+
+
 def dispatch_source_checks(contract, fixture, schemas, check):
     key = contract['event_type'].replace('.', '_')
     props = schemas[key]['properties']
@@ -2815,14 +2910,24 @@ def dispatch_source_checks(contract, fixture, schemas, check):
         prepared, completed, event = [copy.deepcopy(variant[k]) for k in ('prepared', 'completed', 'event')]
         payload = event['payload']
         meta = payload.get('meta')
-        if not meta:
-            continue
         kind = '_application_source' if event['scope_kind'] == 'application' else '_source'
         source = schemas[key + kind]['properties']
         for field in ('schema_id', 'schema_version'):
             prepared[field] = completed[field] = source[field]['const']
             payload[field] = props[field]['const']
         event['payload_schema_id'] = selected['payload_schema_id']
+        completed['owner_result']['error'] = None
+        if not meta:
+            completed['payload'] = payload
+            completed['prepared_sha256'] = source_digest(prepared)
+
+            error_text_checks(lambda: source_valid(selected, prepared, completed, event, schemas), completed, event, variant['case'], check)
+            history_checks(contract, [prepared, completed, event], fixture, schemas, check, variant['case'])
+            older = [copy.deepcopy(variant[k]) for k in ('prepared', 'completed', 'event')]
+            for record in older[1:]:
+                record['payload']['error'] = 'an error text of the older edition'
+            history_checks(contract, older, fixture, schemas, check, variant['case'])
+            continue
         if meta.get('batch_role') == 'parent':
             meta['non_execution_reason'] = 'batch_aggregate'
         elif 'execution_path' not in meta:
@@ -2841,6 +2946,7 @@ def dispatch_source_checks(contract, fixture, schemas, check):
             return source_valid(selected, prepared, completed, event, schemas, verified_attempt_facts=facts,
                                 resolved_request=request)
         check(result() == 'accepted', variant['case'] + ': actual dispatch outcome')
+        error_text_checks(result, completed, event, variant['case'], check)
         others = [('no requested format delivered', dict(original, body=dict(formats=['pdf']))), ('unresolved', None),
                   ('another request', dict(original, ref=original['ref'] + '-other'))] if read else []
         for difference, other in others:
@@ -2888,7 +2994,7 @@ def changed_value(value):
 
 
 def requests_unlike(form, request, compared):
-    shared = [field for field in form['properties'] if field in compared and field not in OWN_FIELDS_OF_EACH_RECORD]
+    shared = [field for field in form['properties'] if field in compared]
     optional = [field for field in shared if field not in form['required']]
     for field in shared:
         if field in request:
@@ -2898,12 +3004,50 @@ def requests_unlike(form, request, compared):
             yield field + ' has one less', dict(request, **{field: request[field][1:]})
     if any(field in request for field in optional):
         yield 'without ' + ', '.join(optional), {k: v for k, v in request.items() if k not in optional}
-    else:
+    elif optional:
         yield 'with ' + ', '.join(optional), dict(request, **{field: 'another' for field in optional})
+    if 'context' in form['properties']:
+        asked = request['context']
+        yield 'asked in another thread', dict(request, context=dict(asked, thread_id=changed_value(asked['thread_id'])))
+        holder = 'server_id' if asked['scope']['project_id'] is None else 'project_id'
+        yield 'asked under another ' + holder, dict(request, context=dict(asked, scope=dict(asked['scope'], **{holder: changed_value(asked['scope'][holder])})))
 
 
 def in_edition(form, body, details):
     return dict(body, **details, **{field: form['properties'][field]['const'] for field in ('schema_id', 'schema_version')})
+
+
+def example_requests(schemas, scope_kind):
+    written = {edition['event_type'].replace('.', '_'): edition['bases'] for edition in load('Plans/ea_payload_edition_fixtures.json')['editions']}
+    base = 'application' if scope_kind == 'application' else 'valid'
+    return [(form, copy.deepcopy(written[key][base])) for key, form in schemas.items()
+            if key.endswith('_requested') and base in written[key]]
+
+
+def asked_in_the_same_episode(form, request, records, event):
+    payload = event['payload']
+    for field in form['properties']:
+        if field in fields_of_its_own(records[0]['before']):
+            continue
+        if field in payload:
+            request[field] = payload[field]
+        elif field in event:
+            payload[field] = event[field] = request[field]
+            for record in records:
+                record['envelope_context'][field] = request[field]
+    if 'context' in form['properties']:
+        asked = request['context']
+        asked['scope'].update(records[0].get('application_scope') or {'project_id': event['project_id'], 'scope_partition': partition_for(event)})
+        for holder in (event, *(record['envelope_context'] for record in records)):
+            holder['thread_id'] = asked['thread_id']
+    return request
+
+
+def refuse_as(records, origin, reason, request_event_id):
+    for record in records:
+        record['before'].update(denial_origin=origin, blocked_reason_code=reason, request_event_id=request_event_id)
+    records[1]['payload']['blocked_reason_code'] = reason
+    records[1]['prepared_sha256'] = source_digest(records[0])
 
 
 def audit_source_checks(contract, fixtures, schemas, check):
@@ -2919,26 +3063,23 @@ def audit_source_checks(contract, fixtures, schemas, check):
     def details_of(prepared):
         return audit if prepared['before'].get('request_kind', 'tool') == 'tool' else {}
 
-    for item in examples_of(name):
+    def renewed(item):
         prepared, completed, event = [copy.deepcopy(item[k]) for k in ('prepared', 'completed', 'event')]
         source = schemas[key + ('_application_source' if event['scope_kind'] == 'application' else '_source')]
-        fields, before = details_of(prepared), prepared['before']
+        fields = details_of(prepared)
         for record in (prepared, completed):
             record.update(in_edition(source, record, {}))
             record['before'].update(fields)
         event['payload_schema_id'] = selected['payload_schema_id']
-        body = event['payload'] = completed['payload'] = in_edition(schemas[key], event['payload'], fields)
+        event['payload'] = completed['payload'] = in_edition(schemas[key], event['payload'], fields)
+        return source, fields, prepared, completed, event
+
+    def compare(label, item, source, fields, prepared, completed, event, form=None, original=None):
+        before, body = prepared['before'], event['payload']
         completed['prepared_sha256'] = source_digest(prepared)
-        form = request_form(schemas, key, before) if 'request_event_id' in before else None
-        original = None
-        if form is not None:
-            asked, = [example for example in examples_of(name.partition('.')[0] + '.' + before['episode_state'])
-                      if example['prepared']['before']['request_kind'] == before['request_kind']]
-            original = dict(ref=before['request_event_id'], body=in_edition(form, asked['event']['payload'], fields))
 
         def result(request=original):
             return source_valid(selected, prepared, completed, event, schemas, resolved_request=request)
-        label = name + (': audit source' if fields else ': audit source of ' + str(before.get('request_kind')))
         check(result() == 'accepted', label)
         for field in fields:
             body[field] += '-different'
@@ -2948,7 +3089,7 @@ def audit_source_checks(contract, fixtures, schemas, check):
         if form is not None:
             others = [('unresolved', None), ('another request', dict(original, ref=original['ref'] + '-other')),
                       ('an answer is no request', dict(original, body=copy.deepcopy(body)))]
-            compared = set(schemas[key]['properties']) | set(source['properties']['before']['properties'])
+            compared = (set(schemas[key]['properties']) | set(source['properties']['before']['properties'])) - set(fields_of_its_own(before))
             for difference, changed in requests_unlike(form, original['body'], compared):
                 check(schema_accepts(lane_validator(form), changed), label + ': the changed request is a valid request, ' + difference)
                 others.append((difference, dict(original, body=changed)))
@@ -2956,12 +3097,52 @@ def audit_source_checks(contract, fixtures, schemas, check):
             check(result(other) == 'join_refused', label + ': original request, ' + difference)
         history_checks(contract, [item[k] for k in ('prepared', 'completed', 'event')], fixtures[name], schemas, check, label)
         history_checks(contract, [prepared, completed, event], fixtures[name], schemas, check, label, original, others)
+        return result
+
+    def compare_answer(label, item):
+        source, fields, prepared, completed, event = renewed(item)
+        before, body = prepared['before'], event['payload']
+        form, original = None, None
+        if 'request_event_id' in before:
+            form, = request_forms(schemas, key, before)
+            asked, = [example for example in examples_of(name.partition('.')[0] + '.' + before['episode_state'])
+                      if example['prepared']['before']['request_kind'] == before['request_kind']]
+            original = dict(ref=before['request_event_id'], body=in_edition(form, asked['event']['payload'], fields))
+        result = compare(label, item, source, fields, prepared, completed, event, form, original)
         if 'allowed_action_id' in body:
             offered = [action for action in before['allowed_action_ids'] if action != body['allowed_action_id']]
             prepared['before']['allowed_action_ids'] = completed['before']['allowed_action_ids'] = offered
             completed['prepared_sha256'] = source_digest(prepared)
             check(result(dict(original, body=dict(original['body'], allowed_action_ids=offered))) == 'transition_refused',
                   label + ': the chosen action was never offered')
+
+    def compare_denial(label, item):
+        origin, reason = [item['prepared']['before'][field] for field in ('denial_origin', 'blocked_reason_code')]
+        requests = example_requests(schemas, item['event']['scope_kind'])
+        for form, request in requests:
+            for refused_by, refusal in (('user', 'user_declined'), ('policy', 'permission_denied')):
+                source, fields, prepared, completed, event = renewed(item)
+                if event['payload']['headless_denied']:
+                    continue
+                original = dict(ref='request-1', body=asked_in_the_same_episode(form, copy.deepcopy(request), (prepared, completed), event))
+                refuse_as((prepared, completed), refused_by, refusal, original['ref'])
+                asked = label + ': refused by ' + refused_by + ' after ' + request['schema_id']
+                result = compare(asked, item, source, fields, prepared, completed, event, form, original)
+                refuse_as((prepared, completed), refused_by, refusal, None)
+                check(result(None) == ('accepted' if refused_by == 'policy' else 'join_refused'), asked + ': no request named')
+                check(result() == 'join_refused', asked + ': a request that the denial does not name')
+                refuse_as((prepared, completed), 'policy', 'user_declined', None)
+                check(result(None) == 'join_refused', asked + ': a person declined and no request is named')
+        if origin == 'policy':
+            source, fields, prepared, completed, event = renewed(item)
+            refuse_as((prepared, completed), origin, reason, None)
+            compare(label + ': refused without a request', item, source, fields, prepared, completed, event)
+
+    captured = schemas[key + '_source']['properties']['before']['properties']
+    for item in examples_of(name):
+        details = details_of(item['prepared'])
+        label = name + (': audit source' if details else ': audit source of ' + str(item['prepared']['before'].get('request_kind')))
+        (compare_denial if 'denial_origin' in captured else compare_answer)(label, item)
 
 
 def family_checks(c, inputs, check):
@@ -2974,7 +3155,7 @@ def family_checks(c, inputs, check):
             ref = 'Plans/dt_event_contracts.schema.json#/$defs/' + definition
             check(storage_schemas[ref]['value_schema'] == schemas[definition], name + ': exact Storage schema mirror ' + definition)
     for document in inputs['documents'].values():
-        definitions = document.get('$defs', {})
+        definitions = forms_beside(document, inputs['asked'])
         meta = definitions.get(slug, {}).get('properties', {}).get('meta', {})
         if 'non_execution_reason' in meta.get('properties', {}):
             dispatch_source_checks(c, f, definitions, check)

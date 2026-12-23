@@ -4621,6 +4621,7 @@
             "blocked_sequence",
             "approval_scope_key",
             "denial_origin",
+            "request_event_id",
             "tool_pattern",
             "requesting_context"
           ],
@@ -4697,6 +4698,17 @@
                 "user",
                 "filesafe",
                 "schema"
+              ]
+            },
+            "request_event_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "tool_pattern": {
@@ -7604,6 +7616,7 @@
             "blocked_sequence",
             "approval_scope_key",
             "denial_origin",
+            "request_event_id",
             "tool_pattern",
             "requesting_context"
           ],
@@ -7680,6 +7693,17 @@
                 "user",
                 "filesafe",
                 "schema"
+              ]
+            },
+            "request_event_id": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
               ]
             },
             "tool_pattern": {

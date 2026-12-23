@@ -4074,6 +4074,35 @@
               "provider_fallback_occurred"
             ]
           }
+        },
+        {
+          "case_id": "failed_call_with_error_text",
+          "base": "failed_attempt_is_counted_as_error",
+          "changes": [
+            {
+              "path": [
+                "error"
+              ],
+              "value": "the command ended with code 2"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "successful_call_with_error_text",
+          "base": "authenticated_application_source",
+          "changes": [
+            {
+              "path": [
+                "error"
+              ],
+              "value": "the command ended with code 2"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": []
+          }
         }
       ]
     },

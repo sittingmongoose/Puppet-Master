@@ -180008,6 +180008,7 @@
               "blocked_sequence",
               "approval_scope_key",
               "denial_origin",
+              "request_event_id",
               "tool_pattern",
               "requesting_context"
             ],
@@ -180084,6 +180085,17 @@
                   "user",
                   "filesafe",
                   "schema"
+                ]
+              },
+              "request_event_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "tool_pattern": {
@@ -186198,6 +186210,25 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "success"
+                      ],
+                      "properties": {
+                        "success": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "error"
+                        ]
+                      }
+                    }
                   }
                 ]
               },
@@ -186476,6 +186507,7 @@
                 "additionalProperties": false,
                 "required": [
                   "success",
+                  "error",
                   "latency_ms",
                   "index_used",
                   "dispatch_state",
@@ -186484,6 +186516,18 @@
                 "properties": {
                   "success": {
                     "type": "boolean"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "latency_ms": {
                     "type": "integer",
@@ -187998,6 +188042,25 @@
                               "formats_returned"
                             ]
                           }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "success"
+                      ],
+                      "properties": {
+                        "success": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "error": {
+                          "type": "null"
                         }
                       }
                     }
@@ -189852,6 +189915,25 @@
                           }
                         }
                       }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "success"
+                        ],
+                        "properties": {
+                          "success": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "then": {
+                        "not": {
+                          "required": [
+                            "error"
+                          ]
+                        }
+                      }
                     }
                   ]
                 },
@@ -189860,6 +189942,7 @@
                   "additionalProperties": false,
                   "required": [
                     "success",
+                    "error",
                     "latency_ms",
                     "index_used",
                     "dispatch_state",
@@ -189868,6 +189951,18 @@
                   "properties": {
                     "success": {
                       "type": "boolean"
+                    },
+                    "error": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "latency_ms": {
                       "type": "integer",
@@ -191382,6 +191477,25 @@
                                 "formats_returned"
                               ]
                             }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "success"
+                        ],
+                        "properties": {
+                          "success": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "error": {
+                            "type": "null"
                           }
                         }
                       }
@@ -202768,6 +202882,7 @@
               "blocked_sequence",
               "approval_scope_key",
               "denial_origin",
+              "request_event_id",
               "tool_pattern",
               "requesting_context"
             ],
@@ -202844,6 +202959,17 @@
                   "user",
                   "filesafe",
                   "schema"
+                ]
+              },
+              "request_event_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "tool_pattern": {
@@ -209483,6 +209609,25 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "success"
+                      ],
+                      "properties": {
+                        "success": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "error"
+                        ]
+                      }
+                    }
                   }
                 ]
               },
@@ -209887,6 +210032,7 @@
                 "additionalProperties": false,
                 "required": [
                   "success",
+                  "error",
                   "latency_ms",
                   "index_used",
                   "dispatch_state",
@@ -209895,6 +210041,18 @@
                 "properties": {
                   "success": {
                     "type": "boolean"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "latency_ms": {
                     "type": "integer",
@@ -211409,6 +211567,25 @@
                               "formats_returned"
                             ]
                           }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "success"
+                      ],
+                      "properties": {
+                        "success": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "error": {
+                          "type": "null"
                         }
                       }
                     }
@@ -213263,6 +213440,25 @@
                           }
                         }
                       }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "success"
+                        ],
+                        "properties": {
+                          "success": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "then": {
+                        "not": {
+                          "required": [
+                            "error"
+                          ]
+                        }
+                      }
                     }
                   ]
                 },
@@ -213271,6 +213467,7 @@
                   "additionalProperties": false,
                   "required": [
                     "success",
+                    "error",
                     "latency_ms",
                     "index_used",
                     "dispatch_state",
@@ -213279,6 +213476,18 @@
                   "properties": {
                     "success": {
                       "type": "boolean"
+                    },
+                    "error": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "latency_ms": {
                       "type": "integer",
@@ -214793,6 +215002,25 @@
                                 "formats_returned"
                               ]
                             }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "required": [
+                          "success"
+                        ],
+                        "properties": {
+                          "success": {
+                            "const": true
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "error": {
+                            "type": "null"
                           }
                         }
                       }

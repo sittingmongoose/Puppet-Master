@@ -443,7 +443,7 @@ phase('tr_tool_invoked', 'transition tool.invoked, including the web request joi
     ('TI4_dispatch_started', '/before/dispatch_state', 'is started', TRANSITION, "value['dispatch_state'] != 'started'"),
     ('TI5_attempted', '/owner_result/dispatch_state', 'is attempted_completed', TRANSITION,
      "value['outcome_dispatch_state'] != 'attempted_completed'"),
-    ('TI6_copies', '/payload', 'success, latency_ms, index_used and meta equal the owner result', TRANSITION, "value['copy_mismatches'] != []"),
+    ('TI6_copies', '/payload', 'success, error, latency_ms, index_used and meta equal the owner result', TRANSITION, "value['copy_mismatches'] != []"),
 ])
 phase('tr_usage_a', 'transition usage.event: settlement order and settlement times.', [
     ('UE1_settled_not_reopened', '/payload/settlement_status', 'a settled, adjusted or failed record never returns to observed, partial or unknown', TRANSITION,

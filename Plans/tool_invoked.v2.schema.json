@@ -1806,6 +1806,25 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "success"
+            ],
+            "properties": {
+              "success": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          }
         }
       ]
     },
@@ -3886,6 +3905,25 @@
                       }
                     }
                   }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "success"
+                    ],
+                    "properties": {
+                      "success": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "then": {
+                    "not": {
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  }
                 }
               ]
             },
@@ -4164,6 +4202,7 @@
               "additionalProperties": false,
               "required": [
                 "success",
+                "error",
                 "latency_ms",
                 "index_used",
                 "dispatch_state",
@@ -4172,6 +4211,18 @@
               "properties": {
                 "success": {
                   "type": "boolean"
+                },
+                "error": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "latency_ms": {
                   "type": "integer",
@@ -5686,6 +5737,25 @@
                             "formats_returned"
                           ]
                         }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "success"
+                    ],
+                    "properties": {
+                      "success": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "error": {
+                        "type": "null"
                       }
                     }
                   }
@@ -7540,6 +7610,25 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "success"
+                      ],
+                      "properties": {
+                        "success": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "error"
+                        ]
+                      }
+                    }
                   }
                 ]
               },
@@ -7548,6 +7637,7 @@
                 "additionalProperties": false,
                 "required": [
                   "success",
+                  "error",
                   "latency_ms",
                   "index_used",
                   "dispatch_state",
@@ -7556,6 +7646,18 @@
                 "properties": {
                   "success": {
                     "type": "boolean"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "latency_ms": {
                     "type": "integer",
@@ -9070,6 +9172,25 @@
                               "formats_returned"
                             ]
                           }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "success"
+                      ],
+                      "properties": {
+                        "success": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "error": {
+                          "type": "null"
                         }
                       }
                     }
@@ -17381,6 +17502,25 @@
                       }
                     }
                   }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "success"
+                    ],
+                    "properties": {
+                      "success": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "then": {
+                    "not": {
+                      "required": [
+                        "error"
+                      ]
+                    }
+                  }
                 }
               ]
             },
@@ -17785,6 +17925,7 @@
               "additionalProperties": false,
               "required": [
                 "success",
+                "error",
                 "latency_ms",
                 "index_used",
                 "dispatch_state",
@@ -17793,6 +17934,18 @@
               "properties": {
                 "success": {
                   "type": "boolean"
+                },
+                "error": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "latency_ms": {
                   "type": "integer",
@@ -19307,6 +19460,25 @@
                             "formats_returned"
                           ]
                         }
+                      }
+                    }
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "success"
+                    ],
+                    "properties": {
+                      "success": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "error": {
+                        "type": "null"
                       }
                     }
                   }
@@ -21161,6 +21333,25 @@
                         }
                       }
                     }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "success"
+                      ],
+                      "properties": {
+                        "success": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "error"
+                        ]
+                      }
+                    }
                   }
                 ]
               },
@@ -21169,6 +21360,7 @@
                 "additionalProperties": false,
                 "required": [
                   "success",
+                  "error",
                   "latency_ms",
                   "index_used",
                   "dispatch_state",
@@ -21177,6 +21369,18 @@
                 "properties": {
                   "success": {
                     "type": "boolean"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "latency_ms": {
                     "type": "integer",
@@ -22691,6 +22895,25 @@
                               "formats_returned"
                             ]
                           }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": [
+                        "success"
+                      ],
+                      "properties": {
+                        "success": {
+                          "const": true
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "error": {
+                          "type": "null"
                         }
                       }
                     }

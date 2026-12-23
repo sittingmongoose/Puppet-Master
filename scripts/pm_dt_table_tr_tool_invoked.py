@@ -45,7 +45,7 @@ def case(value):
         g.Guard('TI3_web_copies', g.Invariant('/payload/meta', 'every web request field but parent_event_id equals its meta copy'), 'transition_refused', TI3_web_copies),
         g.Guard('TI4_dispatch_started', g.Invariant('/before/dispatch_state', 'is started'), 'transition_refused', TI4_dispatch_started),
         g.Guard('TI5_attempted', g.Invariant('/owner_result/dispatch_state', 'is attempted_completed'), 'transition_refused', TI5_attempted),
-        g.Guard('TI6_copies', g.Invariant('/payload', 'success, latency_ms, index_used and meta equal the owner result'), 'transition_refused', TI6_copies),
+        g.Guard('TI6_copies', g.Invariant('/payload', 'success, error, latency_ms, index_used and meta equal the owner result'), 'transition_refused', TI6_copies),
     ])
 
     def check(value):
