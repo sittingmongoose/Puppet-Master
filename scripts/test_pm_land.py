@@ -1724,7 +1724,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         for guide, source in (("starter", "AGENTS.md"), ("landing", "scripts/pm-rules/landing.md")):
             expected = (repo / source).read_bytes().replace(b"\r\n", b"\n")
             if guide == "landing":
-                expected = expected[:20624]
+                expected = expected[:20636]
             data = subprocess.run([*command, guide], check=True, capture_output=True).stdout
             header, _, payload = data.partition(b"\n")
             pages = re.findall(rb"^START PM ([^\n]+?) \| ([0-9]+) bytes \| SHA-256 ([0-9a-f]{64})\n"
@@ -1752,10 +1752,10 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         self.assertEqual(starters[0], starters[1])
         self.assertEqual(starters[0].split("\n\n")[0], starters[2].split("\n\n")[0])
         document = (repo / "scripts/pm-rules/landing.md").read_bytes().replace(b"\r\n", b"\n")
-        landing, marker = document[:20624], document[20624:]
+        landing, marker = document[:20636], document[20636:]
         self.assertEqual(marker, b"<!-- pm-landing: end -->\n")
-        self.assertEqual(len(landing), 20624)
-        digest = "04430dc8be23ff78c7e4bbb0fa37d59b6865fac639710f56261b46f8411f16f9"
+        self.assertEqual(len(landing), 20636)
+        digest = "9459995485cfe3109ae79380db1d0ce4458165c3011ec65acf2cbbb4c554c317"
         self.assertEqual(sha256(landing).hexdigest(), digest)
         for starter in starters:
             self.assertIn("python3 -B scripts/pm-rules.py landing", starter)
@@ -8700,8 +8700,9 @@ class LockCommandTests(BatchFixture):
         for reason, option, line in (("full 40-character", "--line", "batch-start: main"),
                                      ("not a time", "--line", "batch-first-push: today"),
                                      ("batch-landing is not", "--line", "batch-landing: fix/a"),
-                                     ("takes `key: value`", "--line", "hold: mine"),
-                                     ("takes `key: value`", "--line", "agent: another"),
+                                     *(("the others are the tool's own: batch-start, ", "--line", f"{key}: {self.base}")
+                                       for key in ("agent", "hold", "time", "utc", "batch-start-conflict", "tool",
+                                                   "batch-first-push-conflict", "host", "pid", "pid-start", "note")),
                                      ("takes `key: value`", "--line", "phase:"),
                                      ("one line", "--line", "phase: a\nagent: b"),
                                      ("takes one whole", "--drop", f"batch-start: {self.base}"),
@@ -8716,10 +8717,24 @@ class LockCommandTests(BatchFixture):
         self.silence_for_100_minutes()
         token, output = self.take()
         self.assertIn("b" * 40, output)
-        self.refuse("without one full batch-start", "release", "--agent", "next", "--hold", token)
-        self.accept("renew", "--agent", "next", "--hold", token, "--line", f"batch-start: {self.base}")
-        self.assertEqual(land.parse_holder(self.text())["batch-start"], self.base)
+        self.repaired_as_the_message_says(token)
+
+    def repaired_as_the_message_says(self, token):
+        self.push_targets("origin", "nas")
+        mine = ("--agent", "next", "--hold", token)
+        self.refuse("without one full batch-start.*renew --line 'batch-start: <full SHA>'", "release", *mine)
+        self.accept("renew", *mine, "--line", f"batch-start: {self.base}")
         self.assertNotIn("batch-start-conflict", land.parse_holder(self.text()))
+        self.accept("release", *mine)
+
+    def test_a_conflict_line_that_came_with_a_takeover_is_repaired_the_same_way(self):
+        self.holder(agent="owner", start=self.base)
+        self.held.joinpath("holder.txt").write_text(
+            self.text() + f"batch-start-conflict: {self.base} and {self.base}\n", encoding="utf-8")
+        self.silence_for_100_minutes()
+        token, output = self.take()
+        self.assertIn("batch-start-conflict", output)
+        self.repaired_as_the_message_says(token)
 
     def test_a_hand_over_ends_the_old_hold_and_keeps_the_batch(self):
         first, _ = self.take("first", "fix/first")
@@ -8742,7 +8757,7 @@ class LockCommandTests(BatchFixture):
         self.assertEqual((fields["batch-start"], fields["batch-landing"], fields["batch-first-push"]),
                          (self.base, [row], "2026-01-01T00:00:00Z"))
         self.assertEqual((self.held / f"previous-{token}.txt").read_text(encoding="utf-8"), before)
-        self.refuse("closing follow-up has not landed", "release", "--agent", "next", "--hold", token)
+        self.refuse("main does not end with its closing follow-up", "release", "--agent", "next", "--hold", token)
         self.put(land.BASELINE_FILE, "{}\n")
         self.put(land.CURRENT_RUN_POINTER, "{}\n")
         close = self.commit("follow-up")
@@ -8754,6 +8769,46 @@ class LockCommandTests(BatchFixture):
         self.push("nas", close)
         self.accept("release", "--agent", "next", "--hold", token)
         self.assertEqual(list(self.lock.iterdir()), [])
+
+    def land_on_every_target(self, message, *paths):
+        for path in paths:
+            self.put(path, message + "\n")
+        commit = self.commit(message)
+        for name in ("origin", "nas"):
+            self.push(name, commit)
+        return commit
+
+    def test_a_closed_batch_is_released_whether_its_follow_up_is_listed_or_not(self):
+        self.push_targets("origin", "nas")
+        close = (land.BASELINE_FILE, land.CURRENT_RUN_POINTER)
+
+        def add(*commits):
+            return [part for commit in commits
+                    for part in ("--line", f"batch-landing: fix/x {commit} /receipts/record.json")]
+        for listed in (True, False):
+            for steps, closed in (([close], True), ([close[1:], close[:1]], True), ([close, ("Plans/A.md",)], False),
+                                  ([close, ("src/x.txt",)], False), ([close[:1]], False), ([("src/x.txt",)], False)):
+                with self.subTest(listed=listed, steps=steps):
+                    start = self.rev("HEAD")
+                    token, _ = self.take()
+                    mine = ("--agent", "next", "--hold", token)
+                    member = self.land_on_every_target(f"member {token}", "Plans/A.md")
+                    later = [self.land_on_every_target(f"{number} {token}", *paths) for number, paths in enumerate(steps)]
+                    self.accept("renew", *mine, "--line", f"batch-start: {start}", *add(member, *(later if listed else ())))
+                    code, output = self.run_lock("release", *mine)
+                    self.assertEqual(code, 0 if closed else 3, output)
+                    if not closed:
+                        self.assertNotIn("fetched origin/main", output)
+                        land.shutil.rmtree(self.held)
+
+    def test_a_row_that_is_not_on_main_is_refused_by_what_release_reads(self):
+        self.push_targets("origin", "nas")
+        token, _ = self.take()
+        mine = ("--agent", "next", "--hold", token)
+        self.put("src/x.txt", "never pushed\n")
+        self.accept("renew", *mine, "--line", f"batch-start: {self.base}", "--line",
+                    f"batch-landing: fix/x {self.commit('never pushed')} /receipts/record.json")
+        self.refuse("is not on main on every push target, " + self.base, "release", *mine)
 
     def test_a_batch_without_plans_needs_no_follow_up(self):
         self.landed_batch("src/x.txt")
@@ -8772,7 +8827,7 @@ class LockCommandTests(BatchFixture):
         self.assertEqual(self.rev(land.ORIGIN_MAIN), self.base)
         self.refuse("not the same on every push target", "release", *mine)
         self.push("nas", member)
-        self.refuse("lists no landing", "release", *mine)
+        self.refuse(f"main has landed {member} since {self.base}, and holder.txt does not list it", "release", *mine)
         self.accept("renew", *mine, "--line", f"batch-landing: fix/a {member} /receipts/record.json")
         self.accept("release", *mine)
 
@@ -8789,27 +8844,103 @@ class LockCommandTests(BatchFixture):
         self.refuse("without one full batch-start", "release", "--agent", "next", "--hold", token)
         self.assertIn("batch-landing: fix/a", self.text())
 
-    def test_a_closed_gate_is_waited_for_and_an_old_one_is_named_for_jared(self):
-        self.gate.mkdir()
+    def owned_gate(self, minutes=0, host=None, pid=None, start=None):
+        own = self.gate / "another"
+        own.mkdir(parents=True)
+        (own / "owner.txt").write_text(
+            f"act: take\nagent: another\nhost: {host or socket.gethostname()}\npid: {pid or os.getpid()}\n"
+            f"pid-start: {start or land.read_proc_stat(os.getpid())['start']}\n", encoding="utf-8")
+        when = time.time() - minutes * 60
+        os.utime(self.gate, (when, when))
+
+    def test_a_closed_gate_is_waited_for(self):
+        self.owned_gate()
         waits = []
 
         def opened(seconds):
             waits.append(seconds)
-            self.gate.rmdir()
+            land.shutil.rmtree(self.gate)
         with patch.object(land.time, "sleep", opened):
             token, _ = self.take()
         self.assertEqual(len(waits), 1)
-        self.gate.mkdir()
+        self.owned_gate()
         with patch.object(land, "GATE_WAIT_SECONDS", 0):
             for act in (("take", "--agent", "a", "--branch", "b"), ("renew", "--agent", "next", "--hold", token),
                         ("release", "--agent", "next", "--hold", token)):
-                self.refuse("another agent is changing the landing lock.*run this again", *act)
-        old = time.time() - 6 * 60
-        os.utime(self.gate, (old, old))
-        self.refuse("6 minutes old.*Jared", "take", "--agent", "a", "--branch", "b")
-        self.assertRegex(self.accept("status"), "(?s)gate: .*Jared.*lock: HELD by next")
-        self.gate.rmdir()
+                self.refuse("being changed by `lock take` by another, process .*run this again", *act)
+        self.assertEqual(sorted(path.name for path in self.lock.iterdir()), ["gate", "held"])
+
+    def test_an_empty_gate_belongs_to_nobody(self):
+        self.gate.mkdir()
+        os.utime(self.gate, (0, 0))
         self.assertNotIn("gate", self.accept("status"))
+        self.take()
+        self.assertEqual([path.name for path in self.lock.iterdir()], ["held"])
+
+    def test_only_a_command_that_no_longer_runs_here_is_named_for_jared(self):
+        dead = subprocess.Popen(["true"])
+        dead.wait()
+        take = ("take", "--agent", "a", "--branch", "b")
+        for minutes, options, stopped in ((6, {}, False), (4, {"pid": dead.pid}, False), (6, {"pid": dead.pid}, True),
+                                          (6, {"start": "1"}, True), (6, {"host": "elsewhere"}, True),
+                                          (4, {"host": "elsewhere"}, False)):
+            with self.subTest(minutes=minutes, options=options), patch.object(land, "GATE_WAIT_SECONDS", 0):
+                self.owned_gate(minutes, **options)
+                expected = (f"6 minutes old.*process {options.get('pid', os.getpid())} on computer "
+                            f"{options.get('host', socket.gethostname())}.*Jared" if stopped else "run this again")
+                self.refuse(expected, *take)
+                self.assertRegex(self.accept("status"), f"(?s)gate: .*{expected}.*lock: free")
+                land.shutil.rmtree(self.gate)
+        self.gate.write_text("a file\n", encoding="utf-8")
+        os.utime(self.gate, (0, 0))
+        self.refuse("left no name.*Jared", *take)
+
+    def test_the_age_of_a_gate_does_not_come_from_the_readers_clock(self):
+        self.owned_gate(host="elsewhere")
+        ahead = time.time() + 3600
+        with patch.object(land, "GATE_WAIT_SECONDS", 0), patch.object(land.time, "time", return_value=ahead):
+            self.refuse("run this again", "take", "--agent", "a", "--branch", "b")
+
+    def lose_gate(self, before, command, prepare=lambda: None):
+        token = prepare()
+        kept = self.text() if self.held.exists() else None
+        real = getattr(os, before)
+
+        def lost(source, target):
+            if self.held in (Path(target).parent, Path(source)):
+                land.shutil.rmtree(self.gate)
+                self.owned_gate()
+            real(source, target)
+        with patch.object(land.os, before, lost):
+            self.refuse("was removed while `lock .*` was still running, so it changed nothing",
+                        *[part.replace("TOKEN", token or "") for part in command])
+        self.assertEqual(self.text() if self.held.exists() else None, kept)
+        self.assertEqual([path.name for path in self.gate.iterdir()], ["another"])
+        for path in list(self.lock.iterdir()):
+            land.shutil.rmtree(path)
+
+    def test_a_command_that_lost_its_gate_changes_nothing_and_leaves_the_next_gate_alone(self):
+        self.lose_gate("replace", ("take", "--agent", "a", "--branch", "b"))
+        self.lose_gate("replace", ("take", "--agent", "a", "--branch", "b"), lambda: self.old_hold() and None)
+        self.lose_gate("replace", ("renew", "--agent", "next", "--hold", "TOKEN"), lambda: self.take()[0])
+        self.lose_gate("rename", ("release", "--agent", "next", "--hold", "TOKEN"), lambda: self.take()[0])
+
+    def test_a_damaged_hold_never_reads_as_free_and_is_named_for_jared(self):
+        def folder_as_holder():
+            (self.held / "holder.txt").mkdir(parents=True)
+        for damage in (lambda: self.held.write_text("a file\n", encoding="utf-8"), folder_as_holder):
+            for age in (0, 100 * 60):
+                damage()
+                when = time.time() - age
+                os.utime(self.held, (when, when))
+                for act in (("status",), ("take", "--agent", "a", "--branch", "b"), ("renew", "--agent", "a", "--hold", "x"),
+                            ("release", "--agent", "a", "--hold", "x")):
+                    with self.subTest(act=act[0], age=age):
+                        self.refuse("held is damaged.*Jared", *act)
+                with self.assertRaisesRegex(land.Refusal, "is damaged"):
+                    land.require_held_lock(self.lock, "verify")
+                self.assertEqual([path.name for path in self.lock.iterdir()], ["held"])
+                land.shutil.rmtree(self.held) if self.held.is_dir() else self.held.unlink()
 
     def killed_steps(self, prepare, *command):
         for step in range(40):
@@ -8817,18 +8948,20 @@ class LockCommandTests(BatchFixture):
                 land.shutil.rmtree(path)
             token = prepare()
             args = [part.replace("TOKEN", token or "") for part in command]
-            done = subprocess.run([sys.executable, "-B", "-c", KILL_AT_STEP, str(Path(land.__file__).resolve()), str(step),
-                                   "lock", *args, "--shared", str(self.shared), "--lock-dir", str(self.lock)],
-                                  capture_output=True, text=True)
+            done = subprocess.Popen([sys.executable, "-B", "-c", KILL_AT_STEP, str(Path(land.__file__).resolve()),
+                                     str(step), "lock", *args, "--shared", str(self.shared), "--lock-dir",
+                                     str(self.lock)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            _output, errors = done.communicate()
             if done.returncode == 0:
-                self.assertGreater(step, 3)
+                self.assertGreater(step, 6)
                 return
-            self.assertEqual(done.returncode, -signal.SIGKILL, done.stderr)
+            self.assertEqual(done.returncode, -signal.SIGKILL, errors)
             yield step
-            if self.gate.exists():
+            if self.gate.exists() and list(self.gate.iterdir()):
                 old = time.time() - 6 * 60
                 os.utime(self.gate, (old, old))
-                self.refuse("Jared", "take", "--agent", "a", "--branch", "b")
+                self.refuse(f"process {done.pid} on computer {socket.gethostname()}.*Jared", "take", "--agent", "a",
+                            "--branch", "b")
         self.fail("the command never ended")
 
     def test_a_take_killed_at_any_step_leaves_the_lock_free_or_held(self):

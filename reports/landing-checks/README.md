@@ -889,14 +889,19 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    beside the new one as `held/previous-<HOLD>.txt`. While you hold the lock, run
    `lock renew --agent <name> --hold <HOLD>` at least every 25 minutes, including before each
    long-job wait; the 90 minutes count from the latest renewal. `--line 'key: value'` adds or
-   changes a line of `holder.txt`, such as `branch:`, `phase:` or the batch lines; `--drop` removes a
+   changes one of your own lines in `holder.txt`: `branch:`, `commit:`, `phase:`, `batch-start:`,
+   `batch-first-push:` or `batch-landing:`. Every other key is the tool's. `--drop` removes a
    wrong `batch-landing:` line. `--hand-to <agent>` makes another agent the holder and prints the
    `HOLD=` to send them.
    Each of these commands works inside `landing-lock/gate`, a folder that exists for a fraction of a
-   second, so only one of them changes the lock at a time. One that finds the gate closed waits up
-   to a minute. A gate older than five minutes was left by a command that was killed: the commands
-   then say so and Jared removes it after checking that the command no longer runs. Never make, edit
-   or remove `held/`, `holder.txt` or `gate/` by hand.
+   second and names its command, computer and process, so only one of them changes the lock at a
+   time. One that finds the gate closed waits up to a minute. When a gate is older than five minutes
+   and its process doesn't run on the computer that asks, the commands name it for Jared, who
+   removes it after checking on the named computer. A command whose gate was removed while it still
+   ran changes nothing and says so. The commands also name a damaged `held` for Jared, such as a file
+   in its place. A folder `entering-…` or `left-…` can stay behind when a command is killed or, on the
+   share, when another command reads its name while it leaves; nothing reads those folders.
+   Never make, edit or remove `held/`, `holder.txt` or `gate/` by hand.
    On the remote-host route the
    check itself runs BEFORE you take the lock; take it for `verify`, the fast-forward, the push,
    the Plans follow-up and the worktree removal. This is the one lock procedure for every
@@ -906,7 +911,8 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    stop and hand off to the current holder.
    Give the lock back with `lock release --agent <name> --hold <HOLD>` only after finishing. With an
    open batch it first compares the batch with `main` on every push target, and refuses while the
-   batch still owes its follow-up, a landing is missing from its lines or one target is behind.
+   batch still owes its follow-up, a landing is missing from its lines or one target is behind. The
+   closing follow-up may have a `batch-landing:` line or not; the answer is the same.
 2. In the topic worktree, fetch and rebase on `origin/main`, then push the rebased topic. For
    Plans edits, re-read cited passages against the current text. Regenerate `_shards` and
    `.plan_index` where required.
