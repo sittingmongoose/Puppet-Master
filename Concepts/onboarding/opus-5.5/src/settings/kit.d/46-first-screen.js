@@ -75,9 +75,8 @@ renderSettingsSection = function (section, workspace, index) {
     o55fs.seen = o55fs.seq;
     if (o55cMode === 'arrival' && !state.home) {
       o55fsReset();
-      const sc = root.querySelector('#settings-document');
       o55fs.ws = state.workspace;
-      o55fs.budget = 2 * ((sc && sc.clientHeight) || window.innerHeight || 900);
+      o55fs.budget = 2 * HEIGHTS.standIn();
       o55fs.used = 0; o55fs.target = o55fsTarget(); o55fs.afterTarget = false;
     } else if (o55cMode !== 'in-place' && o55cMode !== 'body') {
       o55fsReset(); o55fs.ws = null;   /* the first page after load: drawn in full, as before */
