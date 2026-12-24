@@ -891,7 +891,10 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    long-job wait; the 90 minutes count from the latest renewal. `--line 'key: value'` adds or
    changes one of your own lines in `holder.txt`: `branch:`, `commit:`, `phase:`, `batch-start:`,
    `batch-first-push:` or `batch-landing:`. Every other key is the tool's. `--drop` removes a
-   wrong `batch-landing:` line. `--hand-to <agent>` makes another agent the holder and prints the
+   wrong `batch-landing:` line. A `batch-start:` is accepted only when `main` on every push target
+   has that commit, owed no closing follow-up there and had none of the listed landings yet. The
+   same question is asked again on a takeover and by `lock release`, and each refusal names the
+   command that repairs the line. `--hand-to <agent>` makes another agent the holder and prints the
    `HOLD=` to send them.
    Each of these commands works inside `landing-lock/gate`, a folder that exists for a fraction of a
    second and names its command, computer and process, so only one of them changes the lock at a

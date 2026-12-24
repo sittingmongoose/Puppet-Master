@@ -8684,10 +8684,11 @@ class LockCommandTests(BatchFixture):
         self.assertEqual(land.hold_identity(self.lock, holder), before)
 
     def test_a_renewal_writes_the_lines_of_a_batch(self):
+        self.push_targets("origin", "nas")
         token, _ = self.take()
         mine = ("renew", "--agent", "next", "--hold", token)
-        row, second = (f"batch-landing: fix/{name} {self.base} /receipts/{name}.json" for name in ("a", "b"))
-        self.accept(*mine, "--line", f"batch-start: {'a' * 40}")
+        landed = self.land_on_every_target("member", "src/x.txt")
+        row, second = (f"batch-landing: fix/{name} {landed} /receipts/{name}.json" for name in ("a", "b"))
         self.accept(*mine, "--line", f"batch-start: {self.base}", "--line", "phase: checks")
         for _ in range(2):
             self.accept(*mine, "--line", row, "--line", second, "--line", "batch-first-push: 2026-12-24T01:00:00Z")
@@ -8696,7 +8697,6 @@ class LockCommandTests(BatchFixture):
         self.accept(*mine, "--drop", second)
         self.assertEqual(land.parse_holder(self.text())["batch-landing"], [row.partition(": ")[2]])
         held = self.text()
-        self.refuse("so its batch-start stays", *mine, "--line", f"batch-start: {'b' * 40}")
         for reason, option, line in (("full 40-character", "--line", "batch-start: main"),
                                      ("not a time", "--line", "batch-first-push: today"),
                                      ("batch-landing is not", "--line", "batch-landing: fix/a"),
@@ -8737,6 +8737,7 @@ class LockCommandTests(BatchFixture):
         self.repaired_as_the_message_says(token)
 
     def test_a_hand_over_ends_the_old_hold_and_keeps_the_batch(self):
+        self.push_targets("origin", "nas")
         first, _ = self.take("first", "fix/first")
         self.accept("renew", "--agent", "first", "--hold", first, "--line", f"batch-start: {self.base}")
         output = self.accept("renew", "--agent", "first", "--hold", first, "--hand-to", "second", "--line",
@@ -8789,7 +8790,7 @@ class LockCommandTests(BatchFixture):
             for steps, closed in (([close], True), ([close[1:], close[:1]], True), ([close, ("Plans/A.md",)], False),
                                   ([close, ("src/x.txt",)], False), ([close[:1]], False), ([("src/x.txt",)], False)):
                 with self.subTest(listed=listed, steps=steps):
-                    start = self.rev("HEAD")
+                    start = self.land_on_every_target(f"earlier follow-up {listed} {steps}", *close)
                     token, _ = self.take()
                     mine = ("--agent", "next", "--hold", token)
                     member = self.land_on_every_target(f"member {token}", "Plans/A.md")
@@ -8800,6 +8801,124 @@ class LockCommandTests(BatchFixture):
                     if not closed:
                         self.assertNotIn("fetched origin/main", output)
                         land.shutil.rmtree(self.held)
+
+    def test_a_batch_start_is_taken_only_when_main_says_it_can_be_one(self):
+        close = (land.BASELINE_FILE, land.CURRENT_RUN_POINTER)
+        self.push_targets("origin", "nas")
+        self.land_on_every_target("an older follow-up", *close)
+        early = self.land_on_every_target("another batch", "Plans/A.md")
+        start = self.land_on_every_target("its follow-up", *close)
+        self.put("src/x.txt", "never pushed\n")
+        side = self.commit("never pushed")
+        self.git(self.shared, "reset", "-q", "--hard", start)
+        first = self.land_on_every_target("first", "src/x.txt")
+        second = self.land_on_every_target("second", "Plans/A.md")
+        rows = [f"batch-landing: fix/{name} {sha} /receipts/{name}.json" for name, sha in (("a", first), ("b", second))]
+        for wrong, reason in ((start[:7] + "0" * 33, "mistyped or never pushed"), (side, "mistyped or never pushed"),
+                              (early, f"had landed {early} by then and still owes"), (first, "already contains the listed"),
+                              (second, f"had landed {second} by then and still owes")):
+            with self.subTest(wrong=wrong, reason=reason):
+                self.old_hold(start=wrong, rows=[rows[0].partition(": ")[2]], first_push="2026-01-01T00:00:00Z")
+                token, taken_over = self.take()
+                mine = ("--agent", "next", "--hold", token)
+                self.assertIn("Before anything else: ", taken_over)
+                self.assertIn(reason, taken_over)
+                self.refuse(reason, "release", *mine)
+                before = self.text()
+                self.refuse(reason, "renew", *mine, "--line", f"batch-start: {wrong}")
+                self.assertEqual(self.text(), before)
+                self.accept("renew", *mine, "--line", f"batch-start: {start}")
+                self.refuse(f"main has landed {second} since {first}, .* it; `[^`]*{second} <record.json>'` adds it\n$",
+                            "release", *mine)
+                land.shutil.rmtree(self.held)
+
+    def test_half_a_follow_up_leaves_the_landing_owed(self):
+        close = (land.BASELINE_FILE, land.CURRENT_RUN_POINTER)
+        self.push_targets("origin", "nas")
+        for half, other in (close, close[::-1]):
+            with self.subTest(half=half):
+                self.land_on_every_target(f"follow-up before {half}", *close)
+                member = self.land_on_every_target(f"member {half}", "Plans/A.md")
+                start = self.land_on_every_target(f"half {half}", half)
+                token, _ = self.take()
+                mine = ("--agent", "next", "--hold", token)
+                self.refuse(f"had landed {member} by then and still owes", "renew", *mine, "--line",
+                            f"batch-start: {start}")
+                self.accept("renew", *mine, "--line",
+                            f"batch-start: {self.land_on_every_target(f'other half {half}', other)}")
+                self.accept("release", *mine)
+
+    def test_a_batch_that_changes_while_its_start_is_judged_is_judged_again(self):
+        self.push_targets("origin", "nas")
+        token, _ = self.take()
+        mine = ("renew", "--agent", "next", "--hold", token, "--line", f"batch-start: {self.base}")
+        real = land.published_main
+
+        def landed_meanwhile(shared):
+            with (self.held / "holder.txt").open("a", encoding="utf-8") as holder:
+                holder.write(f"batch-landing: fix/a {self.base} /r.json\n")
+            return real(shared)
+        with patch.object(land, "published_main", side_effect=landed_meanwhile):
+            self.refuse("changed while it was being judged", *mine)
+        self.assertNotIn("batch-start", self.text())
+
+    def test_a_start_that_is_too_early_can_move_past_a_closed_batch(self):
+        self.push_targets("origin", "nas")
+        self.land_on_every_target("another batch", "Plans/A.md")
+        start = self.land_on_every_target("its follow-up", land.BASELINE_FILE, land.CURRENT_RUN_POINTER)
+        landed = self.land_on_every_target("member", "src/x.txt")
+        token, _ = self.take()
+        mine = ("--agent", "next", "--hold", token)
+        self.accept("renew", *mine, "--line", f"batch-start: {self.base}", "--line",
+                    f"batch-landing: fix/a {landed} /receipts/a.json")
+        self.refuse("If another batch landed those changes, the batch-start is too early", "release", *mine)
+        self.accept("renew", *mine, "--line", f"batch-start: {start}")
+        self.accept("release", *mine)
+
+    def test_wrong_landing_lines_are_repaired_by_the_command_the_refusal_names(self):
+        self.push_targets("origin", "nas")
+        self.put("src/x.txt", "never pushed\n")
+        side = self.commit("never pushed")
+        self.git(self.shared, "reset", "-q", "--hard", self.base)
+        landed = [self.land_on_every_target(name, "src/x.txt") for name in ("first", "second")]
+        first, second = (f"fix/{sha[:4]} {sha} /receipts/it's.json" for sha in landed)
+        for wrong in ([first, second, f"fix/no {side} /receipts/no.json"], [first, second, f"fix/no {'0' * 40} /r.json"],
+                      [first, "fix/no 1234", second, ""], [second, first],
+                      [f"fix/other {self.base} /r.json", first, second]):
+            with self.subTest(wrong=wrong):
+                self.old_hold(start=self.base, rows=wrong)
+                holder = self.held / "holder.txt"
+                holder.write_text(self.text().replace("batch-landing: fix/no 1", " Batch-Landing:fix/no 1"), encoding="utf-8")
+                self.silence_for_100_minutes()
+                token, _ = self.take()
+                mine = ("--agent", "next", "--hold", token)
+                for _ in range(2):
+                    code, output = self.run_lock("release", *mine)
+                    if code == 0:
+                        break
+                    command = re.search(r"`pm-land.py lock (renew --drop .*?)`", output).group(1)
+                    self.accept(*land.shlex.split(command), *mine)
+                    self.assertLessEqual({first, second}, set(land.parse_holder(self.text())["batch-landing"]))
+                self.assertEqual(code, 0, output)
+
+    def test_a_missing_landing_line_goes_to_its_place(self):
+        self.push_targets("origin", "nas")
+        landed = [self.land_on_every_target(name, "src/x.txt") for name in ("first", "second", "third")]
+        rows = [f"batch-landing: fix/a {sha} /receipts/a.json" for sha in landed]
+        token, _ = self.take()
+        for row in (rows[1], rows[0], rows[2]):
+            self.accept("renew", "--agent", "next", "--hold", token, "--line", row)
+        self.assertEqual([line for line in self.text().splitlines() if line.startswith("batch-landing")], rows)
+
+    def test_status_asks_the_server_whether_the_lock_is_free(self):
+        real, seen = land.batch_status, []
+
+        def looked(shared, lock_dir):
+            seen.append(sorted(path.name[:9] for path in lock_dir.iterdir()))
+            return real(shared, lock_dir)
+        with patch.object(land, "batch_status", side_effect=looked):
+            self.assertIn("lock: free", self.accept("status"))
+        self.assertEqual((seen, list(self.lock.iterdir())), ([["entering-"]], []))
 
     def test_a_row_that_is_not_on_main_is_refused_by_what_release_reads(self):
         self.push_targets("origin", "nas")
