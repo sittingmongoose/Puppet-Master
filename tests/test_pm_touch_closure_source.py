@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -97,7 +98,7 @@ class OwnerActionSourceTests(unittest.TestCase):
             expected, failures = validator.expected_inventory()
         self.assertEqual(failures, [])
         # TS-Q6: the minted cmd.backup.history.complete route adds one more expected entry.
-        self.assertEqual(len(expected), 900)
+        self.assertEqual(len(expected), 902)
         self.assertNotIn("ui.guided_tour.keep_layout", expected)
         self.assertNotIn("ui.guided_tour.restore_layout", expected)
 
@@ -431,7 +432,7 @@ class BoundedGapRepairInventoryTests(unittest.TestCase):
         self.assertEqual(sum(c.startswith("cmd.chat.context_lens.") for c in admitted), 7)
         self.assertNotIn("cmd.bsd.set", admitted)
         # TS-Q6: cmd.backup.history.complete adds TOUCH-BRS-042 and its TCP-BACKUP profile.
-        self.assertEqual(len(rows), 1047)
+        self.assertEqual(len(rows), 1049)
         self.assertEqual(len(profiles), 659)
         refresh = {r['command_id']: r for r in json.loads((ROOT / 'Plans/projects_refresh_command_bindings.json').read_text())['commands']}
         for command, (profile_id, owner, unit) in admitted.items():
@@ -507,6 +508,8 @@ class PacketCommandTouchCoverageTests(unittest.TestCase):
         "cmd.source_control.stash.apply": "handlers::source_control::stash_apply",
         "cmd.source_control.branch.create": "handlers::source_control::branch_create",
         "cmd.source_control.branch.delete": "handlers::source_control::branch_delete",
+        "cmd.source_control.branch.rename": "handlers::source_control::branch_rename",
+        "cmd.source_control.branch.merge": "handlers::source_control::branch_merge",
         "cmd.source_control.stop_tracking_managed_plans": "handlers::source_control::stop_tracking_managed_plans",
     }
 
@@ -661,7 +664,7 @@ class ForgeReviewAliasConsumerTests(unittest.TestCase):
                          ["TOUCH-GHPR-001", "TCP-GITHUB-PR", "command_alias", self.ALIAS, "partial"])
         self.assertEqual(sum(row[3] == self.ALIAS for row in self.registry["rows"]), 1)
         # TS-Q6: cmd.backup.history.complete raises both pinned counts by one.
-        self.assertEqual((len(self.registry["rows"]), len(self.registry["profiles"])), (1047, 659))
+        self.assertEqual((len(self.registry["rows"]), len(self.registry["profiles"])), (1049, 659))
         binding = self.registry["alias_bindings"][self.ALIAS]
         for field in ("exact_target", "availability_source", "handler_dispatch_token"):
             self.assertEqual(binding[field], self.TARGET)
@@ -971,7 +974,7 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         # TS-Q6: cmd.backup.history.complete moves rows and profiles; exclusions and aliases are unchanged.
         self.assertEqual((len(registry["rows"]), len(registry["profiles"]),
                           len(registry["excluded_tokens"]), len(registry["alias_bindings"])),
-                         (1047, 659, 59, 65))
+                         (1049, 659, 59, 65))
 
     def test_unknown_commands_ids_are_rejected(self) -> None:
         for unknown in self.UNKNOWN:
@@ -996,7 +999,7 @@ class CommandsShortcutsCensusTests(unittest.TestCase):
         production_actions = {entry["ui_command_id"] for entry in matrix["entries"].values()}
         registry = json.loads((ROOT / "Plans/touch_closure.json").read_text(encoding="utf-8"))
         kinds = {row[3]: row[2] for row in registry["rows"]}
-        self.assertEqual(len(matrix["entries"]), 1349)
+        self.assertEqual(len(matrix["entries"]), 1352)
         for action in self.ALL:
             with self.subTest(action=action):
                 self.assertEqual(kinds[action], "ui_action")
@@ -1031,6 +1034,59 @@ class ProjectsRefreshActionSourceTests(unittest.TestCase):
         for alias in ('computer.stop', 'cmd.projects.read_file', 'projects.write_file'):
             self.assertNotIn(alias, expected)
 
+
+git_adapter_checker = load_module("git_adapter_merge_samples", ROOT / "scripts/pm_git_adapter_commands.py")
+
+
+class GitAdapterMergeSampleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schema = json.loads(git_adapter_checker.SCHEMA_PATH.read_text(encoding="utf-8"))
+        cls.fixtures = json.loads(git_adapter_checker.FIXTURES_PATH.read_text(encoding="utf-8"))
+
+    def problems(self, schema=None, fixtures=None) -> list:
+        with tempfile.TemporaryDirectory() as folder:
+            paths = {}
+            for name, value in {"SCHEMA_PATH": schema or self.schema, "FIXTURES_PATH": fixtures or self.fixtures}.items():
+                paths[name] = Path(folder) / f"{name}.json"
+                paths[name].write_text(json.dumps(value), encoding="utf-8")
+            with mock.patch.multiple(git_adapter_checker, **paths):
+                return git_adapter_checker.run_checks()["problems"]
+
+    def test_present_family_has_no_problems(self) -> None:
+        self.assertEqual(self.problems(), [])
+
+    def test_schema_root_has_to_admit_the_merge_preview(self) -> None:
+        name = "branch_merge_preview"
+        roots = [branch for branch in self.schema["oneOf"] if branch["$ref"] != f"#/$defs/{name}"]
+        self.assertEqual(len(roots), len(self.schema["oneOf"]) - 1)
+        self.assertIn(f"schema root does not admit {name}", self.problems(schema={**self.schema, "oneOf": roots}))
+
+    def test_merge_preview_guards_each_have_a_sample(self) -> None:
+        for name in ["join_branch_merge_other_branch", "join_branch_merge_branch_gone"]:
+            with self.subTest(name):
+                joins = [join for join in self.fixtures["preview_joins"] if join["name"] != name]
+                self.assertEqual(len(joins), len(self.fixtures["preview_joins"]) - 1)
+                self.assertNotEqual(self.problems(fixtures={**self.fixtures, "preview_joins": joins}), [])
+
+    def test_refused_rename_and_late_call_off_change_nothing(self) -> None:
+        errors = {(case["value"]["scope"]["command_id"], case["value"]["error_code"]): case["value"]["effect_state"]
+                  for case in self.fixtures["valid"] if case["definition"] == "git_command_error"}
+        self.assertEqual(errors[("cmd.source_control.branch.rename", "branch_exists")], "no_effect")
+        self.assertEqual(errors[("cmd.source_control.branch.merge", "merge_not_open")], "no_effect")
+
+    def test_preview_names_plan_files_only_when_the_branch_has_them(self) -> None:
+        named = {case["name"]: case["value"]["managed_plan_paths"] for case in self.fixtures["valid"] if case["definition"] == "branch_merge_preview"}
+        self.assertEqual(named["preview_branch_merge_with_plan_file"], [".puppet-master/project/plan.md"])
+        self.assertEqual(named["preview_branch_merge_current"], [])
+
+    def test_preview_shows_the_result_of_the_answer_about_plan_files(self) -> None:
+        shown = {case["value"]["plan_files_answer"]: case["value"] for case in self.fixtures["valid"] if case["definition"] == "branch_merge_preview"}
+        kept, left_out = shown["keep_as_own"], shown["leave_out"]
+        self.assertEqual((kept["commit_count"], kept["managed_plan_paths"]), (4, [".puppet-master/project/plan.md"]))
+        self.assertEqual((left_out["commit_count"], left_out["managed_plan_paths"]), (3, []))
+        self.assertEqual(kept["expected_branch_head"], left_out["expected_branch_head"])
+        self.assertNotEqual(left_out["rebuilt_branch_head"], left_out["expected_branch_head"])
 
 if __name__ == "__main__":
     unittest.main()

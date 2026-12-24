@@ -549,7 +549,7 @@ A dedicated **GUI screen** is required to allow users to **change and customize 
 **GUI behavior:**
 
 - **List view:** Show each action with its current shortcut (default or user override). Use a table or list; actions and shortcuts should be selectable/copyable.
-- **Edit:** "Change" or double-click opens an edit flow: user presses the new key combination; app records it and validates (no duplicate bindings for the same action; optionally warn on conflicts with system or other app shortcuts).
+- **Edit:** "Change" or double-click opens an edit flow: user presses the new key combination; app records it and validates (no duplicate bindings for the same action; keys that another action already has are warned about and can be saved, `Plans/Commands_System.md#CS-081`).
 - **Reset:** Per-action "Reset to default" and optionally "Reset all to defaults."
 - **Persistence:** Save to the same config surface as the rest of Config (Option B in Worktree §5); no separate shortcuts file unless design explicitly prefers one.
 - **DRY:** Define default shortcuts in one place (e.g. `DRY:DATA:default_shortcuts` in `src/config/` or `src/gui/shortcuts.rs`); GUI and key-handling code both read from that source.
@@ -557,7 +557,7 @@ A dedicated **GUI screen** is required to allow users to **change and customize 
 **Acceptance criteria (Shortcuts screen):**
 
 - User can open **Config → Shortcuts** (or Config → Advanced → Shortcuts) and see a list of all actions and their current bindings.
-- User can change a binding via "Change" or double-click; after recording a new key combo, binding updates and persists; if the key is already bound to another action, show error (see §7.11) and do not save.
+- User can change a binding via "Change" or double-click; after recording a new key combo, binding updates and persists; if the key is already bound to another action, the window warns and the user can save anyway (CS-081).
 - User can reset one action to default or reset all to defaults; persisted overrides are updated and key map is rebuilt.
 - Shortcut list reflects the same key map used by Puppet Master (composer, prompt fields); changes take effect immediately after save.
 
@@ -568,7 +568,7 @@ A dedicated **GUI screen** is required to allow users to **change and customize 
 
 **Error handling:**
 
-- **Duplicate binding (key already used by another action):** Reject with tooltip/toast "Already used by &lt;ActionName&gt;" per §7.11; do not update config.
+- **Duplicate binding (key already used by another action):** Warn with "Already used by &lt;ActionName&gt;" per §7.11; save after Save anyway (`Plans/Commands_System.md#CS-081`).
 - **Config load failure (corrupted shortcuts):** Fall back to defaults and show toast per §7.11; see §8.8 for checklist.
 
 **Implementation notes:**
@@ -735,7 +735,7 @@ This subsection closes open decisions and documents gaps so an **implementation 
 | **"Record new shortcut" flow** | Specify: (1) focus capture so only the new key combo is recorded; (2) ignore the key that opened the dialog (e.g. don't record "Ctrl+K" if user opened via Ctrl+K); (3) Escape cancels without saving; (4) if user presses a key with no modifier, either reject with tooltip "Use a modifier (Ctrl/Alt/Cmd)" or allow (e.g. F-keys). Recommend: require at least one modifier for clarity. |
 | **KeyBinding serialization** | Config stores overrides; use a format that is cross-platform and stable (e.g. string `"Ctrl+A"` or structured `{ "modifiers": ["ctrl"], "key": "A" }`). Document in implementation plan; ensure backward compatibility if format changes later. |
 | **Conflict validation** | "No duplicate action binding" is required. "Warn on system shortcut" is optional: maintain a small allowlist of well-known system shortcuts (e.g. Ctrl+C, Ctrl+V) and warn when user binds an action to one; or skip for v1. |
-| **User presses a key already bound to another action** | **Resolution:** When recording a new shortcut, if the key combo is already bound to a *different* action, either (a) **reject** with tooltip "Already used by &lt;ActionName&gt;" and do not save, or (b) **steal** (assign to new action and remove from old); implementation must decide. **Recommendation:** (a) reject and require user to change or reset the other action first. |
+| **User presses a key already bound to another action** | **Resolution:** When recording a new shortcut, if the key combo is already bound to a *different* action, the window says "Already used by &lt;ActionName&gt;" and which of the two will work, and the user can save anyway. Both bindings stay, marked, until one is changed (`Plans/Commands_System.md#CS-081`). |
 | **Config file corrupted or invalid shortcuts section** | **Resolution:** On load, if `GuiConfig.shortcuts` (or the shortcuts section) fails to parse or is structurally invalid: **fall back to defaults** (empty overrides), log a warning, and **show a toast** ("Shortcuts reset to defaults due to config error"). Do not crash; key map = `build_key_map(default_shortcuts(), empty_overrides)`. Optionally persist the repaired config (defaults) on next save. |
 | **Export format versioning** | **Resolution:** Export JSON must include a `version` field (e.g. `1`). On import, if `version` is missing or greater than the highest supported version, **reject** with message "Unsupported shortcut file version" (or "implementation must decide": skip unknown version and attempt to parse known fields for best-effort import). Document supported versions in code or STATE_FILES.md. |
 | **Filter: empty query vs no matches** | **Resolution:** **Empty filter** = show all shortcut rows. **Non-empty filter with no matches** = show empty list and a single inline message (e.g. "No shortcuts match 'xyz'") so the user can tell "no match" from "no data." Implementation must not show "No shortcuts" when the filter is the cause. |
@@ -775,7 +775,7 @@ Required. Use existing widgets; tag new helpers with DRY.
 - **Export:** Button "Export..." on Shortcuts tab opens a file picker (or native save dialog). Serialize current overrides only (or full key map) to JSON. Format: e.g. `{ "version": 1, "overrides": { "MoveToLineStart": "Ctrl+A", ... } }` using the same action-id and KeyBinding serialization as config. Include a `version` field for future compatibility. Write to user-chosen path. Success toast: "Exported N shortcuts."
 - **Import:** Button "Import..." opens file picker; user selects a JSON file. Parse and validate: all action ids must exist, all bindings must be valid (no duplicate action binding; optional conflict check). Then either **Replace** (set `GuiConfig.shortcuts` to imported overrides, persist) or **Merge** (imported wins on conflict; merge into existing overrides). Show confirmation modal: "Replace current shortcuts with N from file?" or "Merge N shortcuts from file?" with Cancel / Replace or Merge. On success, rebuild key map and persist; toast "Imported N shortcuts."
 - **Backend:** `export_shortcuts_to_json(overrides: &ShortcutOverrides) -> String` (DRY:FN); `import_shortcuts_from_json(json: &str) -> Result<ShortcutOverrides>` with validation (DRY:FN). Reuse same serialization as GuiConfig.shortcuts so format is consistent.
-- **Edge cases:** Empty overrides in file → valid (clear overrides if Replace). Unknown action id in file → skip or reject entire import; document to skip unknown and import known only, or reject with "Unknown action: X". **Invalid JSON or unparseable file:** Reject entire import with toast "Invalid shortcut file" (do not apply partial data). **Import would create duplicate binding** (same key for two actions): run `validate_shortcut_binding` after merge; if invalid, reject with "Conflict: key already used by &lt;Action&gt;" or apply and steal; implementation must decide (recommend reject). **Export format version:** Include `version: 1` in export; on import, if version &gt; supported, reject with "Unsupported shortcut file version."
+- **Edge cases:** Empty overrides in file → valid (clear overrides if Replace). Unknown action id in file → skip or reject entire import; document to skip unknown and import known only, or reject with "Unknown action: X". **Invalid JSON or unparseable file:** Reject entire import with toast "Invalid shortcut file" (do not apply partial data). **Import would create duplicate binding** (same key for two actions): run `validate_shortcut_binding` after merge; the import plan shows each such pair with "Conflict: key already used by &lt;Action&gt;", and the user can apply it. A saved clash must survive its own export and import (`Plans/Commands_System.md#CS-081`). **Export format version:** Include `version: 1` in export; on import, if version &gt; supported, reject with "Unsupported shortcut file version."
 
 **2. Search / filter in shortcut list**
 
@@ -953,7 +953,7 @@ Required. Implement with core Shortcuts (§8.8) and Skills (§8.9).
 **Order:** Implement after §8.8 is complete. Steps: (1) Config load failure, (2) Export/import, (3) Search/filter, (4) Discoverability.
 
 - [ ] **8.10.1.1** **Config load failure (Shortcuts):** Handle corrupted or invalid shortcuts section on load: fall back to defaults, show toast "Shortcuts reset to defaults due to config error", rebuild key map (§7.11, §8.8.7). Ensure this is wired at app startup and when opening Config → Shortcuts.
-- [ ] **8.10.1.2** **Export/import:** Add "Export..." and "Import..." buttons on **Config → Shortcuts** tab. Implement `export_shortcuts_to_json` and `import_shortcuts_from_json` (DRY:FN); validate on import (action ids, no duplicate binding per §7.11); Replace/Merge confirmation modal; on success persist and rebuild key map. Use same serialization as GuiConfig.shortcuts. Reject invalid JSON or unsupported version with toast (§7.11.1).
+- [ ] **8.10.1.2** **Export/import:** Add "Export..." and "Import..." buttons on **Config → Shortcuts** tab. Implement `export_shortcuts_to_json` and `import_shortcuts_from_json` (DRY:FN); validate on import (action ids; duplicate bindings are shown, not refused, per §7.11); Replace/Merge confirmation modal; on success persist and rebuild key map. Use same serialization as GuiConfig.shortcuts. Reject invalid JSON or unsupported version with toast (§7.11.1).
 - [ ] **8.10.1.3** **Search/filter:** Add filter text field above shortcut list on Shortcuts tab; filter by action label or shortcut string (case-insensitive substring). Empty filter = show all; non-empty with no match = show empty list + "No shortcuts match '...'" (§7.11). Optional DRY:FN `filter_shortcut_list` if reused.
 - [ ] **8.10.1.4** **Discoverability:** Where actions with shortcuts appear (menus, buttons), show binding in label or tooltip via a single helper (DRY:FN or DRY:HELPER). When key map not yet loaded, show action label only or "(Loading...)" (§7.11). Keep in sync with key map after changes.
 
@@ -1112,7 +1112,7 @@ ContractRef: ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/or
 ### 9.1.19 Shortcuts: config load failure, key conflicts, and discoverability
 
 - **Config load failure:** If the shortcuts section of GuiConfig is corrupted or invalid at load time, the app must not crash. **Recommendation:** Fall back to empty overrides, log a warning, show toast "Shortcuts reset to defaults due to config error", and build key map from defaults only (§7.11, §8.8.7). Wire this at app startup and when opening Config → Shortcuts.
-- **Key already bound to another action:** When the user records a new shortcut that is already assigned to a different action, **recommend rejecting** with tooltip "Already used by &lt;ActionName&gt;" and not saving (§7.11). Alternative (steal binding) is implementation-defined if preferred.
+- **Key already bound to another action:** When the user records a new shortcut that is already assigned to a different action, warn with "Already used by &lt;ActionName&gt;" and let the user save it anyway (§7.11, `Plans/Commands_System.md#CS-081`).
 - **Export/import versioning:** Export JSON must include a `version` field; reject imports with unsupported version and show clear error (§7.11). Document supported version(s) in code or STATE_FILES.md.
 - **Tooltip when key map not loaded:** Before the key map is built (e.g. config not yet loaded), show action label only or "(Loading...)" where shortcut labels appear; never show blank or "(undefined)" (§7.11).
 
@@ -3044,7 +3044,7 @@ plan_unit_id: M-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: Shortcut editing/import must reject or explicitly resolve duplicate bindings, recover from invalid shortcut config with defaults and a toast, distinguish empty filters from no matches, and avoid blank or undefined labels while the key map is loading.
+canonical_text: Shortcut editing/import must show duplicate bindings and let the user save them anyway as Plans/Commands_System.md#CS-081 says, recover from invalid shortcut config with defaults and a toast, distinguish empty filters from no matches, and avoid blank or undefined labels while the key map is loading.
 gui_related: true
 gui_classification_reason: The unit defines user-visible validation errors, toasts, inline empty states, loading labels, and conflict behavior.
 split_recommended: true
@@ -3052,7 +3052,8 @@ depends_on:
 - M-026
 unblocks: []
 acceptance_criteria:
-- Duplicate bindings are rejected or intentionally resolved by the implementation choice, with the recommendation to reject and show Already used by &lt;ActionName&gt;.
+- A binding that another action already has shows Already used by &lt;ActionName&gt; and can be saved anyway; both stay in the list, marked, until one is changed.
+- "A list with a saved clash is exported and imported again: both bindings are back and marked. Wrong: the import is refused because of a clash the user had accepted."
 - Corrupt or invalid shortcuts config falls back to defaults, logs a warning, and shows Shortcuts reset to defaults due to config error.
 - Unsupported import versions are rejected or explicitly handled by documented version behavior.
 - Empty filter shows all rows; a non-empty no-match filter shows No shortcuts match 'xyz'.
@@ -3070,6 +3071,7 @@ node_compile_hint:
   mode: shortcut_conflict_config_failure_ux
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 2 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a taken shortcut warns and can be saved.'
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:MiscPlan-S0044
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:MiscPlan-S0046
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:MiscPlan-S0048
@@ -3088,7 +3090,7 @@ negative_constraints:
 - The UI must not show blank or (undefined) shortcut labels.
 - The app must not crash on missing, corrupt, or invalid shortcut config.
 compatibility_only_notes:
-- Reject-vs-steal and unknown-version handling are implementation choices; the recommended stance is reject with clear copy.
+- Unknown-version handling is an implementation choice; the recommended stance is reject with clear copy.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Shortcut conflict details remain coupled to M-026 registry behavior.
@@ -3096,7 +3098,7 @@ owner_hints:
 - Plans/MiscPlan.md
 preserved_contractrefs:
 - 'ContractRef: Primitive:DRYRules, ContractName:Plans/DRY_Rules.md#7, PolicyRule:Decision_Policy.md§2'
-split_recommendation_reason: The source carries several implementation choices; this unit preserves the choices and recommendations as node-readiness considerations, not product blockers.
+split_recommendation_reason: The source carries implementation choices; this unit preserves the choices and recommendations as node-readiness considerations, not product blockers.
 ```
 
 ### M-028 - Shortcut Export Import Filter And Label Helpers
@@ -5382,7 +5384,7 @@ plan_unit_id: M-066
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: Shortcut gap guards must preserve startup/config failure recovery, duplicate-binding rejection recommendation, export/import versioning, and unloaded-key-map tooltip behavior.
+canonical_text: Shortcut gap guards must preserve startup/config failure recovery, duplicate-binding warning, export/import versioning, and unloaded-key-map tooltip behavior.
 gui_related: true
 gui_classification_reason: The unit defines user-visible shortcut toasts, tooltips, import errors, and conflict behavior.
 split_recommended: false
@@ -5393,7 +5395,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Corrupted or invalid shortcut config never crashes the app and falls back to defaults with the required toast.
-- New shortcut conflicts are rejected with Already used by &lt;ActionName&gt; unless implementation intentionally selects another documented resolution.
+- New shortcut conflicts show Already used by &lt;ActionName&gt; and can be saved anyway (Plans/Commands_System.md#CS-081).
+- "Ctrl+B is taken and the person gives it to a second action: the window names the first action, and after Save anyway the shortcut is saved. An import that cannot be read is refused, and the shortcuts stay as they were. Wrong: the taken key is refused, or the broken import is taken over."
 - Export JSON includes version and unsupported imports are rejected clearly.
 - Unloaded key maps show action label only or (Loading...) and never blank or (undefined).
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.

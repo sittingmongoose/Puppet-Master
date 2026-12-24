@@ -240,7 +240,7 @@ Agent shell control consumes `Plans/Tools.md` `/tool` and `/policy` outcomes thr
 Routing labels stay exact: `Split Terminal`, `/split/restart`, `source-pane`, `workspace-bound`, `no-structure-yet`, `within-tab`, and `same-session` are action/routing states, so split and restart semantics are never inferred from the nearest visible pane alone.
 Derived-surface linkback records preserve `reveal-origin-terminal` when terminal-backed evidence exists; generic `/reveal-origin` falls back through `terminal_session_id`, `terminal_pane_id`, `dev_session_id`, and `no-terminal-origin` only when no terminal-backed source ever existed.
 - `dev-session-linked` artifacts preserve both aggregate workflow identity and concrete shell identity. Problems, Ports, Output, Browser/preview, and chat summaries may link to `dev_session_id` as the aggregate workflow context, and whenever a concrete shell runtime exists they also preserve the specific `terminal_session_id` when known.
-- `Open in Terminal` from a `dev-session-linked` artifact prefers the originating `terminal_session_id` when available; if no exact terminal session is known, PM may reveal the primary terminal session for that `dev_session_id`; if the dev session has no terminal and now needs PTY-backed interaction, PM creates a new bound terminal session under that dev session.
+- `Open in Terminal` from a `dev-session-linked` artifact prefers the originating `terminal_session_id` when available; if no exact terminal session is known, PM may reveal the primary terminal session for that `dev_session_id`; if the dev session has no terminal, PM starts none by itself: it says so ("<name> has no terminal.") and offers `Not now` and `Start terminal`. Only `Start terminal` creates a terminal session, bound to that dev session, on the route of `New Terminal`.
 - Terminal/dev lifecycle independence is explicit: ending a terminal session does not necessarily end the broader `dev_session_id`, ending or stopping a dev session does not delete related reviewable or `/exited` terminal panes, and stopping a dev session ends or detaches only the managed workflow identity without retroactively rewriting terminal history/identity.
 - Adoption is explicit: PM may attach a terminal session to an existing `dev_session_id` when the user explicitly launches related workflow work there, and PM must not silently adopt arbitrary shell sessions into a dev session from weak heuristics.
 - `terminal_session_id` answers which shell/PTY runtime is this; `dev_session_id` answers which PM dev workflow/lifecycle this belongs to.
@@ -2021,7 +2021,7 @@ plan_unit_id: SMPFS-017
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Section15_MVP_Promoted_Features_Spec.md
-canonical_text: Open in Terminal and Show Terminal reveal existing sessions first, historical state shows transcript or recovery state, and only explicit new/split/restart actions mint a new terminal runtime identity.
+canonical_text: Open in Terminal and Show Terminal reveal existing sessions first, historical state shows transcript or recovery state, and only explicit new/split/restart actions mint a new terminal runtime identity. Where there is no terminal to reveal, as for a port whose dev session has none, the surface says so and offers Start terminal, which is such an explicit action.
 gui_related: true
 gui_classification_reason: This unit preserves user-visible GUI, UI, surface, workflow, or visual presentation requirements.
 split_recommended: false
@@ -2039,6 +2039,7 @@ acceptance_criteria:
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
 - "Open in Terminal on a session that already has a terminal reveals that existing terminal instead of minting a second runtime identity."
 - "Show Terminal on a session whose terminal has ended shows its transcript or recovery state rather than a live terminal."
+- "Port 5173 belongs to tastebook-web, which has no terminal. Open in Terminal says 'tastebook-web has no terminal.' with Not now and Start terminal. Not now starts nothing; Start terminal opens one bound to tastebook-web. Wrong: the click on the port opens a new shell by itself."
 - "A new terminal runtime identity appears only after an explicit new, split or restart action; revealing a session mints none."
 - "A run/debug, IDE or remote surface that references or reveals Terminal redefines neither terminal ownership nor runtime identity."
 validation_surfaces:
@@ -2053,8 +2054,10 @@ node_compile_hint:
   mode: terminal_reveal_ownership
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 8 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: going from a port to a terminal that is not there says so and offers to start one.'
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Section15_MVP_Promoted_Features_Spec-S0014
 preserved_exact_tokens:
+- Start terminal
 - Cross-surface ownership and reveal rules
 - Open in Terminal
 - Show Terminal

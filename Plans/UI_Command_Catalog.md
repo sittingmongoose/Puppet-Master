@@ -17157,8 +17157,10 @@ The Source Control owner keeps the nineteen backend-neutral primaries closed. Th
 | `cmd.source_control.stash.apply` | Apply Stash | Exact stash object, current preview and workspace state; conflict/stale preview, FileSafe denial, permission or handler absence disables | current preview | `handlers::source_control::stash_apply` |
 | `cmd.source_control.branch.create` | Create Branch | Exact validated branch ref and immutable base commit; name collision, stale base, permission or handler absence disables | none | `handlers::source_control::branch_create` |
 | `cmd.source_control.branch.delete` | Delete Branch | Exact branch/head and current destructive preview; protected, checked-out or attached branch, stale head, missing dangerous-action authority or handler absence disables | explicit dangerous action | `handlers::source_control::branch_delete` |
+| `cmd.source_control.branch.rename` | Rename Branch | Exact branch and head, and a new name that Git allows and no branch has; protected or moved branch, a worktree another writer holds, permission or handler absence disables | none; the window names each remote that keeps the old name | `handlers::source_control::branch_rename` |
+| `cmd.source_control.branch.merge` | Merge Branch | Exact branch and head, exact current branch and current preview; nothing new, no common history, an open merge, uncommitted work in the way, plan files that nobody has answered about (`managed_paths_need_an_answer`), stale preview, permission or handler absence disables. `merge_step` `call_off` ends a merge that stopped at conflicts | current preview; approval for a protected current branch; explicit confirmation to call off | `handlers::source_control::branch_merge` |
 
-The eighth command of the SCS-024 list, `cmd.source_control.stop_tracking_managed_plans`, has its one catalog row under "Addendum — Project planning file commands (2026-12-02)".
+The tenth command of the SCS-024 list, `cmd.source_control.stop_tracking_managed_plans`, has its one catalog row under "Addendum — Project planning file commands (2026-12-02)".
 
 `cmd.git.stage_hunks` and `cmd.git.unstage_hunks` keep their hunk-scoped payloads; neither is an alias for a whole-file action. Remote update changes local remote configuration only and does not fetch, publish or grant a credential lease. A branch-create request does not automatically switch the workspace. Every mutation receives an owner-typed result/receipt or typed refusal, with `expected_event_types=[]` pending separate Event Authority admission.
 
@@ -17170,9 +17172,9 @@ unit_type: command_binding
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
-  Eight Git-only primaries resolve whole-file staging, local remote configuration, stash create/apply,
-  branch create/delete, and stop tracking of managed plan files through the Source Control owner contract. The existing stash and branch-create
-  command identities are retained; stage, unstage, remote update and branch delete are distinct primaries.
+  Ten Git-only primaries resolve whole-file staging, local remote configuration, stash create/apply,
+  branch create/delete/rename/merge, and stop tracking of managed plan files through the Source Control owner contract. The existing stash and branch-create
+  command identities are retained; stage, unstage, remote update and branch delete, rename and merge are distinct primaries.
   Availability is exact Git repository/workspace/currentness/capability/permission state, with FileSafe,
   preview and dangerous-action gates for the relevant effects. Every route remains handler_unavailable
   until native evidence and emits expected_event_types=[].
@@ -17181,9 +17183,10 @@ gui_classification_reason: Registers visible Source Control actions and exact di
 depends_on: [SCS-024, UCC-127]
 unblocks: [CS-083, WM-060]
 acceptance_criteria:
-  - The eight SCS-024 identities each have one catalog row, one owner, sole future handler, typed request/result and production-intent wiring row.
+  - The ten SCS-024 identities each have one catalog row, one owner, sole future handler, typed request/result and production-intent wiring row.
   - Whole-file paths include untracked and binary files and never normalize to hunk commands.
   - Existing stash and branch-create primaries retain their command IDs; historical Git-prefixed spellings are not independently registered.
+  - "Rename sends the new name and changes no remote. Merge is sent with its preview, or with call_off and a confirmation. Wrong: a third command that ends a merge, or a merge without a preview."
   - Remote update has no transport side effect and branch deletion fails closed on stale or protected targets.
   - "Stop tracking is offered only while the Source Control status lists managed plan files that Git still tracks. It shows the reviewed paths, asks for its own confirmation and names the reason when it is unavailable."
 validation_surfaces: [Plans/git_adapter_command_contracts.schema.json, Plans/git_adapter_command_contract_fixtures.json, Plans/Wiring_Matrix.production.json, scripts/pm_git_adapter_commands.py]
@@ -17192,8 +17195,12 @@ reasoning_tier: high
 context_scope: packet_git_command_mapping
 implementation_surfaces: [Plans/UI_Command_Catalog.md, future Git adapter and Source Control panel]
 node_compile_hint: {mode: static_command_catalog_only, create_worknodes: false, create_nodeseeds: false}
-source_lineage: [source_report:packet-sweep-20260927/cross-contracts/report.md, source_report:packet-sweep-20260927/egolite/command_followup.json, "Plans/Decision_Log.md#DL-2617"]
-preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, handler_unavailable, "expected_event_types=[]", cmd.source_control.stop_tracking_managed_plans]
+source_lineage:
+  - source_report:packet-sweep-20260927/cross-contracts/report.md
+  - source_report:packet-sweep-20260927/egolite/command_followup.json
+  - "Plans/Decision_Log.md#DL-2617"
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 18 and 19 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a branch can be renamed on this computer, and merged into the current one after a preview.'
+preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, cmd.source_control.branch.rename, cmd.source_control.branch.merge, handler_unavailable, "expected_event_types=[]", cmd.source_control.stop_tracking_managed_plans]
 negative_constraints:
   - Do not route whole-file Git staging through hunk commands or through Jujutsu.
   - Do not treat a catalog row, future handler string or planning receipt as runtime proof.
@@ -22542,24 +22549,26 @@ unit_type: command_contract
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
-  The first table below this unit registers eight commands. Each has one owner unit, which says what the
+  The first table below this unit registers nine commands. Each has one owner unit, which says what the
   person sees, and one handler.
   The second table names three local actions. They change only this window or the clipboard and have no
   command, no handler and no event. ui.mcp.look_for_servers also reads files of other programs and changes none.
-  Each of the eight answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that
+  Each of the nine answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that
   nothing changed names its reason, and a repeat with the same idempotency_key gives the first answer again
   and changes nothing. cmd.docker.registry.browse only reads, so it has no idempotency_key and a repeat reads again.
   Each command is handler_unavailable until its handler exists. No command here writes a new kind of event
   record.
-  Every other button of the list of 2026-12-22 uses a command that was there before. WM-126 names them.
+  Rename and Merge into current on Source Control, Branches have their commands in UCC-167. Every other button of
+  the list of 2026-12-22 uses a command that was there before. WM-126 names them.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
-depends_on: [SS-060, MI-065, PS-169, F3-740, CRAU-139, CRAU-140, RAP-150, ACD-664, PWIZ-155, F3-739]
+depends_on: [SS-060, MI-065, PS-169, F3-740, CRAU-139, CRAU-140, RAP-150, ACD-664, P-146, PWIZ-155, F3-739]
 unblocks: []
 acceptance_criteria:
-  - "The first table holds exactly eight commands, and each has one row in Plans/Wiring_Matrix.production.json. Wrong: a command that only the page of its button names."
+  - "The first table holds exactly nine commands, and each has one row in Plans/Wiring_Matrix.production.json. Wrong: a command that only the page of its button names."
   - "cmd.chat.duplicate is sent twice with one idempotency_key: one copy exists and both answers name it. Wrong: two copies."
+  - "cmd.persona.try is sent twice with one idempotency_key: the model is asked once and both answers are the same. Wrong: the second one uses quota again."
   - "cmd.search.cancel_index_build is sent twice with one idempotency_key, and a new build started in between: both answers are the same and the new build goes on. Wrong: the repeat stops the new build."
   - "cmd.docker.registry.browse is sent twice: the second answer shows an image that was pushed in between. Wrong: the first list again."
   - "ui.clipboard.copy_value has no wiring row. Wrong: a handler for the clipboard."
@@ -22579,6 +22588,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 16 and 17 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a skill can come from a GitHub address, and a Persona can be tried with one question.'
   - "Screens lane 2026-12-22, list of buttons without a command, row 6, 8, 9, 13, 14, 18, 19, 21, 22, 24, 25"
 preserved_exact_tokens:
   - "UCC-252"
@@ -22590,6 +22600,7 @@ preserved_exact_tokens:
   - "cmd.docker.registry.browse"
   - "cmd.artifacts.pin"
   - "cmd.chat.duplicate"
+  - "cmd.persona.try"
   - "ui.planning_wizard.open"
   - "ui.clipboard.copy_value"
   - "ui.mcp.look_for_servers"
@@ -22601,7 +22612,7 @@ owner_hints:
 
 | Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
 |---|---|---|---|---|---|---|---|---|
-| `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file or the catalog | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, idempotency_key }`; source_kind = written, folder, skill_file, archive or catalog_entry; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
+| `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file, the catalog or a GitHub address | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, idempotency_key }`; source_kind = written, folder, skill_file, archive, catalog_entry or github_address; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog and GitHub only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
 | `cmd.mcp.server.save` | Save MCP Server | Adds or changes one MCP server definition without connecting it | `{ server_id?, expected_revision?, project_id?, label, description?, transport_kind, endpoint_or_command, scope, secret_ref?, enabled, import_source_ref?, idempotency_key }`; transport_kind = stdio, sse or http; endpoint_or_command is a program with arguments for stdio and an address for sse and http; expected_revision is required with server_id | MCP registry writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::save_server` |
 | `cmd.permissions.profile.change` | Change Permission Profile | Saves, deletes or puts into use one permission profile of the person's own | `{ operation, profile_id?, expected_revision?, name?, description?, home?, project_id?, tools?, rules[]?, scope_key?, idempotency_key }`; operation = save, delete or use; name, home, tools and rules for save; home = everywhere or project; project_id is required with home project; scope_key for use; expected_revision is required with profile_id | permission profiles writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Permissions_System.md#PS-169` | `handlers::permissions::profile_change` |
 | `cmd.search.cancel_index_build` | Cancel Index Build | Stops the running search index build and removes its half-made part | `{ project_id, build_id, idempotency_key }`; build_id is the build the strip shows | an index build runs | `stale_projection`, `unreachable` | `domain_action` | `Plans/FinalGUISpec.md#F3-740` | `handlers::search::cancel_index_build` |
@@ -22609,6 +22620,7 @@ owner_hints:
 | `cmd.docker.registry.browse` | Browse Registry | Reads the images and versions of a registry, page by page | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name?, page_cursor? }`; without repository_name the images are listed, with it the versions of that image | registry connected | `permission_required`, `unreachable`, `not_configured` | `navigation_wrapper` | `Plans/Containers_Registry_and_Unraid.md#CRAU-140` | `handlers::docker::registry_browse` |
 | `cmd.artifacts.pin` | Pin Artifact | Keeps an artifact past its retention, or lets it go again | `{ artifact_id, project_id?, pinned, expected_hold_sha256?, idempotency_key }`; pinned = true or false; expected_hold_sha256 is required to unpin | artifact has an expiry and storage is writable | `storage_read_only`, `stale_projection`, `permission_required` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-150` | `handlers::artifacts::pin` |
 | `cmd.chat.duplicate` | Duplicate Thread | Makes a paused second thread with the same finished messages | `{ thread_id, expected_thread_revision, idempotency_key }`; the answer names the new thread_id and how many messages it holds | thread has a finished message and storage is writable | `storage_read_only`, `stale_projection`, `blocked_state_required` | `domain_action` | `Plans/assistant-chat-design.md#ACD-664` | `handlers::chat::duplicate` |
+| `cmd.persona.try` | Try Persona | Asks one saved Persona one question and shows the answer, without a chat, tools or anything kept | `{ persona_id, expected_persona_revision, project_id?, question, idempotency_key }`; the answer names the answer text and the model that gave it; it is held for the open window only | question not empty, Everyday model available, quota and spending cap not used up | `unreachable`, `not_configured`, `blocked_state_required`, `stale_projection` | `domain_action` | `Plans/Personas.md#P-146` | `handlers::persona::try_once` |
 
 | Local action | What it does | Payload | Owner |
 |---|---|---|---|
@@ -22616,4 +22628,4 @@ owner_hints:
 | `ui.clipboard.copy_value` | Copies one id or address | `{ value_kind, value }` | `Plans/FinalGUISpec.md#F3-739` |
 | `ui.mcp.look_for_servers` | Reads the server lists of other programs on this computer | `{ return_context_ref }` | `Plans/MCP_Integration.md#MI-065` |
 
-ContractRef: ContractName:Plans/Skills_System.md#SS-060, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/Permissions_System.md#PS-169, ContractName:Plans/FinalGUISpec.md#F3-740, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-139, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-140, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/assistant-chat-design.md#ACD-664, ContractName:Plans/Wiring_Matrix.md#WM-126
+ContractRef: ContractName:Plans/Skills_System.md#SS-060, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/Permissions_System.md#PS-169, ContractName:Plans/FinalGUISpec.md#F3-740, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-139, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-140, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/assistant-chat-design.md#ACD-664, ContractName:Plans/Personas.md#P-146, ContractName:Plans/Wiring_Matrix.md#WM-126

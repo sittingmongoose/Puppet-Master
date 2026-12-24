@@ -1841,6 +1841,7 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Fin
 | `Ctrl+Shift+\` | Detach/re-dock the active detachable side panel; while focus is in the home centre, split the focused panel down (F3-635; terminal sections are retired, amended 2026-10-09, DL-180) |
 | `Alt+Up/Down` | Cycle through chat threads |
 | `Ctrl+Shift+C` | Compact current session |
+| `Ctrl+Alt+C` | Reserved for Copy as context (Jared, 2026-12-23). Unbound until an owner registers that action. |
 | `Ctrl+Shift+P` | Open project switcher |
 | `F5` | Start/Continue debug |
 | `F10` | Step Over (debug) |
@@ -1851,6 +1852,8 @@ ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/Fin
 ContractRef: ContractName:Plans/assistant-chat-design.md, ContractName:Plans/GitHub_Integration.md, ContractName:Plans/UI_Command_Catalog.md
 
 Shortcut registry rule: A Rust-side registry maps (modifiers + key) to commands or route/open actions. Platform-specific modifier normalization (Cmd on macOS, Ctrl on Windows/Linux) remains mandatory, and the Keyboard Shortcuts help view is auto-generated from the registry.
+
+No two default shortcuts of one scope share keys, so nothing starts out with a clash; the keys of text fields are CS-086's. `Explain terms` (ELI5) has no keys until the user gives it some. While a terminal has focus, `Ctrl+Shift+E` and `Ctrl+Shift+C` keep the terminal's meaning, Quick select and Copy (F3-640).
 
 Scoped bindings (F3-568): a binding may be scoped to the composer or to an open dialog, and the same chord then means different things by scope. `Confirm dialog (primary action)` is a reserved, dialog-scoped binding that dispatches the command of the primary button it activates and mints no command of its own. `Escape` closes one layer per press in the order menu, dialog, panel, then stop agent, and a press consumed by a menu or dialog never falls through to stopping an agent. The help view says "Escape goes back one step".
 
@@ -2163,7 +2166,7 @@ Puppet Master ships exactly the ten built-in variants below; it has no user-crea
 **Theme selector UI:**
 - The title-bar trigger is a morphing icon button: sun = manual Light mode, moon = manual Dark mode, continuous sun-to-moon morph = Auto mode (follows OS appearance)
 - The menu shows a Light/Dark/Auto segmented control above five theme-family rows (Basic, Friendly, Glass, Retro, NieR)
-- Each family row shows: family name and color swatch preview (4 circles: background, surface, accent-blue, accent-lime) and lists no Light or Dark variant beside the family; the single Light/Dark/Auto control above the rows chooses the variant for every family (DL-301), and there is no built-in/custom badge and no custom entry (DL-2607)
+- Each family row shows: family name and color swatch preview (2 circles: the look's background when it is dark, and its background when it is light) and lists no Light or Dark variant beside the family; the single Light/Dark/Auto control above the rows chooses the variant for every family (DL-301), and there is no built-in/custom badge and no custom entry (DL-2607)
 - In Auto mode the selected family resolves to its dark or light variant by following the operating system appearance (`prefers-color-scheme`) and updates live when the OS setting changes
 - The fifth family row is NieR (Q22); Adjust NieR opens the existing editor. Family selection uses the same Settings pair, with no checkbox, saved-underlying-family note or independent override. Entering NieR uses its one Reboot moment only when the Reboot moment part is installed; otherwise it uses the standard look cover. Leaving NieR and switching Light/Dark within NieR use the standard look cover. Reduced Motion keeps the existing calm/instant settle policy. Explicit Play reboot moment remains a local rehearsal that changes no setting.
 - "Manage themes" link at bottom opens Settings > General > Themes section
@@ -2452,7 +2455,7 @@ Selection and failover explanations use a stable reason-code family: `manual_pin
 
 Requested/effective persona and `/model/variant/runtime` controls show project-owned multi-account policy, effective account selection, and provider-gap disclosure together: provider capability rows distinguish `honored`, `skipped`, and `clamped` states while preserving the `/effective` runtime value.
 
-Default Crew default-config is an Agent-Config feature-surface. The panel exposes enable/disable and ordered Persona-only crew defaults, with no per-member model/runtime defaults. Each invocation opens the Crew sheet, seeded from Everyday building (Review from Checking finished work; other rows from Everyday model), where model and depth can be changed for that invocation. Before launch, that confirmation resolves each member's model -> provider/runtime mapping and reconfirms it whenever mappings or `/defaults/restrictions` materially change; if Copilot is selected for any member, the visible confirmation normalizes the whole crew to Copilot and explains the crew-level provider constraint.
+Default Crew default-config is an Agent-Config feature-surface. The panel exposes enable/disable, the crew's Personas in order and which of them is the lead (`Plans/Models_System.md#MS-097`), with no per-member model/runtime defaults. Each invocation opens the Crew sheet, seeded from Everyday building (Review from Checking finished work; other rows from Everyday model), where model and depth can be changed for that invocation. Before launch, that confirmation resolves each member's model -> provider/runtime mapping and reconfirms it whenever mappings or `/defaults/restrictions` materially change; if Copilot is selected for any member, the visible confirmation normalizes the whole crew to Copilot and explains the crew-level provider constraint.
 
 #### 7.4.8A Docker Manager Panel Spec
 
@@ -8702,6 +8705,10 @@ canonical_text: >-
   chat/file/search/runtime/debug commands, and a Rust-side registry normalizes Cmd on macOS and
   Ctrl on Windows/Linux while auto-generating help.
   Amended 2026-10-29 (B2/B6; PM7): The project-switch shortcut opens F3-661’s secondary project-box menu; Ctrl/Cmd+Enter on its focused row opens that Project in a new workspace tab. Other editor/palette chords preserve their contexts.
+  Ctrl+Shift+, opens Settings, Ctrl+Shift+E the File Manager and Ctrl+Shift+C compacts the session. Ctrl+Alt+C is
+  kept for Copy as context. Explain terms (ELI5) has no keys until the user gives it some. No two default shortcuts
+  of one scope share keys; the keys of text fields are CS-086's. While a terminal has focus, Ctrl+Shift+E and
+  Ctrl+Shift+C keep the terminal's meaning (F3-640).
 gui_related: true
 gui_classification_reason: >-
   This unit defines user-visible GUI surface, shell, copy, control, or projection behavior.
@@ -8709,6 +8716,8 @@ split_recommended: true
 depends_on: []
 unblocks: []
 acceptance_criteria:
+- "On a fresh start the shortcut list shows no clash between two actions of the app: Settings has Ctrl+Shift+,, the File Manager Ctrl+Shift+E and Compact Ctrl+Shift+C. Wrong: Explain terms holds Ctrl+Shift+E too, or Compact and Copy as context share Ctrl+Alt+C."
+- "Ctrl+Shift+E with the focus in a terminal starts Quick select, and with the focus in the editor opens the File Manager. Wrong: the File Manager opens over the terminal, or one press does both."
 - "The covered source span remains losslessly available for exact-text audit."
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
@@ -8725,8 +8734,13 @@ node_compile_hint:
   mode: shortcut_tiers_and_platform_normalization
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 1 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: every action has its own keys.'
 - "Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:FinalGUISpec-S0043"
 preserved_exact_tokens:
+- "Ctrl+Shift+,"
+- "Ctrl+Shift+E"
+- "Ctrl+Shift+C"
+- "Ctrl+Alt+C"
 - "Ctrl+K"
 - "Ctrl+Shift+F"
 - "Ctrl+Shift+`"
@@ -10025,7 +10039,8 @@ owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The title-bar theme selector is a morphing sun/moon trigger (sun for manual Light, moon for manual Dark and
   continuous morph for Auto), opening a Light/Dark/Auto segmented control above five family rows in order Basic,
-  Friendly, Glass, Retro and NieR. Each row shows its family name and swatch preview and lists no Light or Dark
+  Friendly, Glass, Retro and NieR. Each row shows its family name and swatch preview, two dots with the background of
+  that look when it is dark and when it is light, and lists no Light or Dark
   variant; the single Light/Dark/Auto control chooses the variant for every family (DL-301). NieR is an ordinary
   family row, and Adjust NieR opens ui.settings.nier_editor.open. The old NieR Mode menuitemcheckbox is
   removed. The segmented control uses cmd.settings.transaction.preview then cmd.settings.transaction.apply for
@@ -10050,6 +10065,7 @@ depends_on: []
 unblocks: []
 acceptance_criteria:
   - "Five ordered family rows include NieR; the NieR Mode checkbox is retired."
+  - "Each family row has two dots, in Basic #121212 and #EAECEF, and they stay the same whether the app is light or dark now. Wrong: four dots with panel, blue and green, or dots that change with the mode."
   - "All ten variants are reachable with pointer and keyboard; Auto follows OS appearance."
   - "A family pick previews/applies the atomic pair; Adjust uses the existing local editor action."
   - "Entering NieR uses its one Reboot moment only when the Reboot moment part is installed; otherwise it uses the standard look cover. Leaving NieR and switching Light/Dark within NieR use the standard look cover. Reduced Motion keeps the existing calm/instant settle policy. Explicit Play reboot moment remains a local rehearsal that changes no setting."
@@ -10066,6 +10082,7 @@ node_compile_hint:
   mode: theme_selector_management_surface
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 11 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: two dots stand beside each look, its dark and its light background.'
 - "Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:FinalGUISpec-S0064"
 preserved_exact_tokens:
 - ">4 themes"
@@ -11983,8 +12000,8 @@ owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Agent-Config setup copy separates setup success from operational evidence, exposes stable selection and
   failover reason codes plus requested/effective runtime controls, and owns Default Crew default-config
-  confirmation and provider constraint explanation. Default Crew now stores only ordered Personas and
-  enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
+  confirmation and provider constraint explanation. Default Crew now stores only its Personas in order, which of
+  them is the lead (MS-097), and enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
   each row, including existing Copilot whole-crew normalization.
 gui_related: true
 gui_classification_reason: >-
@@ -12000,7 +12017,7 @@ acceptance_criteria:
 - "Agent-Config setup copy reports setup success separately from operational evidence, so a finished setup does not read as a passing runtime check."
 - "provider-home paths, scheduler mechanics and overlay configuration internals stay out of setup copy and appear only where a concrete /debug or audit case needs the persisted evidence."
 - "A failover row shows one stable reason code (manual_pin, provider_default, preferred_account_retained, highest_priority_eligible, lowest_pressure_eligible, auth_surface_match or server_profile_default) beside the requested and effective runtime."
-- "Default Crew stores only ordered Personas and their enablement, with no per-member model or runtime defaults left in it."
+- "Default Crew stores only its Personas in order, the lead among them and its enablement, with no per-member model or runtime defaults left in it."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -30851,6 +30868,7 @@ split_recommended: false
 depends_on: [F3-425, F3-074, F3-078]
 unblocks: []
 acceptance_criteria:
+  - "A finished step of the node graph is #3DD68C in Basic Dark and #0B6B38 in Basic Light, where its words reach 4.5:1 on the background #EAECEF. Wrong: #4CAF50 in both, which reaches 2.35:1 on light."
   - "Every one of the ten built-in variants has a complete token table in the owner doc covering surfaces, text, borders, accents with the primary accent and RGB triple, graph-state colors, elevation, geometry, motion, diff tints, and typography."
   - "The addendum token table values are treated as canonical spec data, and per-variant values marked runtime-derived in the concept are precomputed constants in the product."
   - "No token value is derived at runtime through color-mix() or alpha-scaling calc() expressions."
@@ -30867,6 +30885,7 @@ node_compile_hint:
   mode: per_family_theme_token_contract
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 13 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a finished step has one green for dark and one for light in the Basic look.'
 - "DL-260 source lineage only (no product API or implementation obligation): --pm6-rb-shadow-hard was the concept CSS alias for the Retro hard offset shadow in the Theme Token Tables. The per-variant shadow values remain spec data, with no CSS-property-name obligation."
 - "Plans/FinalGUISpec.md:978"
 - "Plans/FinalGUISpec.md:7491"
@@ -31470,7 +31489,7 @@ Source since 2026-10-08 (DL-151): PMConcept7's retro-light, `Concepts/PMConcept7
 | Accents | `--accent-primary-rgb` | `0,86,179` |
 | Graph | `--graph-pending` | `#ADB5BD` |
 | Graph | `--graph-running` | `#FF9800` |
-| Graph | `--graph-passed` | `#4CAF50` |
+| Graph | `--graph-passed` | `#0B6B38` |
 | Graph | `--graph-failed` | `#F44336` |
 | Graph | `--graph-planning` | `#2196F3` |
 | Graph | `--graph-gating` | `#9C27B0` |
@@ -31520,7 +31539,7 @@ Source since 2026-10-08 (DL-151): PMConcept7's retro-light, `Concepts/PMConcept7
 | Accents | `--accent-primary-rgb` | `100,181,246` |
 | Graph | `--graph-pending` | `#6C757D` |
 | Graph | `--graph-running` | `#FF9800` |
-| Graph | `--graph-passed` | `#4CAF50` |
+| Graph | `--graph-passed` | `#3DD68C` |
 | Graph | `--graph-failed` | `#F44336` |
 | Graph | `--graph-planning` | `#2196F3` |
 | Graph | `--graph-gating` | `#9C27B0` |
@@ -35065,7 +35084,7 @@ canonical_text: >-
   chip, transport enablement, bottom-tab chrome, status-bar color) derives from it,
   and no surface polls another. Transport enablement law: Continue is shown when
   paused, Pause when running; step commands are enabled only while paused; Stop and
-  Disconnect are enabled whenever a session exists; Disconnect replaces Stop for
+  Disconnect are enabled while a session has not ended; Disconnect replaces Stop for
   attach sessions.
   Amended 2026-10-09 (DL-162): in the rail, the bottom Debug tab and the session picker the session state draws as
   FinalGUISpec F3-619's glyph and word in place of the rail chip and status dots: initializing as pending, running
@@ -35075,6 +35094,8 @@ canonical_text: >-
   tab. The Debug tab is a tab of the Debug Console tool kind (debug_console, F3-635) in whichever panel holds it, placed
   beside the terminals by F3-634's tool affinity; the default Home layout's tools row is where it usually lands
   (F3-630).
+  Once a session has ended, Continue, Pause and the step commands are gone for it, and Stop or Disconnect stays and is
+  greyed out. Restart is what remains to press. F3-490 says where it stands. No Start takes the place of Continue.
 gui_related: true
 gui_classification_reason: This unit defines the visible session-state chips, transport enablement, and inspection clear/populate behavior driven by DAP events.
 split_recommended: false
@@ -35084,6 +35105,7 @@ acceptance_criteria:
 - "All six states (none, initializing, running, paused, terminated, adapter_crashed) and the stated DAP event-to-UI mapping hold on every debug surface."
 - "A continued event clears inspection values; no stale variables render while running."
 - "Transport enablement follows the stated law, including the Disconnect-for-attach swap and steps enabled only while paused."
+- "A session ends with exit code 0: Restart is offered, Stop is greyed out, and Continue, Pause and Start are not there. Wrong: Stop can still be pressed because the session is still in the list."
 - "Every surface derives from the single debug-session store; no surface polls another surface."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 validation_surfaces:
@@ -35098,6 +35120,7 @@ node_compile_hint:
   mode: debug_session_state_machine
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 6 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: after a session ends, Restart stands in its row and Clear above.'
 - "user-decision:2026-07-27-run-debug-revival"
 - "microsoft/vscode src/vs/workbench/contrib/debug (research lineage)"
 - "zed-industries/zed crates/debugger_ui (research lineage)"
@@ -35158,6 +35181,13 @@ canonical_text: >-
   Amended 2026-10-09 (DL-180): there is no bottom zone. "The bottom Debug tab" reads as the Debug tab. The Debug tab is
   a tab of the Debug Console tool kind (debug_console, F3-635) in whichever panel holds it, placed beside the terminals
   by F3-634's tool affinity; the default Home layout's tools row is where it usually lands (F3-630).
+  The close action of a row is an ×. On a session that is still starting, running or paused it asks first, with the name of the
+  session: "End <name>? It is still running.", or "End <name>? It is still starting.", Keep it, End it. End it ends that session, as Stop or Disconnect would
+  (F3-483). On a session whose debugger crashed (adapter_crashed) it asks first too: "End <name>? Its debugger crashed.", Keep it, End it.
+  End it also ends the debugged program if it still runs, unless the debugger was attached to a program that was already
+  running: that program goes on, as after Disconnect. No restart follows, also not the automatic one of F3-483.
+  On an ended session the × takes the row and its sub-tab away and asks nothing. The × acts on its own row,
+  whichever session is focused. There is no button that stops all sessions: each one is ended by its own × or by Stop.
 gui_related: true
 gui_classification_reason: This unit defines the visible session picker, focus model, and per-session sub-tab behavior.
 split_recommended: false
@@ -35166,7 +35196,13 @@ unblocks: []
 acceptance_criteria:
 - "Multiple concurrent sessions per project run simultaneously, with child sessions nested under parents in the picker."
 - "The picker shows the stated status-dot vocabulary and per-row close on hover."
-- "Exactly one focused session exists at a time and every control acts on it."
+- "Exactly one focused session exists at a time and every control acts on it, apart from the × of a row, which acts on that row."
+- "puppet-desktop is focused and cargo test runs beside it. The × of cargo test asks 'End cargo test? It is still running.' Keep it changes nothing; End it ends cargo test, and puppet-desktop goes on. Wrong: the focused session ends, or the session ends without a question."
+- "cargo test is still starting. Its × asks 'End cargo test? It is still starting.' End it ends the start, and no session is left behind. Wrong: the row goes away without a question, and the program starts anyway."
+- "The debugger started cargo test and crashed, and the program still runs. The × asks 'End cargo test? Its debugger crashed.' End it ends the program too, and the debugger does not start again. Keep it leaves the session with Restart Adapter. Wrong: the row goes away without a question while the program runs on, or the debugger comes back by itself after End it."
+- "The debugger was attached to an import worker that somebody had started elsewhere, and crashed. The × asks 'End import worker? Its debugger crashed.' End it takes the session away, the worker goes on, and the debugger does not come back. Wrong: the worker is ended, or the debugger attaches to it again."
+- "The × of an ended session takes its row away at once. Wrong: a question about a session that has already ended."
+- "Three sessions run: no control offers to stop all three. Wrong: a Stop all that ends a session the person had forgotten."
 - "Starting an already-running configuration prompts a duplicate-session confirm; closing a bottom-tab sub-tab offers terminate."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 validation_surfaces:
@@ -35181,6 +35217,8 @@ node_compile_hint:
   mode: multi_session_debug_policy
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 7 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: the × ends a running session after asking and takes the row of an ended one away.'
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 9 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: no button stops all sessions, one is ended at a time.'
 - "user-decision:2026-07-27-run-debug-revival"
 - "zed-industries/zed crates/debugger_ui (research lineage; status-dot session picker)"
 - "microsoft/vscode src/vs/workbench/contrib/debug (research lineage)"
@@ -35192,7 +35230,8 @@ preserved_exact_tokens:
 - "terminated"
 negative_constraints:
 - "Do not enforce a one-session-per-project cap; that cap is retired and recorded as a stale disposition on F3-259."
-- "Do not let controls act on any session other than the focused session."
+- "Do not let controls act on any session other than the focused session; only the × of a row acts on its own row."
+- "Do not add a button that stops all debug sessions."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 compatibility_only_notes:
 - "Slint portability: the picker dropdown renders via PopupWindow; status dots are precomputed color glyphs with no runtime color mixing."
@@ -35579,7 +35618,9 @@ canonical_text: >-
   history; and a PROCESS pane hosting the debuggee TTY when the launch profile's
   console routing is integrated_terminal per F3-489, absent otherwise. TERMINATED:
   the chrome row shows the exit code plus a Restart action, and console scrollback
-  is retained, never destroyed on session end. The Console pane is the Debug
+  is retained, never destroyed on session end. Restart stands in that row; above
+  the console Stop is greyed out and only Clear goes on working. Clear empties the log and
+  leaves the exit code where it is. There is no Start above an ended session. The Console pane is the Debug
   Console pane whose ownership boundaries (REPL/evaluation versus stdout
   separation) are owned by Plans/Section15_MVP_Promoted_Features_Spec.md —
   referenced, not restated. This unit resolves the bottom-zone enumeration
@@ -35634,7 +35675,8 @@ unblocks: []
 acceptance_criteria:
 - "The tab renders EMPTY, ATTACHED, and TERMINATED states exactly as specified; EMPTY names no rail panel."
 - "ATTACHED shows per-session sub-tabs per F3-484, the session chrome row (adapter identity, mirrored state chip, elapsed time, Terminate/Disconnect), the CONSOLE pane with stream tags and session-gated REPL input with per-session history, and the PROCESS pane only under integrated_terminal routing."
-- "TERMINATED shows exit code plus Restart and retains console scrollback."
+- "TERMINATED shows exit code plus Restart in the session's row and retains console scrollback."
+- "A session ended with exit code 0 and 12 lines of output. Clear above the console empties the log, and the row still says exit code 0 beside Restart. Wrong: the exit code was a line of the log and is gone, or a Start stands where Continue was."
 - "One Debug Console tab, debug-console, holds a sub-tab per debug session in its header row; choosing a sub-tab dispatches nothing; an older debug-console:<session> id opens the one tab with that session shown; the chosen sub-tab is shown by its own surface, never an edge stripe (each look's neutral chosen-row fill in Friendly, Glass and Basic, never an accent, Glass with its 1 px top rim; reverse video in Retro; the ink block in NieR Mode with or without the cursor part), and the sub-tabs follow the keys, sizes and narrow steps stated here."
 - "The §7.20.2 'Debug Console' entry and the locked-decision 'classical debugger surface' entry both resolve to this tab."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
@@ -35650,6 +35692,7 @@ node_compile_hint:
   mode: bottom_debug_tab_canon
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 6 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: after a session ends, Restart stands in its row and Clear above.'
 - "user-decision:2026-07-27-run-debug-revival"
 - "microsoft/vscode src/vs/workbench/contrib/debug (research lineage)"
 - "zed-industries/zed crates/debugger_ui (research lineage)"
@@ -35724,6 +35767,8 @@ unblocks: []
 acceptance_criteria:
 - "Reveal Output and Show in Run & Debug perform the stated focus moves, including bottom-zone un-collapse."
 - "Session start reveals the bottom Debug tab without stealing keyboard focus; pause reveals the top frame in the editor unless preserveFocusHint is set."
+- "The person types in import.rs and presses Start: the Debug Console opens, its tab shows the mark for new output, and the next letter lands in import.rs. Wrong: the letter lands in the console's input row."
+- "The program pauses at line 73 of import.rs: the editor shows that line without a click. When the debug adapter sends preserveFocusHint, the editor stays as it is and the Console links to the line. Wrong: every pause costs a click, or the window changes although the setup asked it not to."
 - "New output produces an unread-output badge on the bottom tab rather than a focus steal; frame/breakpoint clicks navigate the editor only."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 validation_surfaces:
@@ -35738,6 +35783,8 @@ node_compile_hint:
   mode: panel_to_bottom_tab_handoff_contract
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 3 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: typing stays where it was when a session starts.'
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 4 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: the paused line opens by itself unless the debug setup asks to leave the window alone.'
 - "user-decision:2026-07-27-run-debug-revival"
 - "microsoft/vscode src/vs/workbench/contrib/debug (research lineage; preserveFocusHint semantics)"
 - "Plans/FinalGUISpec.md:691 (F3-044 Run & Debug side-panel owner boundary; extended)"
@@ -46735,8 +46782,8 @@ canonical_text: 'Every tab in the home centre is one of fifteen kinds (DL-180, D
   this channel") and More with Wrap long lines, Copy all, Open as a document (a read-only editor tab titled with the
   channel, through cmd.panel_tab.open, the route of the terminal''s Open output) and Open <channel> in new tab, or Show
   in the Output tab on a split-off tab; Problems has Filter (errors, warnings or notes) and Check again; Ports has Forward
-  a port; the Debug Console has Continue or Pause, Restart, Stop and Clear ("Clear this session''s console"), disabled
-  once its session has ended. Follow, Clear, Wrap, Copy all and Filter are view-local; Check again, Forward a port and
+  a port; the Debug Console has Continue or Pause, Restart, Stop and Clear ("Clear this session''s console"); once
+  its session has ended Stop is greyed out, only Clear goes on working here, and Restart stands beside the exit code (F3-490). Follow, Clear, Wrap, Copy all and Filter are view-local; Check again, Forward a port and
   the Debug Console''s session controls dispatch their owners'' existing Problems, Ports and Run & Debug commands. Document
   kinds: a plan''s More holds Export as Markdown, Export as PDF, Send to Planning Wizard, Copy plan link (pm://plans/<id>@v<n>)
   and Cancel build, which confirms ("Cancel this build?", "Steps already done stay done.", Cancel the build or Keep building),

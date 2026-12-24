@@ -19,6 +19,8 @@ PLANS = ROOT / "Plans"
 CONTRACT_PATH = PLANS / "prd_planning_runtime_contracts.json"
 CONTRACT_SCHEMA_PATH = PLANS / "prd_planning_runtime_contracts.schema.json"
 HANDOFF_SCHEMA_PATH = PLANS / "plans_to_code_handoff.schema.json"
+SMALL_PLAN_REQUIREMENTS = 10
+COUNTED_SEED_KINDS = ["normalized_requirements_pack", "assistant_chat_handoff_seed"]
 
 
 def load_verify_module() -> Any:
@@ -208,6 +210,30 @@ def validate_command_contracts(contract: dict[str, Any]) -> list[dict[str, Any]]
     return failures
 
 
+def seed_starts(requirement_refs: list[str]) -> str:
+    return "short_way" if 1 <= len(requirement_refs) <= SMALL_PLAN_REQUIREMENTS else "ordinary_path"
+
+
+def validate_input_seed_samples(wizard: dict[str, Any]) -> list[dict[str, Any]]:
+    failures: list[dict[str, Any]] = []
+    fields = {seed["seed_kind"]: set(seed["required_fields"]) for seed in wizard.get("input_seed_contracts", [])}
+    seen: set[tuple[str, str]] = set()
+    for sample in wizard.get("input_seed_samples", []):
+        named = {"path": rel(CONTRACT_PATH), "sample_id": sample["sample_id"]}
+        seen.add((sample["seed_kind"], sample["starts"]))
+        if set(sample["value"]) != fields.get(sample["seed_kind"], set()):
+            failures.append({**named, "error": "input_seed_sample_fields_differ_from_contract"})
+        elif "requirement_refs" not in sample["value"]:
+            failures.append({**named, "error": "input_seed_sample_without_requirement_refs"})
+        elif sample["starts"] != seed_starts(sample["value"]["requirement_refs"]):
+            failures.append({**named, "error": "input_seed_sample_starts_wrong_way"})
+    for seed_kind in COUNTED_SEED_KINDS:
+        for starts in ["short_way", "ordinary_path"]:
+            if (seed_kind, starts) not in seen:
+                failures.append({"path": rel(CONTRACT_PATH), "error": "input_seed_sample_missing", "seed_kind": seed_kind, "starts": starts})
+    return failures
+
+
 def validate_runtime_contracts(contract: dict[str, Any]) -> list[dict[str, Any]]:
     failures: list[dict[str, Any]] = []
     exclusions = set(contract.get("retired_search_exclusions", []))
@@ -243,6 +269,7 @@ def validate_runtime_contracts(contract: dict[str, Any]) -> list[dict[str, Any]]
     for seed_kind in ["ApprovedPRDPack", "normalized_requirements_pack", "assistant_chat_handoff_seed"]:
         if seed_kind not in seed_kinds:
             failures.append({"path": rel(CONTRACT_PATH), "error": "planning_input_seed_missing", "seed_kind": seed_kind})
+    failures.extend(validate_input_seed_samples(contract["planning_wizard_runtime"]))
     axes = set(contract["planning_wizard_runtime"].get("work_intent_axes", []))
     for axis in ["feature_work", "release_pr_delivery"]:
         if axis not in axes:

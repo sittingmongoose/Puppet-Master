@@ -228,7 +228,7 @@ Rules:
 - Agent Config is NOT replacement for Settings
 - drag-and-drop skill folders/files
 - file-browser import
-- No remote URL/git import in v1
+- No remote URL/git import in v1, except a GitHub address that the person adds and reviews (SS-061)
 - bundled
 - catalog_installed
 - manual_import
@@ -364,13 +364,13 @@ Flow rules:
 - manual import may accept a folder drop, a single `SKILL.md`, or a zip/tar (`/tar`) archive containing one or more skill folders; each imported skill still resolves to one canonical `SKILL.md`, and single-file `SKILL.md` import creates a generated enclosing folder if needed. Exact archive internals remain implementation details, and imported resources still use the same `skill_id` and readiness model
 - archive import rejects zip-slip/path traversal, absolute paths, symlink or hardlink escape, duplicate canonical paths after case normalization, nested archive recursion beyond depth 2, package bytes above `max_skill_package_bytes = 52428800`, and expanded bytes above `max_skill_expanded_bytes = 209715200`
 - name collisions resolve by stable `skill_id`: same id and same content hash is idempotent, same id with different content requires Replace, Keep Both with generated suffix, or Cancel, and a case-only collision is rejected on all platforms
-- remote git clone URL import remains out of v1; URL provenance may be displayed for catalog-installed or GitHub-installed skills, but ad-hoc remote URL pulls do not bypass the Catalog system
+- a skill can be added from a GitHub address, with the review that every skill gets and exactly the commit that was reviewed (SS-061). Any other remote git clone URL import remains out of v1; URL provenance may be displayed for catalog-installed or GitHub-installed skills, but other ad-hoc remote URL pulls do not bypass the Catalog system
 - validated `/runtime-ready` skills are auto-invokable by default; `ready_with_warnings` and other imported-with-warnings entries remain discoverable in the loaded-skills catalog but require explicit user or agent selection before invocation
 - imported resources stay within FileSafe-constrained disclosure rules
 
 Additional import/install rules:
 - Manual GUI import accepts a folder drop, file-browser/folder picker, single `SKILL.md`, `.zip`, or `.tar.gz` package. The flow unpacks/copies into the selected PM-managed scope, validates immediately, and auto-populates catalog entry metadata from `SKILL.md` frontmatter and import provenance (`name`, `description`, source/provenance, readiness, and optional metadata/tags); the visible result is an auto-populating catalog entry until validation finishes.
-- Catalog and Store distribution use `/catalog/install`; generic `/install` buttons must resolve either to `/catalog/install` or to the same local import contract. Remote `URL` or git clone import remains out of v1 except as provenance for catalog-installed or GitHub-installed skills.
+- Catalog and Store distribution use `/catalog/install`; generic `/install` buttons must resolve either to `/catalog/install` or to the same local import contract. Except for a GitHub address (SS-061), remote `URL` or git clone import remains out of v1, other than as provenance for catalog-installed or GitHub-installed skills.
 - Imported packages default to portable unless validation finds unsupported dependencies, missing runtime requirements, permission/risk blockers, or bad schema. Warnings surface as `imported-with-warnings`, `ready_with_warnings`, or `runtime-ready-with-warnings` rather than silently failing; unsupported entries remain discoverable but are not auto-invoked.
 - Natural-language examples such as `use the doc-lookup skill`, `load the swiftui-pro skill`, and `what skills do I have available?` route through the same registry-backed `invoke_skill` contract as `/skill` and Agent Config > Skills. The assistant knows runtime-ready skills in the exact Project or app-thread/Computer session under SS-039, but auto-invoking is limited to eligible `auto_invokable` entries.
 
@@ -409,7 +409,7 @@ OpenCode baseline notes (see `Plans/OpenCode_Deep_Extraction.md` §7F):
 Puppet Master deltas:
 - Puppet Master does **not** use `.opencode/skills` roots.
 - Puppet Master uses **first-wins** discovery with explicit shadowing visibility (§3.2).
-- Remote skill discovery (URLs) is out of scope for v1. Remote distribution should flow through the Catalog system described in the [skill import and install flows](#ss-028---import-install-gui-and-package-flows).
+- Remote skill discovery (URLs) is out of scope for v1, except a GitHub address that the person adds and reviews (SS-061). Remote distribution should flow through the Catalog system described in the [skill import and install flows](#ss-028---import-install-gui-and-package-flows).
 
 ContractRef: ContractName:Plans/OpenCode_Deep_Extraction.md, PolicyRule:Decision_Policy.md§2
 
@@ -2064,7 +2064,7 @@ plan_unit_id: SS-028
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Skills_System.md
-canonical_text: Import and install flows preserve one SKILL.md per skill while supporting file-browser import, drag-and-drop folders/files, single SKILL.md, zip/tar packages, generated enclosing folders, catalog/store install, validation, and auto-populated catalog metadata.
+canonical_text: Import and install flows preserve one SKILL.md per skill while supporting file-browser import, drag-and-drop folders/files, single SKILL.md, zip/tar packages, generated enclosing folders, catalog/store install, a GitHub address with a review (SS-061), validation, and auto-populated catalog metadata.
 gui_related: true
 gui_classification_reason: This unit preserves user-visible GUI, UI, surface, workflow, or visual presentation requirements.
 split_recommended: false
@@ -2247,7 +2247,7 @@ plan_unit_id: SS-031
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Skills_System.md
-canonical_text: OpenCode skill tests and baseline notes are reference inputs only; Puppet Master rejects .opencode/skills roots, uses first-wins discovery with shadowing visibility, and keeps remote URL discovery out of v1 in favor of Catalog distribution via Plans/Skills_System.md#SS-028.
+canonical_text: OpenCode skill tests and baseline notes are reference inputs only; Puppet Master rejects .opencode/skills roots, uses first-wins discovery with shadowing visibility, and keeps remote URL discovery out of v1, except a GitHub address that the person adds and reviews (SS-061), in favor of Catalog distribution via Plans/Skills_System.md#SS-028.
 gui_related: false
 gui_classification_reason: This unit preserves backend, runtime, policy, storage, provider, or ownership requirements rather than visual presentation.
 split_recommended: false
@@ -2261,6 +2261,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - SS-031 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
+- "A person adds a skill from a GitHub address after its review: it is added. An address of another service is refused, and no skill is ever looked up at a URL by itself. Wrong: From GitHub is refused, because remote discovery is out of v1."
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
 validation_surfaces:
@@ -2288,7 +2289,7 @@ preserved_exact_tokens:
 - Catalog system
 - §7.4.3
 negative_constraints:
-- Remote skill discovery (URLs) is out of scope for v1; remote distribution should flow through the Catalog system rather than ad-hoc URL pulls.
+- Remote skill discovery (URLs) is out of scope for v1, except a GitHub address that the person adds and reviews (SS-061); remote distribution should flow through the Catalog system rather than ad-hoc URL pulls.
 preserved_contractrefs:
 - 'ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Personas.md'
 - 'ContractRef: ContractName:Plans/OpenCode_Deep_Extraction.md, PolicyRule:Decision_Policy.md§2'
@@ -3011,7 +3012,8 @@ status: accepted
 owner_doc: Plans/Skills_System.md
 canonical_text: >-
   Add skill on Settings, Skills adds one or more skills. The person writes one in the form, or takes it from a
-  folder, a single SKILL.md, a zip or tar.gz file, or an entry of the catalog. It uses cmd.skill.add.
+  folder, a single SKILL.md, a zip or tar.gz file, an entry of the catalog, or a GitHub address (SS-061). It uses
+  cmd.skill.add.
   The first request has no review_ref. The Skills owner reads and checks the source under SS-035, keeps it
   aside, adds nothing, and returns needs_review with a review_ref and, for each skill, its name, its
   description, its source, its tools and what is wrong with it.
@@ -3025,9 +3027,10 @@ canonical_text: >-
   trusts it or signs anything in.
   A skill with a name that is taken needs one answer: Replace, Keep both or Cancel. The same content again
   changes nothing and says: You already have this skill.
-  A source that changed after the review is refused and is read again. A refused archive names the reason and
+  A source that changed after the review is refused and is read again. For a GitHub address the source is the one
+  commit that was reviewed, which cannot change. A refused archive names the reason and
   leaves nothing behind.
-  Offline greys out the catalog only. The form, a folder and a file still work. No writable place for skills
+  Offline greys out the catalog and GitHub only. The form, a folder and a file still work. No writable place for skills
   greys Add skill out with that reason.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
@@ -3043,7 +3046,7 @@ acceptance_criteria:
   - "extensions.skills.auto-enable-new is off and the person leaves the switch alone: the new skill arrives off. Wrong: it is on because the person had just reviewed it."
   - "A skill written in the form without a word on when to use it is refused, and the text stays. Wrong: a skill that no chat ever uses."
   - "An archive with a path that leads outside is refused, and the skill folder is as before. Wrong: the harmless half of the archive is written."
-  - "Offline: From the catalog is greyed out with the reason and From a folder works. Wrong: the whole button is greyed out."
+  - "Offline: From the catalog and From GitHub are greyed out with the reason and From a folder works. Wrong: the whole button is greyed out."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -3058,6 +3061,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 16 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a GitHub address is one of the places a skill can come from.'
   - "Screens lane 2026-12-22, list of buttons without a command, row 6"
   - "Concepts/PMConcept7.html, pm51-skills-add (concept page)"
 preserved_exact_tokens:
@@ -3076,3 +3080,66 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Skills_System.md#SS-028, ContractName:Plans/Skills_System.md#SS-035, ContractName:Plans/Skills_System.md#SS-039, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+
+### SS-061 - Add A Skill From A GitHub Address
+
+```yaml
+plan_unit_id: SS-061
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/Skills_System.md
+canonical_text: >-
+  Add skill has the choice From GitHub. The person pastes the address of a repository on GitHub, or of a folder,
+  branch or tag in it. It uses cmd.skill.add with source_kind github_address
+  and the address as source_ref.
+  The first request finds out which commit the address means, reads that one commit, keeps it aside and adds
+  nothing. The review is the one of SS-060, with the same checks and the same limits as an archive (section 6.2). It
+  also shows the repository and the commit. Nobody checked such a skill before, and the review says so.
+  The second request adds exactly the commit that was reviewed, from the copy kept aside. When the repository has
+  moved on in between, nothing newer comes in. Nothing in the repository is run during the review or while adding.
+  The skill then says Installed from GitHub, with the address and the commit. It does not update itself: a newer
+  commit is added by the same way, with a new review, and meets the question Replace, Keep both or Cancel.
+  An address that is not on GitHub is refused with that reason. So is one that cannot be read, because it does not
+  exist or the person has no access to it, and one without a SKILL.md. Offline greys out From GitHub with that reason.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SS-028, SS-035, SS-060]
+unblocks: []
+acceptance_criteria:
+  - "github.com/someone/release-notes is pasted: the review shows the skill release-notes, its tools and the commit, and after Add skill exactly that commit is there. Wrong: the skill stands in the list before the review was confirmed."
+  - "The repository gets a new commit between review and Add skill: the reviewed commit is added. Wrong: the newer one is added unseen."
+  - "A repository with two skills shows both, the person picks one, and one is written. Wrong: the whole repository is copied into the skill folder."
+  - "An address of another service is refused with the reason, and From a folder still works. Wrong: it is cloned because it looks like a repository."
+  - "Offline: From GitHub and From the catalog are greyed out with the reason, and From a folder works. Wrong: an empty review."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: unreviewed_remote_skill_is_added
+reasoning_tier: high
+context_scope: skill_add_github
+implementation_surfaces:
+  - Plans/Skills_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 16 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a skill can be added from a GitHub address, with the same review as every skill.'
+  - "Screens lane 2026-12-22, list of buttons without a command, row 6"
+  - "Concepts/PMConcept7.html, pm51-skills-source github (concept page)"
+preserved_exact_tokens:
+  - "SS-061"
+  - "From GitHub"
+  - "github_address"
+  - "cmd.skill.add"
+  - "Installed from GitHub"
+negative_constraints:
+  - "Do not add a commit that the person has not reviewed."
+  - "Do not run anything from the repository before the skill is added and used."
+owner_hints:
+  - Plans/Skills_System.md
+```
+
+ContractRef: ContractName:Plans/Skills_System.md#SS-028, ContractName:Plans/Skills_System.md#SS-035, ContractName:Plans/Skills_System.md#SS-060, ContractName:Plans/UI_Command_Catalog.md#UCC-252

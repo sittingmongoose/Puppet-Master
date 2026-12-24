@@ -25628,7 +25628,7 @@
       "label":
         "Default lineup",
       "desc":
-        "Personas in a new crew, in order. Models and depth come from the defaults list and may be changed on each invocation sheet; no per-member default model is stored here.",
+        "Personas in a new crew, in order, one of them the lead. The first one leads until you pick another. Models and depth come from the defaults list and may be changed on each invocation sheet; no per-member default model is stored here.",
       "type": "list",
       "default": [],
       "scope": [
@@ -36252,7 +36252,7 @@
       "label":
         "Who leads",
       "desc":
-        "Who directs the Crew: the assistant you are already talking to, a dedicated coordinator teammate, or nobody (each member works its own assignment).",
+        "Who directs the Crew: the assistant you are already talking to, a dedicated coordinator teammate, or nobody (each member works its own assignment). For a crew without a saved lineup; a lineup has its own lead.",
       "type": "select",
       "default": "Parent assistant",
       "scope": [

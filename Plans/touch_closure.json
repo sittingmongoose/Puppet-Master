@@ -52,7 +52,7 @@
       "registry_id": "TCR-SETTINGS-PACKET-COMMANDS",
       "source_path": "Plans/settings_system_contract_fixtures.json",
       "json_pointer": "/packet_command_dispositions",
-      "source_sha256": "75eb6ff49b475a67cb2ecf10378847bb64bad8a8287636d6f1bbcdc663b09075",
+      "source_sha256": "270a3d11a21d7170d5c18a84a0fe86ddad8e0a3a5d90d31635ba6e3b46a52f10",
       "owner_plan": "Plans/Settings_System.md",
       "plan_unit": "SSYS-023",
       "expected_token_count": 80,
@@ -4784,8 +4784,8 @@
       "result_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result",
       "error_schema_ref": "Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_error",
       "availability_rule": "Exact Git repository/workspace/expected revision, target/currentness, capability and handler availability; no backend-neutral or hunk substitution.",
-      "permission_gate": "Current target-bound permission, FileSafe and writer lease; stash apply and branch deletion also require current preview, with dangerous-action authority for deletion.",
-      "disabled_reason_rule": "Expose typed missing/stale target, path, conflict, protected branch, FileSafe, permission, preview or handler_unavailable reason; never simulate success.",
+      "permission_gate": "Current target-bound permission, FileSafe and writer lease; stash apply, branch deletion and the start of a branch merge also require current preview, with dangerous-action authority for deletion and for calling a merge off, and an approval for a merge into a protected branch.",
+      "disabled_reason_rule": "Expose typed missing/stale target, path, conflict, uncommitted work in the way, open merge, nothing to merge, protected branch, FileSafe, permission, preview or handler_unavailable reason; never simulate success.",
       "handler_owner": "Source Control Git adapter; each command has exactly one sole future target in CS-083 and WM-060. Planned strings are not native proof.",
       "handler_status": "specified",
       "wiring_status": "specified",
@@ -45450,6 +45450,22 @@
       "cmd.source_control.stop_tracking_managed_plans",
       "partial",
       "W-096 requires an exact Git worktree and index, immutable path preview, current permission and FileSafe, and preview-bound human consent. Return the typed result or path-specific refusal to the initiating caller. Native dispatch and index effect proof are pending."
+    ],
+    [
+      "TOUCH-GITADAPTER-009",
+      "TCP-GIT-ADAPTER",
+      "command",
+      "cmd.source_control.branch.rename",
+      "partial",
+      "SCS-024/UCC-167/CS-083/WM-060 statically specify exact owner command, typed target/guards, planned sole handler, receipt and reverse consumers. cmd.source_control.branch.rename remains handler_unavailable pending native and runtime evidence; no EventRecord or readiness is claimed."
+    ],
+    [
+      "TOUCH-GITADAPTER-010",
+      "TCP-GIT-ADAPTER",
+      "command",
+      "cmd.source_control.branch.merge",
+      "partial",
+      "SCS-024/UCC-167/CS-083/WM-060 statically specify exact owner command, typed target/guards, planned sole handler, receipt and reverse consumers. cmd.source_control.branch.merge remains handler_unavailable pending native and runtime evidence; no EventRecord or readiness is claimed."
     ],
     [
       "TOUCH-FGI-053",

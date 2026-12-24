@@ -4581,8 +4581,8 @@ Run & Debug actions use a dedicated canonical UICommand family, `cmd.run_debug.*
 |---|---|---|---|
 | `cmd.run_debug.start` | Start Debugging | Launches the selected launch profile with the debugger | `config_selected && !session_initializing` |
 | `cmd.run_debug.start_no_debug` | Run Without Debugging | Launches the selected profile without attaching the debugger | `config_selected` |
-| `cmd.run_debug.stop` | Stop Session | Terminates the focused debug session | `session_active` |
-| `cmd.run_debug.disconnect` | Disconnect | Detaches from the focused attach-type session | `session_active && session_is_attach` |
+| `cmd.run_debug.stop` | Stop Session | Terminates the focused debug session, or the one whose × was confirmed in the session list (F3-484, referenced) | `session_active` |
+| `cmd.run_debug.disconnect` | Disconnect | Detaches from the focused attach-type session, or the one whose × was confirmed in the session list (F3-484, referenced) | `session_active && session_is_attach` |
 | `cmd.run_debug.restart` | Restart Session | Restarts the focused session with the same profile | `session_active or session_terminated` |
 | `cmd.run_debug.attach` | Attach to Process | Opens the attach flow and attaches the debugger to the chosen process | `adapter_available` |
 | `cmd.run_debug.pause` | Pause | Pauses the focused running session | `session_running` |
@@ -7030,6 +7030,10 @@ bindings persist and the clash is surfaced, never silently resolved. From 2026-0
 the manager exposes the policy as `When two actions share keys` (S8): `hide` (Keep the older one)
 leaves the older binding active and flags the newer one, `override` (The newer one wins) does the
 reverse; neither deletes a binding, and the clash stays listed until it is resolved.
+Adding a shortcut works as changing one does (Jared, 2026-12-23): when the keys are taken, the
+window names the action that has them, says which of the two will work, and offers `Cancel` and
+`Save anyway`. After saving, both stay in the list with a mark until one of them is changed.
+Under `warn` and `hide` the older one keeps working, under `override` the new one does.
 
 ### View-only selected controls (no dispatch)
 
@@ -7250,6 +7254,8 @@ status: accepted
 owner_doc: Plans/Commands_System.md
 canonical_text: |-
   The Settings Commands & Shortcuts manager routes eight Commands-owned typed local owner actions over route:settings/commands-shortcuts: commands.create (Create command asserting target absence), commands.update (immediate hero-sheet field mutation asserting exact current content, with atomic cross-root Scope moves), commands.delete (Delete command with danger-modal proof naming the target and §2.3 reveal), commands.preview (side-effect-free dry-run render: sample-argument substitution only, inert file/shell placeholders, no bash/read ask-flow, no read, no execution, no submit, identical in viewer and writer modes), commands.import_preview/commands.import_commit (bound-plan import sharing the file-mutation contract), commands.export (bounded nonsecret manifest collection), and commands.reset_all (count-confirmed file + settings composite reset with rollback). Shortcut add/change/remove/ reset, shortcuts backup, the hints toggle, the clash-handling choice (extensions.commands.conflict-handling), the keyboard layout select (extensions.commands.keyboard-layout), and the palette toggle (extensions.commands.command-palette-visibility) reuse the Settings- owned settings.transaction route against inventory-offered exact level/key rows through SSYS-059; remaining selected controls are view-only. Every file mutation consumes actor plus permission snapshot, binds applicable Project roots or the exact Computer/library root by id, generation, and fingerprint, resolves targets under FileSafe containment with symlink guard, asserts expected content and list generation, fails closed on stale or mismatched state with no automatic retry, replays only on idempotency-key plus identical payload, validates the exact CS-033 set before any write, requires storage writer mode, writes atomically with durable readback, and identifies files by root-bound non- secret refs. The sole native owner handler is handlers::commands::apply_local_action; local actions are not UICommand catalog entries.  Current projects-refresh contract: Exactly five Settings primaries consume offered level/key, the single resolver, per-setting CAS, exact owner readback and return. All chats/All editors/All terminals uses Everywhere. Human rows edit their origin; agent edits use SSYS-065. Library things retain their home/reach/whole Project versions and sole owner. Computer installations, credentials and protected source trust never travel in copy. Origin-word/Details/Changed/Varies menus are local. Commands & Shortcuts retains exactly eight commands.* local owner actions through handlers::commands::apply_local_action, not cmd.commands.custom.*. The exact consumer contract is UCC-214/WM-100 and Plans/projects_refresh_command_bindings.json. Historical schema/hash/replay resources and all unrelated PM7 service/FO-22/motion/auth/identity clauses remain as specified; unavailable handlers remain handler_unavailable. MD2 NEITHER removes model from active command overrides: old model/model_override values are compatibility-read for inspection only and omitted with notice on new/imported writes; the CS-033 validation set now rejects retired-field writes instead of validating a command model format.
+
+  Adding a shortcut works as changing one does. When the keys are taken, the window names the action that has them, says which of the two will work, and offers Cancel and Save anyway. After saving, both stay in the list with a mark until one of them is changed. Under warn and hide the older one keeps working, under override the new one does.
 gui_related: true
 gui_classification_reason: The census routes every selected mutating control of the Commands & Shortcuts Settings
   manager, binds Settings-valued controls to their transaction route, and classifies presentation controls
@@ -7275,6 +7281,8 @@ depends_on:
 - CS-079
 unblocks: []
 acceptance_criteria:
+- "Hide the side bar has Ctrl+B, and the person adds Ctrl+B for Open the browser. The window says that Hide the side bar uses these keys too and that the older one keeps working. After Save anyway both are in the list with a mark, and Ctrl+B hides the side bar. Wrong: Save is refused until other keys are chosen, or the older binding is removed."
+- "With The newer one wins the same window says that the new one will work, and Ctrl+B opens the browser. Wrong: it says that the older one keeps working."
 - The census admits exactly commands.create, commands.update, commands.delete, commands.preview, commands.import_preview,
   commands.import_commit, commands.export, and commands.reset_all; no ninth action and no cmd.* route.
 - Every F1-F3/F6/F8 request carries actor, permission snapshot, idempotency key, list generation, root binding
@@ -7319,6 +7327,7 @@ node_compile_hint:
   mode: commands_shortcuts_mutation_routing_contract_only
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 2 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a taken shortcut warns and can be saved.'
 - Plans/Commands_System.md#GUI-COMMANDS
 - Plans/Commands_System.md#DRY-RUN
 - reports/concept-packet-integration-20260926/settings.md#G4
@@ -7326,6 +7335,7 @@ source_lineage:
 - Concepts/TestOpus5.5PmConcept.html (selected commands-shortcuts behavior leads)
 - source_ref:chat:2026-11-03-projects-pass2-approved
 preserved_exact_tokens:
+- Save anyway
 - commands.create
 - commands.update
 - commands.delete
@@ -7444,7 +7454,7 @@ ContractRef: ContractName:Plans/Project_System.md#PJCT-007, ContractName:Plans/F
 
 ## Packet Git adapter command consumption — 2026-09-27
 
-These eight Source Control and Git adapter primaries consume one closed request/result family from `Plans/git_adapter_command_contracts.schema.json`; this addendum does not change the nineteen backend-neutral Source Control primaries or their request schema. The existing stash/create and branch/create catalog IDs acquire explicit typed effect contracts. Every row is a sole future target with `handler_unavailable`, `expected_event_types=[]`, an owner-typed result/receipt and exact caller return. The central UICommand response cannot substitute for owner effect truth.
+These ten Source Control and Git adapter primaries consume one closed request/result family from `Plans/git_adapter_command_contracts.schema.json`; this addendum does not change the nineteen backend-neutral Source Control primaries or their request schema. The existing stash/create and branch/create catalog IDs acquire explicit typed effect contracts. Every row is a sole future target with `handler_unavailable`, `expected_event_types=[]`, an owner-typed result/receipt and exact caller return. The central UICommand response cannot substitute for owner effect truth.
 
 | Primary | Semantic owner | Sole future handler | Request → result |
 |---|---|---|---|
@@ -7455,6 +7465,8 @@ These eight Source Control and Git adapter primaries consume one closed request/
 | `cmd.source_control.stash.apply` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::stash_apply` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
 | `cmd.source_control.branch.create` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_create` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
 | `cmd.source_control.branch.delete` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_delete` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
+| `cmd.source_control.branch.rename` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_rename` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
+| `cmd.source_control.branch.merge` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::branch_merge` | `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/git_command_result` |
 | `cmd.source_control.stop_tracking_managed_plans` | `Plans/Source_Control_System.md#SCS-024` | `handlers::source_control::stop_tracking_managed_plans` | `Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_request` → `Plans/git_adapter_command_contracts.schema.json#/$defs/stop_tracking_managed_plans_result` |
 
 The Git adapter revalidates the selected repository/workspace, expected Git HEAD and index/configuration, writer lease, FileSafe and permission before effects. Whole-file stage/unstage accepts explicit safe `paths[]` including untracked and binary files; hunk commands remain separate. Stash apply and branch delete resolve current target-bound previews before mutation; branch delete also requires dangerous-action authority. A remote configuration update changes no hosted ref and cannot stand in for fetch or publish. Replayed idempotency observes the prior result; an uncertain local effect is reconciled against the exact repository object/configuration before retry. No row here admits an EventRecord or native handler.
@@ -7466,9 +7478,9 @@ plan_unit_id: CS-083
 unit_type: integration_contract
 status: accepted
 owner_doc: Plans/Commands_System.md
-canonical_text: 'Commands System consumes the eight Git-only Source Control primaries of SCS-024 through its typed
+canonical_text: 'Commands System consumes the ten Git-only Source Control primaries of SCS-024 through its typed
   adapter request/result and one sole future handler each. Whole-file stage/unstage, local remote update, stash
-  create/apply, branch create/delete and stop tracking of managed plan files retain exact currentness, permission, FileSafe, preview, confirmation,
+  create/apply, branch create/delete/rename/merge and stop tracking of managed plan files retain exact currentness, permission, FileSafe, preview, confirmation,
   idempotency and target guards. Existing canonical stash and branch-create identities remain. Each row stays
   handler_unavailable with expected_event_types=[] until native proof.
 
@@ -7517,6 +7529,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 18 and 19 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a branch can be renamed on this computer, and merged into the current one after a preview.'
 - source_report:packet-sweep-20260927/cross-contracts/report.md
 - source_report:packet-sweep-20260927/egolite/command_followup.json
 - source_ref:chat:2026-11-03-projects-pass2-approved
@@ -7529,6 +7542,8 @@ preserved_exact_tokens:
 - cmd.source_control.stash.apply
 - cmd.source_control.branch.create
 - cmd.source_control.branch.delete
+- cmd.source_control.branch.rename
+- cmd.source_control.branch.merge
 - handler_unavailable
 - expected_event_types=[]
 - "cmd.source_control.stop_tracking_managed_plans"

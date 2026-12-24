@@ -175,6 +175,57 @@ class PRDPlanningRuntimeContractsTest(unittest.TestCase):
         missing_completion_receipt["wave_assignments"] = [{**self.validator.sample_wave(), "completion_receipt": None}]
         self.assertHandoffRejects("compile_worklist", missing_completion_receipt)
 
+    def seedErrors(self, edit) -> set:
+        wizard = self.validator.load_json(self.validator.CONTRACT_PATH)["planning_wizard_runtime"]
+        samples = {sample["sample_id"]: sample for sample in wizard["input_seed_samples"]}
+        edit(wizard, samples)
+        return {(row["error"], row.get("sample_id")) for row in self.validator.validate_input_seed_samples(wizard)}
+
+    def test_chat_seed_lists_its_requirements(self) -> None:
+        self.assertEqual(self.seedErrors(lambda wizard, samples: None), set())
+
+        def drop_list(wizard, samples):
+            for seed in wizard["input_seed_contracts"]:
+                if seed["seed_kind"] == "assistant_chat_handoff_seed":
+                    seed["required_fields"].remove("requirement_refs")
+
+        fields = "input_seed_sample_fields_differ_from_contract"
+        self.assertEqual(self.seedErrors(drop_list), {(fields, "chat_three_requirements"), (fields, "chat_nobody_counted")})
+
+    def test_seed_without_a_requirement_list_is_a_finding(self) -> None:
+        def drop_list_everywhere(wizard, samples):
+            for seed in wizard["input_seed_contracts"]:
+                if seed["seed_kind"] == "assistant_chat_handoff_seed":
+                    seed["required_fields"].remove("requirement_refs")
+            for sample_id in ["chat_three_requirements", "chat_nobody_counted"]:
+                del samples[sample_id]["value"]["requirement_refs"]
+
+        missing = "input_seed_sample_without_requirement_refs"
+        self.assertEqual(self.seedErrors(drop_list_everywhere), {(missing, "chat_three_requirements"), (missing, "chat_nobody_counted")})
+
+    def test_number_of_requirements_decides_how_a_plan_starts(self) -> None:
+        def resize(sample_id, count):
+            def edit(wizard, samples):
+                samples[sample_id]["value"]["requirement_refs"] = [f"requirement:{n}" for n in range(count)]
+            return edit
+
+        wrong = "input_seed_sample_starts_wrong_way"
+        for sample_id, same, other in [
+            ("chat_three_requirements", 1, 0),
+            ("chat_nobody_counted", 0, 1),
+            ("requirements_pack_ten", 10, 11),
+            ("requirements_pack_eleven", 11, 10),
+        ]:
+            with self.subTest(sample_id):
+                self.assertEqual(self.seedErrors(resize(sample_id, same)), set())
+                self.assertEqual(self.seedErrors(resize(sample_id, other)), {(wrong, sample_id)})
+
+    def test_each_counted_seed_kind_keeps_both_samples(self) -> None:
+        def drop_empty(wizard, samples):
+            wizard["input_seed_samples"].remove(samples["chat_nobody_counted"])
+
+        self.assertEqual(self.seedErrors(drop_empty), {("input_seed_sample_missing", None)})
+
 
 if __name__ == "__main__":
     unittest.main()

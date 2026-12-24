@@ -716,6 +716,25 @@
     "ApplicationUpdateCommandOutput": {
       "type": "object",
       "additionalProperties": false,
+      "if": {
+        "properties": {
+          "action": {
+            "const": "cmd.update.app.check"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "newer_versions"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "newer_versions"
+          ]
+        }
+      },
       "required": [
         "action",
         "changed",
@@ -761,6 +780,91 @@
         "resulting_generation": {
           "type": "integer",
           "minimum": 0
+        },
+        "newer_versions": {
+          "type": "array",
+          "maxItems": 256,
+          "uniqueItems": true,
+          "contains": {
+            "type": "object",
+            "required": [
+              "offered"
+            ],
+            "properties": {
+              "offered": {
+                "const": true
+              }
+            }
+          },
+          "minContains": 0,
+          "maxContains": 1,
+          "if": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "known_problem"
+              ],
+              "properties": {
+                "known_problem": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "then": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "offered"
+              ],
+              "properties": {
+                "offered": {
+                  "const": true
+                }
+              }
+            }
+          },
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "known_problem",
+              "offered"
+            ],
+            "properties": {
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "known_problem": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "offered": {
+                "type": "boolean"
+              }
+            },
+            "if": {
+              "properties": {
+                "known_problem": {
+                  "type": "string"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "offered": {
+                  "const": false
+                }
+              }
+            }
+          }
         },
         "restart_disposition": {
           "enum": [

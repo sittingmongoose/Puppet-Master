@@ -1520,6 +1520,23 @@ def jujutsu_semantic_failures(definition_name: str, value: Any) -> list[str]:
     return sorted(set(failures))
 
 
+def version_order(version: str) -> tuple[Any, ...] | None:
+    parts = re.fullmatch(r"(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?", version)
+    if parts is None:
+        return None
+    test_marks = [(not mark.isdecimal(), int(mark) if mark.isdecimal() else 0, mark) for mark in (parts[2] or "").split(".")]
+    return tuple(int(number) for number in parts[1].split(".")), parts[2] is None, tuple(test_marks)
+
+
+def offered_update_failures(newer_versions: list[dict[str, Any]]) -> list[str]:
+    clean = [row for row in newer_versions if row["known_problem"] is None]
+    comparable = [(place, row["offered"]) for row in clean if (place := version_order(row["version"])) is not None]
+    if len(clean) > 1 and len(comparable) < len(clean):
+        return ["update_versions_cannot_be_compared"]
+    offered = [place for place, is_offered in comparable if is_offered]
+    return ["update_offers_an_older_version"] if offered and offered[0] != max(place for place, _ in comparable) else []
+
+
 def contract_semantic_failures(
     schema_rel: str, definition_name: str, value: Any, *, context: Any = None,
 ) -> list[str]:
@@ -1588,6 +1605,8 @@ def contract_semantic_failures(
         return onboarding_semantic_failures(definition_name, value)
     if schema_rel == "Plans/settings_system_contracts.schema.json":
         return settings_draft_semantic_failures(definition_name, value)
+    if schema_rel == "Plans/release_update_contracts.schema.json" and definition_name == "ApplicationUpdateCommandResult":
+        return offered_update_failures(value["output"].get("newer_versions", []))
     if schema_rel == "Plans/section15_browser_program_contracts.schema.json":
         # The explicit non-runtime validation input binds actual serialized result
         # bytes to a producing program/schema/context. A standalone result fails
