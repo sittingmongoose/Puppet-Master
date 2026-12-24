@@ -411,12 +411,13 @@ for (const surface of ['normal', 'sandbox']) {
 			window.__pm7Copied = [];
 			const policy = { allowsFeature: (name) => (name === 'clipboard-write' ? mode !== 'blocked' : true) };
 			Object.defineProperty(document, 'permissionsPolicy', { configurable: true, get: () => policy });
-			Object.defineProperty(navigator, 'clipboard', {
-				configurable: true,
-				value: mode === 'allowed'
-					? { writeText: (text) => { window.__pm7Copied.push(String(text)); return Promise.resolve(); } }
-					: { writeText: () => Promise.reject(new Error('clipboard refused')) },
-			});
+			const clipboards = {
+				allowed: { writeText: (text) => { window.__pm7Copied.push(String(text)); return Promise.resolve(); } },
+				blocked: { writeText: () => Promise.reject(new Error('clipboard refused')) },
+				refused: { writeText: () => Promise.reject(new Error('clipboard refused')) },
+				'not there': undefined,
+			};
+			Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboards[mode] });
 		}, mode);
 		const copied = () => f.evaluate(() => (window.__pm7Copied || []).slice());
 		const waitToast = (from) => f.waitForFunction((n) => (window.__b11 ? __b11.toasts.length : 0) > n, from, { timeout: 5000 }).catch(() => {});
@@ -473,7 +474,7 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.check('clipboard allowed: the checkup summary copy says it copied, and copied the summary', /Checkup summary copied/i.test(summaryToast) && /AI providers/.test(summaryCopied) && /Performance/.test(summaryCopied), `toast "${summaryToast}", text ${summaryCopied.length} chars: "${summaryCopied.slice(0, 120)}"`);
 		await t.check('clipboard allowed: support details and checkup summary are two different copies', supportCopied !== summaryCopied && supportToast.split(' — ')[0] !== summaryToast.split(' — ')[0], `support "${supportToast}" / summary "${summaryToast}"`);
 
-		for (const mode of ['blocked', 'refused']) {
+		for (const mode of ['blocked', 'refused', 'not there']) {
 			await reset();
 			await setClipboard(mode);
 			before = (await toasts(f)).length;
