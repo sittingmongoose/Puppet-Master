@@ -76,8 +76,9 @@
    The facts sat in two columns with each value pushed to the right, so a value that did not fit dropped under its
    name and started in the middle of the card. One column, the names in one line down the left. Words unchanged. */
 #panel-settings .pm51-mgr .capture-fixture-list .info-grid { grid-template-columns: minmax(0, 1fr); gap: 5px 0; }
-#panel-settings .pm51-mgr .capture-fixture-list .info-row { display: grid; grid-template-columns: minmax(170px, max-content) minmax(0, 1fr); column-gap: 14px; align-items: baseline; }
-#panel-settings .pm51-mgr .capture-fixture-list .info-row > .info-value { text-align: left; }
+#panel-settings .pm51-mgr .capture-fixture-list .info-row { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 2px; align-items: baseline; }
+#panel-settings .pm51-mgr .capture-fixture-list .info-row > .info-key { flex: 0 0 auto; min-width: 170px; }
+#panel-settings .pm51-mgr .capture-fixture-list .info-row > .info-value { flex: 1 1 auto; min-width: 0; text-align: left; }
 
 /* ---- App Updates, History: the row's last button is "Details", as in Readiness and Doctor ---- */
 #panel-settings .pm51-icon-btn[data-action="pm51-updates-details"] {
