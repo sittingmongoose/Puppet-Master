@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { enteredCounts, fullLineMatrix, LINE_SIZES, retiredRecording, retiredWordsDrawn, tests } from '../checks/settings-min-text.check.mjs';
+import { DRAWN_WORDS, enteredCounts, fullLineMatrix, LINE_SIZES, retiredRecording, retiredWordsDrawn, tests } from '../checks/settings-min-text.check.mjs';
 import { LOOKS } from '../browser-check.config.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
 
@@ -36,20 +36,56 @@ test('the retired-entry judgment reads the matrix, not the knobs that were typed
 	assert.match(src, /const heldHere = fullLineMatrix\(looks, sizes\) \?/);
 });
 
-test('a retired row is proven gone by its recorded words, wherever and however they are drawn', () => {
-	const cells = { c: { 'a › b': [['button|Never']], 'other': [['button|Never']] } };
+test('the places a retired word is drawn and the places entered are the same list', () => {
+	const cells = { c: { 'a › b': [['button|Never']], other: [['button|Never']] } };
 	const listed = (elsewhere) => new Map([[JSON.stringify(['a › b', 'button|Never']), { id: 'x.gone', elsewhere }]]);
-	const hit = (setting, where) => ({ word: 'Never', setting, where, tag: 'button' });
-	const judge = (elsewhere, hits) => retiredWordsDrawn(retiredRecording(cells, new Set(), listed(elsewhere), new Map()), hits, cells);
-	assert.deepEqual(judge(undefined, []), []);
-	assert.equal(judge(undefined, [hit('', 'other')]).length, 1, 'drawn without a setting mark');
-	assert.equal(judge(undefined, [hit('y.other', 'other')]).length, 1, 'drawn as a setting the entry does not name');
-	assert.deepEqual(judge([{ setting: 'y.other', recordedIn: 'other' }], [hit('y.other', 'other')]), []);
-	assert.equal(judge([{ setting: 'y.other', recordedIn: 'other' }], [hit('y.other', 'other'), hit('z', 'other')]).length, 1, 'any further place');
-	assert.equal(judge([{ setting: 'y.other', recordedIn: 'other' }], []).length, 1, 'the named setting draws nothing');
-	assert.equal(judge([{ setting: 'y.other', recordedIn: 'nowhere' }], [hit('y.other', 'nowhere')]).length, 1, 'not in the recording');
-	assert.equal(judge([{ setting: 'y.other' }], [hit('y.other', 'other')]).length, 1, 'neither recording nor commit');
-	assert.deepEqual(judge([{ setting: 'y.other', commit: 'abc' }], [hit('y.other', 'other')]), []);
+	const hit = (setting, where, tag = 'button') => ({ word: 'Never', setting, where, tag });
+	const place = (setting, state, tag = 'button') => ({ state, setting, tag });
+	const faults = (elsewhere, hits) => retiredWordsDrawn(retiredRecording(cells, new Set(), listed(elsewhere), new Map()), hits);
+	assert.deepEqual(faults(undefined, []), []);
+	assert.equal(faults(undefined, [hit('', 'other')]).length, 1, 'drawn and nothing entered');
+	const rightly = [place('', 'other'), place('y.other', 'other')];
+	const both = [hit('', 'other'), hit('y.other', 'other')];
+	assert.deepEqual(faults(rightly, both), []);
+	assert.equal(faults(rightly, [...both, hit('', 'a › b')]).length, 1, 'an unmarked place entered excuses no other unmarked place');
+	assert.equal(faults(rightly, [...both, hit('y.other', 'third')]).length, 1, 'the same setting in another state');
+	assert.equal(faults(rightly, [...both, hit('y.other', 'other', 'option')]).length, 1, 'another kind of element');
+	assert.equal(faults(rightly, [...both, hit('', 'other')]).length, 1, 'drawn twice, entered once');
+	assert.equal(faults(rightly, [hit('y.other', 'other')]).length, 1, 'entered and not drawn');
+});
+
+test('every retired word at fault is named', () => {
+	const cells = { c: { 'm › t': ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Tidy up'].map((w) => [`span|${w}`]) } };
+	const words = retiredRecording(cells, new Set(['m › t']), new Map(), new Map());
+	const hits = [...words.keys()].flatMap((word) => Array.from({ length: 5 }, (_, i) => ({ word, setting: '', where: `s${i}`, tag: 'span' })));
+	const faults = retiredWordsDrawn(words, hits);
+	assert.equal(faults.length, 8);
+	assert.ok(faults.some((f) => f.startsWith('"Tidy up"')) && faults[0].includes('and 2 more'), faults.join(' | '));
+});
+
+const element = (tag, text, children = []) => {
+	const el = {
+		tagName: tag.toUpperCase(),
+		childNodes: text ? [{ nodeType: 3, textContent: text }] : children,
+		textContent: text || children.map((c) => c.textContent).join(''),
+		getAttribute: () => null,
+		matches: () => false,
+		closest: () => null,
+		contains: (other) => other === el || children.some((c) => c.contains(other)),
+		querySelectorAll: () => children.flatMap((c) => [c, ...c.querySelectorAll('*')]),
+	};
+	return el;
+};
+
+test('retired words are read without regard to capitals or soft hyphens', async () => {
+	const panel = element('div', '', [element('button', 'TIDY UP MEMORIES'), element('span', 'Ne\u00adver'), element('span', 'Nevermore')]);
+	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
+	try {
+		const hits = await DRAWN_WORDS([['Tidy up memories', 'Never'], '']);
+		assert.deepEqual(hits.map((h) => `${h.tag} ${h.word}`), ['button Tidy up memories', 'span Never']);
+	} finally {
+		delete globalThis.document;
+	}
 });
 
 test('the rows of a retired state give their words too', () => {
@@ -58,14 +94,19 @@ test('the rows of a retired state give their words too', () => {
 	assert.deepEqual([...words.keys()], ['Tidy up']);
 });
 
-test('an entered line count is owed by every look and size its entry names', () => {
-	const entry = { row: 'span|Kept', lines: 2, looks: ['basic-dark', 'retro-dark'], sizes: ['740x900'] };
-	const reached = new Set([JSON.stringify(['span|Kept', 2, 'basic-dark', '740x900'])]);
+test('an entered line count is owed by every look and size its entry names, in one of its states', () => {
+	const entry = { row: 'span|Kept', lines: 2, states: ['a', 'b'], looks: ['basic-dark', 'retro-dark'], sizes: ['740x900'] };
+	const drawn = (state) => JSON.stringify(['span|Kept', 2, state, 'basic-dark', '740x900']);
+	const reached = new Set([drawn('b')]);
 	const both = enteredCounts([entry], reached, ['basic-dark', 'retro-dark'], [[740, 900]]);
 	assert.equal(both.named, 2);
 	assert.equal(both.unreached.length, 1, 'the second look never reached it');
 	assert.deepEqual(enteredCounts([entry], reached, ['basic-dark'], [[740, 900]]), { named: 1, unreached: [] });
 	assert.equal(enteredCounts([entry], reached, ['basic-dark'], [[860, 900]]).named, 0);
+	const one = { ...entry, states: ['a'], looks: ['basic-dark'] };
+	const two = [one, { ...one, states: ['c'] }];
+	assert.equal(enteredCounts(two, new Set([drawn('a')]), ['basic-dark'], [[740, 900]]).unreached.length, 1, 'the other state is never drawn');
+	assert.deepEqual(enteredCounts(two, new Set([drawn('a'), drawn('c')]), ['basic-dark'], [[740, 900]]).unreached, []);
 });
 
 test('the size check validates the fitLooks alias before opening Settings', async () => {
