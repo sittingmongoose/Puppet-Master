@@ -101,3 +101,4 @@ Review the [check catalog and history](README-HISTORY.md) for specific look, wid
 ## Known limits
 
 - `settings-min-text`, the cut test: a label that clips its own text inside a control passes, as it did before; only what runs past the control's own box is reported.
+- `settings-min-text`, retired rows: their recorded words are also read from the menus the check knows how to open (`aria-haspopup`, `-menu` and More buttons, and four named add buttons); a menu opened another way is not read.

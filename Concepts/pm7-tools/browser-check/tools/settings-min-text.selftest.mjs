@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fullLineMatrix, LINE_SIZES, tests } from '../checks/settings-min-text.check.mjs';
+import { fullLineMatrix, LINE_SIZES, retiredRecording, retiredWordsDrawn, tests } from '../checks/settings-min-text.check.mjs';
 import { LOOKS } from '../browser-check.config.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
 
@@ -34,6 +34,28 @@ test('the retired-entry judgment reads the matrix, not the knobs that were typed
 	assert.doesNotMatch(src, /narrowed = !!\(/, 'the judgment is decided from the command line again');
 	assert.doesNotMatch(src, /t\.args\.fitLooks \|\|/, 'nor from an alias');
 	assert.match(src, /const heldHere = fullLineMatrix\(looks, sizes\) \?/);
+});
+
+test('a retired row is proven gone by its recorded words, wherever and however they are drawn', () => {
+	const cells = { c: { 'a › b': [['button|Never']], 'other': [['button|Never']] } };
+	const listed = (elsewhere) => new Map([[JSON.stringify(['a › b', 'button|Never']), { id: 'x.gone', elsewhere }]]);
+	const hit = (setting, where) => ({ word: 'Never', setting, where, tag: 'button' });
+	const judge = (elsewhere, hits) => retiredWordsDrawn(retiredRecording(cells, new Set(), listed(elsewhere), new Map()), hits, cells);
+	assert.deepEqual(judge(undefined, []), []);
+	assert.equal(judge(undefined, [hit('', 'other')]).length, 1, 'drawn without a setting mark');
+	assert.equal(judge(undefined, [hit('y.other', 'other')]).length, 1, 'drawn as a setting the entry does not name');
+	assert.deepEqual(judge([{ setting: 'y.other', recordedIn: 'other' }], [hit('y.other', 'other')]), []);
+	assert.equal(judge([{ setting: 'y.other', recordedIn: 'other' }], [hit('y.other', 'other'), hit('z', 'other')]).length, 1, 'any further place');
+	assert.equal(judge([{ setting: 'y.other', recordedIn: 'other' }], []).length, 1, 'the named setting draws nothing');
+	assert.equal(judge([{ setting: 'y.other', recordedIn: 'nowhere' }], [hit('y.other', 'nowhere')]).length, 1, 'not in the recording');
+	assert.equal(judge([{ setting: 'y.other' }], [hit('y.other', 'other')]).length, 1, 'neither recording nor commit');
+	assert.deepEqual(judge([{ setting: 'y.other', commit: 'abc' }], [hit('y.other', 'other')]), []);
+});
+
+test('the rows of a retired state give their words too', () => {
+	const cells = { c: { 'm › t': [['span|Tidy up']] } };
+	const words = retiredRecording(cells, new Set(['m › t']), new Map(), new Map());
+	assert.deepEqual([...words.keys()], ['Tidy up']);
 });
 
 test('the size check validates the fitLooks alias before opening Settings', async () => {
