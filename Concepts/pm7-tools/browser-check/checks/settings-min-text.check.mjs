@@ -12,9 +12,9 @@
 //          heads, tooltips, form help): they are counted and logged under NOTE, never silently dropped, so the
 //          residue is on the record. --set strict=1 asserts them too (the item's own sentence, "no visible
 //          Settings text below 11 px", lands there until someone owns that call).
-//   cut   — the controls whose text this item grew still hold it: no word is cut by a box that clips its own
-//          overflow (hidden, clip, scroll: its scroll area against its client box, and the text's painted end
-//          past that box).
+//   cut   — the controls whose text this item grew still hold it: no word or real child box is cut by a box
+//          that clips its own overflow (hidden, clip, scroll: its words' and real children's painted boxes
+//          against its padding box; generated ::before/::after decorations are not content).
 //   lines — every element whose computed font size went 10.5 px -> 11 px keeps the line count it drew on main,
 //          on every chapter, every workspace tab and every manager tab, in all ten looks and at 740x900,
 //          860x900, 1280x500 and 1920x1080 (FO-159 round 2; round 1 changed the size and let Settings' 860 px
@@ -202,7 +202,7 @@ const SCAN = ([legacy, affected]) => {
 
 /* The controls whose text this item grew: does each still hold its words inside its own box. Self-contained:
    serialized into the page alone. A control that lets its text show (overflow visible) is not cutting it. */
-const CUT = ([affected]) => {
+export const CUT = ([affected]) => {
 	const vis = (el) => {
 		if (!el.getClientRects().length) return false;
 		if (el.closest('[inert], [aria-hidden="true"]')) return false;
@@ -223,6 +223,20 @@ const CUT = ([affected]) => {
 		walk(el);
 		return out.filter((b) => b.width > 0.5 && b.height > 0.5);
 	};
+	const childRects = (el) => {
+		const out = [];
+		const walk = (parent) => {
+			for (const n of parent.children) {
+				if (!n.getClientRects().length || n.closest('[inert], [aria-hidden="true"]')) continue;
+				const cs = getComputedStyle(n);
+				if (cs.visibility === 'hidden') continue;
+				for (const b of n.getClientRects()) if (b.width > 0.5 && b.height > 0.5) out.push(b);
+				if (cs.overflowX === 'visible' && cs.overflowY === 'visible') walk(n);
+			}
+		};
+		walk(el);
+		return out;
+	};
 	const out = { cut: [], sampled: 0, ellipsis: 0 };
 	const seen = new Set();
 	for (const sel of affected) {
@@ -238,17 +252,15 @@ const CUT = ([affected]) => {
 			const padL = b.left + (parseFloat(cs.borderLeftWidth) || 0), padR = b.right - (parseFloat(cs.borderRightWidth) || 0);
 			const padB = b.bottom - (parseFloat(cs.borderBottomWidth) || 0);
 			const label = `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : ''} "${text.slice(0, 32)}"`;
-			const rects = textRects(el);
+			const rects = textRects(el).concat(childRects(el));
 			if (!rects.length) continue;
 			const left = Math.min(...rects.map((r) => r.left)), right = Math.max(...rects.map((r) => r.right));
 			const bottom = Math.max(...rects.map((r) => r.bottom));
 			const ellipsis = cs.textOverflow === 'ellipsis';
 			if (ellipsis) out.ellipsis++;
 			const clipsX = cs.overflowX !== 'visible', clipsY = cs.overflowY !== 'visible';
-			const scrolls = clipsX && el.scrollWidth > el.clientWidth + 1;
-			const tall = clipsY && el.scrollHeight > el.clientHeight + 1;
-			const past = (clipsX && right > padR + 1) || (clipsY && bottom > padB + 1);
-			if (!ellipsis && (past || scrolls || tall)) out.cut.push(`${label} text ${Math.round(left)}..${Math.round(right)} in ${Math.round(padL)}..${Math.round(padR)}${scrolls ? ` scrollX ${el.scrollWidth}>${el.clientWidth}` : ''}${tall ? ` scrollY ${el.scrollHeight}>${el.clientHeight}` : ''}`);
+			const pastX = clipsX && right > padR + 1, pastY = clipsY && bottom > padB + 1;
+			if (!ellipsis && (pastX || pastY)) out.cut.push(`${label} content ${Math.round(left)}..${Math.round(right)} in ${Math.round(padL)}..${Math.round(padR)}${pastX ? ' past right' : ''}${pastY ? ' past bottom' : ''}`);
 		}
 	}
 	return out;
