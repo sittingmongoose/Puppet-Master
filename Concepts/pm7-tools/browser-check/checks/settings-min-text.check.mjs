@@ -288,6 +288,8 @@ const SETTING_ROWS = ([ids]) => ids.map((id) => ({
 	controls: document.querySelectorAll(`[data-setting="${id}"]`).length,
 }));
 
+const PAGE_RETIRED_IDS = () => PM51.placement.audit().retiredIds;
+
 /* Every element that draws its own words, the lines it draws them on, the size they are painted at, and (for the
    baseline) how full its fullest line was against the box's content width. Self-contained: serialized into the
    page alone. `minRatio` keeps a line that could gain a line when its glyphs grow 4.8% (10.5 -> 11 px): a line
@@ -754,7 +756,9 @@ for (const surface of ['normal', 'sandbox']) {
 		const retPath = record ? '' : sideFile('retired', RETIRED);
 		const retiredStates = new Set();
 		const rowRenames = new Map();
-		const retiredRows = new Map();
+		const movedRows = new Map();
+		const retiredControls = new Set();
+		const stateControls = new Map();
 		/* one baseline entry exactly as the baseline stores it: the state the cell records, then the row key */
 		const listedRetired = new Map();
 		const listedByState = new Map();
@@ -763,18 +767,25 @@ for (const surface of ['normal', 'sandbox']) {
 		const mapErrors = [];
 		if (baseline && mapPath) {
 			const map = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
-			for (const r of map.retired || []) retiredStates.add(r.state);
+			for (const r of map.retired || []) {
+				retiredStates.add(r.state);
+				stateControls.set(r.state, r.controls || {});
+				for (const setting of Object.values(r.controls || {})) retiredControls.add(setting);
+			}
 			for (const r of map.rowRenames || []) rowRenames.set(rowRuleKey(r.state, r.from), r.to);
 			for (const r of map.lineCounts || []) {
 				for (const look of r.looks) for (const size of r.sizes) for (const state of r.states) lineCounts.set(JSON.stringify([`${look}|${size}`, state, r.row]), r);
 			}
-			for (const r of map.retiredRows || []) {
-				for (const row of r.rows) retiredRows.set(JSON.stringify([r.cell, r.state, row]), r.why);
+			for (const r of map.movedRows || []) {
+				for (const row of r.rows) movedRows.set(rowRuleKey(r.state, row), r.to);
 			}
 			for (const id of Object.keys(baseline.cells)) {
 				const next = {};
 				for (const [k, rows] of Object.entries(baseline.cells[id])) {
-					if (retiredStates.has(k)) continue;
+					if (retiredStates.has(k)) {
+						for (const [row] of rows) if (!stateControls.get(k)[row]) mapErrors.push(`${id}: retired state ${k} records ${row} and names no setting for it`);
+						continue;
+					}
 					let k2 = k;
 					for (const p of map.prefixes || []) if (k2.startsWith(p.from)) k2 = p.to + k2.slice(p.from.length);
 					if (k2 !== k) renamed++;
@@ -796,6 +807,7 @@ for (const surface of ['normal', 'sandbox']) {
 			for (const e of listed.entries || []) {
 				const k = JSON.stringify([e.context, e.row]);
 				listedRetired.set(k, { ...e, key: k });
+				retiredControls.add(e.id);
 				const rows = listedByState.get(e.context) || new Set();
 				rows.add(e.row);
 				listedByState.set(e.context, rows);
@@ -846,10 +858,12 @@ for (const surface of ['normal', 'sandbox']) {
 					const wants = new Map();
 					const headKey = (where, row) => rowRenames.get(rowRuleKey(where, row)) || row;
 					for (const [where, rows] of Object.entries(base || {})) {
-						const source = aliases.get(where) || where;
-						const keys = wants.get(source) || new Set();
-						for (const [row] of rows) keys.add(headKey(where, row));
-						wants.set(source, keys);
+						for (const [row] of rows) {
+							const source = movedRows.get(rowRuleKey(where, row)) || aliases.get(where) || where;
+							const keys = wants.get(source) || new Set();
+							keys.add(headKey(where, row));
+							wants.set(source, keys);
+						}
 					}
 					/* What this cell's baseline lists: the entries it should take off, their row keys, and the
 					   App & Input rows a retirement is anchored on (that state's own rows, never the listed ones). */
@@ -860,8 +874,12 @@ for (const surface of ['normal', 'sandbox']) {
 					const apCtx = appInputState(base);
 					const anchors = [...new Set((base?.[apCtx] || []).map(([p]) => headKey(apCtx, p)).filter((p) => !listedRowsOfCell.has(p)))];
 					if (t.args.hideListed && cellEntries.length) await f.evaluate(HIDE_LISTED, [[...new Set(cellEntries.map((e) => e.id))]]);
+					const controlIds = [...retiredControls];
+					const pageRetired = new Set(controlIds.length ? await f.evaluate(PAGE_RETIRED_IDS) : []);
+					const controlsDrawn = new Map();
 					const states = await walkSettings(t, f, async (where, ws) => {
 						await f.evaluate(LAYOUT_ALL);
+						for (const x of await f.evaluate(SETTING_ROWS, [controlIds])) if (x.row || x.controls) controlsDrawn.set(x.id, where);
 						const r = await f.evaluate(LINES, [ratio, [...(wants.get(where) || [])], ws]);
 						return { where, rows: r.rows };
 					});
@@ -895,6 +913,17 @@ for (const surface of ['normal', 'sandbox']) {
 						const groupUnreadable = confirm.groups.map((g) => [g, groupUnread(g)]).filter(([, why]) => why).map(([g, why]) => `${g.id} (${why})`);
 						if (cellEntries.length) t.log(`${id}: second pass ${confirm.reads} reads (${confirm.readsBefore} before the group opened, ${confirm.seen.length} rows seen), ${confirm.rows.length} rows${cellEntries.length ? `, anchors ${anchors.length - confirmAnchorsMissing.length}/${anchors.length}, listed seen ${listedKeysOfCell.filter((k) => confirmSeen.has(k)).join(', ') || 'none'}, setting marks ${settingRows.map((x) => `${x.id} row:${x.row ? 'yes' : 'no'} controls:${x.controls}`).join(' ')}, groups ${confirm.groups.map((g) => `${g.id} ${g.section || 'page More options'} ${g.disclosure || '-'} shells:${g.shells} rows:${g.rows} others:${g.others} drawn:${g.drawn ? 'yes' : 'no'}`).join(' ')}` : ''}`);
 						const byState = new Map(states.map((s) => [s.where, s.rows]));
+						/* Two elements can draw the same words in one state; the key holds them together and the
+						   fullest line count on each side is compared, so which of them a state happens to keep
+						   cannot hide a new line or invent one. */
+						const headRows = (where) => {
+							const rows = new Map();
+							for (const r of byState.get(aliases.get(where) || where) || []) {
+								const prev = rows.get(r.p);
+								if (!prev || r.n > prev.n) rows.set(r.p, r);
+							}
+							return rows;
+						};
 						const gone = [];
 						const headStates = new Set(states.filter((s) => s && s.where).map((s) => s.where));
 						const unmatched = Object.keys(base).filter((k) => !headStates.has(k));
@@ -904,19 +933,13 @@ for (const surface of ['normal', 'sandbox']) {
 							if (!s || !s.rows) continue;
 							const baseRows = base[s.where];
 							if (!baseRows) { diffs.push({ id, where: s.where, why: 'state missing from baseline', n: s.rows.length }); continue; }
-							/* Two elements can draw the same words in one state; the key holds them together and the
-							   fullest line count on each side is compared, so which of them a state happens to keep
-							   cannot hide a new line or invent one. */
-							const now = new Map();
-							for (const r of byState.get(aliases.get(s.where) || s.where) || []) {
-								const prev = now.get(r.p);
-								if (!prev || r.n > prev.n) now.set(r.p, r);
-							}
+							const now = headRows(s.where);
 							const was = new Map();
 							for (const [p, bfs, blines, bwidth] of baseRows) { const prev = was.get(p); if (!prev || blines > prev.blines) was.set(p, { bfs, blines, bwidth }); }
 							for (const [p, b] of was) {
 								const expected = headKey(s.where, p);
-								const cur = now.get(expected);
+								const movedTo = movedRows.get(rowRuleKey(s.where, p));
+								const cur = (movedTo ? headRows(movedTo) : now).get(expected);
 								/* A listed retired entry is keyed by the state the baseline stores it in and the row
 								   key it stores there: in its own state only, never another state's 'Basic Dark'. It is
 								   counted as gone only with the state reached, the second pass agreeing, and the page
@@ -957,11 +980,6 @@ for (const surface of ['normal', 'sandbox']) {
 									continue;
 								}
 								if (!cur) {
-									const reason = retiredRows.get(JSON.stringify([id, s.where, p]));
-									if (reason) {
-										if (t.args.probe) t.log(`retired: ${s.where} ${p} — ${reason}`);
-										continue;
-									}
 									const d = { id, where: s.where, p, expected, why: 'baseline row with no head match' };
 									gone.push(d);
 									if (t.args.probe) t.log(`gone: ${s.where} ${expected}`);
@@ -986,6 +1004,12 @@ for (const surface of ['normal', 'sandbox']) {
 						t.log(`${id}: ${states.length} states, ${measured} baseline rows seen, ${compared} of ${resized} resized elements compared, ${missing} gone, ${retiredTaken} of ${listedHere} listed retired proven gone, ${renamedRows} retexted, ${unmatched.length} baseline states unmatched`);
 						await t.check(`${id}: every baseline row has its head row (${missing} gone)`, missing === 0,
 							gone.map((d) => `${d.where} ${d.expected}`).join(' | ') || 'every baseline row matched or was explicitly retired');
+						if (controlIds.length) {
+							const drawn = [...controlsDrawn].map(([setting, where]) => `${setting} is drawn in ${where}`);
+							const kept = controlIds.filter((setting) => !pageRetired.has(setting)).map((setting) => `${setting} is not a setting the page retires`);
+							await t.check(`${id}: every retired row's control is drawn nowhere (${controlIds.length} settings)`, drawn.length === 0 && kept.length === 0,
+								[...drawn, ...kept].join(' | ') || controlIds.join(', '));
+						}
 						if (listedHere) {
 							const unproven = [
 								...stillDrawn.map((x) => `still drawn: ${x}`),
