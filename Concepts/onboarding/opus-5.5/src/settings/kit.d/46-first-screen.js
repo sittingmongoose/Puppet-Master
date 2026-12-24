@@ -33,7 +33,7 @@ const o55fs = {
   pending: new Map(),  // section id -> { section, workspace, index }
   scroller: null, observer: null, idleTimer: 0, idleJob: null, ticket: 0
 };
-const o55fsSkipped = new Set();   /* sections content-visibility skips now (FO-245, below) */
+
 const o55fsRows = s => (s && Array.isArray(s.settings) ? s.settings.length : 0);
 const o55fsHeld = p => HEIGHTS.section(p.section, p.workspace);
 const o55fsRowsTo = (p, top, foot) => {
@@ -346,10 +346,6 @@ renderApp = function () {
   /* Home and manager-only pages render no plain section, so their replacement must end the old job here. */
   if (o55fs.scroller && o55fs.scroller !== root.querySelector('#settings-document')) o55fsReset();
   if (o55fs.pending.size && !o55fs.observer && !o55fs.idleTimer && !o55fs.idleJob) o55fsArm();
-  for (const s of o55fsSkipped) if (!s.isConnected) o55fsSkipped.delete(s);   /* a redraw's removed sections (FO-245) */
-  /* INTEG4 fix 1 (A152 M4): the never-laid-out set lets go of a replaced chapter's sections here too; it held every
-     retired chapter document (47 roots, +86 MiB after 48 chapter switches) */
-  for (const s of o55fsUnseen) if (!s.isConnected) o55fsUnseen.delete(s);
   /* R153 L3: nor does the pressed-node memory keep a replaced chapter's node */
   if (o55fsPressed && !o55fsPressed.isConnected) o55fsPressed = null;
   return r;
@@ -420,45 +416,24 @@ root.addEventListener('pointerdown', e => {
    sections in the view are touched, so an ordinary scroll, which content-visibility's own margin keeps ahead of, changes
    nothing, a shown section is never skipped again at the hand-back (no one-frame unlock), and an arrival's first frame
    still skips every far section (FO-196). */
-const o55fsLaid = new WeakSet(), o55fsUnseen = new Set(), o55fsToldSkipped = new WeakSet();
-root.addEventListener('contentvisibilityautostatechange', e => {
-  const s = e.target;
-  if (!s.matches || !s.matches('.settings-section')) return;
-  o55fsToldSkipped[e.skipped ? 'add' : 'delete'](s);
-  if (e.skipped) { o55fsSkipped.add(s); if (!o55fsLaid.has(s)) o55fsUnseen.add(s); }
-  else { o55fsSkipped.delete(s); o55fsLaid.add(s); o55fsUnseen.delete(s); }
-}, true);
+const o55fsLaid = new WeakSet();
+root.addEventListener('contentvisibilityautostatechange', e => { if (!e.skipped) o55fsLaid.add(e.target); }, true);
+const o55fsBare = s => s.firstElementChild?.checkVisibility?.({ contentVisibilityAuto: true }) === false;
 /* shown now, handed back to content-visibility two frames later, by when it has found them relevant */
 function o55fsShowFor(shown) {
   if (shown.length) requestAnimationFrame(() => requestAnimationFrame(() => shown.forEach(s => {
     s.style.removeProperty('content-visibility');
     if (!s.getAttribute('style')) s.removeAttribute('style');
-    if (o55fsToldSkipped.has(s)) o55fsSkipped.add(s);
   })));
 }
 const o55fsInView = (box, view) => box.height > 0 && box.bottom > view.top && box.top < view.bottom;
 const o55fsOpen = n => !n.closest('details:not([open])');
-function o55fsUnjudged(sc) {
-  for (const body of o55fsFresh) if (!body.isConnected) o55fsFresh.delete(body);
-  return [...o55fsFresh].filter(body => sc.contains(body)).flatMap(body => [...body.querySelectorAll(':scope > .settings-section')])
-    .filter(s => s.style.contentVisibility !== 'visible' && o55fsOpen(s));
-}
-function o55fsShowNow(s) {
-  s.style.contentVisibility = 'visible';
-  if (o55fsSkipped.delete(s)) { o55fsLaid.add(s); o55fsUnseen.delete(s); }
-}
+const o55fsBareIn = (sc, view) => [...sc.querySelectorAll('.settings-section')].filter(s => o55fsOpen(s) && o55fsInView(s.getBoundingClientRect(), view) && o55fsBare(s));
+function o55fsShowNow(s) { s.style.contentVisibility = 'visible'; o55fsLaid.add(s); }
 function o55fsShowNear(sc) {
-  if (!o55fsSkipped.size && !o55fsFresh.size) return 0;
   const shown = [];
   for (let pass = 0; pass < 4; pass++) {
-    const view = sc.getBoundingClientRect(), now = [];
-    for (const s of o55fsSkipped) {
-      if (!s.isConnected) { o55fsSkipped.delete(s); continue; }
-      if (!sc.contains(s) || s.closest('details:not([open])')) continue;
-      if (o55fsInView(s.getBoundingClientRect(), view)) now.push(s);
-    }
-    /* a page mounted in the last two frames: its sections have not been judged by content-visibility yet (r3, below) */
-    for (const s of o55fsUnjudged(sc)) if (!now.includes(s) && o55fsInView(s.getBoundingClientRect(), view)) now.push(s);
+    const now = o55fsBareIn(sc, sc.getBoundingClientRect());
     if (!now.length) break;
     now.forEach(o55fsShowNow);
     shown.push(...now);
@@ -482,18 +457,6 @@ function o55fsShowNear(sc) {
    (O55FS_WHEEL_MS; Chrome 158: a real wheel tick scrolls for 165-190 ms and its last scroll event comes at most 275 ms
    after the last tick; a single long wheel needs its mount 11-31 ms after the wheel). FO-248P adds the step keys'
    window (below); every other scroll mounts as on main: the observer, after the frame. */
-const o55fsFresh = new Set();
-const o55fsMount = mountContinuousWorkspace;
-mountContinuousWorkspace = function (id) {
-  const was = root.querySelector(`[data-continuous-workspace-body="${cssEscape(id)}"]`);
-  const cold = !!(was && was.dataset.workspaceMounted === 'false');
-  const body = o55fsMount.apply(this, arguments);
-  if (cold && body && body.dataset.workspaceMounted === 'true') {
-    o55fsFresh.add(body);
-    requestAnimationFrame(() => requestAnimationFrame(() => o55fsFresh.delete(body)));
-  }
-  return body;
-};
 /* the placeholders in the view, and with `ahead` (1 down, -1 up) those within one more view that way, in page order */
 function o55fsMountNear(sc, ahead = 0) {
   if (!sc.querySelector('[data-continuous-workspace-body][data-workspace-mounted="false"]')) return 0;
@@ -565,13 +528,7 @@ let o55fsStepAt = -Infinity, o55fsStepDir = 0;
 const o55fsStepping = () => performance.now() - o55fsStepAt <= O55FS_WHEEL_MS;
 const o55fsCold = sc => !!(sc && sc.querySelector('[data-continuous-workspace-body][data-workspace-mounted="false"]'));
 /* a section of the document content-visibility has never laid out (outside a closed disclosure) */
-const o55fsUnlaid = sc => {
-  for (const s of o55fsUnseen) {
-    if (!s.isConnected) { o55fsUnseen.delete(s); continue; }
-    if (sc.contains(s) && !s.closest('details:not([open])')) return true;
-  }
-  return false;
-};
+const o55fsUnlaid = sc => [...sc.querySelectorAll('.settings-section')].some(s => !o55fsLaid.has(s) && o55fsOpen(s) && o55fsBare(s));
 window.addEventListener('keydown', e => {
   if (e.isTrusted) PLACE.endScroller = null;
   o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; o55fsLandStep = null;
@@ -771,10 +728,11 @@ const o55fsHiddenBlocks = (sc, view) => [...sc.querySelectorAll('.section-block.
 function o55fsRevealBlocks(blocks) { for (const s of blocks) { s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant'); } }
 function o55fsRevealInView(sc) { o55fsRevealBlocks(o55fsHiddenBlocks(sc, sc.getBoundingClientRect())); }
 function o55fsJumpPlan(sc) {
-  const view = sc.getBoundingClientRect(), zoom = o55pZoom(), unjudged = o55fsUnjudged(sc), fills = [], adds = [], shows = [];
+  const view = sc.getBoundingClientRect(), zoom = o55pZoom(), fills = [], adds = [], shows = [];
   for (const sec of sc.querySelectorAll('[data-section-id]')) {
-    const id = sec.dataset.sectionId, p = o55fs.pending.get(id), hidden = o55fsSkipped.has(sec) || unjudged.includes(sec);
-    if ((!p && !hidden) || !o55fsOpen(sec)) continue;
+    if (!o55fsOpen(sec)) continue;
+    const id = sec.dataset.sectionId, p = o55fs.pending.get(id), hidden = o55fsBare(sec);
+    if (!p && !hidden) continue;
     const box = sec.getBoundingClientRect();
     if (!o55fsInView(box, view)) continue;
     if (hidden) shows.push(sec);
@@ -797,7 +755,7 @@ function o55fsDraw({ fills = [], adds = [], shows = [], reveals = [] }) {
 const o55fsJumpFill = sc => o55fsDraw(o55fsJumpPlan(sc));
 function o55fsJumpMissed(sc) {
   const view = sc.getBoundingClientRect(), seen = n => o55fsOpen(n) && o55fsInView(n.getBoundingClientRect(), view);
-  if ([...o55fsSkipped].some(s => sc.contains(s) && seen(s)) || o55fsUnjudged(sc).some(seen) || o55fsHiddenBlocks(sc, view).length) return true;
+  if (o55fsBareIn(sc, view).length || o55fsHiddenBlocks(sc, view).length) return true;
   return [...sc.querySelectorAll('[data-section-id]')].some(sec => {
     const p = o55fs.pending.get(sec.dataset.sectionId), r = p && p.rest;
     if (!p || !seen(sec)) return false;

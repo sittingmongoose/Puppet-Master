@@ -893,18 +893,16 @@ const modeSpread = (img, rect) => {
 	// INTEG4 fix 1 (A152 M2): a key whose focus is in a scroller of the document that takes it (a focused provider row of
 	// the roster) gets no note, so a pending wheel's move of the document is never landed as that key's
 	assert.match(note, /O55FS_STEP_KEYS\[e\.key\]; return; \}\n\s*if \(o55fsEdgeOwner\(e, sc, e\.key === 'End'\) !== 'doc'\) return;\n\s*const k = o55fsEdge = /, 'the owner rule (focused or pressed inner scroller, widget, outside node, macOS Ctrl) is tested after the step keys, before the note is made');
-	// INTEG4 fix 1 (A152 M4): every render lets go of disconnected sections in the never-laid-out set, as in the skipped set
-	assert.match(code, /for \(const s of o55fsSkipped\) if \(!s\.isConnected\) o55fsSkipped\.delete\(s\);\s*for \(const s of o55fsUnseen\) if \(!s\.isConnected\) o55fsUnseen\.delete\(s\);\s*if \(o55fsPressed && !o55fsPressed\.isConnected\) o55fsPressed = null;\n  return r;\n\};/, 'renderApp prunes o55fsUnseen of a replaced chapter\'s sections (A152 M4: 47 retired chapter roots held) and lets go of a disconnected pressed node (R153 L3)');
-	assert.equal((code.match(/new (?:Set|Map)\(/g) || []).length, 5, 'five strong collections: main\'s End/Home key set, and four that can hold sections (pending, skipped, unseen, fresh), each pruned or reset; a new one is reviewed here');
+	assert.match(code, /if \(o55fsPressed && !o55fsPressed\.isConnected\) o55fsPressed = null;\n  return r;\n\};/, 'renderApp lets go of a disconnected pressed node (R153 L3)');
+	assert.equal((code.match(/new (?:Set|Map)\(/g) || []).length, 2, 'two strong collections: main\'s End/Home key set and the pending sections; none other can hold a replaced chapter\'s sections (A152 M4: 47 retired chapter roots held); a new one is reviewed here');
 	assert.match(note, /const cold = o55fsCold\(sc\);\n  if \(!sc \|\| \(step \? !cold : !\(cold \|\| o55fsUnlaid\(sc\)\)\) \|\| !o55fsInteractive\(\)\) return;/, 'End / Home only while the chapter has unmounted pages or sections never laid out, a step key only while pages are unmounted, and only while Settings takes input');
 	assert.ok(note.indexOf('if ((!step && !edge)') < note.indexOf('O55FS_EDGE_TEXT') && note.indexOf('O55FS_EDGE_TEXT') < note.indexOf('o55fsInteractive()'), 'the key test, then the text field, then the style read');
-	// never laid out: a section content-visibility skipped since it was drawn and has not laid out once (nor shown, FO-245)
-	assert.match(code, /if \(e\.skipped\) \{ o55fsSkipped\.add\(s\); if \(!o55fsLaid\.has\(s\)\) o55fsUnseen\.add\(s\); \}\n  else \{ o55fsSkipped\.delete\(s\); o55fsLaid\.add\(s\); o55fsUnseen\.delete\(s\); \}/, 'a section joins the never-laid-out set when skipped before any layout, and leaves it at its first layout');
-	assert.match(code, /function o55fsShowNow\(s\) \{\n  s\.style\.contentVisibility = 'visible';\n  if \(o55fsSkipped\.delete\(s\)\) \{ o55fsLaid\.add\(s\); o55fsUnseen\.delete\(s\); \}\n\}/, 'a skipped section shown before its frame (FO-245) is laid out');
+	assert.match(code, /root\.addEventListener\('contentvisibilityautostatechange', e => \{ if \(!e\.skipped\) o55fsLaid\.add\(e\.target\); \}, true\);/, 'a section counts as laid out from the first time the browser draws it');
+	assert.match(code, /function o55fsShowNow\(s\) \{ s\.style\.contentVisibility = 'visible'; o55fsLaid\.add\(s\); \}/, 'a skipped section shown before its frame (FO-245) is laid out');
 	assert.deepEqual([(code.match(/contentVisibility = 'visible'/g) || []).length, (code.match(/o55fsShowNow/g) || []).length], [1, 3], 'and every show goes through that one place: the in-view pass and a planned jump (C2)');
 	assert.match(code, /    now\.forEach\(o55fsShowNow\);\n    shown\.push\(\.\.\.now\);\n/, 'the in-view pass hands every section it shows back to content-visibility');
 	assert.match(code, /  shows\.forEach\(o55fsShowNow\);\n  o55fsShowFor\(shows\);\n/, 'and so does a planned jump');
-	assert.match(code, /const o55fsUnlaid = sc => \{\n  for \(const s of o55fsUnseen\) \{\n    if \(!s\.isConnected\) \{ o55fsUnseen\.delete\(s\); continue; \}\n    if \(sc\.contains\(s\) && !s\.closest\('details:not\(\[open\]\)'\)\) return true;/, 'only a connected section of the document outside a closed disclosure counts');
+	assert.match(code, /const o55fsUnlaid = sc => \[\.\.\.sc\.querySelectorAll\('\.settings-section'\)\]\.some\(s => !o55fsLaid\.has\(s\) && o55fsOpen\(s\) && o55fsBare\(s\)\);/, 'only a section of the document outside a closed disclosure counts, and only while the browser skips it');
 	assert.match(note, /const k = o55fsEdge = \{ at: performance\.now\(\), end: e\.key === 'End', top: sc\.scrollTop \};/, 'the note keeps the time, the edge and the position at the key');
 	assert.match(note, /const watch = \(\) => \{ if \(o55fsEdge !== k\) return; const s = root\.querySelector\('#settings-document'\); if \(s\) o55fsEdgeScroll\(s\); if \(o55fsEdge === k\) requestAnimationFrame\(watch\); \};\n  requestAnimationFrame\(watch\);\n\}$/, 'the note is read in each frame\'s rAF while it lives, from the key\'s next frame');
 	for (const tx of ['input:not([type="checkbox"])', 'textarea', 'select', '[contenteditable]:not([contenteditable="false"])', '[role="textbox"]', '[role="searchbox"]'])
@@ -952,7 +950,7 @@ const modeSpread = (img, rect) => {
 		assert.match(code, /if \(o55fs\.pending\.has\(section\.id\) && workspace\.id === o55fs\.ws\) \{\n    if \(!o55fs\.pending\.get\(section\.id\)\.rest\) return o55fsShell\(section, workspace, index\);\n    o55fs\.pending\.delete\(section\.id\);\n  \}/, 'a redraw draws a part-filled section in full, never as an empty shell over rows on screen');
 		assert.match(code, /const parted = \[\.\.\.o55fs\.pending\.keys\(\)\]\.find\(id => o55fs\.pending\.get\(id\)\.rest\);/, 'the idle slices complete a part-filled section first, so a cut list never waits on a list marker it no longer has');
 	}
-	for (const kept of ['function o55fsMountNear(sc, ahead = 0)', 'function o55fsShowNear(sc)', 'function o55fsShowFor(shown)', 'const o55fsFresh = new Set();', 'mountContinuousWorkspace = function (id)', "root.addEventListener('contentvisibilityautostatechange'"])
+	for (const kept of ['function o55fsMountNear(sc, ahead = 0)', 'function o55fsShowNear(sc)', 'function o55fsShowFor(shown)', "root.addEventListener('contentvisibilityautostatechange'"])
 		assert.ok(code.includes(kept), `kept: ${kept}`);
 	console.log(`PASS End/Home: no key intercepted; a passive bubble note of an untaken End/Home, and only the document's own scroll toward that edge within ${edgeMs} ms is completed in one step (FO-248P)`);
 }
@@ -1656,12 +1654,12 @@ const modeSpread = (img, rect) => {
 	const code = read('46-first-screen.js'), owner = read('08-heights.js');
 	const cut = (from, to = '\n}\n', file = code) => { const a = file.indexOf(from); assert.ok(a >= 0, `found: ${from}`); return file.slice(a, file.indexOf(to, a) + to.length); };
 	const src = [cut('const o55fsRows = ', '\n'), cut('const o55fsHeld = ', '\n'), cut('const o55fsRowsTo = ', '\n};\n'), cut('const o55fsRowsLeft = ', '\n'), cut('const o55fsHasRows = ', '\n'), cut('const o55fsHeadInView = ', '\n'), cut('const o55fsRowsEnd = ', '\n'), cut('const o55fsInView = ', '\n'), cut('const o55fsOpen = ', '\n'),
-		cut('function o55fsUnjudged('), cut('const o55fsHiddenBlocks = ', '\n'), cut('function o55fsJumpPlan('), cut('function o55fsDraw('), cut('const o55fsJumpFill = ', '\n'), cut('function o55fsJumpMissed('), cut('HEIGHTS.rowAt = ', '\n};\n', owner),
+		cut('const o55fsBare = ', '\n'), cut('const o55fsBareIn = ', '\n'), cut('const o55fsHiddenBlocks = ', '\n'), cut('function o55fsJumpPlan('), cut('function o55fsDraw('), cut('const o55fsJumpFill = ', '\n'), cut('function o55fsJumpMissed('), cut('HEIGHTS.rowAt = ', '\n};\n', owner),
 		'return { plan: o55fsJumpPlan, fill: o55fsJumpFill, missed: o55fsJumpMissed };'].join('\n');
 	const VIEW = { top: 100, bottom: 1000 }, HEAD = 40, MIXED = [48, 70, 129];
 	const sizes = (n, kinds = MIXED) => Array.from({ length: n }, (_, i) => kinds[i % kinds.length]), tops = (rows) => rows.reduce((at, h) => [...at, at.at(-1) + h], [0]);
 	const make = (specs, scroll, zoom = 1) => {
-		const log = [], skipped = new Set(), laid = new Set(), fresh = new Set(), pending = new Map(), measured = new Map();
+		const log = [], pending = new Map(), measured = new Map();
 		const box = (top, height) => ({ top: VIEW.top + (top - scroll) * zoom, bottom: VIEW.top + (top + height - scroll) * zoom, height: height * zoom });
 		const read = (name, rect) => { log.push(`read ${name}`); return rect; };
 		const write = (name) => { log.push(`write ${name}`); };
@@ -1671,19 +1669,18 @@ const modeSpread = (img, rect) => {
 			y += height;
 			if (!spec.unknown) measured.set(section, { height, inner: height, list: at.at(-1), listTop: HEAD, rows: at });
 			const list = { getBoundingClientRect: () => read(`${spec.id} list`, box(top + HEAD, at.at(-1))), closest: () => null, isConnected: true };
-			const sec = { dataset: { sectionId: spec.id }, isConnected: true, style: {}, closest: () => null, querySelector: () => list, querySelectorAll: () => spec.pending && !spec.rest ? [list] : [], getBoundingClientRect: () => read(spec.id, box(top, height)) };
+			const sec = { dataset: { sectionId: spec.id }, isConnected: true, style: {}, firstElementChild: { checkVisibility: ({ contentVisibilityAuto }) => { assert.ok(!spec.folded, 'a section in a closed disclosure is not asked about'); return !(contentVisibilityAuto && spec.skipped); } }, closest: () => spec.folded || null, querySelector: () => list, querySelectorAll: () => spec.pending && !spec.rest ? [list] : [], getBoundingClientRect: () => read(spec.id, box(top, height)) };
 			if (spec.rest) {
 				const { from, shown } = spec.rest, last = from + shown - 1;
 				list.lastElementChild = { getBoundingClientRect: () => read(`${spec.id} last row`, box(top + HEAD + at[last], spec.rows[last])) };
 				spec.entry = { list, nodes: Array.from({ length: spec.rows.length - from - shown }, () => ({ nodeType: 1 })), head: from ? { spacer: { isConnected: true, getBoundingClientRect: () => read(`${spec.id} spacer`, box(top + HEAD, at[from])) }, nodes: [] } : null };
 			}
 			if (spec.pending || spec.rest) pending.set(spec.id, { section, rest: spec.entry || null });
-			if (spec.skipped) skipped.add(sec);
 			return sec;
 		});
-		const sc = { contains: () => true, getBoundingClientRect: () => read('view', { ...VIEW, height: 900 }), querySelectorAll: (sel) => sel === '[data-section-id]' ? secs : [] };
-		const api = new Function('O55FS_ATTR', 'HEIGHTS', 'o55pZoom', 'o55fs', 'o55fsSkipped', 'o55fsLaid', 'o55fsFresh', 'o55fsFill', 'o55fsAddRows', 'o55fsShowNow', 'o55fsShowFor', 'o55fsRevealBlocks', src)(
-			'data-o55-fill', { section: (section) => measured.get(section) || null }, () => zoom, { pending }, skipped, laid, fresh,
+		const sc = { contains: () => true, getBoundingClientRect: () => read('view', { ...VIEW, height: 900 }), querySelectorAll: (sel) => ['[data-section-id]', '.settings-section'].includes(sel) ? secs : [] };
+		const api = new Function('O55FS_ATTR', 'HEIGHTS', 'o55pZoom', 'o55fs', 'o55fsFill', 'o55fsAddRows', 'o55fsShowNow', 'o55fsShowFor', 'o55fsRevealBlocks', src)(
+			'data-o55-fill', { section: (section) => measured.get(section) || null }, () => zoom, { pending },
 			(id, span) => write(`fill ${id} ${span ? `${span.from}-${span.to}` : 'all'}`), (id, r, n) => write(`add ${id} ${n}`), (s) => write(`show ${s.dataset.sectionId}`), () => {}, () => {});
 		return { sc, log, ...api };
 	};
@@ -1709,6 +1706,7 @@ const modeSpread = (img, rect) => {
 	assert.deepEqual(run([long[0], { ...long[1], unknown: true }], listTop + 1500).writes, ['fill b 0-60'], 'a list nobody has measured gets all its rows: its length is not guessed');
 	const top = run(long, 0);
 	assert.deepEqual([top.writes.filter((w) => w.startsWith('fill b'))[0]?.split(' ')[2].split('-')[0], top.late], ['0', []], 'a list whose first row is in the view is filled from it');
+	{ const { reads, writes } = run([{ id: 'a', rows: sizes(4) }, { id: 'folded', rows: sizes(5), pending: true, skipped: true, folded: true }], 0); assert.deepEqual([reads.includes('read folded'), writes], [false, []], 'a section in a closed disclosure is neither measured nor drawn by a jump'); }
 	assert.equal(run(long, listTop + 1500).writes.some((w) => /^(fill|show) d/.test(w)), false, 'a far skipped section is neither filled nor shown');
 	const near = run(long, listTop + at[60]);
 	assert.deepEqual([near.writes.includes('fill d 0-1'), near.writes.includes('show d'), near.late], [true, true, []], 'a skipped pending section under a short list is filled to the view\'s foot and shown in the same pass');
@@ -1796,17 +1794,23 @@ const modeSpread = (img, rect) => {
 	assert.deepEqual(drawn(800, 1000, 100), ['drawn', 'drawn', 'waits'], 'when a chapter opens two views of rows are drawn, and nothing on the page is laid out to find that out');
 	assert.deepEqual(drawn(600, 600, 700, 100), ['drawn', 'drawn', 'waits', 'waits'], 'a section that begins below the first view is drawn only if it ends within the second');
 	assert.deepEqual([drawn(100, 3000, 100), drawn(5000, 100)], [['drawn', 'drawn', 'waits'], ['drawn', 'waits']], 'one that begins in the first view is drawn whatever its height, so the first frame has no empty list');
-	const shows = code.match(/\nconst o55fsLaid = new WeakSet\(\)[\s\S]*?\n\}\nconst o55fsInView/), showNow = code.match(/\nfunction o55fsShowNow\(s\) \{[\s\S]*?\n\}\n/); assert.ok(shows && showNow);
-	const frames = [], skippedNow = new Set(); let hear = null;
-	const { showNow: show, showFor } = new Function('root', 'o55fsSkipped', 'requestAnimationFrame', `${shows[0].replace(/\nconst o55fsInView$/, '')}${showNow[0]}return { showNow: o55fsShowNow, showFor: o55fsShowFor };`)({ addEventListener: (type, fn) => { hear = fn; } }, skippedNow, (fn) => frames.push(fn));
-	const section = (inView) => { const s = { inView, told: null, style: { contentVisibility: '', removeProperty() { this.contentVisibility = ''; } }, matches: () => true, getAttribute: () => null, removeAttribute: () => {} }; return s; };
-	const browser = (...all) => { frames.splice(0).forEach((fn) => fn()); for (const s of all) if (s.style.contentVisibility !== 'visible' && s.told !== !s.inView) { s.told = !s.inView; hear({ target: s, skipped: s.told }); } };
-	const away = section(false), near = section(true); browser(away, near); assert.deepEqual([skippedNow.has(away), skippedNow.has(near)], [true, false]);
-	show(away); showFor([away]); assert.equal(skippedNow.has(away), false, 'a section shown for a moment is not skipped meanwhile'); for (let i = 0; i < 4; i++) browser(away, near);
-	assert.deepEqual([away.style.contentVisibility, skippedNow.has(away)], ['', true], 'handed back out of view it is known as skipped again, although the browser says so only once: a jump onto it would paint an empty section');
-	show(away); showFor([away]); away.inView = true; for (let i = 0; i < 4; i++) browser(away, near); assert.equal(skippedNow.has(away), false, 'handed back in view it is not: the browser says that it draws it');
-	show(away); showFor([away]); for (let i = 0; i < 4; i++) browser(away, near); assert.equal(skippedNow.has(away), false, 'nor when it is shown once more while the browser draws it, which it doesn\'t say again');
-	show(near); showFor([near]); for (let i = 0; i < 4; i++) browser(away, near); assert.equal(skippedNow.has(near), false, 'nor is one that was never skipped');
+	const show = [cut('const o55fsLaid = ', '\nconst o55fsInView = '), cut('InView = (box, view)', '\n'), cut('const o55fsOpen = ', '\n'), cut('const o55fsBareIn = ', '\n'), cut('function o55fsShowNow('), cut('function o55fsShowNear('), cut('const o55fsUnlaid = ', '\n')].join('\n');
+	const browser = () => {
+		const frames = [], all = []; let hear = null;
+		const sc = { getBoundingClientRect: () => ({ top: 0, bottom: 1000 }), querySelectorAll: () => all }, skips = (s) => s.style.contentVisibility !== 'visible' && s.far;
+		const section = (top, height, over = {}) => { const s = { top, height, far: true, closed: false, ...over, style: { contentVisibility: '', removeProperty() { this.contentVisibility = ''; } }, getAttribute: () => null, removeAttribute: () => {}, closest: () => s.closed || null }; s.getBoundingClientRect = () => { assert.ok(!s.closed, 'a section in a closed disclosure is not measured: the browser would have to lay out what it keeps folded away'); return ({ top: s.top, bottom: s.top + s.height, height: s.height }); }; s.firstElementChild = { checkVisibility: ({ contentVisibilityAuto }) => { assert.ok(!s.closed, 'nor asked about'); return !(contentVisibilityAuto && skips(s)); } }; all.push(s); return s; };
+		const api = new Function('root', 'requestAnimationFrame', `${show}\nreturn { near: o55fsShowNear, unlaid: o55fsUnlaid };`)({ addEventListener: (type, fn) => { hear = fn; } }, (fn) => frames.push(fn));
+		return { sc, section, ...api, tell: (s) => hear({ target: s, skipped: skips(s) }), frame: () => frames.splice(0).forEach((fn) => fn()), shown: () => all.filter((s) => s.style.contentVisibility === 'visible') };
+	};
+	{ const b = browser(), inView = b.section(200, 300), below = b.section(1200, 300), drawn = b.section(600, 300, { far: false }), folded = b.section(100, 50, { closed: true });
+		assert.deepEqual([b.near(b.sc), b.shown()], [1, [inView]], 'a section the browser skips is shown before the frame that brings it into view, although the browser has not said yet that it skips it; one out of view, one it draws and one in a closed disclosure stay as they are');
+		assert.equal(b.near(b.sc), 0, 'one that is shown is not shown twice'); b.frame(); assert.deepEqual(b.shown(), [inView], 'it is still shown in the next frame'); b.frame(); assert.deepEqual(b.shown(), [], 'and handed back in the one after');
+		assert.equal(b.near(b.sc), 1, 'handed back and skipped again it is shown again, although the browser does not say so a second time'); assert.ok(below && drawn && folded); }
+	{ const b = browser(), older = b.section(100, 300), oldest = b.section(500, 300); older.firstElementChild = { checkVisibility: () => true }; oldest.firstElementChild = {};
+		assert.deepEqual([b.near(b.sc), b.unlaid(b.sc)], [0, false], 'a browser that doesn\'t know the question scrolls as if there were no guard, without an error'); }
+	{ const b = browser(), first = b.section(0, 900), second = b.section(1100, 400); const real = b.sc.getBoundingClientRect; let asked = 0; b.sc.getBoundingClientRect = () => { if (++asked === 2) second.top = 700; return real(); };
+		assert.deepEqual([b.near(b.sc), b.shown()], [2, [first, second]], 'a section that comes into view because the one above it got its real height is shown before the same frame'); }
+	{ const b = browser(), a = b.section(0, 900, { far: false }), far = b.section(3000, 400); assert.equal(b.unlaid(b.sc), true, 'a far section never laid out is known before the browser says anything'); far.far = false; b.tell(far); far.far = true; assert.equal(b.unlaid(b.sc), false, 'once drawn it has been laid out, also when it is skipped again'); far.closed = true; const hidden = b.section(4000, 100, { closed: true }); assert.equal(b.unlaid(b.sc), false, 'one in a closed disclosure does not count'); assert.ok(a && hidden); }
 	console.log('PASS FO-265 finishing a list: its height and every row\'s place are the finished list\'s from the start, and whoever reads a far position asks for the heights on the way first');
 }
 {
