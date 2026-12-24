@@ -334774,6 +334774,122 @@
           }
         }
       }
+    },
+    {
+      "family_id": "plugin_permission_override_receipt",
+      "storage_kind": "redb",
+      "status": "materialized",
+      "tier": "later_gui_or_feature_projection",
+      "key_shape": "plugin_permission_override_receipt.v1:{storage_instance_id}:{scope_key}:{receipt_id}",
+      "compatibility_key_shapes": [],
+      "value_schema_id": "pm.storage_value.plugin_permission_override_receipt.v1",
+      "value_schema_ref": "Plans/plugin_permission_override_receipt.schema.json#/$defs/PluginPermissionOverrideReceiptStorageV1",
+      "owner_doc": "Plans/storage-plan.md#SP-3220",
+      "producer": [
+        "permission.ask override result handler (Plans/Plugins_System.md#PLUG-023); specified_unimplemented"
+      ],
+      "consumers": [
+        "consumer.plugin_permission_override.history@1.0.0",
+        "permission.ask override result handler recovery"
+      ],
+      "schema_version": "1.0.0",
+      "encoding": "messagepack_canonical",
+      "required_fields": [
+        "schema_id",
+        "schema_version"
+      ],
+      "optional_fields": [
+        "scope",
+        "receipt",
+        "payload_ref"
+      ],
+      "nullable_fields": [],
+      "replay_behavior": "Written once, before the tool runs or the refusal is returned, and never changed. The same answer given again returns the saved receipt; another answer under the same key is a conflict and has no effect. No event writes or rebuilds this row.",
+      "migration": "New family; before it no answer of a plugin could be saved, so none had an effect.",
+      "retention_compaction": "RP-PLUGIN-OPERATIONS-APPLICATION-2555D@1.0.0 (DL-2650), counted from decided_at, and at least as long as an operation or a kept event names the receipt. Holds and overflow as the policy says.",
+      "retention_policy_ref": "RP-PLUGIN-OPERATIONS-APPLICATION-2555D",
+      "redaction_no_secret_rule": "Keys and other secrets are taken out of the reason before the first write. No tool arguments and no hook output are stored.",
+      "legacy_canonical_crosswalk_status": "Newly authored for the receipt of Plans/Plugins_System.md section 4.2, which had no stored form (DL-2650).",
+      "value_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_id",
+          "schema_version"
+        ],
+        "properties": {
+          "schema_id": {
+            "const": "pm.storage_value.plugin_permission_override_receipt.v1"
+          },
+          "schema_version": {
+            "const": "1.0.0"
+          },
+          "scope": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+          },
+          "receipt": {
+            "$ref": "https://puppetmaster.local/schemas/plugin_permission_override_receipt/1.0.0/schema.json#/$defs/PluginPermissionOverrideReceiptV1"
+          },
+          "payload_ref": {
+            "description": "Names the complete value, scope and receipt included, in canonical MessagePack (SP-337). Only a value larger than 16,384 bytes is kept there.",
+            "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override_operation/oneOf/1/properties/payload_ref",
+            "properties": {
+              "byte_size": {
+                "minimum": 16385
+              }
+            }
+          }
+        },
+        "oneOf": [
+          {
+            "required": [
+              "scope",
+              "receipt"
+            ],
+            "properties": {
+              "payload_ref": false
+            }
+          },
+          {
+            "required": [
+              "payload_ref"
+            ],
+            "properties": {
+              "scope": false,
+              "receipt": false
+            }
+          }
+        ]
+      },
+      "recovery_disposition": {
+        "authority_class": "canonical_non_rebuildable",
+        "strategy": "restore_from_mandatory_backup",
+        "source_family_ids": [],
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3220"
+        ],
+        "backup_required": true,
+        "data_loss_if_unavailable": true,
+        "user_disclosure_required": true
+      },
+      "migration_disposition": {
+        "mode": "current_schema",
+        "canonical_write_key_only": true,
+        "compatibility_keys_read_only": false,
+        "ambiguity_policy": "not_applicable",
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3220"
+        ]
+      },
+      "restore_disposition": {
+        "mode": "mandatory_backup",
+        "transaction_family_id": null,
+        "outcome_owner_ref": null,
+        "mutation_fence_on_unresolved": true,
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3220"
+        ]
+      }
     }
   ],
   "storage_profile": {

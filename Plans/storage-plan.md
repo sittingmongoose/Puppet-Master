@@ -532,7 +532,7 @@ For the exact `dch_bundle_selection_forward_blocked_checkpoint` family, SP-610 (
 - **SP-320 keyed value compositions.** For exactly `coordination_event_records` and `coordination_read_model_projections` (SP-320, 2026-09-25), the registry `value_schema_id`, `schema_version` and inline `value_schema` name a nonstored validation composition, not a stored header. The inline schema has only `$id`, `$comment`, `oneOf` and `$defs`, and its `$id` is the row's `value_schema_id`. `oneOf` holds one local `#/$defs` reference per key shape of the row, in key-shape order, each to a distinct closed object that requires `schema_version` with the row's version as its constant. A projection member requires its own literal `schema_id`, distinct from the other members and never the composition identity. An event-record member is an EventRecord payload: it carries `schema_version` and no `schema_id`, because the envelope's `payload_schema_id` names it. The row's `required_fields` are the fields every member requires, in the first member's order, and `required_fields` plus `optional_fields` are exactly the member properties. The members are copies of the definitions in the owner schema file that `value_schema_ref` names, with references made local; readiness checks the shape above, and the coordination static checker compares the copies with the owner file. Secret material and a stored `redb_snapshot_id` are rejected as for every inline value schema. Every other row keeps the single stored header, and readiness rejects this shape on any other row.
 - **MVP rows retired to import readers.** Exactly two MVP-required, non-launch families, `runtime_resource_admission` and `observable_work_projection`, keep their MVP membership at tier `migration_only`. Their owner retired their vocabulary to a one-time owner-boundary import under the Shared_Integration_Runtime full-thread addendum of 2026-08-31. This holds only while the row has no writer, its only consumer is the `StorageMigrationCoordinator one-time owner-boundary normalizer`, its `migration_disposition` is `compatibility_read_only` with read-only compatibility keys and fail-closed ambiguity, and its crosswalk names the successor as `legacy_reader_import_only_to_<successor>`. Every other MVP row keeps its required tier, whatever its shape; retiring another family this way needs the owner to name it here first.
 - **Retention-hold authority.** The family-level recovery authority of `retention_hold_record` is the SP-288 v2 `canonical_non_rebuildable` with `restore_from_mandatory_backup`. `canonical_dual_homed` belongs only to the separate v1 roles.
-- **Census.** Readiness pins the family count, the retention-policy count and the status and tier counts. It re-pins them only to landed, recorded registry changes. The 2026-11-05 pin is 344 families and 41 retention policies (DL-401 and DL-415 through DL-421 materialize the telemetry policy and six separate no-project count policies, and DL-454, DL-455, DL-457, DL-460, DL-463 and DL-464 add six further application count policies): 320 materialized, 23 deferred and 1 compatibility alias; 61 tier-0 launch-critical, 273 later GUI or feature projection and 10 migration-only. It moved from the 2026-09-25 pin (294 families and 27 policies; 274 materialized, 19 deferred; 40 tier-0, 251 later and 3 migration-only) through the family additions and re-tierings that `scripts/pm-implementation-readiness.py` records from 2026-09-27 to 2026-11-04, and when Case L-3 materialized the Chat content class as `RP-CHAT-THREAD-LIFETIME@1.0.0` after the DL-084 and DL-092 reuse check, the one policy added by that 2026-11-04 step; the seven Card 1 policies were added on 2026-11-05, and the six third-sitting application policies (DL-454, DL-455, DL-457, DL-460, DL-463, DL-464) were added the same day. The 2026-09-25 pin had moved from the 2026-09-23 pin (272 materialized, 21 deferred) when SP-320 materialized `coordination_event_records` and `coordination_read_model_projections` in place; the family count, the policies and the tiers did not change then. The batch-2 integration pin, taken once from the merged registry of that landing rather than from any lane, is 496 families and 41 retention policies: 465 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 407 later GUI or feature projection and 10 migration-only. Its 152 added families come from the batch's lanes (DO 1, DG6B 19, DC 9, DT 41, DCH 17, DMEM 8, DS15 17, DG6A 33, DFM 2, DCW 5), and DG6A also moves `concern_record` from deferred to materialized; no retention policy is added. The batch-3 integration pin, taken once from the merged registry of that landing, is 678 families and 41 retention policies: 647 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 589 later GUI or feature projection and 10 migration-only. Its 182 added families, all materialized later GUI or feature projection, come from the batch's items (DG-INT 6, W3A 70, W3E 66, W3F 2, W3H 32, W3I 6); W3E's 66 include the six `*_application` editions of its backup and restore values, split from their Project rows under DL-455 at integration. No retention policy is added. `scripts/pm-implementation-readiness.py` records the pins after it up to 735 families. SP-3207 then adds `chat_draft_import_project` and `chat_draft_import_application`, both materialized later GUI or feature projection: 737 families and 41 retention policies; 706 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 648 later GUI or feature projection and 10 migration-only.
+- **Census.** Readiness pins the family count, the retention-policy count and the status and tier counts. It re-pins them only to landed, recorded registry changes. The 2026-11-05 pin is 344 families and 41 retention policies (DL-401 and DL-415 through DL-421 materialize the telemetry policy and six separate no-project count policies, and DL-454, DL-455, DL-457, DL-460, DL-463 and DL-464 add six further application count policies): 320 materialized, 23 deferred and 1 compatibility alias; 61 tier-0 launch-critical, 273 later GUI or feature projection and 10 migration-only. It moved from the 2026-09-25 pin (294 families and 27 policies; 274 materialized, 19 deferred; 40 tier-0, 251 later and 3 migration-only) through the family additions and re-tierings that `scripts/pm-implementation-readiness.py` records from 2026-09-27 to 2026-11-04, and when Case L-3 materialized the Chat content class as `RP-CHAT-THREAD-LIFETIME@1.0.0` after the DL-084 and DL-092 reuse check, the one policy added by that 2026-11-04 step; the seven Card 1 policies were added on 2026-11-05, and the six third-sitting application policies (DL-454, DL-455, DL-457, DL-460, DL-463, DL-464) were added the same day. The 2026-09-25 pin had moved from the 2026-09-23 pin (272 materialized, 21 deferred) when SP-320 materialized `coordination_event_records` and `coordination_read_model_projections` in place; the family count, the policies and the tiers did not change then. The batch-2 integration pin, taken once from the merged registry of that landing rather than from any lane, is 496 families and 41 retention policies: 465 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 407 later GUI or feature projection and 10 migration-only. Its 152 added families come from the batch's lanes (DO 1, DG6B 19, DC 9, DT 41, DCH 17, DMEM 8, DS15 17, DG6A 33, DFM 2, DCW 5), and DG6A also moves `concern_record` from deferred to materialized; no retention policy is added. The batch-3 integration pin, taken once from the merged registry of that landing, is 678 families and 41 retention policies: 647 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 589 later GUI or feature projection and 10 migration-only. Its 182 added families, all materialized later GUI or feature projection, come from the batch's items (DG-INT 6, W3A 70, W3E 66, W3F 2, W3H 32, W3I 6); W3E's 66 include the six `*_application` editions of its backup and restore values, split from their Project rows under DL-455 at integration. No retention policy is added. `scripts/pm-implementation-readiness.py` records the pins after it up to 735 families. SP-3207 then adds `chat_draft_import_project` and `chat_draft_import_application`, both materialized later GUI or feature projection: 737 families and 41 retention policies; 706 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 648 later GUI or feature projection and 10 migration-only. DL-2650 adds `plugin_permission_override_receipt` (SP-3220), materialized later GUI or feature projection: 738 families and 41 retention policies; 707 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 649 later GUI or feature projection and 10 migration-only.
 
 These rules describe existing canon. They add no family, policy, field or stored identity, and they do not change the registry schema. The 2026-09-24 additions are owner decisions recorded as DL-076: the SP-310 member digest recipe, and the durable read token that removes `redb_snapshot_id` from four stored checkpoint values. Neither adds a family, policy or stored identity. On 2026-09-25 the `browser_workspace_created_index_checkpoint` v2 value, admitted under DL-046 as SP-266's same-family successor, became a fifth stored checkpoint value holding the same nine-field durable token; it adds no family or policy. The 2026-09-25 addition, SP-320 keyed value compositions, is a newly authored Storage owner contract under DL-045 for the two coordination rows. It adds no family or policy and does not change the registry schema; the stored schema IDs of the projection and checkpoint members are SP-320's newly authored values.
 
@@ -38036,7 +38036,7 @@ For `plugin.permission.override`, the newly authored physical operation binding 
 
 Consumer **`consumer.plugin_permission_override.history@1.0.0`** serves only the existing authenticated plugin audit/history reader. It explicitly adopts **SP-278** and reads through `projector.storage.event_record_index@1.0.0`, its existing `event_record_index.v2@eig_<generation>` dataset and `event_record_index_checkpoint` closed value (`Plans/event_record_index_checkpoint.schema.json#/$defs/checkpoint`). It owns no separate filtered checkpoint or projection. Generic atomic index-row/frontier CAS, retained-prefix/gap validation and rebuild are prerequisites, never inferred from observed rows. It pins the live source/snapshot token for each read; persisted tokens use DL-076's nine-field durable projection only, never redb_snapshot_id. Filter exact `plugin.permission.override`, version and source scope after authenticating the whole index token; authenticate frozen at-write source provenance and current reader permissions before disclosure. Forged/withdrawn/missing retained source is unavailable. Replay/rebuild only re-indexes kept events; it never executes `permission.ask override result handler`. A read cannot authorize new runtime/account/plugin work. Historical reads of `plugin.permission.override` validate the immutable event and frozen original at-write admission/source/result/receipt evidence, plus current consumer admission, access, redaction, body availability and withdrawal fences. Later account disconnect, plugin unload, Persona update/deletion, CAS/revision or selection changes, or expiration of the current writer/definition lease do not invalidate an otherwise retained event that was valid when written. Current live state is a separate input and cannot replace frozen provenance. Forged/unadmitted-at-write or withdrawn family/consumer events remain refused; a deleted/unavailable body is not disclosed. Reading never invokes a producer or grants present execution authority.
 
-Custody: the operation record holds only the closed payload, actual actor/scope and original receipt reference. Credential secret custody remains github_api/OS-store only; plugin original refs remain plugin-owner protected receipts. Backup restores matching canonical operation/receipt/first-AppendReceipt custody as a coherent set; stale original custody prevents completion. At every body read enforce current access, redaction, deletion/tombstone and ref availability; history never grants access to a deleted body. Redaction does not rewrite identity or original receipt. No new deletion or body lifetime is decided.
+Custody: the operation record holds only the closed payload, actual actor/scope and original receipt reference. The receipt that `override_receipt_ref` names is the row of SP-3220. Credential secret custody remains github_api/OS-store only; plugin original refs remain plugin-owner protected receipts. Backup restores matching canonical operation/receipt/first-AppendReceipt custody as a coherent set; stale original custody prevents completion. At every body read enforce current access, redaction, deletion/tombstone and ref availability; history never grants access to a deleted body. Redaction does not rewrite identity or original receipt. No new deletion or body lifetime is decided.
 
 Compatibility: no legacy tuple or unversioned sketch can be a native writer; unsupported version quarantines before append/read. A versioned migration must retain original ID/receipt and verify a compatible reader before replacing the writer. Withdrawal cuts off new `plugin.permission.override` append admission, fences pending completion requiring that writer, withdraws this exact consumer, and fences dependent reads. Preserve existing obligations and original custody until verified successor/owner-authorized release. Rebuild from authenticated retained EventRecords under SP-278 into a shadow generation, verify source/prefix/frontier, then atomically switch; no zero-cursor reset, sibling reader substitution or replay of side effects.
 
@@ -80723,3 +80723,91 @@ owner_hints:
 | `ConnectionDraftRecord` | The kinds of `IntegrationConnectionCommandRequest` that it does not take yet, `provider_service` and `other_registered` among them | Add a service, `Plans/Models_System.md#MS-221`, and the first set-up of a container registry, `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Models_System.md#MS-221
+
+### SP-3220 - The Stored Answer A Plugin Gives To A Permission Question
+
+```yaml
+plan_unit_id: SP-3220
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  When a plugin answers a permission question with Allow or Deny, the permission engine saves that answer before the
+  tool runs or the refusal is returned (PLUG-023 and section 4.2 of Plans/Plugins_System.md). This unit gives that
+  receipt its stored form in the way SP-231 sets: the family plugin_permission_override_receipt with the key
+  plugin_permission_override_receipt.v1:{storage_instance_id}:{scope_key}:{receipt_id}. scope_key is application or
+  project:<project_id>, as in plugin_permission_override_operation (SP-671).
+  The value is PluginPermissionOverrideReceiptStorageV1 of Plans/plugin_permission_override_receipt.schema.json: the
+  scope the question was asked in (WorkflowScopeV2) and the thirteen fields of section 4.2. A value larger than
+  16,384 bytes stands as a whole in the payload store, in canonical MessagePack, and the row holds only its
+  payload_ref (SP-337). The size alone decides, so one answer has one stored form.
+  The engine makes receipt_id and operation_id when it puts the question to a plugin, so a question put to two
+  plugins has two receipts. An answer that arrives twice meets the same key: equal values return the saved receipt,
+  other values are a conflict and have no effect. The row is written once and never changed. After a restart the
+  engine reads it and does not ask that plugin again.
+  The operation of SP-671 and the event plugin.permission.override take their values from this row. operation_id,
+  storage_instance_id, plugin_id, plugin_receipt_ref, invocation_ref, subject_ref, revision and decision are equal,
+  ts is decided_at, the operation's actor_ref is the receipt's, its server_id and scope_key are those of the scope,
+  and override_receipt_ref is ref:receipt/ followed by the receipt_id. A row that disagrees with its key, its
+  operation or its event is unavailable. So is a row in an edition the reader does not know.
+  permission_snapshot_id names the snapshot the question was asked under: a permission_snapshot_record in a Project,
+  an ApplicationPermissionSnapshot without one.
+  The reason is the plugin's own text. Keys and other secrets are taken out of it before the first write. It stands
+  only in this row, never in the operation or the event.
+  The row is kept by RP-PLUGIN-OPERATIONS-APPLICATION-2555D like its operation (DL-2650). Its time counts from
+  decided_at, and age never removes it before its operation and its event. Because of the reason it is content: when
+  the chat or the Project the question was asked in is deleted, the row goes within the deadline of that deletion
+  (Case L-3), and the operation and the event stay without it.
+gui_related: false
+gui_classification_reason: Defines a stored row; Plans/Plugins_System.md owns the question and the answer.
+split_recommended: false
+depends_on: [SP-231, SP-337, SP-671, PLUG-023]
+unblocks: []
+acceptance_criteria:
+  - "A plugin refuses a call and the program ends before the refusal is returned. At the next start the saved receipt is read, the refusal is returned once and the plugin is not asked again. Wrong: there is a second receipt, or the call runs."
+  - "The same answer arrives twice: one row. An Allow arrives after a saved Deny for the same question: the row still says deny and the call does not run. Wrong: the last answer counts."
+  - "The history opens the event of a refusal and shows the reason from this row. When the plugin, the invocation or the revision of the event differs from the row, it shows no reason. Wrong: it shows the reason of another answer."
+  - "A refusal whose value is 16,385 bytes long stands in the payload store and reads back the same; one of 16,384 bytes stands in the row. Wrong: a long reason cannot be saved, or one size has two forms."
+  - "A chat in which a plugin refused a call is deleted. After the deadline the reason is stored nowhere, and the history still shows that this plugin refused this call. Wrong: the reason is still there."
+  - "The same receipt_id in a Project and without one gives two different keys."
+validation_surfaces:
+  - python3 -B scripts/pm_ea_payload_editions.py
+  - python3 -B scripts/pm_ea_form_copies.py
+  - python3 scripts/pm-implementation-readiness.py validate
+  - python3 scripts/pm-plan-index.py validate
+risk_class: plugin_answer_without_a_place
+reasoning_tier: high
+context_scope: plugin_permission_answer
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+  - Plans/plugin_permission_override_receipt.schema.json
+  - Plans/stored_value_edition_fixtures.json
+  - Plans/Plugins_System.md
+node_compile_hint:
+  mode: storage_value_row
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared, 2026-12-23, card storage-gaps: yes to one later change for all four"
+  - Plans/Decision_Log.md#DL-2650
+  - Plans/Plugins_System.md#PLUG-023
+  - Plans/storage-plan.md#SP-671
+preserved_exact_tokens:
+  - "plugin_permission_override_receipt"
+  - "plugin_permission_override_receipt.v1:{storage_instance_id}:{scope_key}:{receipt_id}"
+  - "PluginPermissionOverrideReceiptStorageV1"
+  - "override_receipt_ref"
+  - "ref:receipt/"
+  - "RP-PLUGIN-OPERATIONS-APPLICATION-2555D"
+negative_constraints:
+  - "Do not store the arguments of the tool or other output of the plugin in this row."
+  - "Do not put the reason into the operation or the event."
+  - "Do not ask a plugin again when the receipt of its answer is saved."
+owner_hints:
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+  - Plans/Plugins_System.md
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-337, ContractName:Plans/storage-plan.md#SP-671, ContractName:Plans/Plugins_System.md#PLUG-023

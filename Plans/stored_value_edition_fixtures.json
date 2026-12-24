@@ -1,0 +1,978 @@
+{
+  "schema_id": "pm.stored_value_edition_fixtures.v1",
+  "schema_version": "1.0.0",
+  "status": "accepted",
+  "authority": "The storage unit named in owner_basis owns each form; these are its examples.",
+  "editions": [
+    {
+      "edition_id": "SP-3220",
+      "owner_basis": "Plans/storage-plan.md#SP-3220",
+      "schema_path": "Plans/plugin_permission_override_receipt.schema.json",
+      "json_pointer": "#/$defs/PluginPermissionOverrideReceiptStorageV1",
+      "schema_id": "https://puppetmaster.local/schemas/plugin_permission_override_receipt/1.0.0/schema.json",
+      "resources": [
+        "Plans/dg6b_event_contracts.schema.json",
+        "Plans/shared_runtime_contracts.schema.json",
+        "Plans/coordination_projection_contracts.schema.json",
+        "Plans/shared_integration_runtime.schema.json"
+      ],
+      "readers": [],
+      "bases": {
+        "refused_in_the_application": {
+          "schema_id": "pm.storage_value.plugin_permission_override_receipt.v1",
+          "schema_version": "1.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "scope_partition": "app",
+            "server_id": "server-original",
+            "project_id": null,
+            "project_home_server_id": null,
+            "named_plan_id": null
+          },
+          "receipt": {
+            "receipt_id": "override",
+            "operation_id": "op-one",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "plugin_id": "example-plugin",
+            "plugin_receipt_ref": "ref:receipt/plugin",
+            "invocation_ref": "ref:invocation/one",
+            "subject_ref": "ref:subject/one",
+            "revision": 1,
+            "actor_ref": "ref:actor/original",
+            "permission_snapshot_id": "snapshot-one",
+            "decision": "deny",
+            "reason": "This folder belongs to another team.",
+            "decided_at": "2026-11-04T12:00:00Z"
+          }
+        },
+        "allowed_in_a_project": {
+          "schema_id": "pm.storage_value.plugin_permission_override_receipt.v1",
+          "schema_version": "1.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "scope_partition": "project~cHJvamVjdC1vbmU",
+            "server_id": "server-original",
+            "project_id": "project-one",
+            "project_home_server_id": "server-original",
+            "named_plan_id": null
+          },
+          "receipt": {
+            "receipt_id": "override",
+            "operation_id": "op-one",
+            "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+            "plugin_id": "example-plugin",
+            "plugin_receipt_ref": "ref:receipt/plugin",
+            "invocation_ref": "ref:invocation/one",
+            "subject_ref": "ref:subject/one",
+            "revision": 1,
+            "actor_ref": "ref:actor/original",
+            "permission_snapshot_id": "snapshot-one",
+            "decision": "allow",
+            "reason": null,
+            "decided_at": "2026-11-04T12:00:00Z"
+          }
+        },
+        "larger_than_16_kib": {
+          "schema_id": "pm.storage_value.plugin_permission_override_receipt.v1",
+          "schema_version": "1.0.0",
+          "payload_ref": {
+            "blake3_id": "abababababababababababababababababababababababababababababababab",
+            "byte_size": 16385,
+            "media_type": "application/msgpack"
+          }
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-refusal-with-its-reason",
+          "base": "refused_in_the_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "an-allow-without-a-reason",
+          "base": "allowed_in_a_project",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-value-of-16385-bytes-by-reference",
+          "base": "larger_than_16_kib",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-refusal-without-a-reason",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "receipt",
+                "reason"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "receipt",
+              "reason"
+            ]
+          }
+        },
+        {
+          "case_id": "a-refusal-with-an-empty-reason",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "receipt",
+                "reason"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "anyOf",
+            "instance_path": [
+              "receipt",
+              "reason"
+            ]
+          }
+        },
+        {
+          "case_id": "an-allow-with-a-reason",
+          "base": "allowed_in_a_project",
+          "changes": [
+            {
+              "path": [
+                "receipt",
+                "reason"
+              ],
+              "value": "It is only a test folder."
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "receipt",
+              "reason"
+            ]
+          }
+        },
+        {
+          "case_id": "a-key-in-the-reason",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "receipt",
+                "reason"
+              ],
+              "value": "The key sk-aaaaaaaaaaaaaaaaaaaaaaaa has no right to do this."
+            }
+          ],
+          "expect": {
+            "keyword": "anyOf",
+            "instance_path": [
+              "receipt",
+              "reason"
+            ]
+          }
+        },
+        {
+          "case_id": "an-answer-that-only-goes-on",
+          "base": "allowed_in_a_project",
+          "changes": [
+            {
+              "path": [
+                "receipt",
+                "decision"
+              ],
+              "value": "continue"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "receipt",
+              "decision"
+            ]
+          }
+        },
+        {
+          "case_id": "a-receipt-without-its-snapshot",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "receipt",
+                "permission_snapshot_id"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "receipt"
+            ]
+          }
+        },
+        {
+          "case_id": "a-receipt-id-with-a-colon",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "receipt",
+                "receipt_id"
+              ],
+              "value": "over:ride"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "receipt",
+              "receipt_id"
+            ]
+          }
+        },
+        {
+          "case_id": "a-receipt-id-with-a-line-end",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "receipt",
+                "receipt_id"
+              ],
+              "value": "override\n"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "receipt",
+              "receipt_id"
+            ]
+          }
+        },
+        {
+          "case_id": "a-field-nobody-named-in-the-receipt",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "receipt",
+                "note"
+              ],
+              "value": "later"
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "receipt"
+            ]
+          }
+        },
+        {
+          "case_id": "a-field-nobody-named-in-the-row",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "note"
+              ],
+              "value": "later"
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-row-of-another-family",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "schema_id"
+              ],
+              "value": "pm.storage_value.plugin_permission_override_operation.v1"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_id"
+            ]
+          }
+        },
+        {
+          "case_id": "a-later-edition",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "2.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "a-receipt-without-its-scope",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "scope"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "oneOf",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-project-scope-without-a-project",
+          "base": "allowed_in_a_project",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "project_id"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "scope",
+              "project_id"
+            ]
+          }
+        },
+        {
+          "case_id": "both-forms-at-once",
+          "base": "refused_in_the_application",
+          "changes": [
+            {
+              "path": [
+                "payload_ref"
+              ],
+              "value": {
+                "blake3_id": "abababababababababababababababababababababababababababababababab",
+                "byte_size": 16385,
+                "media_type": "application/msgpack"
+              }
+            }
+          ],
+          "expect": {
+            "keyword": "oneOf",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-value-of-16384-bytes-by-reference",
+          "base": "larger_than_16_kib",
+          "changes": [
+            {
+              "path": [
+                "payload_ref",
+                "byte_size"
+              ],
+              "value": 16384
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "payload_ref",
+              "byte_size"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "comparison_id": "SP-3220-and-its-event-in-the-application",
+      "owner_basis": "Plans/storage-plan.md#SP-3220",
+      "records": {
+        "stored": {
+          "edition_id": "SP-3220",
+          "base": "refused_in_the_application"
+        },
+        "operation": {
+          "path": "Plans/dg6b_event_contract_fixtures.json",
+          "place": [
+            "families",
+            {
+              "event_type": "plugin.permission.override"
+            },
+            "operation_cases",
+            {
+              "label": "actual_inline_operation"
+            },
+            "logical"
+          ],
+          "schema_path": "Plans/dg6b_event_contracts.schema.json",
+          "schema_id": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json",
+          "json_pointer": "#/$defs/plugin_permission_override_operation"
+        },
+        "row": {
+          "value": {
+            "key": "plugin_permission_override_receipt.v1:11111111-1111-4111-8111-111111111111:application:override"
+          }
+        }
+      },
+      "equal": [
+        [
+          [
+            "stored",
+            "receipt",
+            "operation_id"
+          ],
+          [
+            "operation",
+            "payload",
+            "operation_id"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "receipt",
+            "storage_instance_id"
+          ],
+          [
+            "operation",
+            "payload",
+            "storage_instance_id"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "receipt",
+            "plugin_id"
+          ],
+          [
+            "operation",
+            "payload",
+            "plugin_id"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "receipt",
+            "plugin_receipt_ref"
+          ],
+          [
+            "operation",
+            "payload",
+            "plugin_receipt_ref"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "receipt",
+            "invocation_ref"
+          ],
+          [
+            "operation",
+            "payload",
+            "invocation_ref"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "receipt",
+            "subject_ref"
+          ],
+          [
+            "operation",
+            "payload",
+            "subject_ref"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "receipt",
+            "revision"
+          ],
+          [
+            "operation",
+            "payload",
+            "revision"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "receipt",
+            "decision"
+          ],
+          [
+            "operation",
+            "payload",
+            "decision"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "receipt",
+            "decided_at"
+          ],
+          [
+            "operation",
+            "payload",
+            "ts"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "receipt",
+            "actor_ref"
+          ],
+          [
+            "operation",
+            "actor_ref"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "scope",
+            "server_id"
+          ],
+          [
+            "operation",
+            "server_id"
+          ]
+        ],
+        [
+          [
+            "operation",
+            "payload",
+            "override_receipt_ref"
+          ],
+          "ref:receipt/{stored/receipt/receipt_id}"
+        ],
+        [
+          [
+            "operation",
+            "scope_key"
+          ],
+          "{stored/scope/scope_kind}"
+        ],
+        [
+          [
+            "row",
+            "key"
+          ],
+          "plugin_permission_override_receipt.v1:{stored/receipt/storage_instance_id}:{operation/scope_key}:{stored/receipt/receipt_id}"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "one-answer-in-both",
+          "changes": [],
+          "unequal": []
+        },
+        {
+          "case_id": "another-operation-id",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "operation_id"
+              ],
+              "value": "op-two"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/operation_id"
+          ]
+        },
+        {
+          "case_id": "another-storage-instance-id",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "storage_instance_id"
+              ],
+              "value": "22222222-2222-4222-8222-222222222222"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/storage_instance_id"
+          ]
+        },
+        {
+          "case_id": "another-plugin-id",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "plugin_id"
+              ],
+              "value": "another-plugin"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/plugin_id"
+          ]
+        },
+        {
+          "case_id": "another-plugin-receipt-ref",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "plugin_receipt_ref"
+              ],
+              "value": "ref:receipt/another-plugin"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/plugin_receipt_ref"
+          ]
+        },
+        {
+          "case_id": "another-invocation-ref",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "invocation_ref"
+              ],
+              "value": "ref:invocation/two"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/invocation_ref"
+          ]
+        },
+        {
+          "case_id": "another-subject-ref",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "subject_ref"
+              ],
+              "value": "ref:subject/two"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/subject_ref"
+          ]
+        },
+        {
+          "case_id": "another-revision",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "revision"
+              ],
+              "value": 2
+            }
+          ],
+          "unequal": [
+            "stored/receipt/revision"
+          ]
+        },
+        {
+          "case_id": "another-decision",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "decision"
+              ],
+              "value": "allow"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/decision"
+          ]
+        },
+        {
+          "case_id": "another-time",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "ts"
+              ],
+              "value": "2026-11-04T12:00:01Z"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/decided_at"
+          ]
+        },
+        {
+          "case_id": "another-actor",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "actor_ref"
+              ],
+              "value": "ref:actor/another"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/actor_ref"
+          ]
+        },
+        {
+          "case_id": "another-server",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "server_id"
+              ],
+              "value": "server-another"
+            }
+          ],
+          "unequal": [
+            "stored/scope/server_id"
+          ]
+        },
+        {
+          "case_id": "a-reference-to-the-plugin-s-own-receipt",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "override_receipt_ref"
+              ],
+              "value": "ref:receipt/plugin"
+            }
+          ],
+          "unequal": [
+            "operation/payload/override_receipt_ref"
+          ]
+        },
+        {
+          "case_id": "an-operation-of-a-project",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "scope_key"
+              ],
+              "value": "project:project-one"
+            },
+            {
+              "path": [
+                "operation",
+                "idempotency_key"
+              ],
+              "value": "plugin.permission.override:abababababababababababababababababababababababababababababababab"
+            }
+          ],
+          "unequal": [
+            "operation/scope_key",
+            "row/key"
+          ]
+        },
+        {
+          "case_id": "a-row-under-the-key-of-another-answer",
+          "changes": [
+            {
+              "path": [
+                "row",
+                "key"
+              ],
+              "value": "plugin_permission_override_receipt.v1:11111111-1111-4111-8111-111111111111:application:another"
+            }
+          ],
+          "unequal": [
+            "row/key"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "SP-3220-and-its-event-in-a-project",
+      "owner_basis": "Plans/storage-plan.md#SP-3220",
+      "records": {
+        "stored": {
+          "edition_id": "SP-3220",
+          "base": "allowed_in_a_project"
+        },
+        "operation": {
+          "path": "Plans/dg6b_event_contract_fixtures.json",
+          "place": [
+            "families",
+            {
+              "event_type": "plugin.permission.override"
+            },
+            "operation_cases",
+            {
+              "label": "actual_inline_operation"
+            },
+            "logical"
+          ],
+          "schema_path": "Plans/dg6b_event_contracts.schema.json",
+          "schema_id": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json",
+          "json_pointer": "#/$defs/plugin_permission_override_operation"
+        },
+        "row": {
+          "value": {
+            "key": "plugin_permission_override_receipt.v1:11111111-1111-4111-8111-111111111111:project:project-one:override"
+          }
+        }
+      },
+      "changes": [
+        {
+          "path": [
+            "operation",
+            "scope_key"
+          ],
+          "value": "project:project-one"
+        },
+        {
+          "path": [
+            "operation",
+            "payload",
+            "decision"
+          ],
+          "value": "allow"
+        },
+        {
+          "path": [
+            "operation",
+            "idempotency_key"
+          ],
+          "value": "plugin.permission.override:abababababababababababababababababababababababababababababababab"
+        }
+      ],
+      "equal": [
+        [
+          [
+            "stored",
+            "receipt",
+            "decision"
+          ],
+          [
+            "operation",
+            "payload",
+            "decision"
+          ]
+        ],
+        [
+          [
+            "operation",
+            "scope_key"
+          ],
+          "{stored/scope/scope_kind}:{stored/scope/project_id}"
+        ],
+        [
+          [
+            "row",
+            "key"
+          ],
+          "plugin_permission_override_receipt.v1:{stored/receipt/storage_instance_id}:{operation/scope_key}:{stored/receipt/receipt_id}"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "one-answer-in-both",
+          "changes": [],
+          "unequal": []
+        },
+        {
+          "case_id": "a-refusal-in-the-event",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "payload",
+                "decision"
+              ],
+              "value": "deny"
+            }
+          ],
+          "unequal": [
+            "stored/receipt/decision"
+          ]
+        },
+        {
+          "case_id": "an-operation-of-another-project",
+          "changes": [
+            {
+              "path": [
+                "operation",
+                "scope_key"
+              ],
+              "value": "project:project-two"
+            }
+          ],
+          "unequal": [
+            "operation/scope_key",
+            "row/key"
+          ]
+        },
+        {
+          "case_id": "a-row-under-the-key-of-the-application",
+          "changes": [
+            {
+              "path": [
+                "row",
+                "key"
+              ],
+              "value": "plugin_permission_override_receipt.v1:11111111-1111-4111-8111-111111111111:application:override"
+            }
+          ],
+          "unequal": [
+            "row/key"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -65466,6 +65466,66 @@ owner_hints:
   - Plans/WorktreeGitImprovement.md
 ```
 
+### DL-2650 - One later change closes the four storage gaps, and a plugin's answer is kept seven years
+
+```yaml
+plan_unit_id: DL-2650
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: >-
+  Jared answered the card storage-gaps in chat on 2026-12-23, about 4:11 PM Eastern, with "yes to all" (passed on by
+  codex-worknode-synthesis, mail 1223211611-6a91). For this card that is option A: one later change closes all four
+  gaps, after the seven stored-record changes of DL-2625 to DL-2631 are in.
+  The four gaps are these. A run with more than about 96 tool permissions can't save its permission snapshot, so it
+  can't start. The answer a plugin gives to a permission question has no stored form. A pin that keeps one finished
+  file from being deleted has no scope and no writer. An AI service of the user's own has no stored draft.
+  No form that is stored today changes. Each gap gets a form or an edition of its own beside the old one, and
+  everything saved before stays readable in its own edition.
+  The plugin's answer is the family plugin_permission_override_receipt (Plans/storage-plan.md#SP-3220). Its rows are
+  kept seven years by RP-PLUGIN-OPERATIONS-APPLICATION-2555D, like the operation they belong to.
+  codex-worknode-synthesis chose this (mail 1223234347-72de). DL-503 gives that policy to eight named families and to
+  no other, so this record gives it to this one.
+gui_related: false
+gui_classification_reason: Records a decision about stored rows.
+split_recommended: false
+depends_on: [DL-503, SP-231]
+unblocks: []
+acceptance_criteria:
+  - "The registry row of plugin_permission_override_receipt names RP-PLUGIN-OPERATIONS-APPLICATION-2555D. Wrong: it has the 90 days of a hook run."
+  - "A row saved before this change is read by the same form as before. Wrong: it has to be rewritten first, or a reader of the new edition refuses it."
+validation_surfaces:
+  - python3 -B scripts/pm_ea_payload_editions.py
+  - python3 scripts/pm-implementation-readiness.py validate
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: storage_gaps
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+node_compile_hint:
+  mode: owner_decision_record
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared, 2026-12-23, card storage-gaps: \"yes to all\", option A, one later change for all four"
+  - "pm-mail 1223211611-6a91 and 1223234347-72de (codex-worknode-synthesis, 2026-12-23)"
+preserved_exact_tokens:
+  - "DL-2650"
+  - "plugin_permission_override_receipt"
+  - "RP-PLUGIN-OPERATIONS-APPLICATION-2555D"
+negative_constraints:
+  - "Do not change a stored form that has rows today."
+  - "Do not read DL-503 as a rule for a ninth family."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/storage-plan.md
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-3220, ContractName:Plans/storage-plan.md#SP-231
+
 ## End of the decisions
 
 A new decision goes in directly before this heading, after one empty line. The shard check refuses a document whose last decision has no heading behind it.

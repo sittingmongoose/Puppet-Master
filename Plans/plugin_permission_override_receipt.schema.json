@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://puppetmaster.local/schemas/plugin_permission_override_receipt/1.0.0/schema.json",
+  "title": "Stored answer of a plugin to a permission question (SP-3220)",
+  "$defs": {
+    "PluginPermissionOverrideReceiptV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "operation_id",
+        "storage_instance_id",
+        "plugin_id",
+        "plugin_receipt_ref",
+        "invocation_ref",
+        "subject_ref",
+        "revision",
+        "actor_ref",
+        "permission_snapshot_id",
+        "decision",
+        "reason",
+        "decided_at"
+      ],
+      "properties": {
+        "receipt_id": {
+          "description": "Made when the question is opened. Part of the row key and of override_receipt_ref.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9_.-]+(?![\\s\\S])"
+        },
+        "operation_id": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override/properties/operation_id"
+        },
+        "storage_instance_id": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override/properties/storage_instance_id"
+        },
+        "plugin_id": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override/properties/plugin_id"
+        },
+        "plugin_receipt_ref": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override/properties/plugin_receipt_ref"
+        },
+        "invocation_ref": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override/properties/invocation_ref"
+        },
+        "subject_ref": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override/properties/subject_ref"
+        },
+        "revision": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override/properties/revision"
+        },
+        "actor_ref": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override_operation/oneOf/0/properties/actor_ref"
+        },
+        "permission_snapshot_id": {
+          "$ref": "https://puppetmaster.local/schemas/shared_runtime/1.0.0/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record/properties/snapshot_id"
+        },
+        "decision": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override/properties/decision"
+        },
+        "reason": {
+          "description": "The words of the plugin for a refusal, without keys and other secrets. Null for an allow.",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "not": {
+                "$ref": "https://puppetmaster.local/schemas/coordination_projection_contracts/1.0.0/coordination_projection_contracts.schema.json#/$defs/status_reason/not"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decided_at": {
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override/properties/ts"
+        }
+      },
+      "if": {
+        "properties": {
+          "decision": {
+            "const": "deny"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reason": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "PluginPermissionOverrideReceiptStorageV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_version"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.storage_value.plugin_permission_override_receipt.v1"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "scope": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+        },
+        "receipt": {
+          "$ref": "#/$defs/PluginPermissionOverrideReceiptV1"
+        },
+        "payload_ref": {
+          "description": "Names the complete value, scope and receipt included, in canonical MessagePack (SP-337). Only a value larger than 16,384 bytes is kept there.",
+          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override_operation/oneOf/1/properties/payload_ref",
+          "properties": {
+            "byte_size": {
+              "minimum": 16385
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "scope",
+            "receipt"
+          ],
+          "properties": {
+            "payload_ref": false
+          }
+        },
+        {
+          "required": [
+            "payload_ref"
+          ],
+          "properties": {
+            "scope": false,
+            "receipt": false
+          }
+        }
+      ]
+    }
+  }
+}

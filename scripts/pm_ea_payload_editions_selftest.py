@@ -131,5 +131,53 @@ class KeptEditionsInTheReaders(unittest.TestCase):
                                  (None, None, 'legacy_payload_schema_invalid'))
 
 
+class RecordsThatMustAgree(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        fixture = editions.document_at(editions.STORED_FIXTURES)
+        cls.known = {edition['edition_id']: edition for edition in fixture['editions']}
+        cls.comparisons = fixture['comparisons']
+
+    def comparison(self, *cases, left=1, right=1):
+        return dict(comparison_id='sample', records=dict(left=dict(value=dict(count=left)), right=dict(value=dict(count=right))),
+                    equal=[[['left', 'count'], ['right', 'count']]], cases=list(cases))
+
+    def problems(self, comparison):
+        return editions.check_comparison(comparison, {})[0]
+
+    def test_the_registered_comparisons_pass(self):
+        self.assertTrue(self.comparisons)
+        for comparison in self.comparisons:
+            with self.subTest(comparison['comparison_id']):
+                self.assertEqual(editions.check_comparison(comparison, self.known)[0], [])
+
+    def test_a_value_that_differs_is_named(self):
+        same = dict(case_id='same', changes=[], unequal=[])
+        other = dict(case_id='other', changes=[dict(path=['right', 'count'], value=2)], unequal=['left/count'])
+        self.assertEqual(self.problems(self.comparison(same, other)), [])
+        overlooked, unproved = self.problems(self.comparison(same, dict(other, unequal=[]))), self.problems(self.comparison(same))
+        self.assertEqual([(problem['case'], problem['got']) for problem in overlooked], [('other', ['left/count'])])
+        self.assertEqual([problem['equalities'] for problem in unproved], [['left/count']])
+
+    def test_a_number_is_not_a_yes(self):
+        self.assertEqual(self.problems(self.comparison(dict(case_id='yes', changes=[], unequal=['left/count']), right=True)), [])
+
+    def test_a_record_that_breaks_its_own_form_is_named(self):
+        for comparison in self.comparisons:
+            for name in editions.compared_sources(comparison, self.known)[1]:
+                with self.subTest(comparison['comparison_id'], record=name):
+                    broken = dict(comparison, cases=[dict(case_id='extra', changes=[dict(path=[name, 'unknown_field'], value=True)], unequal=[])])
+                    found = editions.check_comparison(broken, self.known)[0][0]
+                    self.assertEqual(list(found['invalid_records']), [name])
+
+    def test_size_and_hashes_follow_the_value(self):
+        comparison = dict(comparison_id='bytes', records=dict(whole=dict(value=dict(text='a')), facts=dict(bytes_of='whole'), kept=dict(value={})),
+                          changes=[dict(path=['kept', name], value=value) for name, value in editions.byte_facts(dict(text='a')).items()],
+                          equal=[[['kept', name], ['facts', name]] for name in editions.byte_facts({})])
+        cases = [dict(case_id='same', changes=[], unequal=[]),
+                 dict(case_id='longer', changes=[dict(path=['whole', 'text'], value='ab')], unequal=['kept/byte_size', 'kept/sha256', 'kept/blake3_id'])]
+        self.assertEqual(self.problems(dict(comparison, cases=cases)), [])
+
+
 if __name__ == '__main__':
     unittest.main()
