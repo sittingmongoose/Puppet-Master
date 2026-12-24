@@ -1952,9 +1952,10 @@ The preview shows the commits, the changed files, the expected conflicts, the pl
 Puppet Master in the branch and the uncommitted work in the way, and changes nothing. It also carries the
 person's answer about the plan files in `plan_files_answer`. After `leave_out` the preview is that of the
 commits made again without them: `rebuilt_branch_head` is the last of these, the receipt names it in
-`merged_branch_tip_oid`, and `expected_branch_head` stays the commit of the branch itself. While the answer is
+`merged_branch_tip_oid`, and `expected_branch_head` stays the commit of the branch itself. When no commit is left,
+`rebuilt_branch_head` is null and there is nothing to merge. While the answer is
 `unanswered`, nothing is merged. The command refuses with `dirty_worktree_blocked`,
-`merge_in_progress`, `nothing_to_merge` or `unrelated_history`. Expected conflicts are no
+`managed_paths_need_an_answer`, `merge_in_progress`, `nothing_to_merge` or `unrelated_history`. Expected conflicts are no
 refusal. A merge into a protected branch also needs `protected_branch_approval_ref`, the
 approval of the class `domain.git_destructive_remote` in `Plans/Permissions_System.md`. A merge that stops at conflicts ends as
 `recovery_required` with `effects_applied` and the error `merge_conflict`: its receipt names
@@ -5154,7 +5155,8 @@ canonical_text: >-
   to a new branch with the new name or to the old one, and says that the old one stays on the remote either way.
   The answer is the target branch in the refspecs of that push (push_targets of RemoteOperationTarget, SCS-015), and the branch follows
   that remote branch from then on. A push without a person at it, by an agent or under YOLO, asks nothing and goes on to
-  the remote branch it follows; the row keeps saying that the names differ.
+  the remote branch it follows; the row keeps saying that the names differ. A pull request of that branch is made from the
+  remote branch it follows, wherever it is opened: with Create PR in a chat (W.8.6), for the work of a node, or for a contribution to a fork.
   A worktree or a chat that belongs to the branch belongs to it under the new name too, and its folder keeps its path.
   Rename stays greyed out in the window while the name is empty, not allowed by Git, the old one, or taken by another branch, and it
   says which. A protected branch, a branch that moved since, and a branch whose worktree an agent is working in are refused with that reason.
@@ -5169,6 +5171,7 @@ acceptance_criteria:
   - "lane-b is on origin as well: the window and the row say that origin keeps the name lane-b, and origin is as before. Wrong: the remote branch is renamed or deleted."
   - "A person pushes lane-api next: the window asks, a new branch lane-api, or the old one, lane-b, which stays on origin either way. For the old one the push carries refs/heads/lane-api:refs/heads/lane-b, for the new one refs/heads/lane-api:refs/heads/lane-api. The push after it does not ask again. Wrong: the push fails because the names differ, or it goes to one of the two without a question."
   - "An agent pushes lane-api next: nobody is asked, the push goes to lane-b on origin, and the row still says that the names differ. The next push by a person asks. Wrong: the work of the agent waits for an answer, or a second branch appears on origin."
+  - "lane-b on origin belongs to the work of a node and was renamed to lane-api: the pull request of that work is from lane-b, and nobody is asked. Wrong: the pull request names lane-api, which origin does not have."
   - "The new name lane-c is taken: Rename is greyed out and says that a branch lane-c exists. Wrong: the branch lane-c is overwritten."
   - "An agent works in the worktree of lane-b: the rename is refused and names that work. Wrong: the agent loses its branch in the middle of its work."
   - "main is protected: its rename is refused with that reason. Wrong: main is renamed because the press asked for it."
@@ -5225,7 +5228,7 @@ canonical_text: >-
   somebody edited since. After the yes these files go back too. Every other file stays as it is now. Call off merge works only while that
   merge is open. Afterwards it is refused with merge_not_open and nothing changes.
   Merge is greyed out with its reason when the branch has nothing new, has no history in common, when no branch is
-  current, or when another merge is still open. When the current branch is protected, the window asks for the approval that
+  current, when nobody has answered about its plan files yet, or when another merge is still open. When the current branch is protected, the window asks for the approval that
   UCC-122 names before Merge. Plan files of Puppet Master in the branch follow W-096: the preview names them in managed_plan_paths, and the
   person answers before anything is merged. The preview carries the answer in plan_files_answer, so that Merge can only send what was shown.
   When the person keeps them as their own files, the branch is merged as it is. When the person leaves the plan files out, the commits are

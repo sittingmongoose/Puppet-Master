@@ -1530,11 +1530,11 @@ def version_order(version: str) -> tuple[Any, ...] | None:
 
 def offered_update_failures(newer_versions: list[dict[str, Any]]) -> list[str]:
     clean = [row for row in newer_versions if row["known_problem"] is None]
-    order = [version_order(row["version"]) for row in clean]
-    if len(clean) > 1 and None in order:
+    comparable = [(place, row["offered"]) for row in clean if (place := version_order(row["version"])) is not None]
+    if len(clean) > 1 and len(comparable) < len(clean):
         return ["update_versions_cannot_be_compared"]
-    offered = [place for row, place in zip(clean, order) if row["offered"]]
-    return ["update_offers_an_older_version"] if offered and offered[0] != max(order) else []
+    offered = [place for place, is_offered in comparable if is_offered]
+    return ["update_offers_an_older_version"] if offered and offered[0] != max(place for place, _ in comparable) else []
 
 
 def contract_semantic_failures(

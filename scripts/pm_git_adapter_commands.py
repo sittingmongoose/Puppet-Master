@@ -55,6 +55,7 @@ EXPECTED_ADMISSION_BOUNDARIES = {
     "standalone_commit", "reviewed_removal_commit", "reviewed_removal_push",
     "existing_branch_interview_shard", "source_control_merge_commit",
     "source_control_merge_forward", "source_control_merge_left_out", "source_control_merge_conflicts_open", "source_control_merge_blocked",
+    "source_control_merge_left_out_conflicts_open", "source_control_merge_result_unknown",
 }
 EXPECTED_ADMISSION_NEGATIVES = {
     "missing_admission_record": "admission_ref_unresolved",
@@ -98,6 +99,9 @@ EXPECTED_ADMISSION_NEGATIVES = {
     "forge_merge_wrong_expected_head": "forge_merge_expected_head_mismatch",
     "source_control_merge_other_commit": "result_commit_does_not_match_admission",
     "source_control_merge_left_out_brings_the_branch": "result_commit_does_not_match_admission",
+    "source_control_merge_left_out_names_the_branch": "result_commit_does_not_match_admission",
+    "source_control_merge_left_out_conflicts_name_the_branch": "result_commit_does_not_match_admission",
+    "source_control_merge_forward_names_a_foreign_commit": "result_commit_does_not_match_admission",
     "source_control_merge_despite_block": "result_status_conflicts_with_admission",
     "source_control_merge_other_target": "result_target_does_not_match_admission",
     "source_control_merge_bound_as_commit": "invalid_admission_shape",
@@ -222,6 +226,7 @@ EXPECTED_NEGATIVE_IDS = {
     "neg_branch_merge_preview_keeps_no_plan_file",
     "neg_branch_merge_preview_left_out_still_named",
     "neg_branch_merge_preview_left_out_not_rebuilt",
+    "neg_branch_merge_preview_nothing_left_but_rebuilt",
     "neg_branch_merge_preview_kept_but_rebuilt",
     "neg_branch_merge_preview_left_out_same_head",
     "neg_branch_merge_carries_new_name",
@@ -1167,6 +1172,9 @@ def admission_join_error(
             return "recovery_retains_inspected_identity", record_id
         if effective_identity.get("kind") == "outgoing_range" and effective_identity.get("base_oid") != inspected.get("base_oid"):
             return "recovered_range_changes_destination_pin", record_id
+    merged_tip = result["effect_summary"].get("merged_branch_tip_oid") if kind == "git_command_receipt" else None
+    if merged_tip is not None and effective_identity.get("kind") == "outgoing_range" and merged_tip != effective_identity["head_oid"]:
+        return "result_commit_does_not_match_admission", record_id
     if completed:
         expected_commit = admission_identity_head(effective_identity)
         if kind == FINALIZATION_RECEIPT:

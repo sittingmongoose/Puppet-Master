@@ -2539,6 +2539,58 @@
       }
     },
     {
+      "name": "error_branch_merge_plan_files_unanswered",
+      "definition": "git_command_error",
+      "value": {
+        "schema_id": "pm.git_adapter.command_error.v1",
+        "command_instance_id": "cmd-inst:sc:branch-merge:018",
+        "scope": {
+          "command_id": "cmd.source_control.branch.merge",
+          "lineage": {
+            "project_id": "project:alpha",
+            "plan_id": null,
+            "goal_id": null,
+            "run_id": null,
+            "agent_id": null,
+            "project_home_server_id": "server:home:1",
+            "execution_host_id": "host:linux:1",
+            "execution_environment_id": "environment:native:1",
+            "source_location_id": "source:alpha-main",
+            "topology_generation": 4
+          },
+          "repository_context_ref": "repo-ctx:alpha:1",
+          "repo_id": "repo:alpha",
+          "scm_backend": "git",
+          "workspace_id": "git-worktree:alpha-main",
+          "expected_git_state": {
+            "kind": "git",
+            "object_format": "sha1",
+            "head_oid": "1111111111111111111111111111111111111111",
+            "index_generation": 8,
+            "config_generation": 3
+          },
+          "currentness_generation": 15,
+          "currentness_ref": "currentness:git:alpha:15",
+          "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "writer_lease_ref": "lease:writer:13",
+          "permission_snapshot_ref": "perm:branch-merge:3",
+          "file_safe_decision_ref": "filesafe:branch-merge:3",
+          "branch": "feature/recipes",
+          "expected_branch_head": "2222222222222222222222222222222222222222",
+          "into_branch": "feature/cookbook",
+          "merge_step": "start",
+          "preview_ref": "preview:branch-merge:5"
+        },
+        "error_code": "managed_paths_need_an_answer",
+        "effect_state": "no_effect",
+        "retry_allowed": false,
+        "safe_next_actions": [
+          "inspect"
+        ],
+        "occurred_at_utc": "2026-09-27T00:02:00Z"
+      }
+    },
+    {
       "name": "error_branch_merge_call_off_after_commit",
       "definition": "git_command_error",
       "value": {
@@ -2686,6 +2738,55 @@
           "preview_ref": "preview:branch-merge:5"
         },
         "reason_code": "dirty_worktree_blocked",
+        "safe_next_actions": [
+          "inspect"
+        ],
+        "observed_at_utc": "2026-09-27T00:00:00Z"
+      }
+    },
+    {
+      "name": "disabled_branch_merge_plan_files_unanswered",
+      "definition": "git_command_disabled_reason",
+      "value": {
+        "schema_id": "pm.git_adapter.command_disabled_reason.v1",
+        "scope": {
+          "command_id": "cmd.source_control.branch.merge",
+          "lineage": {
+            "project_id": "project:alpha",
+            "plan_id": null,
+            "goal_id": null,
+            "run_id": null,
+            "agent_id": null,
+            "project_home_server_id": "server:home:1",
+            "execution_host_id": "host:linux:1",
+            "execution_environment_id": "environment:native:1",
+            "source_location_id": "source:alpha-main",
+            "topology_generation": 4
+          },
+          "repository_context_ref": "repo-ctx:alpha:1",
+          "repo_id": "repo:alpha",
+          "scm_backend": "git",
+          "workspace_id": "git-worktree:alpha-main",
+          "expected_git_state": {
+            "kind": "git",
+            "object_format": "sha1",
+            "head_oid": "1111111111111111111111111111111111111111",
+            "index_generation": 8,
+            "config_generation": 3
+          },
+          "currentness_generation": 15,
+          "currentness_ref": "currentness:git:alpha:15",
+          "currentness_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "writer_lease_ref": "lease:writer:13",
+          "permission_snapshot_ref": "perm:branch-merge:3",
+          "file_safe_decision_ref": "filesafe:branch-merge:3",
+          "branch": "feature/recipes",
+          "expected_branch_head": "2222222222222222222222222222222222222222",
+          "into_branch": "feature/cookbook",
+          "merge_step": "start",
+          "preview_ref": "preview:branch-merge:5"
+        },
+        "reason_code": "managed_paths_need_an_answer",
         "safe_next_actions": [
           "inspect"
         ],
@@ -3390,6 +3491,19 @@
       "expected_error": "a preview without the plan files names the commits made again"
     },
     {
+      "name": "neg_branch_merge_preview_nothing_left_but_rebuilt",
+      "definition": "branch_merge_preview",
+      "command": "cmd.source_control.branch.merge",
+      "base_valid": "preview_branch_merge_plan_file_left_out",
+      "patch": {
+        "commit_count": 0,
+        "changed_file_count": 0,
+        "conflicting_paths": []
+      },
+      "rejection_layer": "schema",
+      "expected_error": "without a commit left there is no last commit to name"
+    },
+    {
       "name": "neg_branch_merge_preview_kept_but_rebuilt",
       "definition": "branch_merge_preview",
       "command": "cmd.source_control.branch.merge",
@@ -3744,7 +3858,6 @@
       "patch": {
         "managed_plan_paths": [],
         "plan_files_answer": "leave_out",
-        "rebuilt_branch_head": "5555555555555555555555555555555555555555",
         "commit_count": 0,
         "changed_file_count": 0,
         "conflicting_paths": []
@@ -4461,6 +4574,55 @@
         "after_index_generation": 8,
         "before_config_generation": 3,
         "after_config_generation": 3,
+        "effect_summary": {},
+        "reconciled": false,
+        "completed_at_utc": "2026-09-27T00:03:00Z"
+      }
+    },
+    {
+      "name": "source_control_merge_left_out_conflicts_open",
+      "boundary_kind": "branch_merge",
+      "kind": "git_command_receipt",
+      "value": {
+        "schema_id": "pm.git_adapter.command_receipt.v1",
+        "command_instance_id": "cmd-inst:sc:branch-merge:016",
+        "scope_command_id": "cmd.source_control.branch.merge",
+        "outcome": "recovery_required",
+        "effect_state": "effects_applied",
+        "before_head_oid": "1111111111111111111111111111111111111111",
+        "after_head_oid": "1111111111111111111111111111111111111111",
+        "before_index_generation": 8,
+        "after_index_generation": 9,
+        "before_config_generation": 3,
+        "after_config_generation": 3,
+        "effect_summary": {
+          "merged_branch": "feature/recipes",
+          "merged_branch_tip_oid": "5555555555555555555555555555555555555555",
+          "merged_into_branch": "feature/cookbook",
+          "conflicting_paths": [
+            "src/import/units.rs"
+          ]
+        },
+        "reconciled": false,
+        "completed_at_utc": "2026-09-27T00:03:00Z"
+      }
+    },
+    {
+      "name": "source_control_merge_result_unknown",
+      "boundary_kind": "branch_merge",
+      "kind": "git_command_receipt",
+      "value": {
+        "schema_id": "pm.git_adapter.command_receipt.v1",
+        "command_instance_id": "cmd-inst:sc:branch-merge:017",
+        "scope_command_id": "cmd.source_control.branch.merge",
+        "outcome": "effect_unknown",
+        "effect_state": "effect_unknown",
+        "before_head_oid": "1111111111111111111111111111111111111111",
+        "after_head_oid": null,
+        "before_index_generation": 8,
+        "after_index_generation": null,
+        "before_config_generation": 3,
+        "after_config_generation": null,
         "effect_summary": {},
         "reconciled": false,
         "completed_at_utc": "2026-09-27T00:03:00Z"
@@ -5202,6 +5364,57 @@
       "decision": "unanswered",
       "outcome": "blocked",
       "reason": "managed_paths_need_an_answer"
+    },
+    {
+      "record_id": "source_control_merge_left_out_conflicts_open",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "branch_merge",
+      "boundary_result": {
+        "kind": "git_command_receipt",
+        "id": "cmd-inst:sc:branch-merge:016"
+      },
+      "target_ref": "refs/heads/feature/cookbook",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [
+        ".puppet-master/project/plan.md"
+      ],
+      "decision": "leave_out",
+      "outcome": "recovered",
+      "recovered": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "5555555555555555555555555555555555555555"
+      }
+    },
+    {
+      "record_id": "source_control_merge_result_unknown",
+      "rule_ref": "Plans/WorktreeGitImprovement.md#W-096",
+      "boundary_kind": "branch_merge",
+      "boundary_result": {
+        "kind": "git_command_receipt",
+        "id": "cmd-inst:sc:branch-merge:017"
+      },
+      "target_ref": "refs/heads/feature/cookbook",
+      "pinned_destination_oid": "1111111111111111111111111111111111111111",
+      "inspected": {
+        "kind": "outgoing_range",
+        "base_oid": "1111111111111111111111111111111111111111",
+        "head_oid": "2222222222222222222222222222222222222222"
+      },
+      "managed_paths_inspected": [
+        ".puppet-master/project/plan.md"
+      ],
+      "carried_paths": [],
+      "decision": "none_needed",
+      "outcome": "admitted"
     }
   ],
   "admission_negatives": [
@@ -5670,6 +5883,36 @@
       "receipt": {
         "patch": {
           "after_head_oid": "2222222222222222222222222222222222222222"
+        }
+      }
+    },
+    {
+      "name": "source_control_merge_left_out_names_the_branch",
+      "boundary": "source_control_merge_left_out",
+      "expect": "result_commit_does_not_match_admission",
+      "receipt": {
+        "patch": {
+          "effect_summary.merged_branch_tip_oid": "2222222222222222222222222222222222222222"
+        }
+      }
+    },
+    {
+      "name": "source_control_merge_left_out_conflicts_name_the_branch",
+      "boundary": "source_control_merge_left_out_conflicts_open",
+      "expect": "result_commit_does_not_match_admission",
+      "receipt": {
+        "patch": {
+          "effect_summary.merged_branch_tip_oid": "2222222222222222222222222222222222222222"
+        }
+      }
+    },
+    {
+      "name": "source_control_merge_forward_names_a_foreign_commit",
+      "boundary": "source_control_merge_forward",
+      "expect": "result_commit_does_not_match_admission",
+      "receipt": {
+        "patch": {
+          "effect_summary.merged_branch_tip_oid": "9999999999999999999999999999999999999999"
         }
       }
     },

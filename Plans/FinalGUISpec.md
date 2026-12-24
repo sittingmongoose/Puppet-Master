@@ -35184,7 +35184,8 @@ canonical_text: >-
   The close action of a row is an ×. On a session that is still starting, running or paused it asks first, with the name of the
   session: "End <name>? It is still running.", or "End <name>? It is still starting.", Keep it, End it. End it ends that session, as Stop or Disconnect would
   (F3-483). On a session whose debugger crashed (adapter_crashed) it asks first too: "End <name>? Its debugger crashed.", Keep it, End it.
-  End it also ends the debugged program if it still runs, and no restart follows, also not the automatic one of F3-483.
+  End it also ends the debugged program if it still runs, unless the debugger was attached to a program that was already
+  running: that program goes on, as after Disconnect. No restart follows, also not the automatic one of F3-483.
   On an ended session the × takes the row and its sub-tab away and asks nothing. The × acts on its own row,
   whichever session is focused. There is no button that stops all sessions: each one is ended by its own × or by Stop.
 gui_related: true
@@ -35198,7 +35199,8 @@ acceptance_criteria:
 - "Exactly one focused session exists at a time and every control acts on it, apart from the × of a row, which acts on that row."
 - "puppet-desktop is focused and cargo test runs beside it. The × of cargo test asks 'End cargo test? It is still running.' Keep it changes nothing; End it ends cargo test, and puppet-desktop goes on. Wrong: the focused session ends, or the session ends without a question."
 - "cargo test is still starting. Its × asks 'End cargo test? It is still starting.' End it ends the start, and no session is left behind. Wrong: the row goes away without a question, and the program starts anyway."
-- "The debugger of cargo test crashed and the program still runs. The × asks 'End cargo test? Its debugger crashed.' End it ends the program too, and the debugger does not start again. Keep it leaves the session with Restart Adapter. Wrong: the row goes away without a question while the program runs on, or the debugger comes back by itself after End it."
+- "The debugger started cargo test and crashed, and the program still runs. The × asks 'End cargo test? Its debugger crashed.' End it ends the program too, and the debugger does not start again. Keep it leaves the session with Restart Adapter. Wrong: the row goes away without a question while the program runs on, or the debugger comes back by itself after End it."
+- "The debugger was attached to an import worker that somebody had started elsewhere, and crashed. The × asks 'End import worker? Its debugger crashed.' End it takes the session away, the worker goes on, and the debugger does not come back. Wrong: the worker is ended, or the debugger attaches to it again."
 - "The × of an ended session takes its row away at once. Wrong: a question about a session that has already ended."
 - "Three sessions run: no control offers to stop all three. Wrong: a Stop all that ends a session the person had forgotten."
 - "Starting an already-running configuration prompts a duplicate-session confirm; closing a bottom-tab sub-tab offers terminate."

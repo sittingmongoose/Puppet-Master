@@ -1695,6 +1695,7 @@
             "stash_missing",
             "stash_conflict",
             "dirty_worktree_blocked",
+            "managed_paths_need_an_answer",
             "preview_missing",
             "preview_stale",
             "branch_exists",
@@ -1917,6 +1918,7 @@
             "branch_checked_out",
             "branch_attached_worktree",
             "dirty_worktree_blocked",
+            "managed_paths_need_an_answer",
             "merge_in_progress",
             "nothing_to_merge",
             "unrelated_history",
@@ -2300,7 +2302,7 @@
         "expected conflicts are shown and do not refuse the merge; uncommitted work in the way does",
         "the preview is immutable: any state, target, currentness, permission, FileSafe, or finding change needs a new preview_id",
         "plan files in the incoming commits are named here with the person's answer about them; an unanswered preview starts no merge, and the W-096 admission checks the same commits before the merge starts",
-        "after leave_out the preview is that of the commits made again without the plan files: rebuilt_branch_head is the last of them, commits, files and conflicts are theirs, and expected_branch_head stays the head of the branch itself"
+        "after leave_out the preview is that of the commits made again without the plan files: rebuilt_branch_head is the last of them, commits, files and conflicts are theirs, and expected_branch_head stays the head of the branch itself; when no commit is left, rebuilt_branch_head is null and there is nothing to merge"
       ],
       "allOf": [
         {
@@ -2334,6 +2336,9 @@
             "properties": {
               "plan_files_answer": {
                 "const": "leave_out"
+              },
+              "commit_count": {
+                "minimum": 1
               }
             }
           },
