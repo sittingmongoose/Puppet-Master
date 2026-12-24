@@ -2000,3 +2000,19 @@ const modeSpread = (img, rect) => {
 	assert.equal(/hostIsNarrow\(\) \?/.test(kit), false, 'no px a row is left there');
 	console.log('PASS FO-265 undrawn pages and the end space: both come from the one owner of heights, and PageDown, End and the scroll bar ask it first, after every guard, with input that comes meanwhile applied once and in order');
 }
+
+{
+	const { neverBlankVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const blank = (o = {}) => neverBlankVerdict([
+		{ ch: 'code', way: 'up', late: true, by: 3000, start: 4, wheel: { waiting: 0, top: 9000 }, seen: [{ dt: 5, bands: 4, still: true }, { dt: 200, bands: 16, still: false }] },
+		{ ch: 'code', way: 'up', late: false, by: 3000, start: 5, wheel: { waiting: 4, top: 9000 }, seen: [{ dt: 5, bands: 5, still: true }, { dt: 200, bands: 16, still: false }], ...o }
+	], 'basic-dark normal')[1];
+	assert.equal(blank().ok, true, 'the view standing far down is not an empty chapter, and the moved view is full');
+	assert.equal(blank({ seen: [{ dt: 20, bands: 16, still: false }, { dt: 200, bands: 1, still: false }, { dt: 300, bands: 16, still: false }] }).ok, false, 'one moved frame of empty cards is red');
+	assert.equal(blank({ way: 'down' }).ok, false, 'a wheel down has no finished wheel down to compare with here');
+	assert.equal(blank({ wheel: { waiting: 0, top: 9000 } }).ok, false, 'nothing left to draw proves nothing');
+	assert.equal(blank({ wheel: { waiting: 4, top: 100 } }).ok, false, 'a wheel up that did not start far down proves nothing');
+	assert.equal(blank({ start: 1 }).ok, false, 'a far view that stood empty before the wheel is red');
+	assert.equal(blank({ seen: [{ dt: 5, bands: 5, still: true }] }).ok, false, 'no frame of a moved view proves nothing');
+	console.log('PASS FO-265 scroll rewrite: the never-blank verdict fails on an empty view and passes its neighbour');
+}

@@ -24,6 +24,7 @@
 // `--set settle=<ms>` waits after each look change (default 4000).
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { writeFileSync } from 'node:fs';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
@@ -2532,6 +2533,132 @@ export async function listFinishRoute(t, surface) {
 	}
 }
 
+export function scrollTraceRecorder() {
+	const root = document.getElementById('pm-settings-root'), R = window.__pscTrace = { events: [], inputs: [] };
+	const at = () => Math.round(performance.now() * 10) / 10, scroller = () => root.querySelector('#settings-document');
+	const top = () => Math.round((scroller()?.scrollTop ?? -1) * 10) / 10;
+	const say = (...x) => { R.events.push([at(), ...x]); if (R.events.length > 4000) R.events.splice(0, 1000); };
+	const waiting = () => [...root.querySelectorAll('#settings-document :is([data-o55-fill], [data-o55-fill-head], [data-workspace-mounted="false"])')].filter((n) => !n.closest('details:not([open])')).length;
+	for (const name of ['scrollTo', 'scroll', 'scrollBy']) {
+		const real = Element.prototype[name];
+		Element.prototype[name] = function (...a) {
+			if (this.id !== 'settings-document') return real.apply(this, a);
+			const from = this.scrollTop, out = real.apply(this, a);
+			say(name, from, typeof a[0] === 'object' ? a[0].top : a[1], this.scrollTop);
+			return out;
+		};
+	}
+	const property = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+	Object.defineProperty(Element.prototype, 'scrollTop', { configurable: true, get: property.get, set(v) { if (this.id === 'settings-document') say('scrollTop=', property.get.call(this), v); property.set.call(this, v); } });
+	const into = Element.prototype.scrollIntoView;
+	Element.prototype.scrollIntoView = function (...a) { if (scroller()?.contains(this)) say('scrollIntoView', this.id, top()); return into.apply(this, a); };
+	const input = (kind, what) => {
+		const seen = { kind, what, wall: performance.timeOrigin + performance.now(), top: Math.round(top()), waiting: waiting(), theme: document.documentElement.getAttribute('data-theme') };
+		R.inputs.push(seen);
+		say(kind, what, seen.top, seen.waiting);
+	};
+	const options = { capture: true, passive: true };
+	window.addEventListener('wheel', (e) => { if (e.isTrusted) input('wheel', Math.round(e.deltaY)); }, options);
+	window.addEventListener('keydown', (e) => { if (e.isTrusted) input('key', e.key); }, options);
+	window.addEventListener('pointerdown', (e) => { if (e.isTrusted) input(e.target.closest?.('[data-search-result]') ? 'result' : 'press', e.target.id || String(e.target.className).slice(0, 40)); }, options);
+	root.addEventListener('scroll', (e) => { if (e.target.id === 'settings-document') say('scroll', top(), e.target.scrollHeight); }, options);
+	return true;
+}
+async function openTracedLoad(t, surface, look) {
+	const f = await openSettingsLoad(t, surface, look);
+	await f.evaluate(scrollTraceRecorder);
+	return f;
+}
+async function logTrace(t, f, name) {
+	const events = await f.evaluate(() => window.__pscTrace.events.splice(0));
+	t.log(`trace ${name}: ${JSON.stringify(events)}`);
+}
+const lastInput = (f, kind) => f.evaluate((k) => window.__pscTrace.inputs.filter((i) => i.kind === k).pop() || null, kind);
+async function overDocument(t, f) {
+	const box = await f.locator('#settings-document').boundingBox();
+	await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+	return box;
+}
+
+export const NEVER_BLANK = { cases: [['code', 4], ['general', 3]], far: 200, share: 0.5, rest: 1000 };
+export function neverBlankVerdict(list, label) {
+	return list.map((c) => {
+		const finished = list.find((o) => o.late && o.ch === c.ch && o.way === c.way), settled = finished?.seen[finished.seen.length - 1]?.bands ?? 0;
+		const need = Math.ceil(settled * NEVER_BLANK.share), moved = c.seen.filter((f) => !(c.way === 'up' && f.still)), least = moved.reduce((a, f) => f.bands < a.bands ? f : a, { bands: Infinity, dt: 0 });
+		const why = !c.wheel ? 'no wheel was seen' : !c.late && !c.wheel.waiting ? 'nothing was left to draw at the wheel, so this load proves nothing' : c.late && c.wheel.waiting ? `${c.wheel.waiting} lists or pages still waited in the page that should be complete`
+			: c.way === 'up' && c.wheel.top < c.by ? `the wheel up started at ${c.wheel.top} px, not far enough down` : !(settled > 0) ? 'the finished page showed no content to compare with'
+				: c.way === 'up' && !(c.start >= finished.start) ? `the view far down showed content in ${c.start} bands before the wheel, the finished page in ${finished.start}` : !moved.length ? 'no frame of the moved view was filmed after the wheel' : '';
+		return { name: `${label}: FO-265 a long wheel ${c.way} in ${c.late ? 'a complete' : 'a just-pressed'} ${c.ch} never films an empty chapter area`,
+			ok: !why && least.bands >= need,
+			detail: why || `${moved.length} filmed frames of the moved view after a ${c.by} px wheel; the emptiest shows content in ${least.bands} of ${FLING_FILM.bands} bands at ${least.dt} ms, at least ${need} wanted, the finished page rests with ${settled}; ${moved.filter((f) => f.bands < need).length} frames below that, the last at ${moved.filter((f) => f.bands < need).pop()?.dt ?? 'none'} ms; ${c.wheel.waiting} lists or pages still to draw at the wheel` };
+	});
+}
+export function filmedDetail(png, box, view) {
+	const img = decodePng(png), sx = img.width / view.width, sy = img.height / view.height, i = FLING_FILM.inset;
+	return filmBands(img, { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(img.width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(img.height, Math.round((box.y + box.height - i) * sy)) });
+}
+async function filmedWheel(t, f, client, box, by, before) {
+	const first = new Promise((done) => client.once('Page.screencastFrame', done));
+	const film = await filmFling(client);
+	await first;
+	if (before) await before();
+	await t.page.mouse.wheel(0, by); await t.page.waitForTimeout(NEVER_BLANK.rest);
+	const frames = await film.stop(), wheel = await lastInput(f, 'wheel'), from = wheel?.wall ?? Infinity;
+	const read = (x) => filmedDetail(x.png, box, { width: 1920, height: 1080 }), count = (detail) => detail.filter((v) => v >= FLING_FILM.floor).length;
+	const start = frames.filter((x) => x.wall < from).pop(), was = start && read(start), after = frames.filter((x) => x.wall >= from);
+	const seen = after.map((x) => {
+		const detail = read(x);
+		return { dt: Math.round(x.wall - from), bands: count(detail), still: !!was && detail.every((v, i) => (v >= FLING_FILM.floor) === (was[i] >= FLING_FILM.floor) && Math.abs(v - was[i]) <= FLING_FILM.floor) };
+	});
+	return { by: Math.abs(by), wheel, start: was ? count(was) : 0, seen, frames: after };
+}
+async function farDrawn(t, f) {
+	await f.waitForFunction(() => window.__pscTrace.inputs.some((i) => i.kind === 'wheel') && document.querySelector('#pm-settings-root #settings-document').scrollTop > 0, null, { timeout: 5000 });
+	await f.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+function keepFrames(t, run, name) {
+	const { frames, ...rest } = run;
+	if (t.args.frames && frames.length) {
+		const emptiest = rest.seen.reduce((a, f, i) => !f.still && f.bands < rest.seen[a].bands ? i : a, rest.seen.length - 1);
+		writeFileSync(`${t.args.frames}/${name}-emptiest-${rest.seen[emptiest].dt}ms.png`, frames[emptiest].png);
+		writeFileSync(`${t.args.frames}/${name}-rest.png`, frames[frames.length - 1].png);
+	}
+	return rest;
+}
+export async function neverBlankRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		for (const [ch, views] of NEVER_BLANK.cases) {
+			const other = ch === 'code' ? 'general' : 'code';
+			for (const [late, way] of [[true, 'both'], [false, 'down'], [false, 'up']]) {
+				const f = await openTracedLoad(t, surface, look);
+				await setLookBySetting(t, f, look);
+				if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+				await openChapter(f, other);
+				if (late) { await openChapter(f, ch); await f.evaluate(wheelDistanceMap); await restAtTop(t, f); }
+				const box = await overDocument(t, f), client = await t.page.context().newCDPSession(t.page);
+				const press = late ? null : async () => { await chapterLink(f, ch).click(); await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55); };
+				const down = Math.round(box.height * views), far = Math.round(box.height * NEVER_BLANK.far), named = `${look}-${surface}-${ch}-${late ? 'complete' : 'fresh'}`;
+				try {
+					if (way !== 'up') list.push({ ch, late, way: 'down', ...keepFrames(t, await filmedWheel(t, f, client, box, down, press), `${named}-down`) });
+					if (way !== 'down') {
+						if (press) await press();
+						await t.page.mouse.wheel(0, far); await farDrawn(t, f);
+						list.push({ ch, late, way: 'up', ...keepFrames(t, await filmedWheel(t, f, client, box, -down, null), `${named}-up`) });
+					}
+				} finally { await client.detach().catch(() => {}); }
+				await logTrace(t, f, `${look} ${surface} never blank ${ch} ${late ? 'complete' : way}`);
+			}
+		}
+		t.log(`${look} ${surface} never blank: ${JSON.stringify(list.map((c) => [c.ch, c.way, c.late ? 'complete' : 'fresh', c.by, c.wheel?.top, c.wheel?.waiting, c.start, c.seen.map((x) => [x.dt, x.bands, x.still ? 1 : 0])]))}`);
+		for (const row of neverBlankVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 function wheelOwnershipTrace({ route, stall }) {
 	const sc = document.getElementById('settings-document');
 	const trace = window.__pscOwnership = { start: sc.scrollTop, view: sc.clientHeight, wheels: [], keys: [], scrolls: [], ends: [], holds: [], writes: [] };
@@ -3096,6 +3223,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 a long wheel into a fresh chapter goes as far as on the finished page (${surface})`] = (t) => wheelDistanceRoute(t, surface);
 	tests[`FO-265 a long wheel into a chapter never opened in this load goes as far as on another load's finished page (${surface})`] = (t) => neverOpenedRoute(t, surface);
 	tests[`FO-265 finishing the lists of a chapter moves nothing (${surface})`] = (t) => listFinishRoute(t, surface);
+	tests[`FO-265 a long wheel right after a chapter is pressed never films an empty chapter area (${surface})`] = (t) => neverBlankRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */
