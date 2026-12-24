@@ -154,9 +154,9 @@ handleInputAction = function (action, el) {
 };
 function o55Inherited(setting, value) {
   const n = Number(value);
-  if (Number.isFinite(n) && value !== '' && value != null) return `<span class="o55-inherit">${o55Number(Object.assign({}, setting), n)}<button type="button" class="o55-textbtn" data-action="o55-auto-number" data-setting="${a(setting.id)}">Use automatic</button></span>`;
+  if (Number.isFinite(n) && value !== '' && value != null) return `<span class="o55-inherit">${o55Number(Object.assign({}, setting), n)}<button type="button" class="o55-textbtn" data-action="o55-auto-number" data-setting="${a(setting.id)}" aria-label="${a(`Use automatic: ${PM51.rowLabel(setting)}`)}">Use automatic</button></span>`;
   const shown = value == null || value === '' ? 'Automatic' : PM51.valueLabel(setting.id, value);
-  return `<span class="o55-inherit"><span class="o55-auto">${icon('spark')}<span>${h(/default/i.test(shown) ? cap(shown) : shown)}</span></span><button type="button" class="o55-textbtn" data-action="set-slider-override" data-setting="${a(setting.id)}">Set a number</button></span>`;
+  return `<span class="o55-inherit"><span class="o55-auto">${icon('spark')}<span>${h(/default/i.test(shown) ? cap(shown) : shown)}</span></span><button type="button" class="o55-textbtn" data-action="set-slider-override" data-setting="${a(setting.id)}" aria-label="${a(`Set a number: ${PM51.rowLabel(setting)}`)}">Set a number</button></span>`;
 }
 /* A fine-tuning number the theme decides (Border width, Corner roundness, Scrollbar width; rows.d `themeOwn`) reads
    as the theme's own value until a number is set, and "Use the theme's" hands it back. The inventory default is
@@ -202,9 +202,9 @@ function o55ThemeOwn(setting, value) {
   const chosen = typeof o55LookChosen === 'function' ? o55LookChosen(setting.id) : value;
   if (chosen == null) {
     const now = row.themeToken ? o55ThemeNumber(row.themeToken) : '';
-    return `<span class="o55-inherit"><span class="o55-auto">${icon('spark')}<span${row.themeToken ? ` data-o55-theme-token="${a(row.themeToken)}"` : ''}>${h("The theme's own")}${now ? ` · ${h(now)}` : ''}</span></span><button type="button" class="o55-textbtn" data-action="set-slider-override" data-setting="${a(setting.id)}">Set a number</button></span>`;
+    return `<span class="o55-inherit"><span class="o55-auto">${icon('spark')}<span${row.themeToken ? ` data-o55-theme-token="${a(row.themeToken)}"` : ''}>${h("The theme's own")}${now ? ` · ${h(now)}` : ''}</span></span><button type="button" class="o55-textbtn" data-action="set-slider-override" data-setting="${a(setting.id)}" aria-label="${a(`Set a number: ${PM51.rowLabel(setting)}`)}">Set a number</button></span>`;
   }
-  return `<span class="o55-inherit">${o55Number(setting, chosen)}<button type="button" class="o55-textbtn" data-action="o55-auto-number" data-setting="${a(setting.id)}">Use the theme's</button></span>`;
+  return `<span class="o55-inherit">${o55Number(setting, chosen)}<button type="button" class="o55-textbtn" data-action="o55-auto-number" data-setting="${a(setting.id)}" aria-label="${a(`Use the theme's: ${PM51.rowLabel(setting)}`)}">Use the theme's</button></span>`;
 }
 /* Swatches with names people can hear and a first choice that keeps the theme's own accent. The chosen swatch wears a
    ring in its own color (so the ring is always the accent in use); the theme's own is drawn half filled, the usual

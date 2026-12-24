@@ -85,7 +85,7 @@ for (const surface of ['normal', 'sandbox']) {
 				if (id === 'ai.models.requested-effective-inspector' && el.dataset.action === 'run-setting-action') {
 					actionName = 'See what actually ran';
 				}
-				return [{ index, rowIndex: rowIndexes.get(row), id, own, group, nested, actionName, modelPicker: el.matches('.o55-msel-trigger'), pickerLabel: el.dataset.o55Label || '' }];
+				return [{ index, rowIndex: rowIndexes.get(row), id, own, visible: clean(el.innerText), group, nested, actionName, modelPicker: el.matches('.o55-msel-trigger'), pickerLabel: el.dataset.o55Label || '' }];
 			});
 		});
 		const names = [];
@@ -182,7 +182,7 @@ for (const surface of ['normal', 'sandbox']) {
 				let actionName = '';
 				if (el.dataset.action === 'pm51-web-fb-move') actionName = el.dataset.dir === '-1' ? 'Move up' : el.dataset.dir === '1' ? 'Move down' : '';
 				if (el.dataset.action === 'pm51-web-fb-remove') actionName = 'Remove';
-				return [{ index, rowIndex: rowIndexes.get(row), id, own, group, nested, actionName, action: el.dataset.action || '', kind: el.getAttribute('role') || el.tagName.toLowerCase() }];
+				return [{ index, rowIndex: rowIndexes.get(row), id, own, visible: clean(el.innerText), group, nested, actionName, action: el.dataset.action || '', kind: el.getAttribute('role') || el.tagName.toLowerCase() }];
 			});
 		});
 		const read = [];
