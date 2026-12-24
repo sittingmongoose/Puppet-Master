@@ -2659,6 +2659,56 @@ export async function neverBlankRoute(t, surface) {
 	}
 }
 
+export const WHEEL_PAIR = { cases: { code: [[2, 4], [2, 'end']], general: [[2, 3]] }, later: 1000, rest: 1200 };
+export function wheelPairVerdict(list, label) {
+	return list.map((c) => {
+		const second = c.second === 'end' ? 'one past the end' : `one of ${c.second} views`;
+		const why = c.wheels.length !== 2 ? `${c.wheels.length} wheels were seen` : c.full == null || c.went == null ? 'no row in view to measure from' : !c.wheels[0].waiting ? 'nothing was left to draw at the first wheel, so this load proves nothing'
+			: !c.later && !c.wheels[1].waiting ? 'nothing was left to draw at the second wheel, so this load proves nothing' : '';
+		return { name: `${label}: FO-265 two long wheels ${c.later ? '1 s apart' : 'in a row'} (${c.first} views, then ${second}) in a just-pressed ${c.ch} go as far as on another load's finished page`,
+			ok: !why && Math.abs(c.went - c.full) <= WHEEL_DISTANCE.tol,
+			detail: why || `went ${c.went} px, the finished page of another load ${c.full} px (${c.full - c.went} px short) for wheels of ${c.sizes.join(' and ')} px in a page that can go ${c.max} px; ${c.wheels.map((w) => w.waiting).join(' and ')} lists or pages still to draw at the two wheels` };
+	});
+}
+async function wheelPair(t, sizes, later) {
+	await t.page.mouse.wheel(0, sizes[0]);
+	if (later) await t.page.waitForTimeout(later);
+	await t.page.mouse.wheel(0, sizes[1]); await t.page.waitForTimeout(WHEEL_PAIR.rest);
+}
+export async function wheelPairRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		for (const [ch, pairs] of Object.entries(WHEEL_PAIR.cases)) {
+			const other = ch === 'code' ? 'general' : 'code';
+			const ref = await openTracedLoad(t, surface, look);
+			await setLookBySetting(t, ref, look);
+			if (!(await guardPaintedLook(t, ref, look, `${look} ${surface}`))) return;
+			await openChapter(ref, other); await openChapter(ref, ch);
+			const map = await ref.evaluate(wheelDistanceMap), box = await overDocument(t, ref), wants = [];
+			const sized = ([first, second]) => [Math.round(box.height * first), Math.round(box.height * (second === 'end' ? 200 : second))];
+			const travel = async (f, second) => { const at = await f.evaluate(wheelDistanceWhere); return wheelTravel(map, at.rows, second === 'end' ? 'end' : null, at.rest); };
+			for (const pair of pairs) { await restAtTop(t, ref); await wheelPair(t, sized(pair), 0); wants.push(await travel(ref, pair[1])); }
+			await logTrace(t, ref, `${look} ${surface} wheel pair ${ch} finished`);
+			for (const [n, pair] of pairs.entries()) for (const later of [0, WHEEL_PAIR.later]) {
+				const f = await openTracedLoad(t, surface, look);
+				await openChapter(f, other);
+				await chapterLink(f, ch).click();
+				await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+				await wheelPair(t, sized(pair), later);
+				const wheels = await f.evaluate(() => window.__pscTrace.inputs.filter((i) => i.kind === 'wheel'));
+				list.push({ ch, first: pair[0], second: pair[1], later, sizes: sized(pair), max: map.max, full: wants[n], went: await travel(f, pair[1]), wheels });
+				await logTrace(t, f, `${look} ${surface} wheel pair ${ch} ${pair.join('+')} ${later ? 'apart' : 'in a row'}`);
+			}
+		}
+		t.log(`${look} ${surface} wheel pairs: ${JSON.stringify(list.map((c) => [c.ch, c.first, c.second, c.later, c.full, c.went, c.wheels.map((w) => w.waiting)]))}`);
+		for (const row of wheelPairVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 function wheelOwnershipTrace({ route, stall }) {
 	const sc = document.getElementById('settings-document');
 	const trace = window.__pscOwnership = { start: sc.scrollTop, view: sc.clientHeight, wheels: [], keys: [], scrolls: [], ends: [], holds: [], writes: [] };
@@ -3224,6 +3274,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 a long wheel into a chapter never opened in this load goes as far as on another load's finished page (${surface})`] = (t) => neverOpenedRoute(t, surface);
 	tests[`FO-265 finishing the lists of a chapter moves nothing (${surface})`] = (t) => listFinishRoute(t, surface);
 	tests[`FO-265 a long wheel right after a chapter is pressed never films an empty chapter area (${surface})`] = (t) => neverBlankRoute(t, surface);
+	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */

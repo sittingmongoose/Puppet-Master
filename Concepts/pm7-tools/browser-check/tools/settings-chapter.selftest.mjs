@@ -2002,7 +2002,7 @@ const modeSpread = (img, rect) => {
 }
 
 {
-	const { neverBlankVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const { wheelPairVerdict, neverBlankVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
 	const blank = (o = {}) => neverBlankVerdict([
 		{ ch: 'code', way: 'up', late: true, by: 3000, start: 4, wheel: { waiting: 0, top: 9000 }, seen: [{ dt: 5, bands: 4, still: true }, { dt: 200, bands: 16, still: false }] },
 		{ ch: 'code', way: 'up', late: false, by: 3000, start: 5, wheel: { waiting: 4, top: 9000 }, seen: [{ dt: 5, bands: 5, still: true }, { dt: 200, bands: 16, still: false }], ...o }
@@ -2014,5 +2014,13 @@ const modeSpread = (img, rect) => {
 	assert.equal(blank({ wheel: { waiting: 4, top: 100 } }).ok, false, 'a wheel up that did not start far down proves nothing');
 	assert.equal(blank({ start: 1 }).ok, false, 'a far view that stood empty before the wheel is red');
 	assert.equal(blank({ seen: [{ dt: 5, bands: 5, still: true }] }).ok, false, 'no frame of a moved view proves nothing');
-	console.log('PASS FO-265 scroll rewrite: the never-blank verdict fails on an empty view and passes its neighbour');
+
+	const pair = (o) => wheelPairVerdict([{ ch: 'code', first: 2, second: 4, later: 0, sizes: [1800, 3600], max: 17000, full: 5400, went: 5400, wheels: [{ waiting: 12 }, { waiting: 9 }], ...o }], 'basic-dark normal')[0];
+	assert.equal(pair({}).ok, true);
+	assert.equal(pair({ went: 5396 }).ok, false, '4 px short is red');
+	assert.equal(pair({ went: 5397 }).ok, true, '3 px is inside the tolerance');
+	assert.equal(pair({ wheels: [{ waiting: 12 }] }).ok, false, 'a lost wheel is red');
+	assert.equal(pair({ wheels: [{ waiting: 12 }, { waiting: 0 }] }).ok, false, 'a second wheel into a finished page proves nothing');
+	assert.equal(pair({ later: 1000, wheels: [{ waiting: 12 }, { waiting: 0 }] }).ok, true, 'a second wheel 1 s later may find everything drawn');
+	console.log('PASS FO-265 scroll rewrite: each new verdict fails on the fault and passes its neighbour');
 }
