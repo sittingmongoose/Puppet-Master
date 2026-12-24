@@ -103,3 +103,4 @@ Review the [check catalog and history](README-HISTORY.md) for specific look, wid
 - `settings-min-text`, the cut test: a label that clips its own text inside a control passes, as it did before; only what runs past the control's own box is reported.
 - `settings-min-text`, the cut test: what a stylesheet draws (`::before`, `::after`) or an input button's value is seen only where it makes the control scroll, so content pushed past the left or top edge alone is not seen.
 - `settings-min-text`, retired rows: their recorded words are also read from the menus the check knows how to open (`aria-haspopup`, `-menu` and More buttons, and four named add buttons); a menu opened another way is not read.
+- `settings-min-text`, retired rows: words the page's own code types short with a `…` are not matched.

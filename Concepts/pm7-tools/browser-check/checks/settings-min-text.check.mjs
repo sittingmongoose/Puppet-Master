@@ -305,8 +305,9 @@ const MENU_OPENERS = [
 ].map((sel) => `#panel-settings ${sel}`).join(', ');
 
 export const DRAWN_WORDS = async ([words, openers]) => {
-	const want = new Set(words);
-	const norm = (s) => (s || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+	const norm = (s) => (s || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim().slice(0, 90).toLowerCase();
+	const want = new Map();
+	for (const word of words) want.set(norm(word), [...want.get(norm(word)) || [], word]);
 	const settingOf = (el) => {
 		const s = el && el.closest('[data-setting], [id^="setting-"]');
 		return s ? s.getAttribute('data-setting') || s.id.replace(/^setting-/, '') : '';
@@ -325,8 +326,8 @@ export const DRAWN_WORDS = async ([words, openers]) => {
 		for (const el of [root, ...root.querySelectorAll('*')]) {
 			if (seen.has(el) || el.matches('script, style, template')) continue;
 			seen.add(el);
-			const word = el.textContent.length > 600 ? '' : namesOf(el).find((n) => want.has(n));
-			if (word) found.push({ el, word });
+			const name = el.textContent.length > 600 ? undefined : namesOf(el).find((n) => want.has(n));
+			for (const word of want.get(name) || []) found.push({ el, word });
 		}
 		for (const { el, word } of found) {
 			if (found.some((x) => x.word === word && x.el !== el && el.contains(x.el))) continue;
@@ -671,6 +672,10 @@ const rowRuleKey = (where, row) => JSON.stringify([where, row]);
 
 const wordsOf = (row) => row.slice(row.indexOf('|') + 1);
 
+const placeAt = (state, setting, tag) => `${state} [${tag}${setting ? ` ${setting}` : ''}]`;
+
+const timesIn = (list, item) => list.filter((x) => x === item).length;
+
 export function retiredRecording(cells, retiredStates, listedRetired, elsewhereByState) {
 	const words = new Map();
 	for (const states of Object.values(cells)) {
@@ -678,33 +683,33 @@ export function retiredRecording(cells, retiredStates, listedRetired, elsewhereB
 			for (const [row] of rows) {
 				const listed = listedRetired.get(rowRuleKey(state, row));
 				if (!listed && !retiredStates.has(state)) continue;
-				const places = words.get(wordsOf(row)) || new Map();
-				for (const place of (listed ? listed.elsewhere : elsewhereByState.get(state)?.[row]) || []) places.set(JSON.stringify(place), { ...place, row });
-				words.set(wordsOf(row), places);
+				const entered = words.get(wordsOf(row)) || [];
+				const named = ((listed ? listed.elsewhere : elsewhereByState.get(state)?.[row]) || []).map((p) => placeAt(p.state, p.setting, p.tag));
+				for (const place of named) if (timesIn(named, place) > timesIn(entered, place)) entered.push(place);
+				words.set(wordsOf(row), entered);
 			}
 		}
 	}
 	return words;
 }
 
-export function retiredWordsDrawn(words, hits, cells) {
-	const bad = [];
-	const at = (hit, place) => hit.setting === place.setting && (!place.recordedIn || hit.where === place.recordedIn);
-	for (const hit of hits) {
-		if ([...words.get(hit.word).values()].some((place) => hit.setting === place.setting)) continue;
-		bad.push(`"${hit.word}" is drawn in ${hit.where} (${hit.menu ? 'in a menu, ' : ''}${hit.tag}${hit.setting ? `, setting ${hit.setting}` : ''})`);
-	}
-	for (const [word, places] of words) {
-		for (const place of places.values()) {
-			if (!hits.some((hit) => hit.word === word && at(hit, place))) bad.push(`"${word}" is not drawn as setting ${place.setting}${place.recordedIn ? ` in ${place.recordedIn}` : ''}, which the entry names`);
-			if (place.recordedIn && !Object.values(cells).some((states) => (states[place.recordedIn] || []).some(([row]) => row === place.row))) bad.push(`"${word}": the recording holds no such row in ${place.recordedIn}`);
-			if (!place.recordedIn && !place.commit) bad.push(`"${word}" as setting ${place.setting}: the entry names neither a recorded state nor a commit`);
+export function retiredWordsDrawn(words, hits) {
+	const some = (places) => `${places.slice(0, 3).join(', ')}${places.length > 3 ? ` and ${places.length - 3} more` : ''}`;
+	return [...words].flatMap(([word, entered]) => {
+		const notDrawn = [...entered];
+		const notEntered = [];
+		for (const hit of hits.filter((h) => h.word === word)) {
+			const place = placeAt(hit.where, hit.setting, hit.tag);
+			const at = notDrawn.indexOf(place);
+			if (at < 0) notEntered.push(place);
+			else notDrawn.splice(at, 1);
 		}
-	}
-	return [...new Set(bad)];
+		const faults = [notEntered.length && `drawn, not entered: ${some(notEntered)}`, notDrawn.length && `entered, not drawn: ${some(notDrawn)}`].filter(Boolean);
+		return faults.length ? [`"${word}" ${faults.join('; ')}`] : [];
+	});
 }
 
-const countCell = (entry, look, size) => JSON.stringify([entry.row, entry.lines, look, size]);
+const countCell = (entry, state, look, size) => JSON.stringify([entry.row, entry.lines, state, look, size]);
 
 export function enteredCounts(entries, reached, looks, sizes) {
 	const run = new Set(sizes.map(([w, h]) => `${w}x${h}`));
@@ -716,7 +721,7 @@ export function enteredCounts(entries, reached, looks, sizes) {
 			for (const size of entry.sizes) {
 				if (!whole && !(looks.includes(look) && run.has(size))) continue;
 				named++;
-				if (!reached.has(countCell(entry, look, size))) unreached.push(`${look} ${size}: "${entry.row.slice(0, 60)}" never draws ${entry.lines} lines`);
+				if (!entry.states.some((state) => reached.has(countCell(entry, state, look, size)))) unreached.push(`${look} ${size}: "${entry.row.slice(0, 60)}" never draws ${entry.lines} lines`);
 			}
 		}
 	}
@@ -1108,7 +1113,7 @@ for (const surface of ['normal', 'sandbox']) {
 								if (Math.abs(b.bfs - 10.5) > 0.02 || cur.f < b.bfs + 0.4) { if (t.args.probe) t.log(`same: ${s.where} ${p} ${b.bfs}->${cur.f}`); continue; }
 								resized++; compared++;
 								const entered = lineCounts.get(JSON.stringify([`${look}|${w}x${h}`, s.where, p]));
-								if (entered && cur.n === entered.lines) countsReached.add(countCell(entered, look, `${w}x${h}`));
+								if (entered && cur.n === entered.lines) countsReached.add(countCell(entered, s.where, look, `${w}x${h}`));
 								if (cur.n > Math.max(b.blines, entered ? entered.lines : 0)) diffs.push({ id, where: s.where, p: expected, text: cur.t, look, size: `${w}x${h}`, base: b.blines, fix: cur.n, from: b.bfs, to: cur.f, width: b.bwidth, nowWidth: cur.w });
 								if (t.args.probe) t.log(`kept: ${s.where} ${p} ${b.bfs}->${cur.f} ${b.blines}->${cur.n}`);
 							}
@@ -1121,9 +1126,9 @@ for (const surface of ['normal', 'sandbox']) {
 						await t.check(`${id}: every baseline row has its head row (${missing} gone)`, missing === 0,
 							gone.map((d) => `${d.where} ${d.expected}`).join(' | ') || 'every baseline row matched or was explicitly retired');
 						if (retiredWords.size) {
-							const bad = retiredWordsDrawn(retiredWords, wordHits, recorded);
+							const bad = retiredWordsDrawn(retiredWords, wordHits);
 							await t.check(`${id}: the recorded words of every retired row are drawn nowhere else (${retiredWords.size} texts)`, bad.length === 0,
-								bad.slice(0, 6).join(' | ') || [...retiredWords.keys()].join(', '));
+								bad.join(' | ') || [...retiredWords.keys()].join(', '));
 						}
 						if (controlIds.length) {
 							const drawn = [...controlsDrawn].map(([setting, where]) => `${setting} is drawn in ${where}`);
