@@ -2002,7 +2002,7 @@ const modeSpread = (img, rect) => {
 }
 
 {
-	const { wheelPairVerdict, neverBlankVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const { wheelPairVerdict, neverBlankVerdict, endSpaceVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
 	const blank = (o = {}) => neverBlankVerdict([
 		{ ch: 'code', way: 'up', late: true, by: 3000, start: 4, wheel: { waiting: 0, top: 9000 }, seen: [{ dt: 5, bands: 4, still: true }, { dt: 200, bands: 16, still: false }] },
 		{ ch: 'code', way: 'up', late: false, by: 3000, start: 5, wheel: { waiting: 4, top: 9000 }, seen: [{ dt: 5, bands: 5, still: true }, { dt: 200, bands: 16, still: false }], ...o }
@@ -2022,5 +2022,14 @@ const modeSpread = (img, rect) => {
 	assert.equal(pair({ wheels: [{ waiting: 12 }] }).ok, false, 'a lost wheel is red');
 	assert.equal(pair({ wheels: [{ waiting: 12 }, { waiting: 0 }] }).ok, false, 'a second wheel into a finished page proves nothing');
 	assert.equal(pair({ later: 1000, wheels: [{ waiting: 12 }, { waiting: 0 }] }).ok, true, 'a second wheel 1 s later may find everything drawn');
+
+	const space = (o) => endSpaceVerdict([{ ch: 'code', drawn: false, landing: 618, finished: 618, waiting: 12, waitingAfter: 0, lastDrawn: false, seen: [618], ...o }], 'basic-dark normal')[0];
+	assert.equal(space({}).ok, true);
+	assert.equal(space({ landing: 390 }).ok, false, 'an end space that grows 228 px is red');
+	assert.equal(space({ landing: null }).ok, false);
+	assert.equal(space({ waiting: 0 }).ok, false);
+	assert.equal(space({ waitingAfter: 2 }).ok, false);
+	assert.equal(space({ drawn: true, lastDrawn: true }).ok, true);
+	assert.equal(space({ drawn: true, lastDrawn: false }).ok, false);
 	console.log('PASS FO-265 scroll rewrite: each new verdict fails on the fault and passes its neighbour');
 }

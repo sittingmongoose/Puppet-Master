@@ -2709,6 +2709,64 @@ export async function wheelPairRoute(t, surface) {
 	}
 }
 
+export const END_SPACE = { cases: [['code', false], ['general', false], ['code', true]], tol: 1, rest: 700 };
+export function endSpaceVerdict(list, label) {
+	return list.map((c) => {
+		const why = c.landing == null || c.finished == null ? 'the page has no end space' : !(c.finished > 0) ? 'the finished page\'s end space has no height' : c.waitingAfter ? `${c.waitingAfter} lists or pages still waited in the page that should be finished`
+			: c.drawn && !c.lastDrawn ? 'the last page was not drawn at landing' : !c.drawn && !c.waiting ? 'nothing was left to draw at landing, so this load proves nothing' : '';
+		return { name: `${label}: FO-265 the end space of a ${c.ch} ${c.drawn ? 'whose last page is drawn' : 'at landing'} is as high as on the finished page`,
+			ok: !why && Math.abs(c.landing - c.finished) <= END_SPACE.tol,
+			detail: why || `${c.landing} px at landing, ${c.finished} px on the finished page (${Math.round((c.finished - c.landing) * 10) / 10} px difference); heights seen from the chapter's first frame: ${c.seen.join(', ')}; ${c.waiting} lists or pages to draw at landing, the last page ${c.lastDrawn ? 'drawn' : 'not drawn'}` };
+	});
+}
+function endSpaceRecorder() {
+	const root = document.getElementById('pm-settings-root'), R = window.__pscEnd = { seen: [], stop: false, old: root.querySelector('#settings-document') };
+	const task = new MessageChannel();
+	const height = (sc) => { const end = sc?.querySelector('.settings-end-space'); return end ? Math.round(end.getBoundingClientRect().height * 10) / 10 : null; };
+	task.port1.onmessage = () => {
+		if (R.stop) return;
+		const sc = root.querySelector('#settings-document');
+		if (sc && sc !== R.old) { const h = height(sc); if (R.seen[R.seen.length - 1] !== h) R.seen.push(h); }
+		requestAnimationFrame(() => task.port2.postMessage(0));
+	};
+	requestAnimationFrame(() => task.port2.postMessage(0));
+}
+function endSpaceRead() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), end = sc.querySelector('.settings-end-space'), bodies = sc.querySelectorAll('[data-continuous-workspace-body]');
+	return { height: end ? Math.round(end.getBoundingClientRect().height * 10) / 10 : null, lastDrawn: bodies[bodies.length - 1]?.dataset.workspaceMounted !== 'false',
+		waiting: [...sc.querySelectorAll('[data-o55-fill], [data-o55-fill-head], [data-workspace-mounted="false"]')].filter((n) => !n.closest('details:not([open])')).length };
+}
+export async function endSpaceRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		for (const [ch, drawn] of END_SPACE.cases) {
+			const other = ch === 'code' ? 'general' : 'code';
+			const f = await openTracedLoad(t, surface, look);
+			await setLookBySetting(t, f, look);
+			if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+			await openChapter(f, other);
+			await f.evaluate(endSpaceRecorder);
+			await openChapter(f, ch); await t.page.waitForTimeout(END_SPACE.rest);
+			if (drawn) {
+				const box = await overDocument(t, f);
+				await t.page.mouse.wheel(0, Math.round(box.height * 200)); await t.page.waitForTimeout(END_SPACE.rest);
+				await restAtTop(t, f); await t.page.waitForTimeout(END_SPACE.rest);
+			}
+			const landing = await f.evaluate(endSpaceRead), seen = await f.evaluate(() => { window.__pscEnd.stop = true; return window.__pscEnd.seen; });
+			await f.evaluate(wheelDistanceMap); await restAtTop(t, f); await t.page.waitForTimeout(END_SPACE.rest);
+			const finished = await f.evaluate(endSpaceRead);
+			list.push({ ch, drawn, landing: landing.height, finished: finished.height, waiting: landing.waiting, waitingAfter: finished.waiting, lastDrawn: landing.lastDrawn, seen });
+			await logTrace(t, f, `${look} ${surface} end space ${ch}${drawn ? ' drawn' : ''}`);
+		}
+		t.log(`${look} ${surface} end space: ${JSON.stringify(list)}`);
+		for (const row of endSpaceVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 function wheelOwnershipTrace({ route, stall }) {
 	const sc = document.getElementById('settings-document');
 	const trace = window.__pscOwnership = { start: sc.scrollTop, view: sc.clientHeight, wheels: [], keys: [], scrolls: [], ends: [], holds: [], writes: [] };
@@ -3275,6 +3333,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 finishing the lists of a chapter moves nothing (${surface})`] = (t) => listFinishRoute(t, surface);
 	tests[`FO-265 a long wheel right after a chapter is pressed never films an empty chapter area (${surface})`] = (t) => neverBlankRoute(t, surface);
 	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
+	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */
