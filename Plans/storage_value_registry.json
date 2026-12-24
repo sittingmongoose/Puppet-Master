@@ -27144,7 +27144,7 @@
         "run_id"
       ],
       "replay_behavior": "Restore exact canonical bytes from a verified mandatory backup; absence or corruption stays a disclosed recovery failure.",
-      "migration": "StorageMigrationCoordinator creates or copy-forwards this exact-key family transactionally, validates the bundled owner schema and backup/rebuild basis, records verification, and writes the store version last. No lazy rewrite-on-read or SQLite path is permitted.",
+      "migration": "StorageMigrationCoordinator creates or copy-forwards this exact-key family transactionally, validates the bundled owner schema and backup/rebuild basis, records verification, and writes the store version last. No lazy rewrite-on-read or SQLite path is permitted. The stored editions and who writes and reads each: Plans/permission_snapshot_version_routes.json.",
       "migration_disposition": {
         "mode": "current_schema",
         "canonical_write_key_only": true,
@@ -334832,12 +334832,7 @@
           },
           "payload_ref": {
             "description": "Names the complete value, scope and receipt included, in canonical MessagePack (SP-337). Only a value larger than 16,384 bytes is kept there.",
-            "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override_operation/oneOf/1/properties/payload_ref",
-            "properties": {
-              "byte_size": {
-                "minimum": 16385
-              }
-            }
+            "$ref": "https://puppetmaster.local/schemas/event_record/3.0.0/event_record.schema.json#/$defs/payload_store_ref"
           }
         },
         "oneOf": [

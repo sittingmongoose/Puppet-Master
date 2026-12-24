@@ -125,12 +125,7 @@
         },
         "payload_ref": {
           "description": "Names the complete value, scope and receipt included, in canonical MessagePack (SP-337). Only a value larger than 16,384 bytes is kept there.",
-          "$ref": "https://puppetmaster.local/schemas/dg6b_event_contracts/1.0.0/schema.json#/$defs/plugin_permission_override_operation/oneOf/1/properties/payload_ref",
-          "properties": {
-            "byte_size": {
-              "minimum": 16385
-            }
-          }
+          "$ref": "https://puppetmaster.local/schemas/event_record/3.0.0/event_record.schema.json#/$defs/payload_store_ref"
         }
       },
       "oneOf": [

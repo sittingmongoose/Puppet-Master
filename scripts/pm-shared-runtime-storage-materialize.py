@@ -214,6 +214,15 @@ def disposition_fields(spec: FamilySpec, source_refs: list[str]) -> dict[str, An
     }
 
 
+def stored_editions(family_id: str) -> str:
+    named = [
+        str(path.relative_to(ROOT))
+        for path in sorted((ROOT / "Plans").glob("*_version_routes.json"))
+        if read_json(path)["family_id"] == family_id
+    ]
+    return f" The stored editions and who writes and reads each: {', '.join(named)}." if named else ""
+
+
 def family_row(spec: FamilySpec) -> dict[str, Any]:
     schema = read_json(spec.schema_path)
     value_schema = bundled_value_schema(spec)
@@ -269,6 +278,7 @@ def family_row(spec: FamilySpec) -> dict[str, Any]:
             "Existing physical rows are read-only compatibility/import inputs. StorageMigrationCoordinator validates and normalizes each row once to pm.full_thread_runtime.contracts.v1 after successor physical-family registration; ambiguous legacy admission reasons fail closed. No new writer, lazy rewrite-on-read, dual-vocabulary consumer, or runtime-proof claim is permitted."
             if legacy_full_thread_reader
             else "StorageMigrationCoordinator creates or copy-forwards this exact-key family transactionally, validates the bundled owner schema and backup/rebuild basis, records verification, and writes the store version last. No lazy rewrite-on-read or SQLite path is permitted."
+            + stored_editions(spec.family_id)
         ),
         **disposition_fields(spec, source_refs),
         "retention_compaction": {'dev_session_record': 'DL-506 (retention deck 4 Q7 option A): RP-DEBUG-30D@1.0.0. Existing policy anchors, counts, overflow, holds and required dependencies apply; no event admission or native activation follows.', 'ds15_preview_subject_ui_state': 'DL-505 (retention deck 4 Q6 option A): RP-CONFIG-CURRENT@1.0.0. Existing policy anchors, counts, overflow, holds and required dependencies apply; no event admission or native activation follows.'}.get(spec.family_id) or (

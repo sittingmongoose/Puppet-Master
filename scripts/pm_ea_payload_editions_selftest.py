@@ -179,5 +179,66 @@ class RecordsThatMustAgree(unittest.TestCase):
         self.assertEqual(self.problems(dict(comparison, cases=cases)), [])
 
 
+class RoutesOfAStoredFamily(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        names = [str(path.relative_to(editions.ROOT)) for path in sorted(editions.ROOT.glob(editions.VERSION_ROUTES))]
+        cls.files = {name: editions.document_at(name) for name in names}
+
+    def assert_named(self, path, document, *endings):
+        found = [failure['problem'] for failure in editions.check_routes(path, document)[0]]
+        self.assertEqual({ending for ending in endings if any(problem.endswith(ending) for problem in found)}, set(endings), found)
+        self.assertTrue(all(problem.endswith(endings) for problem in found), found)
+
+    def changed_routes(self):
+        for path, document in self.files.items():
+            for name, routes in document.items():
+                for place, route in enumerate(routes if isinstance(routes, list) else []):
+                    if 'schema_ref' in route:
+                        yield path, document, name, routes[:place], route, routes[place + 1:]
+
+    def test_the_registered_files_pass(self):
+        self.assertTrue(self.files)
+        for path, document in self.files.items():
+            with self.subTest(path):
+                self.assertEqual(editions.check_routes(path, document)[0], [])
+
+    def test_a_written_edition_nobody_reads_is_named(self):
+        for path, document, name, before, route, after in self.changed_routes():
+            written = [editions.form_at(other['schema_ref']) for other in editions.routes(document, False)]
+            if name == 'read_routes' and any(editions.is_edition(form, editions.identity_of(route)) for form in written):
+                with self.subTest(path, unread=route['schema_ref']):
+                    self.assert_named(path, {**document, name: before + after}, 'is written, but no reader reads its edition')
+
+    def test_a_reader_that_names_no_edition_reads_none(self):
+        for path, document in self.files.items():
+            with self.subTest(path):
+                unnamed = [{'schema_ref': route['schema_ref']} for route in document['read_routes']]
+                self.assert_named(path, dict(document, read_routes=unnamed), 'is written, but no reader reads its edition')
+
+    def test_a_form_of_another_edition_is_named(self):
+        for path, document, name, before, route, after in self.changed_routes():
+            if 'schema_version' in route:
+                with self.subTest(path, route=name, form=route['schema_ref']):
+                    other = {**document, name: before + [dict(route, schema_version='0.9.0')] + after}
+                    found = [failure['problem'] for failure in editions.check_routes(path, other)[0]]
+                    self.assertIn(route['schema_ref'] + ' is not the edition its route names', found)
+
+    def test_another_key_and_a_silent_registry_row_are_named(self):
+        for path, document in self.files.items():
+            with self.subTest(path):
+                self.assert_named(path, dict(document, key_shape=document['key_shape'] + ':{more}'), 'the key differs from the registry row')
+                self.assert_named(path.replace('_version_routes', '_other_version_routes'), document, 'the registry row does not name this file')
+
+    def test_a_registry_row_whose_edition_nobody_writes_is_named(self):
+        for path, document in self.files.items():
+            row, = (row for row in editions.document_at(editions.STORAGE_REGISTRY)['families'] if row['family_id'] == document['family_id'])
+            root = dict(schema_id=row['value_schema_id'], schema_version=row['schema_version'])
+            others = [route for route in editions.routes(document, False) if not editions.is_edition(editions.form_at(route['schema_ref']), root)]
+            kept = {name: value for name, value in document.items() if name in ('family_id', 'key_shape', 'read_routes')}
+            with self.subTest(path):
+                self.assert_named(path, dict(kept, write_routes=others), 'no writer has the edition of the registry row')
+
+
 if __name__ == '__main__':
     unittest.main()

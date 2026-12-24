@@ -65526,6 +65526,61 @@ owner_hints:
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-3220, ContractName:Plans/storage-plan.md#SP-231
 
+### DL-2651 - A long permission snapshot moves to the payload store and keeps its content
+
+```yaml
+plan_unit_id: DL-2651
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: >-
+  For the first of the four gaps in DL-2650, codex-worknode-synthesis decided on 2026-12-23 (mail 1223234347-72de)
+  that the content of the permission snapshot stays edition 1.0.0. The Goal and cancel files that are frozen for the
+  seal read exactly this form. Only the place of a long snapshot changes (Plans/storage-plan.md#SP-3221).
+  The same answer leaves one gap open and binds it to a step. A snapshot can name the rule sources preset, project,
+  user_override and session. PS-144 added rules of the levels computer and everywhere, which a snapshot can't name. A
+  Project run that needs such a rule has no honest snapshot and doesn't start. This needs new content. It follows in
+  the step "Goal resource renewal after the seal", together with the files that read the snapshot.
+gui_related: false
+gui_classification_reason: Records a decision about a stored row.
+split_recommended: false
+depends_on: [DL-2650, PS-144]
+unblocks: []
+acceptance_criteria:
+  - "The complete value of a snapshot has the same form and bytes in the row and in the payload store. Wrong: a long snapshot loses fields or gets new ones."
+  - "The step \"Goal resource renewal after the seal\" ends with a snapshot that names a rule of the level computer as computer. Wrong: the step closes while such a run still can't start, or the snapshot calls the rule project."
+validation_surfaces:
+  - python3 -B scripts/pm_ea_payload_editions.py
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: storage_gaps
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/storage-plan.md
+  - Plans/Permissions_System.md
+node_compile_hint:
+  mode: owner_decision_record
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "pm-mail 1223234347-72de (codex-worknode-synthesis, 2026-12-23)"
+  - Plans/Permissions_System.md#PS-144
+preserved_exact_tokens:
+  - "DL-2651"
+  - "Goal resource renewal after the seal"
+  - "computer"
+  - "everywhere"
+negative_constraints:
+  - "Do not call SP-3221 the versioned successor of PS-144."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/storage-plan.md
+  - Plans/Permissions_System.md
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-3221, ContractName:Plans/Permissions_System.md#PS-144
+
 ## End of the decisions
 
 A new decision goes in directly before this heading, after one empty line. The shard check refuses a document whose last decision has no heading behind it.

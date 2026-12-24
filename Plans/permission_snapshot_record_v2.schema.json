@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://puppetmaster.local/schemas/permission_snapshot_record/2.0.0/permission_snapshot_record.schema.json",
+  "title": "PermissionSnapshotRecordV2",
+  "description": "The row of a permission snapshot whose complete value is longer than 16,384 bytes (Plans/storage-plan.md#SP-3221). The complete value is edition 1 and lies in the payload store; snapshot_sha256 and payload_ref are taken from its canonical MessagePack.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "schema_version",
+    "project_id",
+    "snapshot_id",
+    "snapshot_schema_id",
+    "snapshot_schema_version",
+    "snapshot_sha256",
+    "payload_ref"
+  ],
+  "properties": {
+    "schema_id": {
+      "const": "pm.storage_value.permission_snapshot_record.v2"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "project_id": {
+      "$ref": "https://puppetmaster.local/schemas/shared_runtime/1.0.0/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record/properties/project_id"
+    },
+    "snapshot_id": {
+      "$ref": "https://puppetmaster.local/schemas/shared_runtime/1.0.0/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record/properties/snapshot_id"
+    },
+    "snapshot_schema_id": {
+      "$ref": "https://puppetmaster.local/schemas/shared_runtime/1.0.0/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record/properties/schema_id"
+    },
+    "snapshot_schema_version": {
+      "$ref": "https://puppetmaster.local/schemas/shared_runtime/1.0.0/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record/properties/schema_version"
+    },
+    "snapshot_sha256": {
+      "$ref": "https://puppetmaster.local/schemas/shared_runtime/1.0.0/shared_runtime_contracts.schema.json#/$defs/sha256"
+    },
+    "payload_ref": {
+      "$ref": "https://puppetmaster.local/schemas/event_record/3.0.0/event_record.schema.json#/$defs/payload_store_ref"
+    }
+  }
+}

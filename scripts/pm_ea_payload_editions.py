@@ -18,6 +18,9 @@ from pm_event_numbers import APP_PHYSICAL, storage_value_bytes
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = 'Plans/ea_payload_edition_fixtures.json'
 STORED_FIXTURES = 'Plans/stored_value_edition_fixtures.json'
+STORAGE_REGISTRY = 'Plans/storage_value_registry.json'
+VERSION_ROUTES = 'Plans/*_version_routes.json'
+IDENTITY = ('schema_id', 'schema_version')
 NAMED_PART = re.compile(r'\{([^{}]+)\}')
 NO_RULE = {'$schema', '$id', '$comment', '$defs', 'title', 'description'}
 
@@ -184,16 +187,67 @@ def check_comparison(comparison, editions):
     return failures, len(comparison['cases'])
 
 
+def routes(document, reading):
+    for name, value in document.items():
+        if (name == 'read_routes') == reading:
+            yield from (route for route in (value if isinstance(value, list) else [value])
+                        if isinstance(route, dict) and 'schema_ref' in route)
+
+
+def form_at(reference):
+    path, _, pointer = reference.partition('#')
+    document = schema_at(path)
+    registry = Registry().with_resource(document['$id'], Resource(document, specification=DRAFT202012))
+    return Draft202012Validator({'$ref': document['$id'] + '#' + pointer}, registry=registry)
+
+
+def refused_names(form, identity):
+    return {error.absolute_path[0] for error in form.iter_errors(identity) if error.absolute_path}
+
+
+def is_edition(form, identity):
+    other = {name: value + '?' for name, value in identity.items()}
+    return not refused_names(form, identity) and refused_names(form, other) >= set(identity)
+
+
+def identity_of(route):
+    return {name: route[name] for name in IDENTITY if name in route}
+
+
+def check_routes(path, document):
+    family, = (row for row in document_at(STORAGE_REGISTRY)['families'] if row['family_id'] == document['family_id'])
+    written, read = list(routes(document, False)), list(routes(document, True))
+    readable = [identity for identity in map(identity_of, read) if len(identity) == len(IDENTITY)]
+    problems = []
+    if family['key_shape'] != document['key_shape']:
+        problems.append('the key differs from the registry row')
+    if path not in json.dumps(family):
+        problems.append('the registry row does not name this file')
+    if not any(is_edition(form_at(route['schema_ref']), dict(schema_id=family['value_schema_id'], schema_version=family['schema_version']))
+               for route in written):
+        problems.append('no writer has the edition of the registry row')
+    for route in written + read:
+        if not is_edition(form_at(route['schema_ref']), identity_of(route)):
+            problems.append(route['schema_ref'] + ' is not the edition its route names')
+    for route in written:
+        if not any(is_edition(form_at(route['schema_ref']), identity) for identity in readable):
+            problems.append(route['schema_ref'] + ' is written, but no reader reads its edition')
+    return [dict(routes=path, problem=problem) for problem in problems], len(written) + len(read)
+
+
 def main():
     parser = argparse.ArgumentParser(description='Validate drafted Event Authority payload editions and stored value editions against their '
-                                                 'single-defect fixtures, and the records that must agree against each other.')
-    parser.add_argument('--edition', action='append', help='edition_id or comparison_id to check; repeatable; default all')
+                                                 'single-defect fixtures, the records that must agree against each other, and the '
+                                                 'version routes of a stored family against its forms and its registry row.')
+    parser.add_argument('--edition', action='append', help='edition_id, comparison_id or routes file to check; repeatable; default all')
     args = parser.parse_args()
     fixtures = [document_at(path) for path in (FIXTURES, STORED_FIXTURES)]
     known = {edition['edition_id']: edition for fixture in fixtures for edition in fixture['editions']}
     checks = [(edition['edition_id'], check_edition, (edition,)) for fixture in fixtures for edition in fixture['editions']]
     checks += [(comparison['comparison_id'], check_comparison, (comparison, known))
                for fixture in fixtures for comparison in fixture.get('comparisons', [])]
+    routed = [str(path.relative_to(ROOT)) for path in sorted(ROOT.glob(VERSION_ROUTES))]
+    checks += [(path, check_routes, (path, document_at(path))) for path in routed]
     chosen = [check for check in checks if not args.edition or check[0] in args.edition]
     failures, cases = [], 0
     for _, check, arguments in chosen:

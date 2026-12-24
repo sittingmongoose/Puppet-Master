@@ -9809,7 +9809,7 @@ The Permissions-owned `pm.storage_value.permission_snapshot_record.v1` payload i
 - the existing closed `permission_decision_context`, `actor_surface_context`, `runtime_identity_context`, and `resolved_permissions` objects from the canonical snapshot schema above;
 - `source_event_ref`, `redaction_profile`, and immutable integrity hash/ref sufficient to prove the historical payload.
 
-The storage registry must materialize this row separately and bind it to the structured owner schema before any mutation-capable dependency treats the family as build-authoritative. The permission snapshot is immutable attempt evidence; it is retained with attempt/receipt lineage and any stronger blocked, safe-point, preserved-run, audit, recovery, or legal hold. It is never reconstructed from current Settings, a safe point, a restore point, a UI projection, or a replay-only compatibility record. Missing/corrupt snapshot evidence cannot authorize retry or restore reuse: permission state becomes stale/unavailable for admission, a fresh snapshot is required, and any independent recovery anchor remains held.
+The storage registry must materialize this row separately and bind it to the structured owner schema before any mutation-capable dependency treats the family as build-authoritative. A payload that is too long for one row lies in the payload store. `Plans/storage-plan.md#SP-3221` defines its row and the one reader, which gives every consumer the complete payload listed above. The permission snapshot is immutable attempt evidence; it is retained with attempt/receipt lineage and any stronger blocked, safe-point, preserved-run, audit, recovery, or legal hold. It is never reconstructed from current Settings, a safe point, a restore point, a UI projection, or a replay-only compatibility record. Missing/corrupt snapshot evidence cannot authorize retry or restore reuse: permission state becomes stale/unavailable for admission, a fresh snapshot is required, and any independent recovery anchor remains held.
 
 ### Application versus project identity and denial replay
 
@@ -9839,7 +9839,7 @@ unit_type: schema_contract
 status: accepted
 owner_doc: Plans/Permissions_System.md
 canonical_text: 'The existing permission_snapshot_record.v1:{project_id}:{snapshot_id} and its closed Project
-  payload remain exact and immutable. PS-145 adds a separately versioned application evidence contract with
+  payload remain exact and immutable. A payload too long for one row lies in the payload store (SP-3221). PS-145 adds a separately versioned application evidence contract with
   scope_kind=application, project_id=null, real thread/run/Computer/roots and owner-matched storage custody.
   Application tool decisions do not fabricate attempt/node/Project fields. Safe-point sp: and restore-point
   rp: identities remain their owners'' contracts and can never reconstruct or authorize snapshot reuse. Missing/corrupt

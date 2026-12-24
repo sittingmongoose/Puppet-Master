@@ -1,0 +1,54 @@
+{
+  "schema_id": "pm.permission_snapshot_record.version_routes.v1",
+  "schema_version": "1.0.0",
+  "status": "DEFINED_EXPLICIT_FAMILY_SIZE_ROUTES",
+  "family_id": "permission_snapshot_record",
+  "key_shape": "permission_snapshot_record.v1:{project_id}:{snapshot_id}",
+  "encoding": "messagepack_canonical",
+  "registry_root": "Edition 1 is the complete value of a snapshot. It is the row itself or, when it is too long for a row, the payload that a row of edition 2 names.",
+  "write_routes": [
+    {
+      "producer_role": "Permissions System immutable attempt-snapshot writer",
+      "schema_id": "pm.storage_value.permission_snapshot_record.v1",
+      "schema_version": "1.0.0",
+      "schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record",
+      "scope": "The complete value is at most 16,384 bytes long."
+    },
+    {
+      "producer_role": "Permissions System immutable attempt-snapshot writer",
+      "schema_id": "pm.storage_value.permission_snapshot_record.v2",
+      "schema_version": "2.0.0",
+      "schema_ref": "Plans/permission_snapshot_record_v2.schema.json",
+      "scope": "The complete value is longer than 16,384 bytes. It is durable in the payload store before this row is written."
+    }
+  ],
+  "read_routes": [
+    {
+      "schema_id": "pm.storage_value.permission_snapshot_record.v1",
+      "schema_version": "1.0.0",
+      "schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record",
+      "consumers": [
+        "storage snapshot reader (SP-3221)"
+      ],
+      "output": "The row."
+    },
+    {
+      "schema_id": "pm.storage_value.permission_snapshot_record.v2",
+      "schema_version": "2.0.0",
+      "schema_ref": "Plans/permission_snapshot_record_v2.schema.json",
+      "consumers": [
+        "storage snapshot reader (SP-3221)"
+      ],
+      "output": "The complete edition 1 value from the payload store, after its size, both hashes, its form and its identity have been compared with the row.",
+      "output_schema_ref": "Plans/shared_runtime_contracts.schema.json#/$defs/permission_snapshot_record"
+    }
+  ],
+  "owner_refs": [
+    "Plans/storage-plan.md#SP-3221",
+    "Plans/storage-plan.md#SP-206",
+    "Plans/storage-plan.md#SP-353",
+    "Plans/storage-plan.md#SP-337",
+    "Plans/Permissions_System.md#PS-132"
+  ],
+  "unknown_route": "A row in any other edition is unavailable. It is not read as one of these, not reported as absent and not overwritten."
+}

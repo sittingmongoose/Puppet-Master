@@ -14,7 +14,8 @@
         "Plans/dg6b_event_contracts.schema.json",
         "Plans/shared_runtime_contracts.schema.json",
         "Plans/coordination_projection_contracts.schema.json",
-        "Plans/shared_integration_runtime.schema.json"
+        "Plans/shared_integration_runtime.schema.json",
+        "Plans/event_record_v3.schema.json"
       ],
       "readers": [],
       "bases": {
@@ -408,6 +409,1167 @@
             "instance_path": [
               "payload_ref",
               "byte_size"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3221",
+      "owner_basis": "Plans/storage-plan.md#SP-3221",
+      "schema_path": "Plans/permission_snapshot_record_v2.schema.json",
+      "json_pointer": "#",
+      "schema_id": "https://puppetmaster.local/schemas/permission_snapshot_record/2.0.0/permission_snapshot_record.schema.json",
+      "resources": [
+        "Plans/shared_runtime_contracts.schema.json",
+        "Plans/event_record_v3.schema.json"
+      ],
+      "readers": [],
+      "bases": {
+        "too_large_for_a_row": {
+          "schema_id": "pm.storage_value.permission_snapshot_record.v2",
+          "schema_version": "2.0.0",
+          "project_id": "3f0e2c1a-5b7d-4e8f-9a6b-1c2d3e4f5a6b",
+          "snapshot_id": "7c9d1e2f-3a4b-4c5d-8e6f-0a1b2c3d4e5f",
+          "snapshot_schema_id": "pm.storage_value.permission_snapshot_record.v1",
+          "snapshot_schema_version": "1.0.0",
+          "snapshot_sha256": "30113fad5a3a4b84f4bdddb6459d065202486aab8fa58d682cb46a7296598729",
+          "payload_ref": {
+            "blake3_id": "279174cdaa1224f3d0282971c077d98e03847a75c1ef0764bda0d60d92a38e4c",
+            "byte_size": 16504,
+            "media_type": "application/msgpack"
+          }
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-row-that-names-its-payload",
+          "base": "too_large_for_a_row",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-value-one-byte-too-long-for-a-row",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "payload_ref",
+                "byte_size"
+              ],
+              "value": 16385
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-value-that-fits-the-row",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "payload_ref",
+                "byte_size"
+              ],
+              "value": 16384
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "payload_ref",
+              "byte_size"
+            ]
+          }
+        },
+        {
+          "case_id": "permissions-in-the-row-too",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "resolved_permissions"
+              ],
+              "value": {
+                "mcp.server00.tool_00_name": {
+                  "requested_permission_state": "ask",
+                  "effective_permission_state": "ask",
+                  "downgrade_reason": null,
+                  "resolution": "ask",
+                  "source": "project",
+                  "effective_value": false
+                }
+              }
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-row-without-its-payload",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "payload_ref"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-row-without-the-hash-of-the-value",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "snapshot_sha256"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-payload-in-another-format",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "payload_ref",
+                "media_type"
+              ],
+              "value": "application/json"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "payload_ref",
+              "media_type"
+            ]
+          }
+        },
+        {
+          "case_id": "a-row-that-names-another-such-row",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "snapshot_schema_id"
+              ],
+              "value": "pm.storage_value.permission_snapshot_record.v2"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "snapshot_schema_id"
+            ]
+          }
+        },
+        {
+          "case_id": "content-in-an-edition-nobody-wrote",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "snapshot_schema_version"
+              ],
+              "value": "1.1.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "snapshot_schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "the-identity-of-the-first-edition",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "schema_id"
+              ],
+              "value": "pm.storage_value.permission_snapshot_record.v1"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_id"
+            ]
+          }
+        },
+        {
+          "case_id": "a-later-edition",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "3.0.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        },
+        {
+          "case_id": "a-snapshot-without-a-project",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "project_id"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "project_id"
+            ]
+          }
+        },
+        {
+          "case_id": "a-field-nobody-named",
+          "base": "too_large_for_a_row",
+          "changes": [
+            {
+              "path": [
+                "note"
+              ],
+              "value": "later"
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3221-complete-value",
+      "owner_basis": "Plans/storage-plan.md#SP-3221",
+      "schema_path": "Plans/shared_runtime_contracts.schema.json",
+      "json_pointer": "#/$defs/permission_snapshot_record",
+      "schema_id": "https://puppetmaster.local/schemas/shared_runtime/1.0.0/shared_runtime_contracts.schema.json",
+      "resources": [],
+      "readers": [],
+      "bases": {
+        "97_tools": {
+          "schema_id": "pm.storage_value.permission_snapshot_record.v1",
+          "schema_version": "1.0.0",
+          "project_id": "3f0e2c1a-5b7d-4e8f-9a6b-1c2d3e4f5a6b",
+          "snapshot_id": "7c9d1e2f-3a4b-4c5d-8e6f-0a1b2c3d4e5f",
+          "attempt_id": "c2b3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+          "node_id": "d3c4e5f6-a7b8-4c9d-8e0f-2a3b4c5d6e7f",
+          "run_id": "b1a2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+          "blocked_sequence": null,
+          "captured_at_utc": "2026-12-22T00:00:00Z",
+          "approval_scope_key": "project:3f0e2c1a-5b7d-4e8f-9a6b-1c2d3e4f5a6b/package:core/seam:storage/lane:d3c4e5f6-a7b8-4c9d-8e0f-2a3b4c5d6e7f/run:b1a2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+          "approval_target_ref": null,
+          "requested_account_binding": null,
+          "effective_account_binding": null,
+          "account_switch_event_ref": null,
+          "permission_decision_context": {
+            "decision_context_ref": null,
+            "mode_override": null,
+            "preflight_snapshot_ref": null,
+            "policy_source_ref": null
+          },
+          "actor_surface_context": {
+            "actor_kind": "subagent",
+            "execution_role": "node_worker",
+            "surface_id": null,
+            "surface_route": null,
+            "project_id": "3f0e2c1a-5b7d-4e8f-9a6b-1c2d3e4f5a6b",
+            "thread_id": "e4d5f6a7-b8c9-4d0e-9f1a-3b4c5d6e7f80",
+            "run_id": "b1a2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+          },
+          "runtime_identity_context": {
+            "requested_platform": "codex",
+            "effective_platform": "codex",
+            "provider_family_id": null,
+            "requested_runtime_identity": null,
+            "effective_runtime_identity": null,
+            "host_ref": null,
+            "transport_host_ref": null,
+            "upstream_provider_ref": null,
+            "repo_id": "f5e6a7b8-c9d0-4e1f-8a2b-4c5d6e7f8091",
+            "worktree_id": "06f7b8c9-d0e1-4f2a-9b3c-5d6e7f8091a2"
+          },
+          "resolved_permissions": {
+            "mcp.server00.tool_00_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_01_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_02_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_03_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_04_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_05_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_06_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_07_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_08_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_09_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_10_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_11_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_12_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_13_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_14_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_15_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_16_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_17_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_18_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server00.tool_19_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_00_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_01_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_02_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_03_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_04_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_05_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_06_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_07_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_08_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_09_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_10_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_11_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_12_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_13_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_14_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_15_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_16_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_17_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_18_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server01.tool_19_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_00_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_01_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_02_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_03_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_04_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_05_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_06_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_07_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_08_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_09_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_10_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_11_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_12_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_13_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_14_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_15_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_16_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_17_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_18_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server02.tool_19_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_00_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_01_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_02_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_03_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_04_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_05_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_06_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_07_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_08_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_09_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_10_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_11_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_12_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_13_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_14_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_15_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_16_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_17_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_18_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server03.tool_19_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_00_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_01_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_02_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_03_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_04_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_05_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_06_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_07_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_08_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_09_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_10_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_11_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_12_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_13_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_14_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_15_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            },
+            "mcp.server04.tool_16_name": {
+              "requested_permission_state": "ask",
+              "effective_permission_state": "ask",
+              "downgrade_reason": null,
+              "resolution": "ask",
+              "source": "project",
+              "effective_value": false
+            }
+          },
+          "source_event_ref": "ref:event/c2b3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+          "redaction_profile": "refs_only",
+          "integrity_sha256": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+          "integrity_ref": "ref:integrity/7c9d1e2f-3a4b-4c5d-8e6f-0a1b2c3d4e5f"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "more-tools-than-a-row-holds",
+          "base": "97_tools",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "the-row-of-the-second-edition",
+          "base": "97_tools",
+          "changes": [
+            {
+              "path": [
+                "schema_id"
+              ],
+              "value": "pm.storage_value.permission_snapshot_record.v2"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_id"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3221-selector",
+      "owner_basis": "Plans/storage-plan.md#SP-3221",
+      "schema_path": "Plans/executor_cancellation_contracts/schemas/filesafe-effect-sources.v2.schema.json",
+      "json_pointer": "#/$defs/PermissionSelector",
+      "schema_id": "https://puppetmaster.local/proposals/executor_filesafe_effect_sources.v2.schema.json",
+      "resources": [],
+      "readers": [],
+      "bases": {
+        "selector_of_the_large_snapshot": {
+          "storage_instance_id": "11111111-1111-4111-8111-111111111111",
+          "family_id": "permission_snapshot_record",
+          "schema_id": "pm.storage_value.permission_snapshot_record.v1",
+          "schema_version": "1.0.0",
+          "physical_key": "permission_snapshot_record.v1:3f0e2c1a-5b7d-4e8f-9a6b-1c2d3e4f5a6b:7c9d1e2f-3a4b-4c5d-8e6f-0a1b2c3d4e5f",
+          "physical_sha256": "30113fad5a3a4b84f4bdddb6459d065202486aab8fa58d682cb46a7296598729",
+          "codec": "messagepack_canonical"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-selector-names-the-complete-value",
+          "base": "selector_of_the_large_snapshot",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-selector-of-the-row-that-only-points",
+          "base": "selector_of_the_large_snapshot",
+          "changes": [
+            {
+              "path": [
+                "schema_id"
+              ],
+              "value": "pm.storage_value.permission_snapshot_record.v2"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_id"
             ]
           }
         }
@@ -970,6 +2132,295 @@
           ],
           "unequal": [
             "row/key"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "SP-3221-a-large-snapshot-and-who-names-it",
+      "owner_basis": "Plans/storage-plan.md#SP-3221",
+      "records": {
+        "complete": {
+          "edition_id": "SP-3221-complete-value",
+          "base": "97_tools"
+        },
+        "bytes": {
+          "bytes_of": "complete"
+        },
+        "stored": {
+          "edition_id": "SP-3221",
+          "base": "too_large_for_a_row"
+        },
+        "selector": {
+          "edition_id": "SP-3221-selector",
+          "base": "selector_of_the_large_snapshot"
+        },
+        "row": {
+          "value": {
+            "key": "permission_snapshot_record.v1:3f0e2c1a-5b7d-4e8f-9a6b-1c2d3e4f5a6b:7c9d1e2f-3a4b-4c5d-8e6f-0a1b2c3d4e5f"
+          }
+        }
+      },
+      "equal": [
+        [
+          [
+            "stored",
+            "project_id"
+          ],
+          [
+            "complete",
+            "project_id"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "snapshot_id"
+          ],
+          [
+            "complete",
+            "snapshot_id"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "snapshot_sha256"
+          ],
+          [
+            "bytes",
+            "sha256"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "payload_ref",
+            "blake3_id"
+          ],
+          [
+            "bytes",
+            "blake3_id"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "payload_ref",
+            "byte_size"
+          ],
+          [
+            "bytes",
+            "byte_size"
+          ]
+        ],
+        [
+          [
+            "selector",
+            "physical_sha256"
+          ],
+          [
+            "bytes",
+            "sha256"
+          ]
+        ],
+        [
+          [
+            "selector",
+            "physical_key"
+          ],
+          [
+            "row",
+            "key"
+          ]
+        ],
+        [
+          [
+            "row",
+            "key"
+          ],
+          "permission_snapshot_record.v1:{stored/project_id}:{stored/snapshot_id}"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "one-snapshot-in-all",
+          "changes": [],
+          "unequal": []
+        },
+        {
+          "case_id": "one-permission-changed-in-the-payload",
+          "changes": [
+            {
+              "path": [
+                "complete",
+                "resolved_permissions",
+                "mcp.server00.tool_00_name",
+                "source"
+              ],
+              "value": "session"
+            }
+          ],
+          "unequal": [
+            "stored/snapshot_sha256",
+            "stored/payload_ref/blake3_id",
+            "selector/physical_sha256"
+          ]
+        },
+        {
+          "case_id": "a-shorter-value-under-the-old-size",
+          "changes": [
+            {
+              "path": [
+                "complete",
+                "resolved_permissions",
+                "mcp.server04.tool_16_name"
+              ],
+              "delete": true
+            }
+          ],
+          "unequal": [
+            "stored/snapshot_sha256",
+            "stored/payload_ref/blake3_id",
+            "stored/payload_ref/byte_size",
+            "selector/physical_sha256"
+          ]
+        },
+        {
+          "case_id": "a-payload-of-another-snapshot",
+          "changes": [
+            {
+              "path": [
+                "complete",
+                "snapshot_id"
+              ],
+              "value": "8d0e2f3a-4b5c-4d6e-9f7a-1b2c3d4e5f60"
+            }
+          ],
+          "unequal": [
+            "stored/snapshot_id",
+            "stored/snapshot_sha256",
+            "stored/payload_ref/blake3_id",
+            "selector/physical_sha256"
+          ]
+        },
+        {
+          "case_id": "a-payload-of-another-project",
+          "changes": [
+            {
+              "path": [
+                "complete",
+                "project_id"
+              ],
+              "value": "4a1f3d2b-6c8e-4f9a-8b7c-2d3e4f5a6b7c"
+            }
+          ],
+          "unequal": [
+            "stored/project_id",
+            "stored/snapshot_sha256",
+            "stored/payload_ref/blake3_id",
+            "selector/physical_sha256"
+          ]
+        },
+        {
+          "case_id": "a-selector-with-the-hash-of-the-row",
+          "changes": [
+            {
+              "path": [
+                "selector",
+                "physical_sha256"
+              ],
+              "value": "b876ba1a16370006606dd1b47783bcf69a415257e0c44c28f145321c293f7d2b"
+            }
+          ],
+          "unequal": [
+            "selector/physical_sha256"
+          ]
+        },
+        {
+          "case_id": "a-row-under-the-key-of-another-snapshot",
+          "changes": [
+            {
+              "path": [
+                "row",
+                "key"
+              ],
+              "value": "permission_snapshot_record.v1:3f0e2c1a-5b7d-4e8f-9a6b-1c2d3e4f5a6b:8d0e2f3a-4b5c-4d6e-9f7a-1b2c3d4e5f60"
+            }
+          ],
+          "unequal": [
+            "selector/physical_key",
+            "row/key"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "SP-3221-the-longest-of-these-snapshots-that-fits-a-row",
+      "owner_basis": "Plans/storage-plan.md#SP-3221",
+      "records": {
+        "complete": {
+          "edition_id": "SP-3221-complete-value",
+          "base": "97_tools"
+        },
+        "bytes": {
+          "bytes_of": "complete"
+        },
+        "measured": {
+          "value": {
+            "byte_size": 16350
+          }
+        }
+      },
+      "changes": [
+        {
+          "path": [
+            "complete",
+            "resolved_permissions",
+            "mcp.server04.tool_16_name"
+          ],
+          "delete": true
+        }
+      ],
+      "equal": [
+        [
+          [
+            "measured",
+            "byte_size"
+          ],
+          [
+            "bytes",
+            "byte_size"
+          ]
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "96-tools",
+          "changes": [],
+          "unequal": []
+        },
+        {
+          "case_id": "97-tools",
+          "changes": [
+            {
+              "path": [
+                "complete",
+                "resolved_permissions",
+                "mcp.server04.tool_16_name"
+              ],
+              "value": {
+                "requested_permission_state": "ask",
+                "effective_permission_state": "ask",
+                "downgrade_reason": null,
+                "resolution": "ask",
+                "source": "project",
+                "effective_value": false
+              }
+            }
+          ],
+          "unequal": [
+            "measured/byte_size"
           ]
         }
       ]

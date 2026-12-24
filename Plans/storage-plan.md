@@ -521,7 +521,7 @@ For the exact `restore_point_retention_summary` family, registry root schema and
 
 For the exact `retention_hold_record` family, SP-288 registers the strict self-contained current legal-command writer at `Plans/storage_retention_hold_value.schema.json#/$defs/writer_value`, equal to its inline registry schema and semantically `HoldV2`. The independent exact v1/v2 reader dispatcher and seven existing non-legal v1 role/kind/schema writer routes remain explicit in `Plans/storage_retention_hold_version_routes.json`; their semantic definitions stay in `Plans/storage_retention_hold_contracts.schema.json`. Neither the read union nor a legacy route widens the current writer root. The physical family/table/key and exact original v1 core remain unchanged.
 
-For the exact `goal_receipt` family, SP-289 explicitly registers concurrent generic-v1 and Standard-certification-v2 roles in `Plans/goal_receipt_version_routes.json`. The unchanged registry root and outer schema/field metadata describe the generic v1 writer. Its named inline/external v2 writer and exact version readers are separate closed routes, not a union-root reinterpretation. Actual role dispatch and coordinated reader/writer activation are required; generic schema validation alone does not install or validate that dispatch. Every persisted branch retains its own explicit schema ID/version. No other family inherits this convention.
+For the exact `goal_receipt` family, SP-289 explicitly registers concurrent generic-v1 and Standard-certification-v2 roles in `Plans/goal_receipt_version_routes.json`. The unchanged registry root and outer schema/field metadata describe the generic v1 writer. Its named inline/external v2 writer and exact version readers are separate closed routes, not a union-root reinterpretation. Actual role dispatch and coordinated reader/writer activation are required; generic schema validation alone does not install or validate that dispatch. Every persisted branch retains its own explicit schema ID/version. For the exact `permission_snapshot_record` family, SP-3221 registers two stored editions in `Plans/permission_snapshot_version_routes.json`: the unchanged registry root is the complete value of a snapshot, and edition 2.0.0 is the row of a value that is too long for one row. No other family inherits this convention.
 
 For the exact `dch_bundle_selection_forward_blocked_checkpoint` family, SP-610 (ruling S-08) registers one separately versioned physical route at the same key in `Plans/dch_event_payloads/dch_bundle_selection_forward_blocked_checkpoint_physical_v2.schema.json#` (`pm.storage_value.dch_bundle_selection_forward_blocked_checkpoint_physical.v2`). The unchanged registry root, `value_schema_ref` and outer schema/field/version metadata describe the closed v1 logical checkpoint, as readiness and the DCH registered-checkpoint check require. The physical route is exactly a `oneOf` of that unchanged logical schema, inline at most 16384 encoded bytes, or one closed pointer whose only member is the SP-610 string `payload_ref` (`payload:v1:{lowercase_blake3_64}:{decimal_byte_size}:application/msgpack`, canonical decimal size, nothing after the media type). The stored pointer is measured at the same boundary. Before the logical schema and CAS joins apply to the resolved checkpoint, the complete packed value is verified: exact BLAKE3 and byte size equal to the packed bytes, media type, same-instance exact-key/scope/family pack index, current access, durable bytes and index, and verified readback. This is not a union-root reinterpretation; it adds no registry member, selector key or stored wrapper, and no other family inherits this convention.
 
@@ -2743,7 +2743,7 @@ Rules:
 `Plans/storage-plan.md` owns only the durable storage binding for permission snapshots. `Plans/Permissions_System.md` owns the snapshot schema, enums, approval-surface expectations, and blocked-action semantics.
 
 **Canonical storage binding:**
-- durable family: `permission_snapshot_record.v1:{project_id}:{snapshot_id}`
+- durable family: `permission_snapshot_record.v1:{project_id}:{snapshot_id}`; a snapshot that is too long for one row keeps this key and lies in the payload store (SP-3221)
 - immutable link from attempt state: `attempt_record.permission_snapshot_id`
 - projector/query fields MAY cache `blocked_family`, `approval_scope_key`, `approval_target_ref`, and `revalidation_required` for indexing, but they MUST NOT redefine the nested snapshot schema locally
 
@@ -15782,7 +15782,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/storage-plan.md
 canonical_text: |-
-  Permission snapshot storage binds durable permission_snapshot_record keys to immutable attempt_record.permission_snapshot_id references while Permissions_System owns schema/enums/surfaces; storage may cache query fields but must not redefine nested snapshot schema locally. The exact existing Project edition remains. SP-349/351/352/353 and CV-365/366 add only the approved app counterpart with actual Server/thread/Host/root and versioned source/writer/read/backup/retention, never an empty/sentinel Project or ambient index merge. Project-native SCM/PRD/Wizard/Orchestrator/WorkNode data stays Project-bound. App permission snapshot/grant physical bindings are SP-353; nested permission schema remains Permissions-owned.
+  Permission snapshot storage binds durable permission_snapshot_record keys to immutable attempt_record.permission_snapshot_id references while Permissions_System owns schema/enums/surfaces; storage may cache query fields but must not redefine nested snapshot schema locally. The exact existing Project edition remains; a value too long for one row lies in the payload store, and SP-3221 defines the row that names it. SP-349/351/352/353 and CV-365/366 add only the approved app counterpart with actual Server/thread/Host/root and versioned source/writer/read/backup/retention, never an empty/sentinel Project or ambient index merge. Project-native SCM/PRD/Wizard/Orchestrator/WorkNode data stays Project-bound. App permission snapshot/grant physical bindings are SP-353; nested permission schema remains Permissions-owned.
 gui_related: false
 gui_classification_reason: This unit preserves backend permission snapshot storage binding and owner boundary.
 split_recommended: true
@@ -18045,7 +18045,7 @@ Repairs row `sfk-a01710fdfad63d1badf4fbaf`.
 
 Repairs row `sfk-64e6f7bf2d7cc266e318d39b`.
 
-- `permission_snapshot_record.v1:{project_id}:{snapshot_id}` stores immutable permission evidence for attempts and blocked episodes.
+- `permission_snapshot_record.v1:{project_id}:{snapshot_id}` stores immutable permission evidence for attempts and blocked episodes. Evidence that is too long for one row lies in the payload store, and the row names it (SP-3221); both are kept and deleted together.
 - Storage owns retention only; nested permission fields and enums remain owned by `Plans/Permissions_System.md`.
 - Retention rule: keep all snapshots referenced by live `attempt_record`, `blocked_projection`, HITL receipts, or audit receipts indefinitely; keep unreferenced snapshots for at least 90 days; after 90 days they may be compacted only into a redacted hash summary preserving `snapshot_id`, `created_at_utc`, `policy_hash`, and `decision_summary`.
 - A snapshot referenced by `attempt_record.permission_snapshot_id` must never be hard-deleted while that attempt record remains queryable.
@@ -36713,7 +36713,7 @@ owner_doc: Plans/storage-plan.md
 canonical_text: |-
   Permissions PS-144–148 and HITL-038 own meaning; storage owns only durable key/wrapper/encoding/CAS/retention/source/backup joins. Original permission_snapshot_record.v1:{project_id}:{snapshot_id} and all original-permission-snapshot/cancellation/Goal source resources remain byte/hash exact. App snapshot family permission_snapshot_record_application uses permission_snapshot_record.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}:{hex(snapshot_id)} and pm.storage_value.permission_snapshot_record.application.v1 1.0.0 referencing CV-366 ApplicationPermissionSnapshot. App tool approval source/result is chat_tool_approval_application at chat_tool_approval.application.v1:{hex(storage_instance_id)}:{hex(server_id)}:{hex(thread_id)}:{hex(request_id)}, selected ChatToolApprovalApplicationV1; it never null-fills an Orchestrator node/blocked_sequence record. Canonical records use CV-366’s app wrapper/codec and exact operation/currentness; RP-AUTHORITY-INDEFINITE protects immutable audit and owner holds. Existing permission evidence, actual root/Host/target/Stop and source account/ceiling remain required; no current Settings rebuild of history.
   Project BuildGrant is a canonical Permissions record, family build_grant, key build_grant.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(grant_id)}, value pm.storage_value.build_grant.v1 1.0.0. created_resource_manifest uses created_resource_manifest.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(grant_id)} and pm.storage_value.created_resource_manifest.v1; grant_revocation uses grant_revocation.v1:{hex(storage_instance_id)}:{hex(project_id)}:{hex(grant_id)}:{revision_decimal} and pm.storage_value.grant_revocation.v1. All wrappers close to schema/version/storage_instance_id/project_id/record with selected PS-147/automation_authority_contracts logical refs and existing Project physical codec, never a new JSON action log. Grant absent/revision CAS, exact Plan/version/hash/run/task/targets/permission/revocation/Stop and verified created UID/generation must match. Immutable action results remain the actual existing run/owner/ObservableWork/History receipt families; manifests keep refs, not duplicate outcomes or an invented build.* stream.
-  Computer permission rules use permission_rule.computer.v1:{hex(storage_instance_id)}:{computer_domain}:{hex(computer_id)}:{hex(rule_id)}, computer_domain=server|execution_host with exact owner-tagged identity; user rule source config/YAML is compatibility/export only, never a second live writer. Everywhere path patterns remain forbidden. Repository-origin acceptance/trust and Always are separate human authority with exact source/revision/target, not copied Settings or mode. Grant/rule/snapshot tables use the same 16 KiB cap and SP-337 refs for large manifests, RP-AUTHORITY-INDEFINITE plus independent recovery/source/Stop holds and coherent Project Backup or Full Server app backup. Restore grants/rules as historical evidence until fresh current admission; restored stale/revoked grants cannot dispatch. Cutover and chat Undo expiry neither transfer nor purge these independent authorities. Missing/dedupe/custody/integrity/recovery failures stay zero-effect unavailable; approval/grant cannot clear Storage/FileSafe holds.
+  Computer permission rules use permission_rule.computer.v1:{hex(storage_instance_id)}:{computer_domain}:{hex(computer_id)}:{hex(rule_id)}, computer_domain=server|execution_host with exact owner-tagged identity; user rule source config/YAML is compatibility/export only, never a second live writer. Everywhere path patterns remain forbidden. Repository-origin acceptance/trust and Always are separate human authority with exact source/revision/target, not copied Settings or mode. Grant/rule/snapshot tables use the same 16 KiB cap and SP-337 refs for large manifests (for the Project snapshot as SP-3221 says), RP-AUTHORITY-INDEFINITE plus independent recovery/source/Stop holds and coherent Project Backup or Full Server app backup. Restore grants/rules as historical evidence until fresh current admission; restored stale/revoked grants cannot dispatch. Cutover and chat Undo expiry neither transfer nor purge these independent authorities. Missing/dedupe/custody/integrity/recovery failures stay zero-effect unavailable; approval/grant cannot clear Storage/FileSafe holds.
 gui_related: false
 gui_classification_reason: Defines data, identity, custody, version or source contracts; no presentation ownership.
 depends_on:
@@ -80811,3 +80811,98 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-337, ContractName:Plans/storage-plan.md#SP-671, ContractName:Plans/Plugins_System.md#PLUG-023
+
+### SP-3221 - A Permission Snapshot That Is Too Long For One Row
+
+```yaml
+plan_unit_id: SP-3221
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  A permission snapshot of a Project has one entry for each tool (PS-098), and one row holds at most 16,384 bytes
+  (SP-340). About 96 entries fit. A run with more could not save its snapshot, and an attempt whose snapshot is not
+  saved is never dispatched (SP-206). SP-353 already allows the payload store of SP-337 for a large snapshot. This
+  unit says how.
+  The content of a snapshot keeps its one form, the complete value pm.storage_value.permission_snapshot_record.v1 of
+  Plans/shared_runtime_contracts.schema.json (edition 1.0.0). If its canonical MessagePack is at most 16,384 bytes
+  long, these bytes are the row, as before. If it is longer, the whole value lies in the payload store, and the row
+  is PermissionSnapshotRecordV2 of Plans/permission_snapshot_record_v2.schema.json
+  (pm.storage_value.permission_snapshot_record.v2, edition 2.0.0): the Project, the snapshot id, the edition of the
+  complete value, its SHA-256 as snapshot_sha256 and its payload_ref. The size alone decides, so a snapshot has one
+  stored form. Both editions use the key permission_snapshot_record.v1:{project_id}:{snapshot_id}.
+  Plans/permission_snapshot_version_routes.json names the writer and the reader of each; the registry row stays
+  edition 1.0.0.
+  Writing: the Permissions snapshot writer writes both editions. The payload is durable before the row, and the row
+  before the attempt that names it. Neither changes afterwards. The same snapshot written again meets the same key:
+  equal content returns the saved row, other content is a conflict and has no effect.
+  Reading: every reader gets a snapshot through the one snapshot reader of storage, and always as the complete
+  edition 1.0.0 value. That reader takes the edition from the schema_id and schema_version of the row. For edition
+  2.0.0 it loads the payload and compares its size, its BLAKE3 id and its SHA-256 with the row. The bytes must be
+  canonical MessagePack of a valid edition 1.0.0 value whose project_id and snapshot_id are those of the row and the
+  key. If the payload is missing or differs, or the row has an edition the reader does not know, the snapshot is
+  unavailable. It is not reported as absent, not replaced and not rebuilt from today's Settings. Nothing is
+  dispatched on it, and a fresh snapshot is needed (PS-132).
+  A selector that names a snapshot by family, schema_id, schema_version, physical_key and physical_sha256 keeps its
+  meaning, for example the PermissionSelector of FileSafe's cancellation sources. It names edition 1.0.0, and its
+  physical_sha256 is the SHA-256 of the complete value, in the row or in the payload store.
+  Row and payload are kept and backed up together. The policy RP-AUTHORITY-INDEFINITE and every hold of the row cover
+  its payload. A backup that holds the row holds the payload. When the row goes, its reference to the payload goes
+  with it (SP-337).
+  Edition 2.0.0 changes where a snapshot lies, not what it can say. It is not the successor that PS-144 asks for,
+  which can name the rule levels computer and everywhere. That one is still open (DL-2651).
+gui_related: false
+gui_classification_reason: Defines a stored row and its reader; Plans/Permissions_System.md owns what a snapshot says.
+split_recommended: false
+depends_on: [SP-206, SP-231, SP-337, SP-340, SP-353, PS-098, PS-132]
+unblocks: []
+acceptance_criteria:
+  - "A run with 97 tool permissions saves its snapshot and starts. After a restart every reader gets the same 97 entries. Wrong: the run can't start, or a reader gets the row that only names them."
+  - "A complete value of 16,384 bytes is the row itself, byte for byte as before this unit. One of 16,385 bytes lies in the payload store. Wrong: a small snapshot goes to the payload store too, or one snapshot can have two forms."
+  - "One byte of the payload is damaged. The snapshot is unavailable, nothing is dispatched on it, and the damaged snapshot is named to the user. Wrong: the run goes on with an empty list, or the snapshot is made again from today's Settings."
+  - "The power fails after the payload is written and before the row. There is no row and no dispatched attempt, and the payload that no row names is removed. Wrong: a row names a payload that is not there."
+  - "FileSafe's cancellation source names a large snapshot. Its physical_sha256 equals the SHA-256 of the complete value. Wrong: it is the SHA-256 of the row that names the payload."
+  - "A program that knows only edition 1.0.0 meets a row of edition 2.0.0. It says that this snapshot can't be read and changes nothing. Wrong: it says there is no snapshot, or it writes its own under the key."
+validation_surfaces:
+  - python3 -B scripts/pm_ea_payload_editions.py
+  - python3 -B scripts/pm-shared-runtime-storage-materialize.py check
+  - python3 scripts/pm-implementation-readiness.py validate
+  - python3 scripts/pm-plan-index.py validate
+risk_class: run_without_a_saved_permission_snapshot
+reasoning_tier: high
+context_scope: large_permission_snapshot
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/permission_snapshot_record_v2.schema.json
+  - Plans/permission_snapshot_version_routes.json
+  - Plans/storage_value_registry.json
+  - Plans/stored_value_edition_fixtures.json
+  - Plans/Permissions_System.md
+node_compile_hint:
+  mode: storage_value_edition
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared, 2026-12-23, card storage-gaps: yes to one later change for all four"
+  - Plans/Decision_Log.md#DL-2650
+  - Plans/Decision_Log.md#DL-2651
+  - Plans/storage-plan.md#SP-353
+preserved_exact_tokens:
+  - "permission_snapshot_record.v1:{project_id}:{snapshot_id}"
+  - "pm.storage_value.permission_snapshot_record.v2"
+  - "PermissionSnapshotRecordV2"
+  - "snapshot_sha256"
+  - "physical_sha256"
+  - "Plans/permission_snapshot_version_routes.json"
+  - "RP-AUTHORITY-INDEFINITE"
+negative_constraints:
+  - "Do not put permissions of a large snapshot into its row as well."
+  - "Do not hand a row of edition 2.0.0 to a reader of snapshots."
+  - "Do not leave tools out of a snapshot to make it fit."
+owner_hints:
+  - Plans/Permissions_System.md
+  - Plans/storage-plan.md
+  - Plans/storage_value_registry.json
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-206, ContractName:Plans/storage-plan.md#SP-337, ContractName:Plans/storage-plan.md#SP-353, ContractName:Plans/Permissions_System.md#PS-098, ContractName:Plans/Permissions_System.md#PS-132
