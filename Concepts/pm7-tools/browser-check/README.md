@@ -97,3 +97,7 @@ For a regression proof, compare the same check on the same surface, look, viewpo
 `chat-sweep` measures Activity's first visible cover-title paint with a trusted click and native compositor frames. The 500 ms deadline uses the frame-swap clock. A capture gap spanning the deadline leaves the result unresolved. See [Activity first-paint regression in the history](README-HISTORY.md#activity-first-paint-regression) for the calibration and evidence format.
 
 Review the [check catalog and history](README-HISTORY.md) for specific look, width, motion, input and timing thresholds. The kit checks are supplemental to the applicable owner and acceptance rules.
+
+## Known limits
+
+- `settings-min-text`, the cut test: a label that clips its own text inside a control passes, as it did before; only what runs past the control's own box is reported.
