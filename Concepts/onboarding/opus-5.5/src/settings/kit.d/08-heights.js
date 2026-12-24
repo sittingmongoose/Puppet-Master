@@ -1,11 +1,12 @@
-const HEIGHTS = PM51.heights = { pages: new Map(), standing: new Map(), measuring: false, entering: false, visit: -1, size: '', view: 0, fonts: 0, look: '', version: 0, text: '', near: null, passed: null, work: null, job: null };
+const HEIGHTS = PM51.heights = { pages: new Map(), standing: new Map(), measuring: false, entering: false, visit: -1, size: '', view: 0, look: '', version: 0, text: '', near: null, passed: null, work: null, job: null };
 PM51.rowOwners = {};
 
 const o55hBody = workspace => root.querySelector(`[data-continuous-workspace-body="${cssEscape(workspace.id)}"]`);
 const o55hDomain = workspace => D.domains.find(domain => domain.workspaces.some(w => w.id === workspace.id));
-const O55H_PASSING = /^data-(pm-page-transition|pm-still|ab-.+)$/;
+const O55H_PASSING = /^data-(pm-page-transition|pm-still|pm-switch|pm-switch-layer|lg-inactive|lg-tbmenu|lg-frost|lg-wall-hold|ab-.+)$/;
 const o55hAttributes = node => node.getAttributeNames().filter(name => !O55H_PASSING.test(name)).map(name => name + '=' + node.getAttribute(name)).join(' ');
-const o55hLook = () => [HEIGHTS.size, HEIGHTS.fonts, o55ScaleKey, o55hAttributes(document.documentElement), o55hAttributes(document.body)].join('|');
+const o55hFontsComing = () => !!document.fonts && document.fonts.status === 'loading';
+const o55hLook = () => [HEIGHTS.size, document.fonts && document.fonts.size, o55ScaleKey, o55hAttributes(document.documentElement), o55hAttributes(document.body)].join('|');
 const o55hPlain = html => html.replace(/ data-callback="[^"]*"/g, '');
 function o55hSign(texts) {
   let a = 5381, b = 52711, length = 0;
@@ -26,9 +27,11 @@ function o55hContent() {
   return HEIGHTS.version;
 }
 
+const o55hNow = () => ({ look: o55hLook(), content: o55hContent() });
+const o55hStands = (held, now) => !!held && held.look === now.look && held.content === now.content;
+
 function o55hDraw(workspace) {
   const mode = o55cMode;
-  o55hContent();
   HEIGHTS.measuring = true; o55cMode = 'measure';
   try {
     const html = renderContinuousWorkspaceBody(workspace, o55hDomain(workspace));
@@ -61,56 +64,103 @@ function o55hSection(section, px) {
   const frame = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((sum, name) => sum + (parseFloat(style[name]) || 0), 0);
   return { height: px(box.height), inner: px(box.height) - frame, list: list ? px(held.height) : 0, listTop: list ? px(held.top - box.top) : 0, rows: list ? o55hRows([...list.children].map(row => row.getBoundingClientRect()), held.top, px) : [0] };
 }
-function o55hRead(node, px) {
-  const sections = [];
-  for (const section of [...(node.matches('[data-section-id]') ? [node] : []), ...node.querySelectorAll('[data-section-id]')]) {
-    if (section.parentElement.closest('[data-section-id]') || section.closest('details:not([open])') || !section.getBoundingClientRect().height) continue;
-    sections.push([section.dataset.sectionId, o55hSection(section, px)]);
+const O55H_NODES = 120, O55H_LIST = '[data-section-id] > .setting-list';
+const o55hNodes = node => node.querySelectorAll('*').length + 1;
+const o55hParts = node => node.children.length && (o55hNodes(node) > O55H_NODES || node.matches(O55H_LIST)) ? [...node.children].flatMap(o55hParts) : [node];
+function o55hShares(body) {
+  const shares = [];
+  let room = 0;
+  for (const part of o55hParts(body)) {
+    const nodes = o55hNodes(part);
+    if (nodes > room) { shares.push([]); room = O55H_NODES; }
+    shares.at(-1).push(part);
+    room -= nodes;
   }
-  return { height: px(node.getBoundingClientRect().height), sections };
+  return shares;
 }
-function o55hMeasure({ copy, body, parts }, take) {
-  const zoom = o55pZoom(), px = v => Math.round(v / zoom * 64) / 64;
-  const aside = parts.filter(part => part !== body && !take.includes(part)).map(part => { const held = document.createDocumentFragment(); held.append(...part.childNodes); return [part, held]; });
+function o55hSize(part, zoom) {
+  const { width, height } = part.getBoundingClientRect(), style = getComputedStyle(part);
+  const inner = (outer, edges) => edges.reduce((left, edge) => left - (parseFloat(style['padding' + edge]) || 0) - (parseFloat(style['border' + edge + 'Width']) || 0), (outer + 1 / 256) / zoom);
+  const wide = inner(width, ['Left', 'Right']), tall = inner(height, ['Top', 'Bottom']), least = style.boxSizing === 'border-box' ? inner(height, []) : tall;
+  return { width, height, open: part.matches(O55H_LIST), inline: style.display.startsWith('inline'), inner: `${Math.max(0, wide)}px ${Math.max(0, tall)}px`, least: `${Math.max(0, least)}px` };
+}
+function o55hShow(node, { live, sizes, held, open }) {
+  const known = sizes.get(node), whole = live.includes(node) || known && known.inline;
+  if (whole || live.some(part => node.contains(part)) || known && known.open) {
+    node.style.contentVisibility = 'visible';
+    if (whole) return;
+    [...node.children].forEach(child => o55hShow(child, { live, sizes, held, open }));
+    open.push(node);
+    return;
+  }
+  node.style.contentVisibility = 'hidden';
+  node.style.containIntrinsicSize = known ? known.inner : '0px';
+  if (!known) return;
+  node.style.minHeight = known.least;
+  held.push(node);
+}
+function o55hMeasure({ copy, body, sizes }, live) {
+  const zoom = o55pZoom(), px = v => Math.round(v / zoom * 64) / 64, held = [], open = [], done = [...live];
+  o55hShow(body, { live, sizes, held, open });
+  for (const node of open) if (!sizes.has(node) && [...node.children].every(child => sizes.has(child) || done.includes(child))) done.push(node);
   root.querySelector('#workspace-stage').append(copy);
   try {
-    const around = px(body.getBoundingClientRect().height) - parts.reduce((sum, part) => sum + px(part.getBoundingClientRect().height), 0);
-    return { around, read: take.map(part => o55hRead(part, px)) };
-  } finally { copy.remove(); aside.forEach(([part, held]) => part.append(held)); }
+    const sections = [...body.querySelectorAll('[data-section-id]')].filter(section => (done.includes(section) || live.some(part => part.contains(section)))
+      && !section.parentElement.closest('[data-section-id]') && !section.closest('details:not([open])') && section.getBoundingClientRect().height);
+    const read = sections.map(section => [section.dataset.sectionId, o55hSection(section, px)]), stand = [body, ...open.flatMap(node => [...node.children])], boxes = () => stand.map(node => node.getBoundingClientRect());
+    const height = px(body.getBoundingClientRect().height), same = (box, was, sides) => sides.every(side => Math.abs(box[side] - was[side]) < 1 / 128);
+    const fits = held.every(node => same(node.getBoundingClientRect(), sizes.get(node), ['width', 'height']));
+    if (!fits || done.includes(body)) return { height, read, fits };
+    const before = boxes();
+    for (let next = done; next.length;) {
+      for (const node of next) sizes.set(node, o55hSize(node, zoom));
+      const closed = next.filter(node => !sizes.get(node).inline);
+      for (const node of closed) node.style.contain = 'layout';
+      const loose = closed.filter(node => !same(node.getBoundingClientRect(), sizes.get(node), ['height']));
+      for (const node of loose) { sizes.get(node).open = true; node.style.contain = ''; }
+      next = loose.flatMap(node => [...node.children]).filter(child => !sizes.has(child));
+    }
+    return { height, read, fits: boxes().every((box, n) => same(box, before[n], ['top', 'left', 'width', 'height'])) };
+  } finally { copy.remove(); }
 }
-function o55hStart(workspace) {
+function o55hStart(workspace, now) {
   const html = o55hDraw(workspace), owned = Object.keys(PM51.rowOwners).filter(id => html.includes(`id="${id}"`));
-  const work = { workspace, look: o55hLook(), content: o55hContent(), owned, rows: o55hOwned(owned), sign: o55hSign([o55hPlain(html)]), around: 0, read: new Map(), left: [] }, held = HEIGHTS.pages.get(workspace.id);
-  if (held && held.look === work.look && held.sign === work.sign && held.rows === work.rows) return { ...work, held };
-  const copy = o55hCopy(workspace, html, owned), body = copy.querySelector('.workspace-block-body'), sections = [...body.children].filter(node => node.matches('[data-section-id]')), parts = sections.length > 1 ? sections : [body];
-  return { ...work, copy, body, parts, left: [...parts] };
+  const work = { workspace, ...now, html, owned, rows: o55hOwned(owned), sign: o55hSign([o55hPlain(html)]), parted: true }, held = HEIGHTS.pages.get(workspace.id);
+  return held && held.look === work.look && held.sign === work.sign && held.rows === work.rows ? { ...work, held } : work;
 }
-function o55hTake(work, count) {
-  const take = work.left.splice(0, count);
-  if (!take.length) return;
-  const { around, read } = o55hMeasure(work, take);
-  work.around = around;
-  take.forEach((part, n) => work.read.set(part, read[n]));
+const o55hDone = work => !!(work.held || work.copy && !work.left.length);
+function o55hForward(work, all) {
+  if (!work.copy) {
+    const copy = o55hCopy(work.workspace, work.html, work.owned), body = copy.querySelector('.workspace-block-body');
+    Object.assign(work, { copy, body, left: work.parted ? o55hShares(body) : [[body]], sizes: new Map(), read: new Map() });
+    return;
+  }
+  const { height, read, fits } = o55hMeasure(work, !all ? work.left[0] : work.sizes.size ? work.left.flat() : [work.body]);
+  work.early = work.early || o55hFontsComing();
+  if (!fits) { work.parted = false; work.copy = null; return; }
+  work.height = height;
+  work.left = all ? [] : work.left.slice(1);
+  for (const [id, section] of read) work.read.set(id, section);
 }
-function o55hKeep({ workspace, look, content, owned, rows, sign, held, around, parts, read }) {
-  const all = held ? [] : parts.map(part => read.get(part)), sections = new Map(all.flatMap(part => part.sections)), height = all.reduce((sum, part) => sum + part.height, around);
-  const page = held ? { ...held, content } : { look, content, owned, rows, sign, height, last: [...sections.values()].at(-1)?.height ?? height, sections };
+function o55hKeep({ workspace, look, content, owned, rows, sign, early, held, body, height, read }) {
+  const sections = held ? held.sections : new Map([...body.querySelectorAll('[data-section-id]')].map(node => node.dataset.sectionId).filter(id => read.has(id)).map(id => [id, read.get(id)]));
+  const page = held ? { ...held, content } : { look, content, owned, rows, sign, early, height, last: [...sections.values()].at(-1)?.height ?? height, sections };
   HEIGHTS.pages.set(workspace.id, page);
   return page;
 }
-const o55hStands = held => !!held && held.look === o55hLook() && held.content === o55hContent();
-HEIGHTS.learn = workspace => {
+HEIGHTS.learn = (workspace, now) => {
   const going = HEIGHTS.work && HEIGHTS.work.workspace === workspace ? HEIGHTS.work : null;
   if (going) HEIGHTS.work = null;
-  const work = going && o55hStands(going) ? going : o55hStart(workspace);
-  o55hTake(work, work.left.length);
+  const work = o55hStands(going, now) ? going : o55hStart(workspace, now);
+  while (!o55hDone(work)) o55hForward(work, true);
   return o55hKeep(work);
 };
 
 const o55hWaiting = () => HEIGHTS.size ? getDomain().workspaces.filter(workspace => !HEIGHTS.standing.has(workspace.id) && o55hBody(workspace)) : [];
 const o55hStanding = () => {
-  const look = HEIGHTS.look = o55hLook(), content = o55hContent();
-  return new Map(getDomain().workspaces.map(page => [page.id, HEIGHTS.pages.get(page.id)]).filter(([, page]) => page && page.look === look && page.content === content && page.rows === o55hOwned(page.owned)));
+  const now = o55hNow();
+  HEIGHTS.look = now.look;
+  return new Map(getDomain().workspaces.map(page => [page.id, HEIGHTS.pages.get(page.id)]).filter(([, page]) => o55hStands(page, now) && page.rows === o55hOwned(page.owned)));
 };
 HEIGHTS.known = workspace => {
   if (o55cMode === 'arrival' && HEIGHTS.visit !== o55fs.seq) {
@@ -125,7 +175,7 @@ HEIGHTS.known = workspace => {
   return page || null;
 };
 HEIGHTS.check = () => {
-  if (o55hLook() === HEIGHTS.look) return;
+  if (!HEIGHTS.size || o55hLook() === HEIGHTS.look) return;
   HEIGHTS.standing = o55hStanding();
   HEIGHTS.go();
 };
@@ -172,37 +222,38 @@ HEIGHTS.owe = () => {
 };
 const O55H_OPEN = [200], O55H_AHEAD = [1000, { quiet: 300 }];
 HEIGHTS.go = () => {
-  if (HEIGHTS.job) return;
+  if (HEIGHTS.job || document.readyState === 'loading') return;
   HEIGHTS.job = PM_BUSY.idle(HEIGHTS.step, ...(o55hWaiting().length ? O55H_OPEN : O55H_AHEAD));
 };
-const o55hNext = () => {
+const o55hNext = now => {
   const waiting = o55hWaiting(), pages = getDomain().workspaces, open = pages.findIndex(workspace => workspace.id === state.workspace);
   if (waiting.length) return waiting.find(workspace => pages.indexOf(workspace) >= open) || waiting[0];
   const here = D.domains.indexOf(getDomain()), away = domain => domain.id === HEIGHTS.near ? 0 : Math.abs(D.domains.indexOf(domain) - here);
-  return [...D.domains].sort((a, b) => away(a) - away(b)).flatMap(domain => domain.workspaces).find(workspace => !o55hStands(HEIGHTS.pages.get(workspace.id)));
+  return [...D.domains].sort((a, b) => away(a) - away(b)).flatMap(domain => domain.workspaces).find(workspace => !o55hStands(HEIGHTS.pages.get(workspace.id), now));
 };
 HEIGHTS.step = () => {
   HEIGHTS.job = null;
-  if (!HEIGHTS.size || document.hidden) return;
-  const next = o55hNext(), going = HEIGHTS.work;
+  if (!HEIGHTS.size || document.hidden || o55hFontsComing()) return;
+  const now = o55hNow(), next = o55hNext(now), going = HEIGHTS.work;
   if (!next) {
     HEIGHTS.work = null;
-    const state = o55hContent() + '|' + o55hLook();
+    const state = now.content + '|' + now.look;
     if (HEIGHTS.passed !== state) { HEIGHTS.passed = state; window.dispatchEvent(new Event('pm-settings-heights-ready')); }
     return;
   }
-  const work = HEIGHTS.work = going && going.workspace === next && going.look === o55hLook() ? going : o55hStart(next);
-  if (work === going) o55hTake(work, 1);
-  if (!work.left.length) {
+  const work = HEIGHTS.work = o55hStands(going, now) && going.workspace === next ? going : o55hStart(next, now);
+  if (work === going) o55hForward(work);
+  if (o55hDone(work)) {
     HEIGHTS.work = null;
-    if (o55hStands(work)) { const page = o55hKeep(work); if (HEIGHTS.standing.get(next.id)?.sections !== page.sections && o55hBody(next)) HEIGHTS.place([[next, page]]); }
+    const page = o55hKeep(work);
+    if (HEIGHTS.standing.get(next.id)?.sections !== page.sections && o55hBody(next)) HEIGHTS.place([[next, page]]);
   }
   HEIGHTS.go();
 };
 HEIGHTS.ask = sectionId => {
-  const waiting = HEIGHTS.entering ? [] : o55hWaiting(), pages = getDomain().workspaces;
+  const waiting = HEIGHTS.entering ? [] : o55hWaiting(), pages = getDomain().workspaces, now = waiting.length && o55hNow();
   const last = pages.findIndex(workspace => (workspace.sections || []).some(section => section.id === sectionId));
-  HEIGHTS.place(waiting.filter(workspace => last < 0 || pages.indexOf(workspace) <= last).map(workspace => [workspace, HEIGHTS.learn(workspace)]));
+  HEIGHTS.place(waiting.filter(workspace => last < 0 || pages.indexOf(workspace) <= last).map(workspace => [workspace, HEIGHTS.learn(workspace, now)]));
 };
 const o55hMark = (sc, top) => [...sc.querySelectorAll('.workspace-separator, [data-section-id], .setting-row')].find(node => { const box = node.getBoundingClientRect(); return box.height && box.top >= top; }) || sc.querySelector('.settings-end-space');
 HEIGHTS.through = (sc, by) => {
@@ -210,11 +261,11 @@ HEIGHTS.through = (sc, by) => {
   if (!waiting.length) return 0;
   const zoom = o55pZoom(), view = sc.getBoundingClientRect(), down = by > 0, mark = o55hMark(sc, view.top), from = mark.getBoundingClientRect().top;
   const boxes = waiting.map(workspace => [workspace, o55hBody(workspace).getBoundingClientRect()]).filter(([, box]) => down ? box.bottom >= view.top : box.top < view.top);
-  const learned = [];
+  const learned = [], now = o55hNow();
   let grown = 0;
   for (const [workspace, box] of down ? boxes : boxes.reverse()) {
     if (down ? box.top + grown > view.bottom + by * zoom : box.bottom - grown < view.top + by * zoom) break;
-    const page = HEIGHTS.learn(workspace);
+    const page = HEIGHTS.learn(workspace, now);
     learned.push([workspace, page]);
     grown += page.height * zoom - box.height;
   }
@@ -224,7 +275,7 @@ HEIGHTS.through = (sc, by) => {
 const o55hMount = mountContinuousWorkspace;
 mountContinuousWorkspace = function (id) {
   const workspace = HEIGHTS.entering ? null : o55hWaiting().find(page => page.id === id);
-  if (workspace && o55hBody(workspace).dataset.workspaceMounted === 'false') HEIGHTS.place([[workspace, HEIGHTS.learn(workspace)]]);
+  if (workspace && o55hBody(workspace).dataset.workspaceMounted === 'false') HEIGHTS.place([[workspace, HEIGHTS.learn(workspace, o55hNow())]]);
   return o55hMount.apply(this, arguments);
 };
 
@@ -234,8 +285,18 @@ for (const type of ['pointerover', 'focusin']) root.addEventListener(type, e => 
   const link = e.target.closest && e.target.closest('[data-domain]');
   HEIGHTS.near = link ? link.dataset.domain : HEIGHTS.near;
 }, { capture: true, passive: true });
-document.addEventListener('visibilitychange', HEIGHTS.go);
-if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { HEIGHTS.fonts++; HEIGHTS.check(); });
+for (const type of ['visibilitychange', 'DOMContentLoaded']) document.addEventListener(type, HEIGHTS.go);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => {
+  const early = [...HEIGHTS.pages.keys()].filter(id => HEIGHTS.pages.get(id).early);
+  if (HEIGHTS.work && HEIGHTS.work.early) HEIGHTS.work = null;
+  if (early.length) {
+    early.forEach(id => HEIGHTS.pages.delete(id));
+    HEIGHTS.standing = o55hStanding();
+    HEIGHTS.passed = null;
+  }
+  HEIGHTS.check();
+  HEIGHTS.go();
+});
 if (typeof MutationObserver === 'function') {
   const looks = new MutationObserver(HEIGHTS.check);
   for (const node of [document.documentElement, document.body]) looks.observe(node, { attributes: true });

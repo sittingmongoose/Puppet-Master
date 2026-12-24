@@ -83,10 +83,10 @@ renderSettingsSection = function (section, workspace, index) {
     }
   }
   if (o55cMode === 'arrival' && workspace.id === o55fs.ws) {
-    const isTarget = section.id === o55fs.target, take = o55fs.used < o55fs.budget || isTarget || o55fs.afterTarget;
+    const isTarget = section.id === o55fs.target, foot = o55fs.used + o55fsTakes(section, workspace), take = o55fs.used < o55fs.budget / 2 || foot <= o55fs.budget || isTarget || o55fs.afterTarget;
     if (o55fs.afterTarget) o55fs.afterTarget = false;
     if (isTarget) o55fs.afterTarget = true;
-    o55fs.used += o55fsTakes(section, workspace);
+    o55fs.used = foot;
     if (take) return o55fsKit.apply(this, arguments);
     o55fs.pending.set(section.id, { section, workspace, index });
     return o55fsShell(section, workspace, index);
@@ -118,12 +118,13 @@ function o55fsSpacer(rows) {
   return d;
 }
 function o55fsSize(sec, held) {
+  if (!held) return;
   const p = o55fs.pending.get(sec.dataset.sectionId), r = p && p.rest;
-  sec.style.containIntrinsicSize = `${p ? '' : 'auto '}${held ? held.inner : HEIGHTS.standIn()}px`;
+  sec.style.containIntrinsicSize = `${p ? '' : 'auto '}${held.inner}px`;
   if (!p) return;
   const list = r ? r.list : sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
-  if (list && (!r || o55fsHasRows(r.nodes))) list.style.minHeight = `${held ? held.list : HEIGHTS.standIn()}px`;
-  if (r && r.head && held) r.head.spacer.style.height = held.rows[r.head.spacer.getAttribute(O55FS_HEAD)] - held.rows[0] + 'px';
+  if (list && (!r || o55fsHasRows(r.nodes))) list.style.minHeight = held.list + 'px';
+  if (r && r.head) r.head.spacer.style.height = held.rows[r.head.spacer.getAttribute(O55FS_HEAD)] - held.rows[0] + 'px';
 }
 function o55fsFill(id, take = null) {
   const p = o55fs.pending.get(id);
@@ -419,10 +420,11 @@ root.addEventListener('pointerdown', e => {
    sections in the view are touched, so an ordinary scroll, which content-visibility's own margin keeps ahead of, changes
    nothing, a shown section is never skipped again at the hand-back (no one-frame unlock), and an arrival's first frame
    still skips every far section (FO-196). */
-const o55fsLaid = new WeakSet(), o55fsUnseen = new Set();
+const o55fsLaid = new WeakSet(), o55fsUnseen = new Set(), o55fsToldSkipped = new WeakSet();
 root.addEventListener('contentvisibilityautostatechange', e => {
   const s = e.target;
   if (!s.matches || !s.matches('.settings-section')) return;
+  o55fsToldSkipped[e.skipped ? 'add' : 'delete'](s);
   if (e.skipped) { o55fsSkipped.add(s); if (!o55fsLaid.has(s)) o55fsUnseen.add(s); }
   else { o55fsSkipped.delete(s); o55fsLaid.add(s); o55fsUnseen.delete(s); }
 }, true);
@@ -431,6 +433,7 @@ function o55fsShowFor(shown) {
   if (shown.length) requestAnimationFrame(() => requestAnimationFrame(() => shown.forEach(s => {
     s.style.removeProperty('content-visibility');
     if (!s.getAttribute('style')) s.removeAttribute('style');
+    if (o55fsToldSkipped.has(s)) o55fsSkipped.add(s);
   })));
 }
 const o55fsInView = (box, view) => box.height > 0 && box.bottom > view.top && box.top < view.bottom;
