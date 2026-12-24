@@ -1948,15 +1948,16 @@ whose worktree another writer holds are refused with `branch_exists`, `branch_pr
 
 `cmd.source_control.branch.merge` has two steps in `merge_step`. `start` merges `branch` into the
 current branch `into_branch` and needs a current `pm.git_adapter.branch_merge_preview.v1`.
-The preview shows the commits, the changed files, the expected conflicts and the uncommitted
-work in the way, and changes nothing. It refuses with `dirty_worktree_blocked`,
+The preview shows the commits, the changed files, the expected conflicts, the plan files of
+Puppet Master in the branch and the uncommitted work in the way, and changes nothing. It refuses with `dirty_worktree_blocked`,
 `merge_in_progress`, `nothing_to_merge` or `unrelated_history`. Expected conflicts are no
 refusal. A merge into a protected branch also needs `protected_branch_approval_ref`, the
 approval of the class `domain.git_destructive_remote` in `Plans/Permissions_System.md`. A merge that stops at conflicts ends as
 `recovery_required` with `effects_applied` and the error `merge_conflict`: its receipt names
 the conflicting paths, and HEAD stays where it was. `call_off` names that receipt in
 `started_merge_ref`, needs `dangerous_confirmation` because the work on the conflicts is lost,
-and brings back the state before the merge. Before `start` takes effect, the incoming commits
+and brings back every file that the merge had changed. Any other file stays as it is. When that
+merge is no longer open it is refused with `merge_not_open` and has no effect. Before `start` takes effect, the incoming commits
 pass the W-096 admission.
 
 `preview_ref` is never opaque. `stash.apply` consumes a typed immutable
@@ -5145,7 +5146,8 @@ canonical_text: >-
   Commits stay as they are, and so does work that is not committed yet, also when the branch is the current one.
   When the branch is on a remote too, the window says before the press that the remote keeps the old name, by name:
   GitHub keeps the old name, lane-b. The row says so afterwards, until the names agree or the person stops
-  following that remote branch. Nothing is sent to a remote.
+  following that remote branch. Nothing is sent to a remote. The next push of that branch asks once whether it goes
+  to a new branch with the new name or to the old one, and says that the old one stays on the remote either way.
   A worktree or a chat that belongs to the branch belongs to it under the new name too, and its folder keeps its path.
   Rename stays greyed out in the window while the name is empty, not allowed by Git, the old one, or taken by another branch, and it
   says which. A protected branch, a branch that moved since, and a branch whose worktree an agent is working in are refused with that reason.
@@ -5158,6 +5160,7 @@ unblocks: []
 acceptance_criteria:
   - "lane-b has 4 commits and an edited file, and is renamed to lane-api: lane-api has the same 4 commits and the edited file, and lane-b is gone from the list. Wrong: a new branch beside the old one, or the edit is lost."
   - "lane-b is on origin as well: the window and the row say that origin keeps the name lane-b, and origin is as before. Wrong: the remote branch is renamed or deleted."
+  - "The next push of lane-api asks: a new branch lane-api, or the old one, lane-b, which stays on origin either way. The push after it does not ask again. Wrong: the push fails because the names differ, or it goes to one of the two without a question."
   - "The new name lane-c is taken: Rename is greyed out and says that a branch lane-c exists. Wrong: the branch lane-c is overwritten."
   - "An agent works in the worktree of lane-b: the rename is refused and names that work. Wrong: the agent loses its branch in the middle of its work."
   - "main is protected: its rename is refused with that reason. Wrong: main is renamed because the press asked for it."
@@ -5200,7 +5203,7 @@ status: accepted
 owner_doc: Plans/Source_Control_System.md
 canonical_text: >-
   Every other branch in Source Control, Branches has Merge into current. It first shows what would change and
-  changes nothing: the number of commits, the files, and the conflicts to solve, each list open to look at. Merge in
+  changes nothing: the number of commits, the files, and the conflicts to solve, each list open to look at (commits_ref, changed_files_ref and conflicting_paths of the preview). Merge in
   that window sends cmd.source_control.branch.merge with that preview. Nothing is pushed.
   Every commit of the branch is kept. When the current branch has nothing of its own since they parted, it only moves
   forward, otherwise a merge commit is made, and the window says which. The settings How finished work is merged
@@ -5209,11 +5212,13 @@ canonical_text: >-
   not committed stops the merge before it starts when it is staged or touches a file that the merge changes, and the
   window names the files. Other uncommitted work stays as it is.
   With conflicts the merge stops, and the Conflict Assistant opens with them. Commit finishes the merge there. Call off merge
-  asks once, because the work on the conflicts is lost, and brings back the branch and the uncommitted work as they
-  were before.
+  asks once, because the work on the conflicts is lost, and brings back the branch as it was before.
+  The question names every file whose text is lost: the ones with conflicts, and the ones that the merge had changed and
+  somebody edited since. After the yes these files go back too. Every other file stays as it is now. Call off merge works only while that
+  merge is open. Afterwards it is refused with merge_not_open and nothing changes.
   Merge is greyed out with its reason when the branch has nothing new, has no history in common, when no branch is
   current, or when another merge is still open. When the current branch is protected, the window asks for the approval that
-  UCC-122 names before Merge. Plan files of Puppet Master in the branch follow W-096: the preview names them, and the
+  UCC-122 names before Merge. Plan files of Puppet Master in the branch follow W-096: the preview names them in managed_plan_paths, and the
   person answers before anything is merged.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
@@ -5224,10 +5229,13 @@ acceptance_criteria:
   - "lane-b has 4 commits, 7 files and 1 conflict against main: the preview says exactly that, and closing it leaves both branches as they were. Wrong: the merge ran while the preview was shown."
   - "A commit arrives on lane-b after the preview: the merge is refused and a new preview shows 5 commits. Wrong: the new commit is merged unseen."
   - "An edited file is one that the merge changes: Merge is greyed out and names it. An edited file elsewhere does not hinder, and is as before after the merge. Wrong: the edit is overwritten or put into the merge commit."
-  - "The merge stops at one conflict and the person calls it off: the branch, all files and the uncommitted work are as before the press. Wrong: half of the files stay merged."
+  - "The merge changed b and stops at a conflict in a, and nothing else is edited. Call off merge names a, and after the yes the branch, a and b are as before the merge. Wrong: half of the files stay merged."
+  - "b is edited after the merge stopped: the question names a and b, and after the yes both are as before the merge. Wrong: the edit in b is gone and nobody said so, or Call off merge ends in an error of Git."
+  - "c, which the merge never touched, is edited: the question does not name c, and the edit is still there after the yes. Wrong: c goes back as well."
+  - "Commit was pressed, and an old window still shows Call off merge: its press is refused with merge_not_open and the finished merge stays. Wrong: the finished merge is undone."
   - "main is protected and current: the window asks for the approval first, and without it nothing is merged. Wrong: main moves because the preview was confirmed."
   - "After a merge, origin is as before. Wrong: the result is pushed."
-  - "The branch carries .puppet-master/project/plan.md: the two choices of W-096 are asked before the merge. Wrong: the plan file arrives with the merge."
+  - "The branch carries .puppet-master/project/plan.md: the preview names it, and the two choices of W-096 are asked before the merge. For a branch without plan files the preview names none and nothing is asked. Wrong: the plan file arrives with the merge."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json

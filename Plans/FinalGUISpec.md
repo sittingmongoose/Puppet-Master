@@ -35094,8 +35094,8 @@ canonical_text: >-
   tab. The Debug tab is a tab of the Debug Console tool kind (debug_console, F3-635) in whichever panel holds it, placed
   beside the terminals by F3-634's tool affinity; the default Home layout's tools row is where it usually lands
   (F3-630).
-  Once a session has ended, Continue, Pause, the step commands, Stop and Disconnect are gone for it, and Restart is
-  what remains. F3-490 says where it stands. No Start takes the place of Continue.
+  Once a session has ended, Continue, Pause and the step commands are gone for it, and Stop or Disconnect stays and is
+  greyed out. Restart is what remains to press. F3-490 says where it stands. No Start takes the place of Continue.
 gui_related: true
 gui_classification_reason: This unit defines the visible session-state chips, transport enablement, and inspection clear/populate behavior driven by DAP events.
 split_recommended: false
@@ -35105,7 +35105,7 @@ acceptance_criteria:
 - "All six states (none, initializing, running, paused, terminated, adapter_crashed) and the stated DAP event-to-UI mapping hold on every debug surface."
 - "A continued event clears inspection values; no stale variables render while running."
 - "Transport enablement follows the stated law, including the Disconnect-for-attach swap and steps enabled only while paused."
-- "A session ends with exit code 0: Restart is offered, and Continue, Pause, Stop and Start are not. Wrong: Stop stays enabled because the session is still in the list."
+- "A session ends with exit code 0: Restart is offered, Stop is greyed out, and Continue, Pause and Start are not there. Wrong: Stop can still be pressed because the session is still in the list."
 - "Every surface derives from the single debug-session store; no surface polls another surface."
 - "No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created by this PlanUnit."
 validation_surfaces:
@@ -35181,8 +35181,8 @@ canonical_text: >-
   Amended 2026-10-09 (DL-180): there is no bottom zone. "The bottom Debug tab" reads as the Debug tab. The Debug tab is
   a tab of the Debug Console tool kind (debug_console, F3-635) in whichever panel holds it, placed beside the terminals
   by F3-634's tool affinity; the default Home layout's tools row is where it usually lands (F3-630).
-  The close action of a row is an ×. On a session that is still running or paused it asks first, with the name of the
-  session: "End <name>? It is still running.", Keep it, End it. End it ends that session, as Stop or Disconnect would
+  The close action of a row is an ×. On a session that is still starting, running or paused it asks first, with the name of the
+  session: "End <name>? It is still running.", or "End <name>? It is still starting.", Keep it, End it. End it ends that session, as Stop or Disconnect would
   (F3-483). On an ended session the × takes the row and its sub-tab away and asks nothing. The × acts on its own row,
   whichever session is focused. There is no button that stops all sessions: each one is ended by its own × or by Stop.
 gui_related: true
@@ -35195,6 +35195,7 @@ acceptance_criteria:
 - "The picker shows the stated status-dot vocabulary and per-row close on hover."
 - "Exactly one focused session exists at a time and every control acts on it, apart from the × of a row, which acts on that row."
 - "puppet-desktop is focused and cargo test runs beside it. The × of cargo test asks 'End cargo test? It is still running.' Keep it changes nothing; End it ends cargo test, and puppet-desktop goes on. Wrong: the focused session ends, or the session ends without a question."
+- "cargo test is still starting. Its × asks 'End cargo test? It is still starting.' End it ends the start, and no session is left behind. Wrong: the row goes away without a question, and the program starts anyway."
 - "The × of an ended session takes its row away at once. Wrong: a question about a session that has already ended."
 - "Three sessions run: no control offers to stop all three. Wrong: a Stop all that ends a session the person had forgotten."
 - "Starting an already-running configuration prompts a duplicate-session confirm; closing a bottom-tab sub-tab offers terminate."
@@ -35613,7 +35614,7 @@ canonical_text: >-
   console routing is integrated_terminal per F3-489, absent otherwise. TERMINATED:
   the chrome row shows the exit code plus a Restart action, and console scrollback
   is retained, never destroyed on session end. Restart stands in that row; above
-  the console only Clear is left, and it goes on working. Clear empties the log and
+  the console Stop is greyed out and only Clear goes on working. Clear empties the log and
   leaves the exit code where it is. There is no Start above an ended session. The Console pane is the Debug
   Console pane whose ownership boundaries (REPL/evaluation versus stdout
   separation) are owned by Plans/Section15_MVP_Promoted_Features_Spec.md —
@@ -46777,7 +46778,7 @@ canonical_text: 'Every tab in the home centre is one of fifteen kinds (DL-180, D
   channel, through cmd.panel_tab.open, the route of the terminal''s Open output) and Open <channel> in new tab, or Show
   in the Output tab on a split-off tab; Problems has Filter (errors, warnings or notes) and Check again; Ports has Forward
   a port; the Debug Console has Continue or Pause, Restart, Stop and Clear ("Clear this session''s console"); once
-  its session has ended only Clear is left here, and Restart stands beside the exit code (F3-490). Follow, Clear, Wrap, Copy all and Filter are view-local; Check again, Forward a port and
+  its session has ended Stop is greyed out, only Clear goes on working here, and Restart stands beside the exit code (F3-490). Follow, Clear, Wrap, Copy all and Filter are view-local; Check again, Forward a port and
   the Debug Console''s session controls dispatch their owners'' existing Problems, Ports and Run & Debug commands. Document
   kinds: a plan''s More holds Export as Markdown, Export as PDF, Send to Planning Wizard, Copy plan link (pm://plans/<id>@v<n>)
   and Cancel build, which confirms ("Cancel this build?", "Steps already done stay done.", Cancel the build or Keep building),

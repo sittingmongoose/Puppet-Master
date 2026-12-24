@@ -27,7 +27,7 @@ plan_unit_id: PWIZ-001
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
-canonical_text: 'The canonical product name is Planning Wizard; Chain Wizard and Plan Wizard are stale names that must be retired from active product prose, UI, commands, events, and contracts. Planning Wizard accepts exactly three canonical input seed families before topic work begins: ApprovedPRDPack, normalized_requirements_pack, or assistant_chat_handoff_seed. Each seed preserves source identity, version, hashes, warnings, amendments, lineage, project context, and bounded work_intent axes; multiple compatible intents such as feature work plus release PR delivery may overlap in one PlanningRun without collapsing project context into a single lossy mode enum. Send to Planning Wizard creates a structured seed containing goal, scope, project, requirements, assumptions, open questions, source message references, artifacts, repository context, and suggested mode rather than copying an unbounded transcript. When Assistant Chat already contains sufficient planning-intake intent, the handoff may construct a traceable seed or draft PRD Pack and begin Planning Wizard intake without forcing the user through repeated PRD Builder questions.'
+canonical_text: 'The canonical product name is Planning Wizard; Chain Wizard and Plan Wizard are stale names that must be retired from active product prose, UI, commands, events, and contracts. Planning Wizard accepts exactly three canonical input seed families before topic work begins: ApprovedPRDPack, normalized_requirements_pack, or assistant_chat_handoff_seed. Each seed preserves source identity, version, hashes, warnings, amendments, lineage, project context, and bounded work_intent axes; multiple compatible intents such as feature work plus release PR delivery may overlap in one PlanningRun without collapsing project context into a single lossy mode enum. Send to Planning Wizard creates a structured seed containing goal, scope, project, requirements, assumptions, open questions, source message references, artifacts, repository context, and suggested mode rather than copying an unbounded transcript. Its requirement_refs name each requirement once; an empty list says that nobody counted them (PWIZ-028). When Assistant Chat already contains sufficient planning-intake intent, the handoff may construct a traceable seed or draft PRD Pack and begin Planning Wizard intake without forcing the user through repeated PRD Builder questions.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
 depends_on: []
@@ -37,6 +37,7 @@ acceptance_criteria:
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
 - Canonical input seeds preserve identity, version/hash, warnings, lineage, project context, and multiple compatible work_intent axes.
+- "A chat asks for a contact form, a mailing list and an imprint: the seed's requirement_refs has three entries. Wrong: the seed says only that it contains requirements, and nobody can count them."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard
@@ -282,8 +283,8 @@ plan_unit_id: PWIZ-004
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
-canonical_text: 'Every substantive Planning Wizard exchange must append an event and update topic-scoped planning atoms plus any affected global decisions, constraints, dependencies, invalidations, amendments, questions, and handoff state before the turn is complete. Each topic agent receives a bounded Planning Context Capsule containing approved PRD summary, project context, global decisions and constraints, glossary, relevant prior topic-plan summaries, dependencies, assumptions, questions, and artifact references. Each topic conversation is handled by a fresh topic agent with a bounded thread, topic brief, Context Capsule, relevant sources, and topic-scoped write card. Each topic agent asks gap-driven questions relevant to its active topic and implementation-readiness risks, using known answers and defaults so it does not drift into unrelated domains. Planning Wizard proactively resolves behavior, state, data, identity, permissions,
-  failure modes, edge cases, integration constraints, acceptance evidence, currentness, idempotency, migration, operations, and implementation boundaries. The controller answers auto-resolvable gaps from evidence, applies safe defaults with recorded assumptions, and defers downstream-only details; it asks the user only for genuine product direction, risk acceptance, destructive authority, credentials, legal policy, or irreconcilable ambiguity.'
+canonical_text: 'Every substantive Planning Wizard exchange must append an event and update topic-scoped planning atoms plus any affected global decisions, constraints, dependencies, invalidations, amendments, questions, and handoff state before the turn is complete. Each topic agent receives a bounded Planning Context Capsule containing approved PRD summary, project context, global decisions and constraints, glossary, relevant prior topic-plan summaries, dependencies, assumptions, questions, and artifact references. Each topic conversation is handled by a fresh topic agent with a bounded thread, topic brief, Context Capsule, relevant sources, and topic-scoped write card. A small plan takes the one pass of PWIZ-028 instead. Each topic agent asks gap-driven questions relevant to its active topic and implementation-readiness risks, using known answers and defaults so it does not drift into unrelated domains. Planning Wizard proactively resolves behavior, state, data, identity, permissions,
+  failure modes, edge cases, integration constraints, acceptance evidence, currentness, idempotency, migration, operations, and implementation boundaries. The controller answers auto-resolvable gaps from evidence, applies safe defaults with recorded assumptions, and defers downstream-only details; it asks the user only for genuine product direction, risk acceptance, destructive authority, credentials, legal policy, or irreconcilable ambiguity, and for each risky choice (PWIZ-012).'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
 depends_on: []
@@ -293,8 +294,8 @@ acceptance_criteria:
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
 - "Each topic agent receives a bounded Planning Context Capsule holding the approved PRD summary, project context, global decisions and constraints, glossary, relevant prior topic-plan summaries, dependencies, assumptions, questions and artifact references."
-- "Each topic conversation runs in a fresh topic agent with a bounded thread, a topic brief, the Context Capsule, the relevant sources and a topic-scoped write card."
-- "The controller answers an auto-resolvable gap from evidence, applies a safe default with a recorded assumption, or defers a downstream-only detail, and asks the user only for product direction, risk acceptance, destructive authority, credentials, legal policy or irreconcilable ambiguity."
+- "Each topic conversation runs in a fresh topic agent with a bounded thread, a topic brief, the Context Capsule, the relevant sources and a topic-scoped write card. A small plan takes the one pass of PWIZ-028 instead."
+- "The controller answers an auto-resolvable gap from evidence, applies a safe default with a recorded assumption, or defers a downstream-only detail, and asks the user only for product direction, risk acceptance, destructive authority, credentials, legal policy or irreconcilable ambiguity, and for each risky choice (PWIZ-012)."
 - "A topic agent's questions are gap-driven and specific to its active topic and its implementation-readiness risks, so it does not drift into unrelated domains."
 - "A substantive Planning Wizard exchange is complete only once its event append and the update of its topic-scoped planning atoms, with any affected global decisions, constraints, dependencies, invalidations, amendments, questions and handoff state, have been written."
 validation_surfaces:
@@ -445,8 +446,8 @@ plan_unit_id: PWIZ-006
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Planning_Wizard.md
-canonical_text: 'At topic closure, a separate Overseer conversion agent transforms accepted topic ledger records into a versioned Topic Plan Draft or PlanUnit candidates with exact source lineage, assumptions, open non-blocking items, and cross-topic impacts. Per-topic conversion provides readable, audited planning outputs for subsequent agents and user progress, while a later global integration pass remains mandatory. A new Auditor agent checks ledger-to-plan fidelity, unsupported claims, exact tokens, negative constraints, acceptance, dependencies, images, and open items; a separate repair agent fixes findings and a new Auditor rechecks until pass or a typed blocker. A small plan takes the one pass of PWIZ-028 instead. A topic becomes Ready after successful conversion and audit; users may review or reopen any topic, but ordinary flow does not require a user confirmation after every topic. Security, data destruction, billing, migration, legal/compliance, irreversible external effects,
-  or similarly high-risk decisions need the user to confirm each one by itself, as PWIZ-012 says.'
+canonical_text: 'At topic closure, a separate Overseer conversion agent transforms accepted topic ledger records into a versioned Topic Plan Draft or PlanUnit candidates with exact source lineage, assumptions, open non-blocking items, and cross-topic impacts. Per-topic conversion provides readable, audited planning outputs for subsequent agents and user progress, while a later global integration pass remains mandatory. A new Auditor agent checks ledger-to-plan fidelity, unsupported claims, exact tokens, negative constraints, acceptance, dependencies, images, and open items; a separate repair agent fixes findings and a new Auditor rechecks until pass or a typed blocker. A small plan takes the one pass of PWIZ-028 instead. A topic becomes Ready after successful conversion and audit; users may review or reopen any topic, but ordinary flow does not require a user confirmation after every topic. A risky choice (PWIZ-012), and a migration, legal/compliance or
+  similarly high-risk decision, needs the user to confirm it by itself.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
 depends_on: []
@@ -531,7 +532,7 @@ acceptance_criteria:
 - The live owner doc preserves every source atom listed in source_atom_ids without treating the ledger as canonical product prose.
 - Exact tokens, negative constraints, owner hints, and accepted corrections remain available to future audits through this PlanUnit.
 - No WorkNodes, NodeSeeds, executable queues, GoalRuns, implementation files, generated governance artifacts, or production build tasks are created by this compile.
-- "Final plan integration runs only after the required topics reach Ready, and the Final Plan Pack is produced by a fresh Overseer agent that reconciles the topic drafts."
+- "Final plan integration runs only after the required topics reach Ready, and the Final Plan Pack is produced by a fresh Overseer agent that reconciles the topic drafts. A small plan takes the one pass of PWIZ-028 instead."
 - "The integration pass resolves duplicates and owner boundaries and computes cross-topic dependencies, consistency and compile readiness before the pack is offered for review."
 - "A topic-scope send-back injects a revision request into that topic's own embedded chat, runs a bounded revision micro-track, and then bumps that topic's Topic Plan Draft version."
 - "A PRD-scope send-back always records a revision request note in the ledger-backed projection, so the note is still there after a reload."
@@ -1017,7 +1018,7 @@ status: accepted
 owner_doc: Plans/Planning_Wizard.md
 canonical_text: 'Before Approve And Build, active first-party Plans and the ApprovedPlanPack contain zero unresolved stubs, TODOs, TBDs, FIXMEs used as deferred work, placeholders, empty required sections, fake acceptance criteria, mock production behavior, or deferred implementation details. A context-aware incomplete-content validator runs at Planning Wizard approval, Plan Compile certification, and WorkNode completion (Goal completion carries no check, DL-478) across active Plans, compile artifacts, first-party code, tests, generated outputs, and delivery artifacts. Historical quotations, compatibility notes, vendor or third-party sources, generated lockfiles, and rules that mention TODO or stub terminology are not false positives, while empty functions, panic or unimplemented paths, placeholder returns, fake tests, and implement-later prose are blockers. The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, reason,
   risk, approver, downstream disposition, expiration or reopen condition, and evidence; broad permission to leave TODOs is invalid. A requirement whose acceptance criteria the user deferred to WorkNode creation is such an item only as PWIZ-112 states, and a WorkNodeRequest drafted from it stays blocked until its criteria are written and checked (Plans/Plan_To_Node_Compilation.md#PNC-039). Planning is compile-ready only when all required topics are Ready or explicitly excluded, ledgers are synchronized, topic plans compiled and audited, invalidations resolved, final integration and final audit completed, testing requirements captured, project context current, source lineage complete, zero-incomplete gate passed, and immutable ApprovedPlanPack can be created. Implementation readiness requires behavior, actors and identity, data and state transitions, edge and failure cases, permissions, currentness and idempotency, UI commands and states where applicable, adapters and side effects, validation surfaces, acceptance evidence, dependencies, and handoff contracts. Every material plan and compile claim must trace to an Approved PRD Pack, user planning answer, accepted Planning Amendment, repository fact, reference artifact,
-  explicit system policy, or recorded assumption; unsupported invented claims are audit defects. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile, defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential, or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance, destructive or irreversible operations, credentials or permissions, legal/compliance authority, irreconcilable user preference conflicts, or a risky choice may block for user decision. A risky choice is one that touches personal data, security, money or deletion, or that cannot be undone. It is put to the user as a question of its own and needs the user''s answer to that very question. A yes to the PRD, to the plan or to another question never counts for it. A card that puts such a choice is a hard card (PWIZ-133), whoever makes it, also when its options differ only in what somebody pays or in whose data they use. So it is always asked, unless the user already answered that same choice and the card names that answer as its source. It has its answer before Approve And Build. The plan lists each such choice with the words of its answer, and the Auditor of PWIZ-006 looks for one that was not named. Money here is what a person pays, is charged or gets back; how many tokens or how much quota a run uses is no money while it costs nothing extra.'
+  explicit system policy, or recorded assumption; unsupported invented claims are audit defects. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile, defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential, or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance, destructive or irreversible operations, credentials or permissions, legal/compliance authority, irreconcilable user preference conflicts, or a risky choice may block for user decision. A risky choice is one that touches personal data, security, money or deletion, or that cannot be undone. It is put to the user as a question of its own and needs the user''s answer to that very question. A yes to the PRD, to the plan or to another question never counts for it. A card that puts such a choice is a hard card (PWIZ-133), whoever makes it, also when its options differ only in what somebody pays or in whose data they use. So it is always asked, unless the user already answered that same choice and the card names that answer as its source. No limit on the number of questions holds it back. It has its answer before Approve And Build. The plan lists each such choice with the words of its answer, and the Auditor of PWIZ-006 looks for one that was not named. Money here is what a person pays, is charged or gets back; how many tokens or how much quota a run uses is no money while it costs nothing extra.'
 gui_related: false
 gui_classification_reason: Backend, planning, contract, governance, or workflow behavior rather than visual presentation.
 depends_on: []
@@ -1033,6 +1034,7 @@ acceptance_criteria:
 - "A choice that touches personal data, security, money or deletion, or that cannot be undone, has its own question and its own answer before Approve And Build. A yes to the whole plan does not stand in for it. A program sees a listed choice without its answer; only the Auditor can find a choice nobody named."
 - "A card about money or about personal data is never left unasked and never still pending at Approve And Build, also when no option is less safe than another. Wrong: the plan takes the payment service that costs 3 percent, and the user learns of it from the first bill."
 - "The user wrote 'delete an account after two years without a visit'. The plan lists that choice with these words and does not ask again. Wrong: 'looks good', said about the whole plan, is listed as the answer to it."
+- "All questions that the chosen depth allows are asked, and how long bookings are kept is still open: that question comes as well. Wrong: the plan keeps them for ever, because no question was left."
 - "A user-approved deferral of placeholder-only acceptance criteria is valid only for a named non-risky requirement under PWIZ-112. A WorkNodeRequest drafted from that unit stays blocked until its real criteria are written and checked."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
@@ -3570,16 +3572,20 @@ canonical_text: >-
 
   A small plan goes this way once. A plan starts this way when its input lists at most ten requirements: the
   numbered Functional Requirements of the Approved PRD Pack, FR-001 and so on (Plans/PRD_Builder.md#PRDB-004), or
-  the requirement_refs of a normalized requirements pack. Every other plan starts on the ordinary path and stays
-  there, also one from an Assistant Chat seed, which lists no requirements.
+  the requirement_refs of a normalized requirements pack or of an Assistant Chat seed (PWIZ-001). Every other plan
+  starts on the ordinary path and stays there, also one whose list is empty, because then nobody counted.
 
   One planning agent writes all topics of a small plan in one conversation and converts them itself. The
   deterministic checks run over the whole plan, one Auditor that wrote none of it reads it, one repair round
   answers its blocking findings, and one re-review covers the affected rows. That pass is the topic audit of
-  PWIZ-006, the integration of PWIZ-007 and the final audit of PWIZ-011 in one. The user gets the same questions and gives the
-  same approvals. A small plan leaves this way at its eleventh PlanUnit or at its first contract whose PWIZ-111
-  referee has to be written as code, and goes on along the ordinary path with everything written so far. A program
-  counts all of this.
+  PWIZ-006, the integration of PWIZ-007 and the final audit of PWIZ-011 in one. A contract whose PWIZ-111 referee has
+  to be written as code is read by a second Auditor in the same review, before the one repair. On the ordinary path
+  two readers see it as well. This second Auditor belongs to the review; the referee check itself needs none, as
+  PWIZ-111 says. The user gets the same questions and gives the same approvals.
+
+  A small plan stays on this way to its end, whatever its number of PlanUnits. It leaves only when an accepted change
+  brings its eleventh requirement, or when the re-review still finds a blocking finding, and goes on along the
+  ordinary path with everything written so far. A program counts the requirements.
 gui_related: false
 gui_classification_reason: Seal acceptance and review bounding are planning governance timing, not visual presentation.
 split_recommended: false
@@ -3592,8 +3598,12 @@ acceptance_criteria:
   - The affected-rows re-review covers the rows the repair changed and the rows it was supposed to change, and raises no new subject.
   - Every finding remaining after the affected-rows re-review appears on the plan as an open question carrying its severity and its citations.
   - A recorded open question does not block acceptance, and a later review may raise it to blocking, which returns the plan to the loop.
-  - "An Approved PRD Pack lists ten Functional Requirements: its plan starts the short way. With eleven it takes the ordinary path from its first topic on, also while the plan has no PlanUnit yet. Wrong: one planning agent begins the plan of a large product, because the number of PlanUnits starts at zero."
-  - A plan that started the short way, with ten PlanUnits and no referee written as code, is written by one planning agent, read once by an Auditor that wrote none of it, repaired once and re-reviewed once. The eleventh PlanUnit, or a contract whose referee has to be code, puts it on the ordinary path and keeps what was written.
+  - "An Approved PRD Pack lists ten Functional Requirements: its plan starts the short way. With eleven it takes the ordinary path from its first topic on. Wrong: one planning agent begins the plan of a large product, and somebody counts later."
+  - "A small plan is written by one planning agent, read once by an Auditor that wrote none of it, repaired once and re-reviewed once. With eleven requirements each topic has its fresh agent and the final audit its specialists. Wrong: the final audit of a small plan is refused, because no specialists ran."
+  - "Ten requirements become fourteen PlanUnits, with a setup unit and two driver units: the plan stays on the short way. The user adds an eleventh requirement while it is written: it goes on along the ordinary path, and nothing written is lost. Wrong: the eleventh PlanUnit ends the short way."
+  - "Two visitors can book the last free place at the same moment, so the referee of that contract is code: two Auditors read it in the one review, and the plan stays on the short way. A contact form whose referee is two tables has one Auditor. Wrong: the booking has one Auditor as well."
+  - "An Assistant Chat seed lists three requirements: its plan starts the short way. A seed with an empty list takes the ordinary path. Wrong: the empty list counts as zero, and so as at most ten."
+  - "The re-review of a small plan still finds a blocking finding: the plan goes on along the ordinary path. After a clean re-review it is accepted. Wrong: the plan stands still, or gets a second repair on the short way."
   - "A small plan asks before the same risky choices as a big one and waits for the same Approve And Build. Wrong: a question is left out because the plan is short."
   - No acceptance waits for a review that returns no findings, and no acceptance proceeds on a review whose blocking findings were not repaired and re-reviewed.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks are created by this PlanUnit.
@@ -3618,8 +3628,7 @@ source_lineage:
   - Plans/Planning_Wizard.md#PWIZ-006
   - Plans/Planning_Wizard.md#PWIZ-011
   - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card plan-rules (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--plan-rules.json), rule 3: a small plan takes a short road, written by one planner, checked by one reader and repaired once.'
-  - 'Held commit e32cff3df9, which says how a program counts a small plan'
-  - 'Program lead, 2026-12-23, mail 1223234347-1f35: the ten requirements of the card decide at the start, the ten PlanUnits of the held text decide later'
+  - 'First reading of change C, 2026-12-24, rulings of the program lead (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-c/read-1/RULINGS-1.md): the number of requirements alone decides, from start to end'
 preserved_exact_tokens:
   - deterministic checks
   - scoped review
@@ -3641,7 +3650,7 @@ owner_hints:
   - Plans/Decision_Log.md
 ```
 
-ContractRef: ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Plan_Document_System.md, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/PRD_Builder.md#PRDB-004
+ContractRef: ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Plan_Document_System.md, ContractName:Plans/Planning_Wizard.md#PWIZ-001, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/PRD_Builder.md#PRDB-004
 
 ## Files reached through another Puppet Master addendum - 2026-09-25
 
@@ -5070,15 +5079,16 @@ canonical_text: >-
   surface it maps to: a route, command, function or storage port, and the observation surfaces through which its
   state and effects are read, written by the planning agent), or without an observation surface for a state or
   effect assertion its owner text states; an edge the plan leaves open, which is an input whose empty, missing or
-  repeated value has no stated meaning at one of its ways in, or, for anything people can take, book, order, send or
-  store, no statement of how many there can be or of what happens when there are no more; and the same identifier
+  repeated value has no stated meaning at one of its ways in, or a point that Plans/PRD_Builder.md#PRDB-003 asks by
+  name and that is neither answered nor written down as an assumption; and the same identifier
   declared with incompatible types or enumeration members for overlapping cases, or
   two statements that contradict each other. A declared failure on a surface the contract declares refusal-only, or whose surface's
   evidenced limit is established, is therefore not that finding: PNC-038 binds its refusal with its stated effect
   assertions or with that limit and records no gap. A missing meaning of an input is settled as
   safe_default_with_assumption, and one still open after the audit reaches Plans/Plan_To_Node_Compilation.md#PNC-042
-  as a hole. A missing limit is a product-policy choice and reaches the user as a plain decision. Code finds a missing
-  meaning wherever a contract lists its inputs; the Auditor looks for a missing limit. Code finds, without a model
+  as a hole. An open point of PRDB-003 is settled as PRDB-003 says, and what has to be asked there reaches the user as
+  a plain decision. Code finds a missing meaning wherever a contract lists its inputs; the Auditor looks for an open
+  point of PRDB-003. Code finds, without a model
   call, what structured declarations show:
   fields without types in tables and schemas, unresolved pointers, and one identifier declared with incompatible types
   or enumeration members for overlapping cases, where one identifier is one named contract, type, enumeration, event, command or state, or one
@@ -5115,6 +5125,7 @@ acceptance_criteria:
   - "The check runs over the topic's contracts before the topic becomes Ready and over every contract at final integration, and records each finding with its contract, kind, PWIZ-012 gap class, finding_level and outcome."
   - "Fields without types in structured declarations, unresolved pointers, and one identifier (one named contract, type, enumeration, event, command or state, or one field path of one contract, including a field declared the same as another by reference or pointer) declared with incompatible types or enumeration members for overlapping cases are found by code without a model call, and must pass as PWIZ-028 deterministic checks; same-named fields of distinct contracts are left to the Auditor as possible drift; a lawful conditional pair, such as a terminal route's null target beside a continuing route's stage name, passes, a genuine same-scope conflict fails, and uncertain overlap, or established overlap with unresolved type or enumeration-member compatibility, goes to the Auditor."
   - "A plan with a search field and no word on an empty search gives one finding, and so does a plan with bookings and no word on how many fit or what a full one says. The first is settled without the user, the second reaches the user as a plain decision."
+  - "A plan that comes from a chat has bookings and no word on who sees the names: the user is asked. The chat said that twelve people fit: that is not asked again. Wrong: the names stand on the public page and nobody was asked, because this plan never had a PRD."
   - "Auditor-found findings go through PWIZ-028's bounded round; non-blocking ones left are recorded as open questions and as recorded gaps for PNC-038 and do not hold the topic out of Ready, and a blocking one left is a PWIZ-006 typed blocker."
   - "Every operation or event has an interface binding that resolves, including an observation surface for every owner-stated state or effect assertion, or a completeness finding of the pointer kind when the binding or surface is confirmed missing; a lookup blocked at an existing access or authority gate keeps that gate's class or blocker and is retried once access returns."
   - "No completeness finding becomes a technical question to the user; only a product-policy gap reaches the user, as a plain decision; a lookup stopped at an access or authority gate keeps that gate's PWIZ-012 class or typed blocker and is retried once access returns, never recorded as an unresolved pointer."
@@ -5544,8 +5555,8 @@ canonical_text: >-
   The planning run settles technical choices without asking the user to make them. This covers how to build the work,
   which library, pattern or test to use, the layout in PWIZ-118 and any silencing switch in PWIZ-119. As PWIZ-004 and
   PWIZ-012 require, the planning run uses evidence, research, a trial or a safe default with a recorded assumption. A
-  choice that risks losing data, spends money, affects privacy or cannot be undone follows the existing card policy in
-  PWIZ-004, PWIZ-006 and PWIZ-012's requires_user_risk_acceptance. The card puts the choice to the user as a plain
+  risky choice (PWIZ-012) follows the existing card policy in PWIZ-004, PWIZ-006 and PWIZ-012's
+  requires_user_risk_acceptance. The card puts the choice to the user as a plain
   decision even if it also has a technical side.
 
   A technical unknown shapes the plan if its answer would change which requirements or units exist, their order, a
@@ -5577,7 +5588,8 @@ gui_classification_reason: Trials run in the background as planning evidence; th
 depends_on: [DL-2615, PWIZ-004, PWIZ-006, PWIZ-008, PWIZ-012]
 unblocks: [PWIZ-116, PWIZ-118, PWIZ-119]
 acceptance_criteria:
-  - "No card the user sees asks a technical choice; a choice with data-loss, money, privacy or irreversible risk reaches the user as a plain decision under the existing card policy."
+  - "No card the user sees asks a technical choice; a risky choice (PWIZ-012) reaches the user as a plain decision under the existing card policy."
+  - "How somebody gets in again after a forgotten password touches security: the user is asked. Which library sends the mail is not asked. Wrong: the way back in is settled silently, because it looks technical."
   - "For a technical unknown that changes the plan's shape, the plan records either the trial that settled it (what ran, in a planning-owned scratch workspace outside the user's project and within its budget, what came out and the choice it settled) or, when no admissible trial could answer it, its disposition: a design that works under either answer, recorded with a PWIZ-012 deferral class, or a typed blocker; no unit the unknown shapes is frozen on a guess."
   - "No trial is planned that would write to the user's project, use the user's credentials or accounts, spend money or cause an outside effect, and no trial's code appears in any unit's surfaces."
   - "An unknown that does not change the plan's shape is recorded as safe_default_with_assumption, never as a user question, and no deferral leaves an incomplete item other than a user_approved_incomplete_item."
@@ -6619,8 +6631,9 @@ canonical_text: >-
   A unit that waits for the repaired one starts once the confirmer has answered fixed. When it answers not fixed while
   the feature is still being built, the next fix is confirmed the same way by round three's confirmer, whose seat the
   plan declares before the build too, and that answer counts in round three. Such an early answer runs no part out of
-  order. When the answer is not shown, the waiting unit starts as well, because the final review that settles the
-  finding reads the whole feature and comes only after that unit is built. When round three's confirmer also answers
+  order. When the answer is not shown, a waiting unit starts if the final review that settles the finding
+  cannot come before that unit is built. That is so for a unit of the same feature, and for one that this feature
+  waits for. Any other unit waits for that review, or for a small feature's next re-audit. When round three's confirmer also answers
   not fixed, the feature is held as a failed last round.
 
   The confirmer is given only the findings whose fixes are due and the fixes made for them. For each finding it
@@ -6687,7 +6700,7 @@ gui_classification_reason: The plan and feature summary name the roles. Settings
 depends_on: [DL-2616, PWIZ-111, PWIZ-114, PWIZ-115, PWIZ-123, PWIZ-125, PWIZ-126, PWIZ-128, HITL-014]
 unblocks: []
 acceptance_criteria:
-  - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records at most three review rounds: round one, the units' own reads declared before the build as one panel; round two, after any PWIZ-125 replay the feature needs, the wide reader's single read with the better-way reader once beside it and the confirmer for any fix from round one; and round three, the final review by two verdict reviewers that gives the verdict, with the confirmer for any fix still due for confirmation."
+  - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records at most three review rounds: round one, the units' own reads declared before the build as one panel; round two, after any PWIZ-125 replay the feature needs, the wide reader's single read with the better-way reader once beside it and the confirmer for any fix from round one, which may answer for a fixed unit as soon as that unit's accepted checks pass; and round three, the final review by two verdict reviewers that gives the verdict, with the confirmer for any fix still due for confirmation."
   - "A small feature's review starts with one lower-cost independent read through the existing selection of Checking finished work at its configured effort, never a panel, and stops at once when that read is clean. Its reads, Auditor re-audits included, stop at three review rounds in all under this unit, and running out of rounds never certifies the feature. No setting, user override or default is added."
   - "PWIZ-129 is the one owner of the review limits of every feature. MS-110 and F3-396 refer to it and state no limit of their own."
   - "When the last round a feature may use fails, no reader is added. The Overseer diagnoses from the captured evidence and records it; the author makes one bounded repair, the tangled layer replaced at its owner, a single shown defect fixed, or a sound retry with a testable hypothesis and a measurable stop, that only deterministic checks follow; a cause that is not shown stays held, reported blocked under PWIZ-128."
@@ -6698,7 +6711,7 @@ acceptance_criteria:
   - "An accepted suggestion from the better-way reader becomes work of its own. A big suggestion reaches the user as a choice before the fixes and the final review. For an item that claims speed or memory, the reader looks for gains and gives before and after numbers for each gain on the same workload and computer. The item's own check still holds its target."
   - "The confirmer answers only on the findings whose fixes are due and their fixes, with fixed, not fixed or not shown, in the round after the fix: round two for fixes from round one, round three for fixes from round two. No read repeats."
   - "A unit whose fix from round one passes its accepted checks is confirmed before a unit that waits for it starts, and that answer counts in round two: the feature still has at most three rounds, and no fix is confirmed twice. Wrong: three pages are built on the repaired address check, and the confirmer then finds that it still lets a wrong address through."
-  - "The confirmer cannot show either way whether the fix of the address check holds. The page that waits for it starts, and the final review settles the finding. Wrong: the page waits for the final review, and the final review waits for the page."
+  - "The confirmer cannot show either way whether the fix of the address check holds. A page of the same feature that waits for it starts, and the final review settles the finding. The sign-up of another feature waits for that review, unless a later unit of this feature needs the sign-up: then it starts too. Wrong: the page waits for the final review, and the final review waits for the page."
   - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
   - "In round three both verdict reviewers read the whole feature, including every fix made since round two, and settle every finding the confirmer marked not shown. The feature passes when neither has an open finding that matters and every finding due for confirmation is closed as fixed with evidence."
   - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them. No role requires any particular model."

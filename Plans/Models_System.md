@@ -7064,7 +7064,7 @@ acceptance_criteria:
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - "Default Crew Settings stores enablement and an ordered list of Personas only, with no per-member model or runtime default."
-- "Release crew is saved with Planner, Builder and Tester and with Planner as lead. Its page has no field for a model or a route. Start opens the sheet with the usual models filled in, and a model changed there holds for this start only. Wrong: a field Model route on the saved crew."
+- "Release crew is saved with Planner, Builder and Tester. Its page has no field for a model or a route. Start opens the sheet with the usual models filled in, and a model changed there holds for this start only. Wrong: a field Model route on the saved crew."
 - "Every crew invocation opens the Crew sheet, with new Crew rows starting from Everyday building and new Review rows from Checking finished work."
 - "The sheet may override model/depth for that invocation and freezes the requested/effective identity for it."
 - "Copilot stays a crew-level provider constraint under whole-crew normalization, not a per-member freely mixed provider."

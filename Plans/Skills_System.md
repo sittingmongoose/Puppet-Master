@@ -228,7 +228,7 @@ Rules:
 - Agent Config is NOT replacement for Settings
 - drag-and-drop skill folders/files
 - file-browser import
-- No remote URL/git import in v1
+- No remote URL/git import in v1, except a GitHub address that the person adds and reviews (SS-061)
 - bundled
 - catalog_installed
 - manual_import
@@ -409,7 +409,7 @@ OpenCode baseline notes (see `Plans/OpenCode_Deep_Extraction.md` §7F):
 Puppet Master deltas:
 - Puppet Master does **not** use `.opencode/skills` roots.
 - Puppet Master uses **first-wins** discovery with explicit shadowing visibility (§3.2).
-- Remote skill discovery (URLs) is out of scope for v1. Remote distribution should flow through the Catalog system described in the [skill import and install flows](#ss-028---import-install-gui-and-package-flows).
+- Remote skill discovery (URLs) is out of scope for v1, except a GitHub address that the person adds and reviews (SS-061). Remote distribution should flow through the Catalog system described in the [skill import and install flows](#ss-028---import-install-gui-and-package-flows).
 
 ContractRef: ContractName:Plans/OpenCode_Deep_Extraction.md, PolicyRule:Decision_Policy.md§2
 
@@ -2247,7 +2247,7 @@ plan_unit_id: SS-031
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Skills_System.md
-canonical_text: OpenCode skill tests and baseline notes are reference inputs only; Puppet Master rejects .opencode/skills roots, uses first-wins discovery with shadowing visibility, and keeps remote URL discovery out of v1 in favor of Catalog distribution via Plans/Skills_System.md#SS-028.
+canonical_text: OpenCode skill tests and baseline notes are reference inputs only; Puppet Master rejects .opencode/skills roots, uses first-wins discovery with shadowing visibility, and keeps remote URL discovery out of v1, except a GitHub address that the person adds and reviews (SS-061), in favor of Catalog distribution via Plans/Skills_System.md#SS-028.
 gui_related: false
 gui_classification_reason: This unit preserves backend, runtime, policy, storage, provider, or ownership requirements rather than visual presentation.
 split_recommended: false
@@ -2261,6 +2261,7 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - SS-031 remains addressable as a fine-grained Skills System PlanUnit with source-span coverage.
+- "A person adds a skill from a GitHub address after its review: it is added. An address of another service is refused, and no skill is ever looked up at a URL by itself. Wrong: From GitHub is refused, because remote discovery is out of v1."
 - ContractRefs, anchors or aliases, exact tokens, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
 validation_surfaces:
@@ -2288,7 +2289,7 @@ preserved_exact_tokens:
 - Catalog system
 - §7.4.3
 negative_constraints:
-- Remote skill discovery (URLs) is out of scope for v1; remote distribution should flow through the Catalog system rather than ad-hoc URL pulls.
+- Remote skill discovery (URLs) is out of scope for v1, except a GitHub address that the person adds and reviews (SS-061); remote distribution should flow through the Catalog system rather than ad-hoc URL pulls.
 preserved_contractrefs:
 - 'ContractRef: ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Personas.md'
 - 'ContractRef: ContractName:Plans/OpenCode_Deep_Extraction.md, PolicyRule:Decision_Policy.md§2'

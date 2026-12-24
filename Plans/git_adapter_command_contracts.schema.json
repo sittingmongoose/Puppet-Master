@@ -1704,6 +1704,7 @@
             "branch_attached_worktree",
             "merge_conflict",
             "merge_in_progress",
+            "merge_not_open",
             "nothing_to_merge",
             "unrelated_history",
             "dangerous_confirmation_missing",
@@ -2156,10 +2157,12 @@
         "merge_base_oid",
         "fast_forward",
         "commit_count",
+        "commits_ref",
         "changed_file_count",
         "changed_files_ref",
         "conflicting_paths",
-        "uncommitted_paths_in_the_way"
+        "uncommitted_paths_in_the_way",
+        "managed_plan_paths"
       ],
       "properties": {
         "schema_id": {
@@ -2237,6 +2240,9 @@
           "type": "integer",
           "minimum": 0
         },
+        "commits_ref": {
+          "$ref": "#/$defs/non_secret_ref"
+        },
         "changed_file_count": {
           "type": "integer",
           "minimum": 0
@@ -2259,12 +2265,21 @@
           "items": {
             "$ref": "#/$defs/relative_repo_path"
           }
+        },
+        "managed_plan_paths": {
+          "type": "array",
+          "maxItems": 512,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/relative_repo_path"
+          }
         }
       },
       "x-puppet-master-assertions": [
         "the preview is produced by the branch.merge owner projection, never inside the merge dispatch, and changes no file, index or ref",
         "expected conflicts are shown and do not refuse the merge; uncommitted work in the way does",
-        "the preview is immutable: any state, target, currentness, permission, FileSafe, or finding change needs a new preview_id"
+        "the preview is immutable: any state, target, currentness, permission, FileSafe, or finding change needs a new preview_id",
+        "plan files in the incoming commits are named here; the answer about them belongs to the W-096 admission before the merge starts"
       ]
     },
     "stop_tracking_managed_plans_preview": {

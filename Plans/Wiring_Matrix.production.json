@@ -92544,7 +92544,7 @@
       "disabled_reason_projection": "state.commands.persona_try.disabled_reason",
       "effect_contract": {
         "effect_kind": "receipt",
-        "description": "cmd.persona.try has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "description": "cmd.persona.try has no declared event; its command receipt counts the use of the model and holds neither the question nor the answer (P-146).",
         "receipt_or_event_refs": [
           "cmd.persona.try.dispatch_receipt"
         ]
@@ -92569,7 +92569,7 @@
         {
           "test_id": "wiring.catalog.persona_try.effect",
           "evidence_kind": "receipt_or_event_assertion",
-          "requirement": "cmd.persona.try has no declared event; dispatch records a command receipt and the owner's typed answer."
+          "requirement": "cmd.persona.try has no declared event; its command receipt counts the use of the model and holds neither the question nor the answer (P-146)."
         },
         {
           "test_id": "wiring.catalog.persona_try.accessibility",
@@ -92578,7 +92578,7 @@
         }
       ],
       "event_test_requirements": [
-        "Assert cmd.persona.try records a dispatch receipt and emits no unregistered event."
+        "Assert cmd.persona.try records a receipt with the counted use and without the question or the answer, and emits no unregistered event."
       ]
     }
   }

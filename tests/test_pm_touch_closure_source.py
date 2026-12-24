@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -1033,6 +1034,51 @@ class ProjectsRefreshActionSourceTests(unittest.TestCase):
         for alias in ('computer.stop', 'cmd.projects.read_file', 'projects.write_file'):
             self.assertNotIn(alias, expected)
 
+
+git_adapter_checker = load_module("git_adapter_merge_samples", ROOT / "scripts/pm_git_adapter_commands.py")
+
+
+class GitAdapterMergeSampleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schema = json.loads(git_adapter_checker.SCHEMA_PATH.read_text(encoding="utf-8"))
+        cls.fixtures = json.loads(git_adapter_checker.FIXTURES_PATH.read_text(encoding="utf-8"))
+
+    def problems(self, schema=None, fixtures=None) -> list:
+        with tempfile.TemporaryDirectory() as folder:
+            paths = {}
+            for name, value in {"SCHEMA_PATH": schema or self.schema, "FIXTURES_PATH": fixtures or self.fixtures}.items():
+                paths[name] = Path(folder) / f"{name}.json"
+                paths[name].write_text(json.dumps(value), encoding="utf-8")
+            with mock.patch.multiple(git_adapter_checker, **paths):
+                return git_adapter_checker.run_checks()["problems"]
+
+    def test_present_family_has_no_problems(self) -> None:
+        self.assertEqual(self.problems(), [])
+
+    def test_schema_root_has_to_admit_the_merge_preview(self) -> None:
+        name = "branch_merge_preview"
+        roots = [branch for branch in self.schema["oneOf"] if branch["$ref"] != f"#/$defs/{name}"]
+        self.assertEqual(len(roots), len(self.schema["oneOf"]) - 1)
+        self.assertIn(f"schema root does not admit {name}", self.problems(schema={**self.schema, "oneOf": roots}))
+
+    def test_merge_preview_guards_each_have_a_sample(self) -> None:
+        for name in ["join_branch_merge_other_branch", "join_branch_merge_branch_gone"]:
+            with self.subTest(name):
+                joins = [join for join in self.fixtures["preview_joins"] if join["name"] != name]
+                self.assertEqual(len(joins), len(self.fixtures["preview_joins"]) - 1)
+                self.assertNotEqual(self.problems(fixtures={**self.fixtures, "preview_joins": joins}), [])
+
+    def test_refused_rename_and_late_call_off_change_nothing(self) -> None:
+        errors = {(case["value"]["scope"]["command_id"], case["value"]["error_code"]): case["value"]["effect_state"]
+                  for case in self.fixtures["valid"] if case["definition"] == "git_command_error"}
+        self.assertEqual(errors[("cmd.source_control.branch.rename", "branch_exists")], "no_effect")
+        self.assertEqual(errors[("cmd.source_control.branch.merge", "merge_not_open")], "no_effect")
+
+    def test_preview_names_plan_files_only_when_the_branch_has_them(self) -> None:
+        named = {case["name"]: case["value"]["managed_plan_paths"] for case in self.fixtures["valid"] if case["definition"] == "branch_merge_preview"}
+        self.assertEqual(named["preview_branch_merge_with_plan_file"], [".puppet-master/project/plan.md"])
+        self.assertEqual(named["preview_branch_merge_current"], [])
 
 if __name__ == "__main__":
     unittest.main()

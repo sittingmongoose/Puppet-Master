@@ -2654,9 +2654,11 @@ status: accepted
 owner_doc: Plans/human-in-the-loop.md
 canonical_text: The controller answers auto-resolvable gaps from evidence, applies safe defaults with recorded
   assumptions, and defers downstream-only details; it asks the user only for genuine product direction, risk
-  acceptance, destructive authority, credentials, legal policy, or irreconcilable ambiguity. Security, data
+  acceptance, destructive authority, credentials, legal policy, or irreconcilable ambiguity, and for each risky
+  choice of a plan (Plans/Planning_Wizard.md#PWIZ-012). Security, data
   destruction, billing, migration, legal/compliance, irreversible external effects, or similarly high-risk
-  decisions may require explicit user confirmation under HITL policy. Disabling or restricting automated testing
+  decisions may require explicit user confirmation under HITL policy. A risky choice of a plan always needs the
+  user's own answer. Disabling or restricting automated testing
   requires a durable testing_policy_override explicitly approved by the user for exact projects, PlanUnits,
   WorkNodes, capability classes, reasons, risks, and reopen conditions. Global or privileged installation,
   paid services, license acceptance, account creation, credential use, device enrollment, or material external
@@ -2666,8 +2668,8 @@ canonical_text: The controller answers auto-resolvable gaps from evidence, appli
   to leave TODOs is invalid. Classify gaps as auto_resolvable, safe_default_with_assumption, defer_to_plan_compile,
   defer_to_worknode_system, requires_user_policy_decision, requires_user_risk_acceptance, requires_external_credential,
   or true infrastructure/runtime blocker. Only product policy with no safe inference, material risk acceptance,
-  destructive or irreversible operations, credentials or permissions, legal/compliance authority, or irreconcilable
-  user preference conflicts may block for user decision. Existing applicable authority includes the exact PS-146
+  destructive or irreversible operations, credentials or permissions, legal/compliance authority, irreconcilable
+  user preference conflicts, or a risky choice of a plan (PWIZ-012) may block for user decision. Existing applicable authority includes the exact PS-146
   YOLO publication/Y1 ruling and PS-147 approved build grant; this general risk list must not re-prompt for
   their covered actions. Grant issuance/expansion, paid signup, protected secrets/auth/trust and any unowned
   or unlisted risky effect still require their own person decision under HITL-038. A named pre-existing resource
@@ -2689,7 +2691,8 @@ acceptance_criteria:
   or production build tasks are created by this compile.
 - "Disabling or restricting automated testing requires a durable testing_policy_override that the user approved for the exact projects, PlanUnits, WorkNodes, capability classes, reasons, risks and reopen conditions."
 - "The only permitted incomplete item is a user_approved_incomplete_item naming the exact artifact and span, reason, risk, approver, downstream disposition, expiration or reopen condition and evidence."
-- "The controller answers auto-resolvable gaps from evidence, applies safe defaults with recorded assumptions, defers downstream-only details, and asks the user only for genuine product direction, risk acceptance, destructive authority, credentials, legal policy or irreconcilable ambiguity."
+- "The controller answers auto-resolvable gaps from evidence, applies safe defaults with recorded assumptions, defers downstream-only details, and asks the user only for genuine product direction, risk acceptance, destructive authority, credentials, legal policy or irreconcilable ambiguity, and for each risky choice of a plan (PWIZ-012)."
+- "A plan has to say how somebody gets in again after a forgotten password: the user is asked, although nothing is destroyed or billed. The colour of a border gets a recorded default. Wrong: the way back in gets a default as well."
 - "An action already covered by the PS-146 YOLO publication ruling or the PS-147 approved build grant is not re-prompted for a person decision, while grant issuance or expansion, paid signup, protected secrets and unowned risky effects still take their own person decision."
 - "A named pre-existing resource confers no deletion authority."
 validation_surfaces:

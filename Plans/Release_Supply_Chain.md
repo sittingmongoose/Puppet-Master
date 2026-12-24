@@ -1197,6 +1197,8 @@ canonical_text: >-
   and rollback commands through one closed family plus three presentation-only local actions. Every command remains
   handler_unavailable until its named sole handler and complete integration exist; verified provenance, recovery,
   generation, restart, rollback, exact-return, and secret-exclusion gates fail closed.
+  The check reads each newer release's known problem and returns every newer version in newer_versions: a version with
+  a known problem as skipped, with the reason, and at most one version as offered (RSC-041).
 gui_related: true
 gui_classification_reason: Update lifecycle and local details/logs/release-notes projections are visible in four named consumers.
 depends_on: [RSC-008, RSC-009, RSC-013]
@@ -1206,6 +1208,7 @@ acceptance_criteria:
   - Local actions have no domain handler or EventRecord and expose bounded redacted content only.
   - Fixtures cover coalescing, cache, download verification, cancel scope, safe install/restart, migration, post-verify, retained rollback, duplicate/race, restart recovery, permission, FileSafe, exact return, and secret negatives.
   - Static validation never claims an update was downloaded, installed, restarted, verified, or rolled back.
+  - "The check finds 0.8.2, which can lose open tabs, and 0.8.3: its result has 0.8.2 as skipped with that reason and 0.8.3 as offered. Wrong: 0.8.2 is offered, or it is missing from the result and no page can name it."
 validation_surfaces: [Plans/release_update_contracts.schema.json, Plans/release_update_contract_fixtures.json, focused Server owner-bundle-A validator]
 risk_class: application_update_unverified_activation_or_false_success
 reasoning_tier: high
@@ -1568,7 +1571,7 @@ canonical_text: >-
   and no button that installs such a version anyway.
   Settings, Updates says it in one sentence: Versions with known problems are always skipped. When a version was
   skipped, the page names it with its reason, for example: 0.8.2 was skipped: it can lose open tabs. The reason is
-  the one that the known-bad check of that release records, in plain words. The next version without a known problem
+  the known problem that the update check returns for that version (RSC-014), in plain words. The next version without a known problem
   is offered as usual.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.

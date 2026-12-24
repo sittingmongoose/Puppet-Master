@@ -2889,7 +2889,7 @@ canonical_text: >-
   WorkNode with a failing check is opened for a repair of its own.
   A WorkNode that still waits for the repaired one starts when the repaired one's accepted checks pass again
   and, where a review finding asked for the repair, the confirmer of PWIZ-129, or the re-audit of a small feature, has
-  answered for it as PWIZ-129 says.
+  answered for it as PWIZ-129 says. PWIZ-129 also says which units start when that answer is not shown.
 gui_related: false
 gui_classification_reason: Defines compile stages and their record; no visual presentation.
 depends_on: [PNC-011, PNC-013, PNC-042, PWIZ-114, PWIZ-117, PWIZ-119, PWIZ-124, PWIZ-125, PWIZ-132, EP-3102]
@@ -2904,7 +2904,7 @@ acceptance_criteria:
   - "A request is refused at Executor intake when it or one of its checks changed after the yes, until a new yes names the present SHA-256 values."
   - "A failed journey ends in one named request that is opened again, and the whole journey is replayed on the newly joined build."
   - "A unit repaired after another was built on it leaves that other one as it is when its accepted checks pass on the repaired build, and opens it for a repair when one of them fails."
-  - "A review finding sends a unit back. Its accepted checks pass again and the confirmer has not answered: the unit that waits for it does not start. After the answer fixed it starts. Wrong: it starts on the green checks alone. A unit that was repaired because its own check failed needs no such answer."
+  - "A review finding sends a unit back. Its accepted checks pass again and the confirmer has not answered: the unit that waits for it does not start. After the answer fixed it starts. After not shown it starts when PWIZ-129 lets it. Wrong: it starts on the green checks alone. A unit that was repaired because its own check failed needs no such answer."
 validation_surfaces:
   - python3 scripts/pm-prd-planning-runtime-validate.py
   - python3 scripts/pm-plan-index.py validate

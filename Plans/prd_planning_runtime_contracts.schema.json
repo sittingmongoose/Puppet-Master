@@ -266,6 +266,7 @@
       "required": [
         "records",
         "input_seed_contracts",
+        "input_seed_samples",
         "work_intent_axes",
         "topic_operations",
         "final_integration_rules",
@@ -285,6 +286,13 @@
           "minItems": 3,
           "items": {
             "$ref": "#/$defs/input_seed_contract"
+          }
+        },
+        "input_seed_samples": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "$ref": "#/$defs/input_seed_sample"
           }
         },
         "work_intent_axes": {
@@ -314,6 +322,50 @@
         },
         "approve_and_build_cas_terminal_rules": {
           "$ref": "#/$defs/non_empty_string_list"
+        }
+      }
+    },
+    "input_seed_sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_id",
+        "seed_kind",
+        "starts",
+        "value"
+      ],
+      "properties": {
+        "sample_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seed_kind": {
+          "enum": [
+            "normalized_requirements_pack",
+            "assistant_chat_handoff_seed"
+          ]
+        },
+        "starts": {
+          "enum": [
+            "short_way",
+            "ordinary_path"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "required": [
+            "requirement_refs"
+          ],
+          "properties": {
+            "requirement_refs": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
         }
       }
     },
