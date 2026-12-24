@@ -660,8 +660,7 @@ dispatchAction = function (action, el, event) {
     saveState(); o55InspRefresh(id); showToast('Back to the default', `${PM51.rowLabel(found.setting)}: ${PM51.valueText(found.setting, found.setting.value)}.`, 'success', 2400); return;
   }
   if (action === 'o55-copy-id') {
-    const id = el.dataset.setting; try { navigator.clipboard && navigator.clipboard.writeText(id); } catch (e) { /* clipboard is optional */ }
-    showToast('Copied', id, 'info', 1800); return;
+    const id = el.dataset.setting; PM51.copyOut(id, 'Setting name', id); return;
   }
   return o55InspDispatch(action, el, event);
 };

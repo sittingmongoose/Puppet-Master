@@ -648,13 +648,13 @@ const PANEL_SIZES = { narrow: 420, default: 480, wide: 600 };
 /* Hero sheet: identity header (icon tile, eyebrow, title, summary, status token, facts, progress
    rail), body cards that reveal in a stagger once the spring is under way, sticky footer. The
    drawer spring / backdrop fade / material close are the engine's and stay untouched. */
-openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow = '', icon: ic = '', summary = '', facts = null, steps = null, tone = '', body = '', primaryLabel = '', onPrimary = null, secondaryLabel = '', onSecondary = null, width = 0, size = '', cls = '', closeLabel = 'Close', danger = false, mode = '' }) {
+openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow = '', icon: ic = '', summary = '', facts = null, steps = null, tone = '', body = '', primaryLabel = '', onPrimary = null, secondaryLabel = '', onSecondary = null, width = 0, size = '', cls = '', closeLabel = 'Close', over = false, danger = false, mode = '' }) {
   const returnTarget = captureTransientFocus();
   /* A sheet opened from another sheet (route Set Up -> sign-in, command -> dry run): the outgoing one stays
      still under the incoming spring instead of sliding away beside it. */
-  const prev = portalRoot().querySelector('.drawer-wrap.is-open:not([data-closing])');
+  const prev = over ? null : portalRoot().querySelector('.drawer-wrap.is-open:not([data-closing])');
   if (prev) prev.classList.add('pm51-handoff');
-  closeOverlay(false);
+  if (over) popoutClose({ restoreFocus: false }); else closeOverlay(false);
   const wrap = document.createElement('div'); wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget;
   if (prev) window.setTimeout(() => { prev.remove(); wrap.classList.remove('pm51-handoff-in'); }, motionReduced() ? 0 : 270);
   const secondary = onSecondary ? `<button type="button" class="btn" data-callback="${registerAction(() => { const r = onSecondary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(secondaryLabel || 'Continue')}</button>` : '';
@@ -671,11 +671,12 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
       ${statusHtml ? `<div class="pm51-hero-status">${statusHtml}</div>` : ''}${summary ? `<p class="pm51-hero-summary">${h(summary)}</p>` : ''}${factsHtml}${railHtml}
     </header>
     <div class="pm51-panel-body">${body}</div>
-    <footer class="pm51-panel-foot"><button type="button" class="btn" data-action="close-overlay">${h(closeLabel)}</button><span class="pm51-panel-foot-spacer"></span>${secondary}${primary}</footer>
+    <footer class="pm51-panel-foot"><button type="button" class="btn" ${over ? `data-callback="${registerAction(() => closeDrawerWrap(wrap))}"` : 'data-action="close-overlay"'}>${h(closeLabel)}</button><span class="pm51-panel-foot-spacer"></span>${secondary}${primary}</footer>
   </aside>`;
   wrap.querySelectorAll('.pm51-panel-body > *').forEach((n, i) => { n.classList.add('pm51-reveal'); n.style.setProperty('--pm51-i', String(i)); });
   const drawer = wrap.querySelector('.drawer');
-  const onEsc = e => { if (e.key !== 'Escape' || !wrap.isConnected || !window.PM7_SETTINGS_TOME.ownsEvent(e.target)) return; e.stopPropagation(); closeDrawerWrap(wrap); };
+  const onTop = () => wrap === [...portalRoot().querySelectorAll('.drawer-wrap:not([data-closing])')].pop();
+  const onEsc = e => { if (e.key !== 'Escape' || !wrap.isConnected || !window.PM7_SETTINGS_TOME.ownsEvent(e.target) || !onTop()) return; e.stopPropagation(); closeDrawerWrap(wrap); };
   const cleanup = () => { document.removeEventListener('keydown', onEsc, true); wrap._pmCleanup = null; }; wrap._pmCleanup = cleanup;
   wrap.addEventListener('mousedown', e => { if (e.target === wrap) closeDrawerWrap(wrap); });
   portalRoot().append(wrap); document.addEventListener('keydown', onEsc, true); void wrap.offsetWidth;

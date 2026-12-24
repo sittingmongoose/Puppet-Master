@@ -162,6 +162,10 @@
   const copyKey = (text, key) => 'copy-' + (key || U.slug(text));
   const copiedNow = (k) => !!COPIED[k];
   F.copyNote = (key) => O55.tips.explainer('copy:' + (key || ''));
+  F.copyAddress = (url, shown) => U.copyText(url).then((ok) => {
+    if (ok) O55.sound.play('copy');
+    O55.ui.toast(T(ok ? 'ai.remote.copied' : 'ai.remote.copyRefused', { url: shown }));
+  });
   F.copyBtn = (text, key) => { const k = copyKey(text, key); return O55.tips.opt('copy:' + (key || ''), `<button type="button" class="o55-btn o55-secondary o55-small" data-o55-do="copyText" data-arg="${U.esc(text)}" data-pm-hover-exempt="true" data-key="${U.esc(k)}"><span>${U.esc(T(copiedNow(k) ? 'chrome.copied' : 'chrome.copy'))}</span></button>`, 'o55-opt-inline', 'span', { note: false }); };
   O55.actions.copyText = function (S, text, el) {
     U.copyText(text).then((ok) => {
