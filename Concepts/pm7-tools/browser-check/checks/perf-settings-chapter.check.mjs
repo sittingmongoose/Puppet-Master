@@ -2659,7 +2659,25 @@ export async function neverBlankRoute(t, surface) {
 	}
 }
 
-export const WHEEL_PAIR = { cases: { code: [[2, 4], [2, 'end']], general: [[2, 3]] }, later: 1000, rest: 1200 };
+function quietFrames(frames) {
+	return new Promise((done) => {
+		const root = document.getElementById('pm-settings-root');
+		let left = frames, was = '', spent = 0;
+		const seen = new MutationObserver(() => { left = frames; });
+		seen.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-o55-fill', 'data-o55-fill-head', 'data-workspace-mounted'] });
+		const step = () => {
+			const sc = root.querySelector('#settings-document'), now = sc ? `${sc.scrollTop}/${sc.scrollHeight}` : '';
+			left = now === was ? left - 1 : frames; was = now; spent += 1;
+			if (left > 0 && spent < 1800) return requestAnimationFrame(step);
+			seen.disconnect(); done(left <= 0);
+		};
+		requestAnimationFrame(step);
+	});
+}
+async function atRest(t, f) {
+	if (!(await f.evaluate(quietFrames, 30))) t.log('the Settings page never came to rest');
+}
+export const WHEEL_PAIR = { cases: { code: [[2, 4], [2, 'end']], general: [[2, 3]] }, later: 1000 };
 export function wheelPairVerdict(list, label) {
 	return list.map((c) => {
 		const second = c.second === 'end' ? 'one past the end' : `one of ${c.second} views`;
@@ -2670,10 +2688,10 @@ export function wheelPairVerdict(list, label) {
 			detail: why || `went ${c.went} px, the finished page of another load ${c.full} px (${c.full - c.went} px short) for wheels of ${c.sizes.join(' and ')} px in a page that can go ${c.max} px; ${c.wheels.map((w) => w.waiting).join(' and ')} lists or pages still to draw at the two wheels` };
 	});
 }
-async function wheelPair(t, sizes, later) {
+async function wheelPair(t, f, sizes, later) {
 	await t.page.mouse.wheel(0, sizes[0]);
 	if (later) await t.page.waitForTimeout(later);
-	await t.page.mouse.wheel(0, sizes[1]); await t.page.waitForTimeout(WHEEL_PAIR.rest);
+	await t.page.mouse.wheel(0, sizes[1]); await atRest(t, f);
 }
 export async function wheelPairRoute(t, surface) {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
@@ -2691,14 +2709,14 @@ export async function wheelPairRoute(t, surface) {
 			const map = await ref.evaluate(wheelDistanceMap), box = await overDocument(t, ref), wants = [];
 			const sized = ([first, second]) => [Math.round(box.height * first), Math.round(box.height * (second === 'end' ? 200 : second))];
 			const travel = async (f, second) => { const at = await f.evaluate(wheelDistanceWhere); return wheelTravel(map, at.rows, second === 'end' ? 'end' : null, at.rest); };
-			for (const pair of pairs) { await restAtTop(t, ref); await wheelPair(t, sized(pair), 0); wants.push(await travel(ref, pair[1])); }
+			for (const pair of pairs) { await restAtTop(t, ref); await wheelPair(t, ref, sized(pair), 0); wants.push(await travel(ref, pair[1])); }
 			await logTrace(t, ref, `${look} ${surface} wheel pair ${ch} finished`);
 			for (const [n, pair] of pairs.entries()) for (const later of [0, WHEEL_PAIR.later]) {
 				const f = await openTracedLoad(t, surface, look);
 				await openChapter(f, other);
 				await chapterLink(f, ch).click();
 				await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
-				await wheelPair(t, sized(pair), later);
+				await wheelPair(t, f, sized(pair), later);
 				const wheels = await f.evaluate(() => window.__pscTrace.inputs.filter((i) => i.kind === 'wheel'));
 				list.push({ ch, first: pair[0], second: pair[1], later, sizes: sized(pair), max: map.max, full: wants[n], went: await travel(f, pair[1]), wheels });
 				await logTrace(t, f, `${look} ${surface} wheel pair ${ch} ${pair.join('+')} ${later ? 'apart' : 'in a row'}`);
