@@ -18743,7 +18743,7 @@ SourceRef: `PD-L015-01` through `PD-L015-03`, `SEG-D-021`, `Case-L:L-015`, `Case
 
 #### Thread/project deletion
 
-Thread deletion immediately persists a content-free tombstone/deletion record and removes the thread from normal navigation/search/context/export projections. It forces rotation when needed and physically purges active canonical content, message/attachment/blob content, mirrors, search, and derived rows within 24 hours unless held. Non-content audit/runtime receipts remain under their owner policy. Backups retain deleted bytes at most 30 days unless held and MUST replay tombstones before visibility after restore.
+Thread deletion immediately persists a content-free tombstone/deletion record and removes the thread from normal navigation/search/context/export projections. It forces rotation when needed and physically purges active canonical content, message/attachment/blob content, mirrors, search, and derived rows within 24 hours unless held. A pin on an artifact holds back neither this deletion nor the deletion of Project data: the content goes along and the pin is cleared (SP-3222). Non-content audit/runtime receipts remain under their owner policy. Backups retain deleted bytes at most 30 days unless held and MUST replay tombstones before visibility after restore.
 
 `Remove project from list` remains a registry/UI tombstone only. `Delete Puppet Master project data` is a separately confirmed destructive intent that compacts project content from the app-global seglog. Ambiguous/cross-project reachability blocks instead of inferring from path/name/time.
 
@@ -80945,15 +80945,27 @@ canonical_text: >-
   there. If a hold can't be read, or has an edition the program does not know, nothing in its partition is removed by
   age or count, and storage health names the row.
   Holds add up. A pin never sets, clears or weakens another hold, and cmd.storage.legal_hold.manage refuses a hold_id
-  that begins with artifact~. A confirmed deletion treats a pin like every other hold (Case L-3). The kind
-  manual_keep of edition 1.0.0 stays for its own scopes.
+  that begins with artifact~. The kind manual_keep of edition 1.0.0 stays for its own scopes.
+  A pin stops only the end of the retention time. When a person has confirmed that a chat or the data of a Project is
+  deleted, the deletion takes the same content with a pin as without one, and a pin is never among its hold blockers.
+  In the write transaction that moves storage_deletion_record to purge_pending, this writer clears every set pin on
+  an artifact of that chat or Project. cleared then has the idempotency_key of the confirmed command, the actor who
+  confirmed it and the time of that transaction. SP-2200 makes the deletion_id from the same key, so the pin says
+  which deletion took its artifact. Until that transaction the pin stays set, because a legal hold or another hold
+  still stops the whole deletion in the state held. From logically_hidden on, Pin and Unpin on an artifact of the
+  chat or Project answer: This artifact is no longer there. When an archived chat ends by its retention rule, nobody
+  has confirmed a deletion, and the pin keeps its artifact.
+  Content that an artifact outside the deletion also names stays for that one. A backup from before the deletion
+  replays the deletion before anything is shown, and clears the pins again. On a restore point only the pin goes, and
+  the other holds of the point decide as before. Deleting one restore point by hand stays refused while its artifact
+  is pinned, as with every explicit preserve hold.
   No event tells of a pin. Its rows come back only from the mandatory backup, together with the artifacts of the same
   moment. Plans/storage_retention_hold_version_routes.json names the writer and the reader of edition 3.0.0. The
   registry row stays edition 2.0.0, the legal hold.
 gui_related: false
 gui_classification_reason: Defines a stored row, its writer and its readers; RAP-150 owns what a person sees.
 split_recommended: false
-depends_on: [SP-231, SP-269, SP-288, SP-337]
+depends_on: [SP-231, SP-269, SP-288, SP-337, SP-2200]
 unblocks: []
 acceptance_criteria:
   - "An artifact with 2 days left is pinned. After 30 days its content is there. After Unpin the next cleanup removes it. Wrong: it is gone on day 3, or it stays after Unpin."
@@ -80964,6 +80976,8 @@ acceptance_criteria:
   - "A pinned restore point is there 90 days after its other references are released, and the summary of SP-269 is not written. Wrong: it expires because the pin counts only for the panel."
   - "A legal hold on a run, a hold of kind recent_run and a manual_keep on a thread read and write as before. Wrong: an old hold no longer passes its schema."
   - "A program that knows only the first two editions meets a pin. It removes nothing in that partition by age or count and names the row. Wrong: it skips the row and removes the artifact."
+  - "A chat with 3 pinned artifacts is deleted. After 24 hours their content is gone, and cleared in each of the 3 rows has the idempotency_key of that command. Wrong: the deletion waits in the state held because of a pin, or a pin is left set on content that is gone."
+  - "A chat has a pinned artifact and a legal hold, and is deleted. The state is held, the content is there and the pin is still set. After the legal hold is cleared, the content goes and the pin is cleared with it. Wrong: the pin is cleared while the legal hold stands."
 validation_surfaces:
   - python3 -B scripts/pm_ea_payload_editions.py
   - python3 scripts/pm-implementation-readiness.py validate
@@ -80997,19 +81011,22 @@ preserved_exact_tokens:
   - "pin_number"
   - "expected_hold_sha256"
   - "stale_projection"
+  - "purge_pending"
+  - "This artifact is no longer there."
   - "Plans/storage_retention_hold_version_routes.json"
 negative_constraints:
   - "Do not widen the forms of the editions 1.0.0 and 2.0.0."
   - "Do not store the hold_id in the value of a pin."
   - "Do not skip a hold that can't be read."
   - "Do not let a pin set, clear or weaken another hold."
+  - "Do not count a pin among the hold blockers of a deletion."
 owner_hints:
   - Plans/storage-plan.md
   - Plans/Runtime_Artifacts_Panel.md
   - Plans/storage_value_registry.json
 ```
 
-ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-269, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-269, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/storage-plan.md#SP-2200, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/UI_Command_Catalog.md#UCC-252
 
 ### SP-3223 - The Draft Of A Connection That A Person Types
 

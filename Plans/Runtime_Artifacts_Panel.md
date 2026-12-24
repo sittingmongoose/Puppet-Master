@@ -4553,6 +4553,10 @@ canonical_text: >-
   that is gone by the time of the press answers: This artifact is no longer there.
   SP-3222 owns the stored pin and its one writer. Unpin sends expected_hold_sha256, the pin that the page showed. If
   that pin has changed since, nothing changes, the answer is stale_projection, and the row is read again.
+  A pin doesn't keep an artifact whose chat is deleted or whose Project's data is deleted. The question before such a
+  deletion has a line with the number: 1 pinned artifact will be deleted too. Or: 3 pinned artifacts will be deleted
+  too. With no pin there is no line. If the number changes while the question is open, the line shows the new one. If
+  the pins can't be read, the line says: Pinned artifacts may be deleted too.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
@@ -4563,6 +4567,8 @@ acceptance_criteria:
   - "An artifact with 2 days left is pinned and is there after 30 days. Wrong: the row says Pinned and the content is gone on day 3."
   - "Unpin on an artifact with a legal hold: the legal hold stays and so does the artifact. Wrong: both holds are cleared."
   - "Two presses on Pin give one hold, and one Unpin clears it. Wrong: the artifact stays because a second hold is left."
+  - "A chat with 3 pinned artifacts: the question before Delete says 3 pinned artifacts will be deleted too, and Esc deletes nothing. Wrong: the question says nothing about them, or the chat is gone and the pinned artifacts stay where nobody can open them."
+  - "A chat without a pinned artifact: the question has no such line. Wrong: 0 pinned artifacts will be deleted too."
   - "Unpin after the time is over asks before anything is removed. Wrong: it is removed at once."
   - "A usage row shows no Pin. Wrong: it shows one that is greyed out for ever."
   - "Viewer mode: greyed out with storage_read_only. Wrong: the row says Pinned until the page is loaded again."
@@ -4591,6 +4597,8 @@ preserved_exact_tokens:
   - "retention_hold_record"
   - "storage_read_only"
   - "stale_projection"
+  - "1 pinned artifact will be deleted too."
+  - "Pinned artifacts may be deleted too."
   - "SP-3222"
 negative_constraints:
   - "Do not use cmd.storage.legal_hold.manage for this button."

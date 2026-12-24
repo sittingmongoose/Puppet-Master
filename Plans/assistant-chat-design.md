@@ -1122,7 +1122,7 @@ Allowed transitions:
 | `suspended` | `deleted` | `cmd.chat.thread.delete` | Terminal for ordinary navigation. |
 | `archived` | `deleted` | `cmd.chat.thread.delete` or retention policy | Terminal for ordinary navigation. |
 
-No transition restores `deleted` to another lifecycle state. Deletion immediately writes the storage-owned content-free tombstone/deletion record and hides the thread from ordinary navigation, search, context assembly, and export projections. Active canonical transcript, message, attachment, search, and derived content (including the thread's render-page store, SP-338) is purged within 24 hours unless a legal, preserve, restore-point source-lineage, descendant, or in-flight application hold protects the referenced bytes. Amended 2026-10-31 (DL-270): attachment and blob bytes live in the shared payload store (SP-337): within the same 24 hours the thread's references are released and payload bytes that no other live record or hold references are physically removed by rewriting the packs that hold them; a removal that fails is disclosed and retried, and there is no mirror to purge (SP-339). A hold delays physical purge only: it does not unhide the thread, re-enable `cmd.chat.thread.restore`, or turn a restore-point branch into thread undo.
+No transition restores `deleted` to another lifecycle state. Deletion immediately writes the storage-owned content-free tombstone/deletion record and hides the thread from ordinary navigation, search, context assembly, and export projections. Active canonical transcript, message, attachment, search, and derived content (including the thread's render-page store, SP-338) is purged within 24 hours unless a legal, preserve, restore-point source-lineage, descendant, or in-flight application hold protects the referenced bytes. A pin on an artifact is not such a hold: the artifact goes along, and the question before the deletion says how many pinned artifacts go with the chat (RAP-150, SP-3222). Amended 2026-10-31 (DL-270): attachment and blob bytes live in the shared payload store (SP-337): within the same 24 hours the thread's references are released and payload bytes that no other live record or hold references are physically removed by rewriting the packs that hold them; a removal that fails is disclosed and retried, and there is no mirror to purge (SP-339). A hold delays physical purge only: it does not unhide the thread, re-enable `cmd.chat.thread.restore`, or turn a restore-point branch into thread undo.
 
 The content-free deletion tombstone remains indefinitely. Backups may retain deleted bytes for at most 30 days unless held and MUST replay the tombstone before exposing any restored thread projection. Delete confirmation and completion copy MUST NOT promise an undo window: deleted threads have no ordinary restore transition, and a separately retained conversation restore point can create only a new thread/branch under the restore-point contract below; it never resurrects the deleted source `thread_id`.
 
@@ -1137,7 +1137,7 @@ Rules:
 - lifecycle transitions MUST be explicit and auditable
 - archiving does not rewrite message ids, thread lineage, or worktree lineage
 - deletion is terminal for ordinary user navigation even if compliance metadata is retained elsewhere
-- physical purge delay under a hold is not an undo or restore promise, and deleting a thread never clears restore-point descendant/application/preserve/legal/source-lineage holds
+- physical purge delay under a hold is not an undo or restore promise, and deleting a thread never clears restore-point descendant/application/preserve/legal/source-lineage holds, except a pin that a person set on the artifact (SP-3222)
 - Restore validates the original explicit source thread/scope/Computer and each retained attachment/worktree/reference under current permissions. Project sources retain same-Project checks; app sources accept null Project and real thread/roots, and any deliberate cross-Project ref needs its own read grant. Invalid/missing edges degrade with the exact restore error, never a guessed target.
 
 ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/FinalGUISpec.md, ContractName:Plans/Decision_Policy.md
@@ -3315,7 +3315,7 @@ ContractRef: ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/storag
 5. Use the existing delete confirmation. Default focus is on **Delete chat, keep workspace**. Closing the dialog or pressing Esc cancels deletion.
    - Title: `Delete this chat?`
    - Body: This chat has its own workspace (`{branch}`). Your branch and commits are always kept, even if you remove the workspace folder.
-   - Show only for uncommitted edits: `This workspace has uncommitted edits that will be lost if you remove it.`
+   - Show only for uncommitted edits: `This workspace has uncommitted edits that will be lost if you remove it.` Show only for pinned artifacts: the line of RAP-150 with their number.
    - Buttons: `Delete chat, keep workspace` and `Delete chat and workspace`.
 6. Only a person who chooses the destructive button after the dirty warning can force removal of that folder. Keep its branch and commits.
 7. Commit the unbinding and its `chat.thread_worktree_unbound` reason together. Use `cleanup_rule` only when an enabled Workspace cleanup rule actually removes the workspace.

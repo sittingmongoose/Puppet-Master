@@ -2033,6 +2033,152 @@
       ]
     },
     {
+      "edition_id": "SP-3222-taken-by-a-deletion",
+      "owner_basis": "Plans/storage-plan.md#SP-3222",
+      "schema_path": "Plans/storage_artifact_pin_hold.schema.json",
+      "json_pointer": "#",
+      "schema_id": "https://puppetmaster.local/schemas/storage_artifact_pin_hold/3.0.0/storage_artifact_pin_hold.schema.json",
+      "resources": [],
+      "readers": [],
+      "bases": {
+        "taken": {
+          "schema_id": "pm.storage_value.retention_hold_record.v3",
+          "schema_version": "3.0.0",
+          "hold_kind": "manual_keep",
+          "scope": {
+            "scope_kind": "artifact",
+            "project_id": "project-one",
+            "artifact_id": "artifact:build/report-7"
+          },
+          "pin_number": 1,
+          "set": {
+            "idempotency_key": "pin-press-1",
+            "actor_ref": "actor:user-1",
+            "at_utc": "2026-12-24T01:00:00Z"
+          },
+          "cleared": {
+            "idempotency_key": "delete-chat-press-1",
+            "actor_ref": "actor:user-1",
+            "at_utc": "2027-01-30T09:00:02Z"
+          },
+          "redaction_profile": "no_secrets"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-pin-that-a-deletion-cleared",
+          "base": "taken",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "the-deletion-in-a-field-of-its-own",
+          "base": "taken",
+          "changes": [
+            {
+              "path": [
+                "cleared",
+                "deletion_id"
+              ],
+              "value": "del_2cefd72943f984f44c170851a3b50c2f6df59259debd7811c071750a8b6f3170"
+            }
+          ],
+          "expect": {
+            "keyword": "anyOf",
+            "instance_path": [
+              "cleared"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3222-the-deletion",
+      "owner_basis": "Plans/storage-plan.md#SP-3222",
+      "schema_path": "Plans/storage_value_registry.json",
+      "storage_family_id": "storage_deletion_record",
+      "schema_id": "pm.storage_value.storage_deletion_record.v1",
+      "resources": [],
+      "readers": [],
+      "bases": {
+        "of_the_chat": {
+          "schema_id": "pm.storage_value.storage_deletion_record.v1",
+          "schema_version": "1.0.0",
+          "deletion_id": "del_2cefd72943f984f44c170851a3b50c2f6df59259debd7811c071750a8b6f3170",
+          "scope": {
+            "scope_kind": "thread",
+            "project_id": "project-one",
+            "thread_id": "thread-1"
+          },
+          "requested_by_actor_ref": "actor:user-1",
+          "requested_at_utc": "2027-01-30T09:00:00Z",
+          "reason": "user requested deletion",
+          "hold_blocker_refs": [],
+          "logical_hide_receipt_ref": "receipt:hide-1",
+          "purge_state": "purge_pending",
+          "compaction_generation": null,
+          "blob_disposition": "purge_with_scope",
+          "backup_disposition": "expire_30d_unless_held",
+          "event_refs": [
+            "er_del_d5b6b12594bf00ea0260f1f0252d953fcfd7a74397318d00c990236649b0106f",
+            "er_del_a64a3e4f00fd3585f122a20cf29d52cd4074223f5fe74923b79d456d33dfce5e",
+            "er_del_10b69a63ff0a701891586e5af566f546cd87434cc8b4627f19ec1e9274ac6101"
+          ],
+          "event_obligation": {
+            "schema_id": "pm.event.v0",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "event_id": "er_del_10b69a63ff0a701891586e5af566f546cd87434cc8b4627f19ec1e9274ac6101",
+            "event_type": "storage.deletion_lifecycle_changed",
+            "project_id": "project-one",
+            "thread_id": "thread-1",
+            "run_id": null,
+            "node_id": null,
+            "attempt_id": null,
+            "actor_ref": "actor:user-1",
+            "requested_account_ref": null,
+            "effective_account_ref": null,
+            "occurred_at_utc": "2027-01-30T09:00:02Z",
+            "producer_sequence_id": null,
+            "correlation_id": "del_2cefd72943f984f44c170851a3b50c2f6df59259debd7811c071750a8b6f3170",
+            "causation_event_id": "er_del_a64a3e4f00fd3585f122a20cf29d52cd4074223f5fe74923b79d456d33dfce5e",
+            "parent_event_id": null,
+            "idempotency_key": "storage-deletion@1:7365727665722d41:73746f726167652e64656c6574696f6e5f6c6966656379636c655f6368616e6765643a64656c5f326365666437323934336639383466343463313730383531613362353063326636646635393235396465626437383131633037313735306138623666333137303a33",
+            "payload_schema_id": "https://puppetmaster.local/schemas/event_payloads/storage_deletion_lifecycle_changed/1.0.0",
+            "payload": {
+              "schema_version": "1.0.0",
+              "deletion_id": "del_2cefd72943f984f44c170851a3b50c2f6df59259debd7811c071750a8b6f3170",
+              "deletion_scope_ref": "thread:thread-1",
+              "state": "purge_pending",
+              "actor_ref": "actor:user-1",
+              "hold_blockers": [],
+              "purge_deadline_utc": "2027-01-31T09:00:00Z",
+              "tombstone_ref": "receipt:hide-1",
+              "project_id": "project-one"
+            },
+            "payload_ref": null,
+            "redaction_profile": "no_secrets",
+            "replay_policy": "dedupe_by_idempotency_key",
+            "migration": {
+              "migrated_from_schema_id": null,
+              "migrated_from_schema_version": null,
+              "migration_id": null,
+              "compatibility_event_type": null
+            }
+          },
+          "redaction_profile": "no_secrets"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "the-deletion-of-a-chat",
+          "base": "of_the_chat",
+          "changes": [],
+          "expect": "accept"
+        }
+      ]
+    },
+    {
       "edition_id": "SP-3223-request",
       "owner_basis": "Plans/storage-plan.md#SP-3223",
       "schema_path": "Plans/integration_connection_contracts.schema.json",
@@ -5002,6 +5148,198 @@
           ],
           "unequal": [
             "row/key"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "SP-3222-a-pin-and-the-deletion-that-took-its-artifact",
+      "owner_basis": "Plans/storage-plan.md#SP-3222",
+      "records": {
+        "stored": {
+          "edition_id": "SP-3222-taken-by-a-deletion",
+          "base": "taken"
+        },
+        "deletion": {
+          "edition_id": "SP-3222-the-deletion",
+          "base": "of_the_chat"
+        },
+        "pressed": {
+          "value": {
+            "command_id": "cmd.chat.delete",
+            "idempotency_key": "delete-chat-press-1",
+            "actor_ref": "actor:user-1"
+          }
+        },
+        "holds": {
+          "value": {
+            "other_than_pins": []
+          }
+        }
+      },
+      "equal": [
+        [
+          [
+            "stored",
+            "cleared",
+            "idempotency_key"
+          ],
+          [
+            "pressed",
+            "idempotency_key"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "cleared",
+            "actor_ref"
+          ],
+          [
+            "deletion",
+            "requested_by_actor_ref"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "scope",
+            "project_id"
+          ],
+          [
+            "deletion",
+            "scope",
+            "project_id"
+          ]
+        ],
+        [
+          [
+            "deletion",
+            "hold_blocker_refs"
+          ],
+          [
+            "holds",
+            "other_than_pins"
+          ]
+        ],
+        [
+          [
+            "deletion",
+            "purge_state"
+          ],
+          "purge_pending"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "they-agree",
+          "changes": [],
+          "unequal": []
+        },
+        {
+          "case_id": "the-pin-names-another-press",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "cleared",
+                "idempotency_key"
+              ],
+              "value": "unpin-press-1"
+            }
+          ],
+          "unequal": [
+            "stored/cleared/idempotency_key"
+          ]
+        },
+        {
+          "case_id": "the-pin-names-another-person",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "cleared",
+                "actor_ref"
+              ],
+              "value": "actor:user-2"
+            }
+          ],
+          "unequal": [
+            "stored/cleared/actor_ref"
+          ]
+        },
+        {
+          "case_id": "the-pin-of-another-project",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "scope",
+                "project_id"
+              ],
+              "value": "project-two"
+            }
+          ],
+          "unequal": [
+            "stored/scope/project_id"
+          ]
+        },
+        {
+          "case_id": "the-pin-stops-the-deletion",
+          "changes": [
+            {
+              "path": [
+                "deletion",
+                "hold_blocker_refs"
+              ],
+              "value": [
+                "retention_hold_record.v1:pin"
+              ]
+            },
+            {
+              "path": [
+                "deletion",
+                "purge_state"
+              ],
+              "value": "held"
+            }
+          ],
+          "unequal": [
+            "deletion/hold_blocker_refs",
+            "deletion/purge_state"
+          ]
+        },
+        {
+          "case_id": "cleared-while-a-legal-hold-stands",
+          "changes": [
+            {
+              "path": [
+                "holds",
+                "other_than_pins"
+              ],
+              "value": [
+                "legal-hold-1"
+              ]
+            },
+            {
+              "path": [
+                "deletion",
+                "hold_blocker_refs"
+              ],
+              "value": [
+                "legal-hold-1"
+              ]
+            },
+            {
+              "path": [
+                "deletion",
+                "purge_state"
+              ],
+              "value": "held"
+            }
+          ],
+          "unequal": [
+            "deletion/purge_state"
           ]
         }
       ]
