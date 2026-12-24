@@ -20964,7 +20964,8 @@ canonical_text: >-
   offered, the chosen option for approved or denied, the owner's exact text for denied_with_changes, the route card or
   accept_all, and the time. Each card keeps its asked flag; a card that was not asked has asked false and no
   disposition. Storage keeps no answer order, because the owner picks the detailed card. Questions preserve pending
-  state and answered cards are never re-asked.
+  state and answered cards are never re-asked. The decision record of a plan that Scout ran on is a pm export of these
+  dispositions; its rows belong to Plans/Scout_Competitive_Analysis.md#SCA-019.
 gui_related: false
 gui_classification_reason: Durable structured disposition, replay and clarification persistence are backend contracts.
 split_recommended: false
@@ -35695,7 +35696,8 @@ canonical_text: >-
   month, an analytics archive. DuckDB runs embedded, on demand and read-only over that archive for ad-hoc SQL over
   the user's own history, offline. The archive and anything DuckDB builds are derived from seglog and never
   authoritative. Scout's fetched pages go to the payload store, stored once across plans; passages and judgments
-  go to Parquet plus Tantivy, with no file per item. Usage, per Jared's note and his follow-up answer: the Usage
+  go to Parquet plus Tantivy, with no file per item. What a Scout page, passage or judgment is belongs to
+  Plans/Scout_Competitive_Analysis.md (SCA-001). Usage, per Jared's note and his follow-up answer: the Usage
   page and widgets read redb rollups updated as each usage.event lands, and their totals, windows and charts never
   scan raw history. Detailed usage records follow the existing Keep usage history for setting,
   ai.usage.usage-retention (90 days by default), in the event log and the Parquet archive alike, and daily usage
@@ -80672,10 +80674,10 @@ canonical_text: >-
   for each. Both records change in one plan change of its own, after the seven new editions of stored records (DL-2625
   to DL-2631), because the hashes of their files stand in other contracts and are renewed there in the same change. The
   change of the two records is Jared's to allow.
-  Until a row is done, its buttons are greyed out with handler_unavailable and save nothing. The two units that own the
+  Until a row is done, its buttons are greyed out with handler_unavailable and save nothing. The three units that own the
   buttons say what a person sees before and after.
 gui_related: false
-gui_classification_reason: Holds two open stored records; RAP-150 and MS-221 own what a person sees.
+gui_classification_reason: Holds two open stored records; RAP-150, MS-221 and CRAU-141 own what a person sees.
 split_recommended: false
 depends_on: [SP-231]
 unblocks: []
@@ -80703,6 +80705,7 @@ source_lineage:
   - Plans/Runtime_Artifacts_Panel.md#RAP-150
   - Plans/Shared_Integration_Runtime.md#SIR-077
   - Plans/Models_System.md#MS-221
+  - Plans/Containers_Registry_and_Unraid.md#CRAU-141
 preserved_exact_tokens:
   - "retention_hold_record"
   - "manual_keep"
@@ -80711,7 +80714,7 @@ preserved_exact_tokens:
   - "handler_unavailable"
 negative_constraints:
   - "Do not give SP-288 this work; only legal_hold belongs to its producer."
-  - "Do not mark a row done while RAP-150, SIR-077 or MS-221 still says that its record cannot hold it."
+  - "Do not mark a row done while RAP-150, SIR-077, MS-221 or CRAU-141 still says that its record cannot hold it."
 owner_hints:
   - Plans/storage-plan.md
   - Plans/Shared_Integration_Runtime.md
@@ -80720,6 +80723,6 @@ owner_hints:
 | Record | What is missing | Who is held up | What shows that it is done |
 |---|---|---|---|
 | `retention_hold_record` | A scope for one artifact with its artifact_id, and a unit that writes and clears `manual_keep` | Pin and Unpin, `Plans/Runtime_Artifacts_Panel.md#RAP-150` | A pinned artifact is there after its last day, and Unpin lets it go |
-| `ConnectionDraftRecord` | The kinds of `IntegrationConnectionCommandRequest` that it does not take yet, `provider_service` and `other_registered` among them | Add a service, `Plans/Models_System.md#MS-221`, and the first set-up of a container registry, `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
+| `ConnectionDraftRecord` | The kinds of `IntegrationConnectionCommandRequest` that it does not take yet, `provider_service` and `other_registered` among them | Add a service, `Plans/Models_System.md#MS-221`, and Add registry, the first set-up of a container registry, `Plans/Containers_Registry_and_Unraid.md#CRAU-141`; both kinds stand in `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Models_System.md#MS-221

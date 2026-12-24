@@ -2,9 +2,9 @@
 
 Source: `Plans/Progression_Gates.md`
 
-Source lines: L3766-L3992
+Source lines: L3766-L3991
 
-Source SHA256: `5066c2722ca2977a570823a8555e1e23bd0ff5a57c6b6e3f705116ccbff622e2`
+Source SHA256: `22349401562f303e67b45e66f1db466c06ba310a22676a68fe7498458fd4df20`
 
 ---
 
@@ -194,7 +194,7 @@ canonical_text: |-
   6. Crossed wall. Bad: an import passes a wall through another file, work runs on the drawing thread that may not, or code for an old format stays although nothing calls it. Good: both sides use the shared place, and data saved by the earlier version opens. New: a unit that replaces a path removes it, and an unused leftover fails unless the plan names who outside the project still uses it. Rules: PG-062 check 1 and PWIZ-118.
   7. Hidden chance. Bad: two runs of the same recorded order give different results because code reads the real clock or an unseeded random number, or because the order of work or a fault of the network or the disk is left to the machine. Good: the recorded order shows the failure before the fix and exactly one saved effect after it. New: where ATS-403 calls for a replay, time, chance, the order of work and faults of the network and the disk come in through places the test controls. The recorded order is run twice, and a failing one is kept in its smallest form and runs in every later run. Code without a planned replay owes none of this.
   8. Wrong build. Bad: the tested files had unsaved changes, or the result belongs to another commit, another platform or an older build of a part it uses. Good: matching evidence from a project in Git and from one outside Git. Rules: ATS-404 and PWIZ-128.
-  9. Swapped fault. Bad: a new fault is hidden by removing an old one from the list, so the count stays the same. Good: untouched old code passes while a new fault in changed code fails. New: each old fault in an existing project is listed by its check, rule, file and line text. It counts as old only while it is in the list and that line is still in the base commit. Each entry counts once, so a second copy of the same line is a new fault. Both versions of a file are laid out by the project's formatter first, where it has one, and then compared without spaces and line breaks. An entry follows its line within the file and its file through a rename, so a change that only moves or formats the line keeps it old. A difference between two builds counts as old only for the built file it is listed with. The entry also says how many places of the file differ. More places than that are a new fault.
+  9. Swapped fault. Bad: a new fault is hidden by removing an old one from the list, so the count stays the same. Good: untouched old code passes while a new fault in changed code fails. New: each old fault in an existing project is listed by its check, rule, file and line text. It counts as old only while it is in the list and that line is still in the base commit. Each entry counts once, so a second copy of the same line is a new fault. Both versions of a file are laid out by the project's formatter first, where it has one, and then compared without spaces and line breaks. An entry follows its line within the file and its file through a rename, so a change that only moves or formats the line keeps it old. A difference between two builds counts as old only for the built file it is listed with.
   10. Lost gate. Bad: after a change of provider, computer or session, or after a resume, a unit finishes without a gate result. Good: the same unit gets the same checks on the new one and says where they ran. New: the list of required checks belongs to the WorkNode, not to the session, and completion compares results with that list.
   11. Broken switch. Bad: the product fails with a feature switch off, going back loses data, or a switch is past its end date. Good: both paths work, and owner, default, end date, return and removal are on record. Rule: ATS-406.
   12. Words as proof. Bad: a contract exists only as text, or a note is handed in as evidence. Good: a declared check or proof file that ran, with charts made from the table the code uses. Rules: PWIZ-121 and PWIZ-124.
@@ -210,7 +210,6 @@ acceptance_criteria:
   - "Run a required test command that exits 0 after running no test. The gate refuses it. Run the same command with one real test and it passes."
   - "In an existing project with three listed old faults, remove one from the list and add a new one elsewhere. The count is unchanged and the gate refuses the new fault by file and line. Fix an old fault and the gate passes with two left."
   - "In the same project, format and move the line of an old fault. The gate passes. Copy that line and the gate refuses the copy."
-  - "In the same project, list a built file whose two builds differ in one place. The gate passes while they differ in one place. Let them differ in two places of that file and the gate refuses it by the file."
   - "Approve one new expected picture. The gate passes with it. Change a second picture, or one more byte of the approved one, in the same commit without a yes. The gate refuses that edit by name. In a project without a formatter, the setup's own format settings are used, and a later unit that edits them is refused."
   - "Drop the connection at a recorded point of a planned replay. Both runs of the recorded order give the same result. Leave that fault to the machine and the pair is refused as hidden chance."
 validation_surfaces:

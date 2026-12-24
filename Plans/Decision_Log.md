@@ -30043,7 +30043,7 @@ owner_doc: Plans/Decision_Log.md
 canonical_text: |-
   Jared ruled on 2026-11-03: "YOLO mode needs to absolutely be able to git push and publish." Ordinary Git/Jujutsu, package, image and template publication and needed repository-create effects proceed in admitted YOLO work without repeated ordinary yes prompts. Regular keeps its actual approvals. Automated authority is recorded as mode authority, never a fabricated human approval. Existing private/default visibility, actual destination/account/capability, currentness, unknown-effect reconciliation, truthful reports and No safe Undo disclosure remain.
 
-  Y1 is accepted as recommended: force-push needs a current expected-head lease and a branch Puppet Master created for this work. It never permits main, default, protected, unrelated or merely imported branches and has no unleased force fallback. Ordinary YOLO still asks for prune, deleting remote branches/repositories, destructive discard and Kubernetes delete/exec unless a separate exact build grant covers the operation under DL-299. DAE, FileSafe, trust, secrets, source/receiver/parent ceilings, explicit Always choices and Stop remain. YOLO is runtime yolo, not the Full permission profile. This supersedes the stale universal publication yes/never-YOLO clauses in Permissions, Run Modes and Containers owners only to this extent.
+  Y1 is accepted as recommended: force-push needs a current expected-head lease and a branch Puppet Master created for this work. It never permits main, default, protected, unrelated or merely imported branches and has no unleased force fallback. Ordinary YOLO still asks for prune, deleting remote branches/repositories, destructive discard and Kubernetes delete/exec unless a separate exact build grant covers the operation under DL-299. Withdrawing or deleting a published package or release stands on that list too. That is the program lead's reading of 2026-12-23, not Jared's words: his ruling lets YOLO push and publish, his other words are that the other risky actions still ask (PS-146), and this takes away what others use. DAE, FileSafe, trust, secrets, source/receiver/parent ceilings, explicit Always choices and Stop remain. YOLO is runtime yolo, not the Full permission profile. This supersedes the stale universal publication yes/never-YOLO clauses in Permissions, Run Modes and Containers owners only to this extent.
 gui_related: true
 gui_classification_reason: This unit governs visible controls, context, feedback, accessibility or visual acceptance.
 depends_on: []
@@ -30068,6 +30068,7 @@ node_compile_hint:
 source_lineage:
 - /mnt/Cursor/PuppetMaster-Evidence/tests/projects-refresh-20261030/pass2/PLANS-EDIT-PLAN.md#298
 - /mnt/Cursor/share/puppet-master/2026-11-02-projects-pass2/README.md#approved-2026-11-03
+- pm-mail 1223175007-9f80 (codex-worknode-synthesis, 2026-12-23), withdrawing or deleting a published package or release
 preserved_exact_tokens:
 - YOLO mode needs to absolutely be able to git push and publish.
 - Y1
