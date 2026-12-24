@@ -1574,6 +1574,463 @@
           }
         }
       ]
+    },
+    {
+      "edition_id": "SP-3222",
+      "owner_basis": "Plans/storage-plan.md#SP-3222",
+      "schema_path": "Plans/storage_artifact_pin_hold.schema.json",
+      "json_pointer": "#",
+      "schema_id": "https://puppetmaster.local/schemas/storage_artifact_pin_hold/3.0.0/storage_artifact_pin_hold.schema.json",
+      "resources": [],
+      "readers": [],
+      "bases": {
+        "pinned": {
+          "schema_id": "pm.storage_value.retention_hold_record.v3",
+          "schema_version": "3.0.0",
+          "hold_kind": "manual_keep",
+          "scope": {
+            "scope_kind": "artifact",
+            "project_id": "project-one",
+            "artifact_id": "artifact:build/report-7"
+          },
+          "pin_number": 1,
+          "set": {
+            "idempotency_key": "pin-press-1",
+            "actor_ref": "actor:user-1",
+            "at_utc": "2026-12-24T01:00:00Z"
+          },
+          "cleared": null,
+          "redaction_profile": "no_secrets"
+        },
+        "pinned_in_the_application": {
+          "schema_id": "pm.storage_value.retention_hold_record.v3",
+          "schema_version": "3.0.0",
+          "hold_kind": "manual_keep",
+          "scope": {
+            "scope_kind": "artifact",
+            "project_id": null,
+            "artifact_id": "artifact:build/report-7"
+          },
+          "pin_number": 1,
+          "set": {
+            "idempotency_key": "pin-press-1",
+            "actor_ref": "actor:user-1",
+            "at_utc": "2026-12-24T01:00:00Z"
+          },
+          "cleared": null,
+          "redaction_profile": "no_secrets"
+        },
+        "let_go": {
+          "schema_id": "pm.storage_value.retention_hold_record.v3",
+          "schema_version": "3.0.0",
+          "hold_kind": "manual_keep",
+          "scope": {
+            "scope_kind": "artifact",
+            "project_id": "project-one",
+            "artifact_id": "artifact:build/report-7"
+          },
+          "pin_number": 1,
+          "set": {
+            "idempotency_key": "pin-press-1",
+            "actor_ref": "actor:user-1",
+            "at_utc": "2026-12-24T01:00:00Z"
+          },
+          "cleared": {
+            "idempotency_key": "unpin-press-1",
+            "actor_ref": "actor:user-1",
+            "at_utc": "2027-01-30T08:15:00Z"
+          },
+          "redaction_profile": "no_secrets"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-pinned-artifact",
+          "base": "pinned",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-pinned-artifact-of-the-application",
+          "base": "pinned_in_the_application",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-pin-that-was-cleared",
+          "base": "let_go",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "pinned-a-second-time",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "pin_number"
+              ],
+              "value": 2
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-pin-number-zero",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "pin_number"
+              ],
+              "value": 0
+            }
+          ],
+          "expect": {
+            "keyword": "minimum",
+            "instance_path": [
+              "pin_number"
+            ]
+          }
+        },
+        {
+          "case_id": "a-pin-on-a-run",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "scope_kind"
+              ],
+              "value": "run"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "scope",
+              "scope_kind"
+            ]
+          }
+        },
+        {
+          "case_id": "a-run-beside-the-artifact",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "run_id"
+              ],
+              "value": "run-1"
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "scope"
+            ]
+          }
+        },
+        {
+          "case_id": "no-artifact",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "artifact_id"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "scope"
+            ]
+          }
+        },
+        {
+          "case_id": "an-empty-artifact",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "artifact_id"
+              ],
+              "value": ""
+            }
+          ],
+          "expect": {
+            "keyword": "minLength",
+            "instance_path": [
+              "scope",
+              "artifact_id"
+            ]
+          }
+        },
+        {
+          "case_id": "nobody-says-where-the-artifact-belongs",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "project_id"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "scope"
+            ]
+          }
+        },
+        {
+          "case_id": "a-legal-hold-from-the-pin-button",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "hold_kind"
+              ],
+              "value": "legal_hold"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "hold_kind"
+            ]
+          }
+        },
+        {
+          "case_id": "nobody-set-it",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "set",
+                "actor_ref"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "set"
+            ]
+          }
+        },
+        {
+          "case_id": "a-press-without-its-key",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "set",
+                "idempotency_key"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": [
+              "set"
+            ]
+          }
+        },
+        {
+          "case_id": "nobody-says-if-it-is-cleared",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "cleared"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "cleared-without-a-time",
+          "base": "let_go",
+          "changes": [
+            {
+              "path": [
+                "cleared",
+                "at_utc"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "anyOf",
+            "instance_path": [
+              "cleared"
+            ]
+          }
+        },
+        {
+          "case_id": "the-hold-id-a-second-time",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "hold_id"
+              ],
+              "value": "artifact~x~1"
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "an-invented-reason",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "set_reason"
+              ],
+              "value": "pinned"
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "the-identity-of-the-legal-hold",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "schema_id"
+              ],
+              "value": "pm.storage_value.retention_hold_record.v2"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_id"
+            ]
+          }
+        },
+        {
+          "case_id": "a-later-edition",
+          "base": "pinned",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "3.1.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3222-first-edition",
+      "owner_basis": "Plans/storage-plan.md#SP-3222",
+      "schema_path": "Plans/storage_retention_hold_contracts.schema.json",
+      "json_pointer": "#/$defs/HoldCoreV1",
+      "schema_id": "pm.storage.retention_hold_contracts.v2",
+      "resources": [],
+      "readers": [],
+      "bases": {
+        "a_thread_kept_by_hand": {
+          "schema_id": "pm.storage_value.retention_hold_record.v1",
+          "schema_version": "1.0.0",
+          "hold_id": "keep-thread-1",
+          "hold_kind": "manual_keep",
+          "scope": {
+            "scope_kind": "thread",
+            "project_id": "project-one",
+            "thread_id": "thread-1"
+          },
+          "set_by_actor_ref": "actor:user-1",
+          "set_reason": "kept by hand",
+          "set_at_utc": "2026-10-01T00:00:00Z",
+          "cleared_by_actor_ref": null,
+          "clear_reason": null,
+          "cleared_at_utc": null,
+          "event_refs": [],
+          "redaction_profile": "no_secrets"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-manual-keep-of-the-first-edition",
+          "base": "a_thread_kept_by_hand",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "the-hold-of-a-recent-run",
+          "base": "a_thread_kept_by_hand",
+          "changes": [
+            {
+              "path": [
+                "hold_kind"
+              ],
+              "value": "recent_run"
+            },
+            {
+              "path": [
+                "scope"
+              ],
+              "value": {
+                "scope_kind": "run",
+                "project_id": "project-one",
+                "run_id": "run-1"
+              }
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "an-artifact-in-the-first-edition",
+          "base": "a_thread_kept_by_hand",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "scope_kind"
+              ],
+              "value": "artifact"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "scope",
+              "scope_kind"
+            ]
+          }
+        }
+      ]
     }
   ],
   "comparisons": [
@@ -2421,6 +2878,159 @@
           ],
           "unequal": [
             "measured/byte_size"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "SP-3222-a-pin-and-its-key",
+      "owner_basis": "Plans/storage-plan.md#SP-3222",
+      "records": {
+        "stored": {
+          "edition_id": "SP-3222",
+          "base": "pinned"
+        },
+        "row": {
+          "value": {
+            "key": "retention_hold_record.v1:project~cHJvamVjdC1vbmU:artifact~YXJ0aWZhY3Q6YnVpbGQvcmVwb3J0LTc~00000000000000000001"
+          }
+        }
+      },
+      "equal": [
+        [
+          [
+            "row",
+            "key"
+          ],
+          "retention_hold_record.v1:project~{stored/scope/project_id|base64url}:artifact~{stored/scope/artifact_id|base64url}~{stored/pin_number|twenty_digits}"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "the-key-is-built-from-the-fields",
+          "changes": [],
+          "unequal": []
+        },
+        {
+          "case_id": "the-key-of-the-next-pin",
+          "changes": [
+            {
+              "path": [
+                "row",
+                "key"
+              ],
+              "value": "retention_hold_record.v1:project~cHJvamVjdC1vbmU:artifact~YXJ0aWZhY3Q6YnVpbGQvcmVwb3J0LTc~00000000000000000002"
+            }
+          ],
+          "unequal": [
+            "row/key"
+          ]
+        },
+        {
+          "case_id": "the-key-of-another-artifact",
+          "changes": [
+            {
+              "path": [
+                "row",
+                "key"
+              ],
+              "value": "retention_hold_record.v1:project~cHJvamVjdC1vbmU:artifact~YXJ0aWZhY3Q6YnVpbGQvcmVwb3J0LTg~00000000000000000001"
+            }
+          ],
+          "unequal": [
+            "row/key"
+          ]
+        },
+        {
+          "case_id": "the-row-names-another-project",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "scope",
+                "project_id"
+              ],
+              "value": "project-two"
+            }
+          ],
+          "unequal": [
+            "row/key"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "SP-3222-a-pin-of-the-application-and-its-key",
+      "owner_basis": "Plans/storage-plan.md#SP-3222",
+      "records": {
+        "stored": {
+          "edition_id": "SP-3222",
+          "base": "pinned_in_the_application"
+        },
+        "row": {
+          "value": {
+            "key": "retention_hold_record.v1:app:artifact~YXJ0aWZhY3Q6YnVpbGQvcmVwb3J0LTc~00000000000000000001"
+          }
+        }
+      },
+      "equal": [
+        [
+          [
+            "row",
+            "key"
+          ],
+          "retention_hold_record.v1:app:artifact~{stored/scope/artifact_id|base64url}~{stored/pin_number|twenty_digits}"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "the-key-is-built-from-the-fields",
+          "changes": [],
+          "unequal": []
+        },
+        {
+          "case_id": "the-key-of-the-next-pin",
+          "changes": [
+            {
+              "path": [
+                "row",
+                "key"
+              ],
+              "value": "retention_hold_record.v1:app:artifact~YXJ0aWZhY3Q6YnVpbGQvcmVwb3J0LTc~00000000000000000002"
+            }
+          ],
+          "unequal": [
+            "row/key"
+          ]
+        },
+        {
+          "case_id": "the-key-of-another-artifact",
+          "changes": [
+            {
+              "path": [
+                "row",
+                "key"
+              ],
+              "value": "retention_hold_record.v1:app:artifact~YXJ0aWZhY3Q6YnVpbGQvcmVwb3J0LTg~00000000000000000001"
+            }
+          ],
+          "unequal": [
+            "row/key"
+          ]
+        },
+        {
+          "case_id": "the-key-of-a-project",
+          "changes": [
+            {
+              "path": [
+                "row",
+                "key"
+              ],
+              "value": "retention_hold_record.v1:project~cHJvamVjdC1vbmU:artifact~YXJ0aWZhY3Q6YnVpbGQvcmVwb3J0LTc~00000000000000000001"
+            }
+          ],
+          "unequal": [
+            "row/key"
           ]
         }
       ]

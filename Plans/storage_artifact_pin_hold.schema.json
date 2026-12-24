@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://puppetmaster.local/schemas/storage_artifact_pin_hold/3.0.0/storage_artifact_pin_hold.schema.json",
+  "title": "ArtifactPinHoldV3",
+  "description": "One pin on one artifact (Plans/storage-plan.md#SP-3222). The artifact is pinned while cleared is null. The hold id stands only in the key and is built from artifact_id and pin_number.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "schema_version",
+    "hold_kind",
+    "scope",
+    "pin_number",
+    "set",
+    "cleared",
+    "redaction_profile"
+  ],
+  "properties": {
+    "schema_id": {
+      "const": "pm.storage_value.retention_hold_record.v3"
+    },
+    "schema_version": {
+      "const": "3.0.0"
+    },
+    "hold_kind": {
+      "const": "manual_keep"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope_kind",
+        "project_id",
+        "artifact_id"
+      ],
+      "properties": {
+        "scope_kind": {
+          "const": "artifact"
+        },
+        "project_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "pin_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "set": {
+      "$ref": "#/$defs/press"
+    },
+    "cleared": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/press"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "redaction_profile": {
+      "enum": [
+        "no_secrets",
+        "redacted_refs_only"
+      ]
+    }
+  },
+  "$defs": {
+    "press": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "idempotency_key",
+        "actor_ref",
+        "at_utc"
+      ],
+      "properties": {
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actor_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at_utc": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

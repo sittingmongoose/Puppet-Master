@@ -45,6 +45,22 @@
         "storage.retention_hold_history_reader.v2"
       ],
       "recovery": "Exact whole v2 backup/readback; events alone cannot regenerate original command/SIR/AppendReceipt slots."
+    },
+    {
+      "schema_id": "pm.storage_value.retention_hold_record.v3",
+      "schema_version": "3.0.0",
+      "schema_ref": "Plans/storage_artifact_pin_hold.schema.json",
+      "consumers": [
+        "janitor",
+        "compaction",
+        "FileSafe",
+        "protected hold commands",
+        "Artifacts panel"
+      ],
+      "hold_kinds": [
+        "manual_keep"
+      ],
+      "recovery": "Exact whole v3 backup/readback. A row whose key is not built from its own fields is not readable."
     }
   ],
   "existing_v1_writer_routes": [
@@ -91,6 +107,16 @@
       "scope": "Existing owner-authorized evidence transitions only; no new trigger, release authority or event producer admitted."
     }
   ],
+  "artifact_pin_writer": {
+    "binding": "storage.artifact_pin.v1",
+    "command": "cmd.artifacts.pin",
+    "hold_kind": "manual_keep",
+    "schema_id": "pm.storage_value.retention_hold_record.v3",
+    "schema_version": "3.0.0",
+    "schema_ref": "Plans/storage_artifact_pin_hold.schema.json",
+    "scope": "One artifact (SP-3222). A hold_id that begins with artifact~ belongs to this writer alone.",
+    "recovery": "canonical_non_rebuildable / restore_from_mandatory_backup; no event tells of a pin"
+  },
   "binding_evidence": "The registered original producer is the bounded role storage retention authority. No seven separate native writer IDs are canonically registered; none is invented. The role/kind/schema triples explicitly preserve those existing duties and exclude legal_hold from v1 command writes. FileSafe trigger/release requests and recent-run owner rules remain as already defined.",
   "unknown_route": "Unavailable/fail-closed; no current writer may select reader union by shape."
 }

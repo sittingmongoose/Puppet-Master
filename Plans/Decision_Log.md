@@ -65581,6 +65581,58 @@ owner_hints:
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-3221, ContractName:Plans/Permissions_System.md#PS-144
 
+### DL-2652 - A pin gets its own edition of the hold record
+
+```yaml
+plan_unit_id: DL-2652
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: >-
+  For the third of the four gaps in DL-2650, codex-worknode-synthesis accepted on 2026-12-23 (mail 1223234347-72de)
+  that a pin on one artifact is edition 3.0.0 of retention_hold_record, with its own form, writer and reader
+  (Plans/storage-plan.md#SP-3222). The first two editions are not widened, because the hash of their file stands in
+  other contracts, and because the second belongs to the legal hold alone (SP-288).
+  The record leaves out two things. It has no reason, because the Pin button asks for none. It has no hold_id,
+  because that would repeat the artifact_id in a second form that could differ.
+gui_related: false
+gui_classification_reason: Records a decision about a stored row.
+split_recommended: false
+depends_on: [DL-2650, SP-288]
+unblocks: []
+acceptance_criteria:
+  - "Plans/storage_retention_hold_contracts.schema.json is byte for byte the same before and after this change. Wrong: artifact is a new value in the scope list of edition 1.0.0."
+  - "A pin names its artifact once. Wrong: a row whose hold_id names one artifact and whose scope names another."
+validation_surfaces:
+  - python3 -B scripts/pm_ea_payload_editions.py
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: storage_gaps
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/storage-plan.md
+node_compile_hint:
+  mode: owner_decision_record
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "pm-mail 1223234347-72de (codex-worknode-synthesis, 2026-12-23)"
+  - Plans/storage-plan.md#SP-3208
+preserved_exact_tokens:
+  - "DL-2652"
+  - "retention_hold_record"
+  - "hold_id"
+  - "artifact_id"
+negative_constraints:
+  - "Do not invent a reason for a pin."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/storage-plan.md
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-3222, ContractName:Plans/storage-plan.md#SP-288
+
 ## End of the decisions
 
 A new decision goes in directly before this heading, after one empty line. The shard check refuses a document whose last decision has no heading behind it.

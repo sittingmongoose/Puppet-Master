@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import base64
 import copy
 import hashlib
 import json
@@ -21,7 +22,7 @@ STORED_FIXTURES = 'Plans/stored_value_edition_fixtures.json'
 STORAGE_REGISTRY = 'Plans/storage_value_registry.json'
 VERSION_ROUTES = 'Plans/*_version_routes.json'
 IDENTITY = ('schema_id', 'schema_version')
-NAMED_PART = re.compile(r'\{([^{}]+)\}')
+NAMED_PART = re.compile(r'\{([^{}|]+)(?:\|([^{}|]+))?\}')
 NO_RULE = {'$schema', '$id', '$comment', '$defs', 'title', 'description'}
 
 
@@ -151,9 +152,20 @@ def shown_text(value):
     return value if isinstance(value, str) else json.dumps(value)
 
 
+def unpadded_base64url(value):
+    return base64.urlsafe_b64encode(value.encode()).decode().rstrip('=')
+
+
+def twenty_digits(value):
+    return f'{value:020d}'
+
+
+WAYS_TO_WRITE = {None: shown_text, 'base64url': unpadded_base64url, 'twenty_digits': twenty_digits}
+
+
 def side(records, expression):
     if isinstance(expression, str):
-        return NAMED_PART.sub(lambda named: shown_text(part(records, named[1].split('/'))), expression)
+        return NAMED_PART.sub(lambda named: WAYS_TO_WRITE[named[2]](part(records, named[1].split('/'))), expression)
     return part(records, expression)
 
 

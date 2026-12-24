@@ -162,6 +162,13 @@ class RecordsThatMustAgree(unittest.TestCase):
     def test_a_number_is_not_a_yes(self):
         self.assertEqual(self.problems(self.comparison(dict(case_id='yes', changes=[], unequal=['left/count']), right=True)), [])
 
+    def test_a_key_is_built_from_its_parts(self):
+        records = dict(row=dict(name='é/?', number=7))
+        self.assertEqual(editions.side(records, 'a.v1:{row/name}:{row/number}'), 'a.v1:é/?:7')
+        self.assertEqual(editions.side(records, 'a.v1:{row/name|base64url}~{row/number|twenty_digits}'), 'a.v1:w6kvPw~00000000000000000007')
+        with self.assertRaises(KeyError):
+            editions.side(records, '{row/name|unknown_way}')
+
     def test_a_record_that_breaks_its_own_form_is_named(self):
         for comparison in self.comparisons:
             for name in editions.compared_sources(comparison, self.known)[1]:
