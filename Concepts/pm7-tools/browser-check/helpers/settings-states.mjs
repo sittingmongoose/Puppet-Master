@@ -1,10 +1,8 @@
-// The state a Settings cell records its rows in: the rail's domain label cut to 28 characters, then the
-// workspace tab's own words (`${label} › ${ws.label}`, walkSettings). The cut is taken from what the rail
-// draws at that width, so the same workspace is named differently at another width -- "General" at 860,
-// "General Appearance, desktop" above -- and a cell's baseline holds whichever name its own recording saw.
+// The state a Settings cell records its rows in: the chapter's and workspace's own ids and, when the workspace
+// draws tabs, the manager tab's own id (`data-domain`, `data-workspace`, `data-tab`) — "general › app-input",
+// "code › testing › history"; the stage-wide home visit is "home". The words the rail and tabs draw change with
+// wording and width; these ids do not.
 //
-// A retired row's anchors are that state's other rows, so picking the state by the two names today's cells
-// hold turns a new width's (or a re-recorded) baseline into "state not reached" on every listed entry, a red
-// cell on a correct page. Pick it by the workspace suffix instead.
-export const APP_INPUT = ' › App & Input';
-export const appInputState = (base) => Object.keys(base || {}).find((k) => k.endsWith(APP_INPUT)) || '';
+// A retired row's anchors are that state's other rows, so pick the App & Input workspace state by its own key.
+export const APP_INPUT = 'general › app-input';
+export const appInputState = (base) => Object.keys(base || {}).find((k) => k === APP_INPUT) || '';
