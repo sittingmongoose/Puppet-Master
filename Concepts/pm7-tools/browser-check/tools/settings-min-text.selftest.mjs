@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fullLineMatrix, LINE_SIZES, retiredRecording, retiredWordsDrawn, tests } from '../checks/settings-min-text.check.mjs';
+import { enteredCounts, fullLineMatrix, LINE_SIZES, retiredRecording, retiredWordsDrawn, tests } from '../checks/settings-min-text.check.mjs';
 import { LOOKS } from '../browser-check.config.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
 
@@ -56,6 +56,16 @@ test('the rows of a retired state give their words too', () => {
 	const cells = { c: { 'm › t': [['span|Tidy up']] } };
 	const words = retiredRecording(cells, new Set(['m › t']), new Map(), new Map());
 	assert.deepEqual([...words.keys()], ['Tidy up']);
+});
+
+test('an entered line count is owed by every look and size its entry names', () => {
+	const entry = { row: 'span|Kept', lines: 2, looks: ['basic-dark', 'retro-dark'], sizes: ['740x900'] };
+	const reached = new Set([JSON.stringify(['span|Kept', 2, 'basic-dark', '740x900'])]);
+	const both = enteredCounts([entry], reached, ['basic-dark', 'retro-dark'], [[740, 900]]);
+	assert.equal(both.named, 2);
+	assert.equal(both.unreached.length, 1, 'the second look never reached it');
+	assert.deepEqual(enteredCounts([entry], reached, ['basic-dark'], [[740, 900]]), { named: 1, unreached: [] });
+	assert.equal(enteredCounts([entry], reached, ['basic-dark'], [[860, 900]]).named, 0);
 });
 
 test('the size check validates the fitLooks alias before opening Settings', async () => {
