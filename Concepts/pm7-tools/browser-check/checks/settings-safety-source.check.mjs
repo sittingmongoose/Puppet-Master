@@ -407,17 +407,17 @@ for (const surface of ['normal', 'sandbox']) {
 		const B = body('doctor');
 		const supportRow = `${B} [data-setting="system.health.platform-diagnostics"], ${B} #setting-system\\.health\\.platform-diagnostics button`;
 		const summaryRow = `${B} [data-action="pm51-doctor-copy"]`;
-		const setClipboard = (allowed) => f.evaluate((allowed) => {
+		const setClipboard = (mode) => f.evaluate((mode) => {
 			window.__pm7Copied = [];
-			const policy = { allowsFeature: (name) => (name === 'clipboard-write' ? allowed : true) };
+			const policy = { allowsFeature: (name) => (name === 'clipboard-write' ? mode !== 'blocked' : true) };
 			Object.defineProperty(document, 'permissionsPolicy', { configurable: true, get: () => policy });
 			Object.defineProperty(navigator, 'clipboard', {
 				configurable: true,
-				value: allowed
+				value: mode === 'allowed'
 					? { writeText: (text) => { window.__pm7Copied.push(String(text)); return Promise.resolve(); } }
-					: { writeText: () => Promise.reject(new Error('clipboard blocked')) },
+					: { writeText: () => Promise.reject(new Error('clipboard refused')) },
 			});
-		}, allowed);
+		}, mode);
 		const copied = () => f.evaluate(() => (window.__pm7Copied || []).slice());
 		const waitToast = (from) => f.waitForFunction((n) => (window.__b11 ? __b11.toasts.length : 0) > n, from, { timeout: 5000 }).catch(() => {});
 		const reset = async () => { await closeAll(t, f); await go(t, f, 'system', 'doctor'); };
@@ -454,7 +454,7 @@ for (const surface of ['normal', 'sandbox']) {
 		};
 
 		await reset();
-		await setClipboard(true);
+		await setClipboard('allowed');
 		let before = (await toasts(f)).length;
 		await t.check('Collect support details is on the page', await press(t, f, supportRow));
 		await t.check('clipboard allowed: the Support details panel opens', await supportPanel());
@@ -464,7 +464,7 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.check('clipboard allowed: the support copy says it copied, and copied the details', /Support details copied/i.test(supportToast) && /Computer:/.test(supportCopied) && /Left out:/.test(supportCopied), `toast "${supportToast}", text ${supportCopied.length} chars: "${supportCopied.slice(0, 120)}"`);
 
 		await reset();
-		await setClipboard(true);
+		await setClipboard('allowed');
 		before = (await toasts(f)).length;
 		await t.check('Copy checkup summary is on the page', await press(t, f, summaryRow));
 		await waitToast(before);
@@ -473,27 +473,29 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.check('clipboard allowed: the checkup summary copy says it copied, and copied the summary', /Checkup summary copied/i.test(summaryToast) && /AI providers/.test(summaryCopied) && /Performance/.test(summaryCopied), `toast "${summaryToast}", text ${summaryCopied.length} chars: "${summaryCopied.slice(0, 120)}"`);
 		await t.check('clipboard allowed: support details and checkup summary are two different copies', supportCopied !== summaryCopied && supportToast.split(' — ')[0] !== summaryToast.split(' — ')[0], `support "${supportToast}" / summary "${summaryToast}"`);
 
-		await reset();
-		await setClipboard(false);
-		before = (await toasts(f)).length;
-		await t.check('Collect support details is on the page (blocked)', await press(t, f, supportRow));
-		await t.check('clipboard blocked: the Support details panel opens', await supportPanel());
-		const supportBox = await copyBox('Copy the support details yourself');
-		const blockedSupportToast = (await toasts(f)).slice(before).join(' | ');
-		await t.check('clipboard blocked: the support copy opens the box to copy by hand', supportBox.opened && supportBox.title === 'Copy the support details yourself' && /Nothing was copied/i.test(supportBox.subtitle) && supportBox.label === 'Support details, to copy by hand', JSON.stringify({ ...supportBox, value: supportBox.value.slice(0, 60) }));
-		await t.check('clipboard blocked: the support box holds the selected details', supportBox.selected && /Computer:/.test(supportBox.value) && /Puppet Master:/.test(supportBox.value) && /Left out:/.test(supportBox.value), `selected ${supportBox.selected}, ${supportBox.value.length} chars: "${supportBox.value.slice(0, 160)}"`);
-		await t.check('clipboard blocked: nothing claims the support details were copied', !/copied/i.test(blockedSupportToast), blockedSupportToast || 'no toast');
+		for (const mode of ['blocked', 'refused']) {
+			await reset();
+			await setClipboard(mode);
+			before = (await toasts(f)).length;
+			await t.check(`Collect support details is on the page (${mode})`, await press(t, f, supportRow));
+			await t.check(`clipboard ${mode}: the Support details panel opens`, await supportPanel());
+			const supportBox = await copyBox('Copy the support details yourself');
+			const blockedSupportToast = (await toasts(f)).slice(before).join(' | ');
+			await t.check(`clipboard ${mode}: the support copy opens the box to copy by hand`, supportBox.opened && supportBox.title === 'Copy the support details yourself' && /Nothing was copied/i.test(supportBox.subtitle) && supportBox.label === 'Support details, to copy by hand', JSON.stringify({ ...supportBox, value: supportBox.value.slice(0, 60) }));
+			await t.check(`clipboard ${mode}: the support box holds the selected details`, supportBox.selected && /Computer:/.test(supportBox.value) && /Puppet Master:/.test(supportBox.value) && /Left out:/.test(supportBox.value), `selected ${supportBox.selected}, ${supportBox.value.length} chars: "${supportBox.value.slice(0, 160)}"`);
+			await t.check(`clipboard ${mode}: nothing claims the support details were copied`, !/copied/i.test(blockedSupportToast), blockedSupportToast || 'no toast');
 
-		await reset();
-		await setClipboard(false);
-		before = (await toasts(f)).length;
-		await t.check('Copy checkup summary is on the page (blocked)', await press(t, f, summaryRow));
-		const summaryBox = await copyBox('Copy the checkup summary yourself');
-		const blockedSummaryToast = (await toasts(f)).slice(before).join(' | ');
-		await t.check('clipboard blocked: the checkup summary copy opens the box to copy by hand', summaryBox.opened && summaryBox.title === 'Copy the checkup summary yourself' && /Nothing was copied/i.test(summaryBox.subtitle) && summaryBox.label === 'Checkup summary, to copy by hand', JSON.stringify({ ...summaryBox, value: summaryBox.value.slice(0, 60) }));
-		await t.check('clipboard blocked: the checkup summary box holds the selected summary', summaryBox.selected && /AI providers/.test(summaryBox.value) && /Performance/.test(summaryBox.value), `selected ${summaryBox.selected}, ${summaryBox.value.length} chars: "${summaryBox.value.slice(0, 160)}"`);
-		await t.check('clipboard blocked: nothing claims the checkup summary was copied', !/copied/i.test(blockedSummaryToast), blockedSummaryToast || 'no toast');
-		await t.check('clipboard blocked: support details and checkup summary are two different boxes', supportBox.opened && summaryBox.opened && supportBox.value !== summaryBox.value && supportBox.title !== summaryBox.title, `support ${supportBox.value.length} chars / summary ${summaryBox.value.length} chars`);
+			await reset();
+			await setClipboard(mode);
+			before = (await toasts(f)).length;
+			await t.check(`Copy checkup summary is on the page (${mode})`, await press(t, f, summaryRow));
+			const summaryBox = await copyBox('Copy the checkup summary yourself');
+			const blockedSummaryToast = (await toasts(f)).slice(before).join(' | ');
+			await t.check(`clipboard ${mode}: the checkup summary copy opens the box to copy by hand`, summaryBox.opened && summaryBox.title === 'Copy the checkup summary yourself' && /Nothing was copied/i.test(summaryBox.subtitle) && summaryBox.label === 'Checkup summary, to copy by hand', JSON.stringify({ ...summaryBox, value: summaryBox.value.slice(0, 60) }));
+			await t.check(`clipboard ${mode}: the checkup summary box holds the selected summary`, summaryBox.selected && /AI providers/.test(summaryBox.value) && /Performance/.test(summaryBox.value), `selected ${summaryBox.selected}, ${summaryBox.value.length} chars: "${summaryBox.value.slice(0, 160)}"`);
+			await t.check(`clipboard ${mode}: nothing claims the checkup summary was copied`, !/copied/i.test(blockedSummaryToast), blockedSummaryToast || 'no toast');
+			await t.check(`clipboard ${mode}: support details and checkup summary are two different boxes`, supportBox.opened && summaryBox.opened && supportBox.value !== summaryBox.value && supportBox.title !== summaryBox.title, `support ${supportBox.value.length} chars / summary ${summaryBox.value.length} chars`);
+		}
 	};
 
 	tests[`reset: one setting, a section or everything, seen first (${surface})`] = async (t) => {
