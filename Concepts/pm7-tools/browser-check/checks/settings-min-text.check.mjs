@@ -758,12 +758,16 @@ for (const surface of ['normal', 'sandbox']) {
 		/* one baseline entry exactly as the baseline stores it: the state the cell records, then the row key */
 		const listedRetired = new Map();
 		const listedByState = new Map();
+		const lineCounts = new Map();
 		let renamed = 0, supplemented = 0;
 		const mapErrors = [];
 		if (baseline && mapPath) {
 			const map = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
 			for (const r of map.retired || []) retiredStates.add(r.state);
 			for (const r of map.rowRenames || []) rowRenames.set(rowRuleKey(r.state, r.from), r.to);
+			for (const r of map.lineCounts || []) {
+				for (const look of r.looks) for (const size of r.sizes) for (const state of r.states) lineCounts.set(JSON.stringify([`${look}|${size}`, state, r.row]), r);
+			}
 			for (const r of map.retiredRows || []) {
 				for (const row of r.rows) retiredRows.set(JSON.stringify([r.cell, r.state, row]), r.why);
 			}
@@ -816,6 +820,8 @@ for (const surface of ['normal', 'sandbox']) {
 		const exercisedRetired = new Set();
 		/* the listed entries the cells this run compares actually record, and how many cells record each */
 		const listedHeld = new Map();
+		const countsHeld = new Set();
+		const countsReached = new Set();
 		for (const look of looks) {
 			await setLookBySetting(t, f, look);
 			for (const [w, h] of sizes) {
@@ -964,7 +970,12 @@ for (const surface of ['normal', 'sandbox']) {
 								if (expected !== p) renamedRows++;
 								if (Math.abs(b.bfs - 10.5) > 0.02 || cur.f < b.bfs + 0.4) { if (t.args.probe) t.log(`same: ${s.where} ${p} ${b.bfs}->${cur.f}`); continue; }
 								resized++; compared++;
-								if (cur.n > b.blines) diffs.push({ id, where: s.where, p: expected, text: cur.t, look, size: `${w}x${h}`, base: b.blines, fix: cur.n, from: b.bfs, to: cur.f, width: b.bwidth, nowWidth: cur.w });
+								const entered = lineCounts.get(JSON.stringify([`${look}|${w}x${h}`, s.where, p]));
+								if (entered) {
+									countsHeld.add(entered);
+									if (cur.n === entered.lines) countsReached.add(entered);
+								}
+								if (cur.n > Math.max(b.blines, entered ? entered.lines : 0)) diffs.push({ id, where: s.where, p: expected, text: cur.t, look, size: `${w}x${h}`, base: b.blines, fix: cur.n, from: b.bfs, to: cur.f, width: b.bwidth, nowWidth: cur.w });
 								if (t.args.probe) t.log(`kept: ${s.where} ${p} ${b.bfs}->${cur.f} ${b.blines}->${cur.n}`);
 							}
 						}
@@ -1001,6 +1012,11 @@ for (const surface of ['normal', 'sandbox']) {
 		}
 		if (t.args.out) fs.writeFileSync(String(t.args.out), JSON.stringify({ surface, ratio, cellsRun, counters, diffs }, null, 1));
 		const bad = diffs.filter((d) => d.fix);
+		const countsHere = fullLineMatrix(looks, sizes) ? [...new Set(lineCounts.values())] : [...countsHeld];
+		const countsUnreached = countsHere.filter((e) => !countsReached.has(e));
+		if (lineCounts.size) await t.check(`${surface}: every entered line count in this run's cells is reached (${countsHere.length - countsUnreached.length}/${countsHere.length})`,
+			countsUnreached.length === 0,
+			countsUnreached.map((e) => `${e.row} ${e.lines} lines`).join(' | ') || `${new Set(lineCounts.values()).size} entered, ${countsHere.length} in these cells`);
 		await t.check(`${surface}: no element grew a line anywhere in the matrix (${bad.length} new lines)`, bad.length === 0, bad.slice(0, 8).map((d) => `${d.id} ${d.where} ${d.text.slice(0, 40)} ${d.base}->${d.fix}`).join(' | '));
 		await t.check(`${surface}: the line matrix ran its ${cellsRun} cells`, cellsRun === looks.length * sizes.length, `${cellsRun}/${looks.length * sizes.length}`);
 		await t.check(`${surface}: every cell had a main baseline (${cellsRun - cellsWithoutBaseline}/${cellsRun})`, cellsWithoutBaseline === 0, `${cellsWithoutBaseline} cells missing from ${baselinePath}`);
