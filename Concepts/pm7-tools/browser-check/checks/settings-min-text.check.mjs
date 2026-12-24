@@ -14,7 +14,7 @@
 //          Settings text below 11 px", lands there until someone owns that call).
 //   cut   — the controls whose text this item grew still hold it: no word or real child box is cut by a box
 //          that clips its own overflow (hidden, clip, scroll: its words' and real children's painted boxes
-//          against its padding box; generated ::before/::after decorations are not content).
+//          against its padding box; only what is not painted and the generated ::before/::after decorations stay out).
 //   lines — every element whose computed font size went 10.5 px -> 11 px keeps the line count it drew on main,
 //          on every chapter, every workspace tab and every manager tab, in all ten looks and at 740x900,
 //          860x900, 1280x500 and 1920x1080 (FO-159 round 2; round 1 changed the size and let Settings' 860 px
@@ -203,22 +203,19 @@ const SCAN = ([legacy, affected]) => {
 /* The controls whose text this item grew: does each still hold its words inside its own box. Self-contained:
    serialized into the page alone. A control that lets its text show (overflow visible) is not cutting it. */
 export const CUT = ([affected]) => {
-	const vis = (el) => {
-		if (!el.getClientRects().length) return false;
-		if (el.closest('[inert], [aria-hidden="true"]')) return false;
-		return getComputedStyle(el).visibility !== 'hidden';
-	};
+	const painted = (el) => el.getClientRects().length > 0 && el.checkVisibility({ opacityProperty: true });
+	const inked = (el) => painted(el) && getComputedStyle(el).visibility !== 'hidden';
 	/* The painted rects of the element's own words, never its icons: a glyph beside a label is a different box on the
 	   same line, and counting it as a line made every icon button read as two. */
 	const textRects = (el) => {
 		const out = [];
 		const walk = (n) => {
 			if (n.nodeType === 3) {
-				if (!n.textContent.trim()) return;
+				if (!n.textContent.trim() || getComputedStyle(n.parentElement).visibility === 'hidden') return;
 				const r = document.createRange();
 				r.selectNodeContents(n);
 				out.push(...r.getClientRects());
-			} else if (n.nodeType === 1) for (const c of n.childNodes) walk(c);
+			} else if (n.nodeType === 1 && getComputedStyle(n).opacity !== '0') for (const c of n.childNodes) walk(c);
 		};
 		walk(el);
 		return out.filter((b) => b.width > 0.5 && b.height > 0.5);
@@ -227,10 +224,9 @@ export const CUT = ([affected]) => {
 		const out = [];
 		const walk = (parent) => {
 			for (const n of parent.children) {
-				if (!n.getClientRects().length || n.closest('[inert], [aria-hidden="true"]')) continue;
 				const cs = getComputedStyle(n);
-				if (cs.visibility === 'hidden') continue;
-				for (const b of n.getClientRects()) if (b.width > 0.5 && b.height > 0.5) out.push(b);
+				if (cs.display !== 'contents' && !painted(n)) continue;
+				if (cs.visibility !== 'hidden') for (const b of n.getClientRects()) if (b.width > 0.5 && b.height > 0.5) out.push(b);
 				if (cs.overflowX === 'visible' && cs.overflowY === 'visible') walk(n);
 			}
 		};
@@ -243,7 +239,7 @@ export const CUT = ([affected]) => {
 		for (const el of document.querySelectorAll(sel)) {
 			if (seen.has(el) || !el.getClientRects().length) continue;
 			seen.add(el);
-			if (!vis(el)) continue;
+			if (!inked(el)) continue;
 			const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
 			if (!text) continue;
 			out.sampled++;
@@ -259,8 +255,9 @@ export const CUT = ([affected]) => {
 			const ellipsis = cs.textOverflow === 'ellipsis';
 			if (ellipsis) out.ellipsis++;
 			const clipsX = cs.overflowX !== 'visible', clipsY = cs.overflowY !== 'visible';
+			const pastLeft = clipsX && left + Math.max(0, el.scrollLeft) < padL - 1;
 			const pastX = clipsX && right > padR + 1, pastY = clipsY && bottom > padB + 1;
-			if (!ellipsis && (pastX || pastY)) out.cut.push(`${label} content ${Math.round(left)}..${Math.round(right)} in ${Math.round(padL)}..${Math.round(padR)}${pastX ? ' past right' : ''}${pastY ? ' past bottom' : ''}`);
+			if (!ellipsis && (pastLeft || pastX || pastY)) out.cut.push(`${label} content ${Math.round(left)}..${Math.round(right)} in ${Math.round(padL)}..${Math.round(padR)}${pastLeft ? ' past left' : ''}${pastX ? ' past right' : ''}${pastY ? ' past bottom' : ''}`);
 		}
 	}
 	return out;
