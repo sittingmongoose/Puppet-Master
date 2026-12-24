@@ -1,10 +1,5 @@
-// FKITREAD-20261130-FIX-FIRST (2): settings-min-text found the state that holds the listed retired rows by
-// matching two literal names ('General › App & Input' and 'General Appearance, desktop  › App & Input'), which
-// are what the rail drew in the widths today's baseline was recorded at. A cell recorded at another width --
-// --set widths=, or a re-recorded baseline -- names the same workspace from a different cut of the rail label,
-// and every listed entry in that cell then failed as "state not reached" on a correct page.
-//
-// This is the lookup's contract on the recorded baseline and on the other cuts a width can produce.
+// The state a Settings cell records its rows in is named by the chapter's, workspace's and tab's own ids, never by
+// the words the rail draws. This is the lookup's contract on the recorded baseline.
 // node tools/settings-app-input-state.selftest.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,33 +8,24 @@ import { APP_INPUT, appInputState } from '../helpers/settings-states.mjs';
 
 const lines = JSON.parse(fs.readFileSync(new URL('../checks/settings-min-text.lines.json', import.meta.url), 'utf8'));
 
-test('the historical spellings resolve, kept as examples', () => {
-	// the two cuts the committed baseline happens to hold: not the set a rerecorded one must copy
-	const examples = ['General Appearance, desktop  › App & Input', 'General › App & Input'];
-	for (const name of examples) assert.equal(appInputState({ [name]: [] }), name);
-	assert.equal(appInputState({ [examples[0]]: [], [examples[1]]: [] }), examples[0], 'the first key in insertion order, as the lookup reads it');
+test('the App & Input workspace is named by its chapter and workspace ids', () => {
+	assert.equal(appInputState({ [APP_INPUT]: [] }), APP_INPUT);
+	assert.equal(appInputState({ 'home': [], [APP_INPUT]: [] }), APP_INPUT, 'after states that are not it');
 });
 
 test('the baseline contains cells that each name one App & Input workspace', () => {
 	const cells = Object.entries(lines.cells);
 	assert.ok(cells.length > 0, 'the text baseline contains no recorded cells');
 	for (const [cell, recorded] of cells) {
-		const names = Object.keys(recorded).filter((k) => k.endsWith(APP_INPUT));
+		const names = Object.keys(recorded).filter((k) => k === APP_INPUT || k.startsWith(APP_INPUT + ' › '));
 		assert.equal(names.length, 1, `${cell} names the workspace ${names.length} times: ${names.join(' | ')}`);
 		assert.equal(appInputState(recorded), names[0], cell);
 	}
 });
 
-test('a cut the committed baseline does not hold resolves too, not only the two names it happens to hold', () => {
-	// what the same workspace is named from another width's rail label (the label is cut to 28 characters)
-	const other = 'General Appearance  › App & Input';
-	assert.equal(appInputState({ [other]: [] }), other);
-	assert.equal(appInputState({ 'home': [], [other]: [] }), other, 'after states that are not it');
-});
-
-test('a workspace whose name only looks like it is not the state', () => {
-	const base = { 'General › App & Inputs': [], 'General › App & Input 2': [], 'General › Keys': [] };
-	assert.equal(appInputState(base), '', 'the suffix is the workspace tab\'s words, not a prefix of them');
+test('a workspace or tab whose name only looks like it is not the state', () => {
+	const base = { 'general › app-inputs': [], 'general › app-input › app-input': [], 'general › keys': [] };
+	assert.equal(appInputState(base), '', 'the whole key is the state, never a prefix or a tab under it');
 });
 
 test('no App & Input state, or no baseline, is an empty name and never a throw', () => {

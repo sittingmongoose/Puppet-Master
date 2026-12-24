@@ -542,23 +542,22 @@ async function walkSettings(t, f, visit) {
 		   next chapter's name. */
 		await f.evaluate((d) => window.PM51.go(d, '__domain__'), domain);
 		await settle(t, 300);
-		const label = ((await link.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim().slice(0, 28) || domain;
-		const workspaces = await f.evaluate(() => [...document.querySelectorAll('#pm-settings-root .workspace-tab[data-workspace]')].map((el) => ({ id: el.getAttribute('data-workspace'), label: el.textContent.trim() })));
+		const workspaces = await f.evaluate(() => [...document.querySelectorAll('#pm-settings-root .workspace-tab[data-workspace]')].map((el) => el.getAttribute('data-workspace')));
 		for (const ws of workspaces) {
-			await f.evaluate(([d, w]) => window.PM51.go(d, w), [domain, ws.id]);
-			await f.waitForFunction((w) => { const b = document.querySelector(`[data-continuous-workspace-body="${w}"]`); return !!b && b.getAttribute('data-workspace-mounted') === 'true'; }, ws.id, { timeout: 15000 }).catch(() => {});
-			await settled(f, ws.id);
+			await f.evaluate(([d, w]) => window.PM51.go(d, w), [domain, ws]);
+			await f.waitForFunction((w) => { const b = document.querySelector(`[data-continuous-workspace-body="${w}"]`); return !!b && b.getAttribute('data-workspace-mounted') === 'true'; }, ws, { timeout: 15000 }).catch(() => {});
+			await settled(f, ws);
 			await settle(t, 120);
-			const where = `${label} › ${ws.label}`;
-			await once(where, ws.id);
-			const tabs = await f.evaluate((w) => [...document.querySelectorAll(`[data-continuous-workspace-body="${w}"] .manager-tab[data-tab]`)].filter((b) => b.getClientRects().length).map((b) => ({ id: b.getAttribute('data-tab'), label: b.textContent.trim() })), ws.id);
+			const where = `${domain} › ${ws}`;
+			await once(where, ws);
+			const tabs = await f.evaluate((w) => [...document.querySelectorAll(`[data-continuous-workspace-body="${w}"] .manager-tab[data-tab]`)].filter((b) => b.getClientRects().length).map((b) => b.getAttribute('data-tab')), ws);
 			for (const tab of tabs) {
-				const btn = f.locator(`[data-continuous-workspace-body="${ws.id}"] .manager-tab[data-tab="${tab.id}"]`).first();
+				const btn = f.locator(`[data-continuous-workspace-body="${ws}"] .manager-tab[data-tab="${tab}"]`).first();
 				if (!(await btn.count()) || !(await btn.isVisible().catch(() => false))) continue;
 				await btn.click().catch(() => {});
-				await settled(f, ws.id, tab.id);
+				await settled(f, ws, tab);
 				await settle(t, 120);
-				await once(`${where} › ${tab.label}`, ws.id);
+				await once(`${where} › ${tab}`, ws);
 			}
 		}
 	}
@@ -842,8 +841,7 @@ for (const surface of ['normal', 'sandbox']) {
 					const cellEntries = [...listedRetired.values()].filter((e) => (base?.[e.context] || []).some((r) => r[0] === e.row));
 					const listedRowsOfCell = new Set(cellEntries.map((e) => e.row));
 					const listedKeysOfCell = [...listedRowsOfCell];
-					/* The state that holds the listed rows is found by its workspace's own words: the rail's label is cut to
-					   28 characters from whatever that width drew, so the name is not a constant (helpers/settings-states.mjs). */
+					/* The state that holds the listed rows is named by its workspace's own id (helpers/settings-states.mjs). */
 					const apCtx = appInputState(base);
 					const anchors = [...new Set((base?.[apCtx] || []).map(([p]) => headKey(apCtx, p)).filter((p) => !listedRowsOfCell.has(p)))];
 					if (t.args.hideListed && cellEntries.length) await f.evaluate(HIDE_LISTED, [[...new Set(cellEntries.map((e) => e.id))]]);
