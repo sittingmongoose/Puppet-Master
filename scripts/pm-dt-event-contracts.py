@@ -1023,11 +1023,13 @@ def answer_mismatches(form, request, payload, payload_fields, source, captured_f
             if field in fields and canonical(values.get(field)) != canonical(request.get(field)):
                 yield role + field
     if 'context' in form['properties']:
-        yield from prompt_mismatches(request['context'], source)
+        yield from prompt_mismatches(request, payload, source)
 
 
-def prompt_mismatches(asked, source):
-    envelope = source['envelope_context']
+def prompt_mismatches(request, payload, source):
+    asked, envelope = request['context'], source['envelope_context']
+    if request['tool_id'] != payload['tool_name']:
+        yield 'asked_tool_id'
     if asked['thread_id'] != envelope['thread_id']:
         yield 'asked_thread_id'
     scope = source.get('application_scope') or {'project_id': envelope['project_id']}
@@ -3008,6 +3010,7 @@ def requests_unlike(form, request, compared):
         yield 'with ' + ', '.join(optional), dict(request, **{field: 'another' for field in optional})
     if 'context' in form['properties']:
         asked = request['context']
+        yield 'asked for another tool', dict(request, tool_id=changed_value(request['tool_id']))
         yield 'asked in another thread', dict(request, context=dict(asked, thread_id=changed_value(asked['thread_id'])))
         holder = 'server_id' if asked['scope']['project_id'] is None else 'project_id'
         yield 'asked under another ' + holder, dict(request, context=dict(asked, scope=dict(asked['scope'], **{holder: changed_value(asked['scope'][holder])})))
@@ -3036,6 +3039,7 @@ def asked_in_the_same_episode(form, request, records, event):
             for record in records:
                 record['envelope_context'][field] = request[field]
     if 'context' in form['properties']:
+        request['tool_id'] = payload['tool_name']
         asked = request['context']
         asked['scope'].update(records[0].get('application_scope') or {'project_id': event['project_id'], 'scope_partition': partition_for(event)})
         for holder in (event, *(record['envelope_context'] for record in records)):
