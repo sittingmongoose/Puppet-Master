@@ -496,6 +496,7 @@ async function confirmListed(t, f, ratio, keys, anchors, ids) {
 	}, null, { timeout: 15000 }).catch(() => {});
 	await settled(f, 'app-input');
 	await settle(t, 500);
+	await fillSections(f, 'app-input');
 	const seen = new Set();
 	const stable = async (most) => {
 		let prev = '', rows = [];
@@ -528,9 +529,17 @@ async function confirmListed(t, f, ratio, keys, anchors, ids) {
 	return out;
 }
 
+async function fillSections(f, ws) {
+	if (!ws) return;
+	await f.evaluate((w) => {
+		const body = document.querySelector(`[data-continuous-workspace-body="${w}"]`);
+		if (body && window.PM51 && PM51.fillDisclosure) PM51.fillDisclosure(body);
+	}, ws);
+}
+
 async function walkSettings(t, f, visit) {
 	const states = [];
-	const once = async (name, ws) => { states.push(await visit(name, ws)); };
+	const once = async (name, ws) => { await fillSections(f, ws); states.push(await visit(name, ws)); };
 	const home = f.locator('#pm-settings-root [data-action="home"]').first();
 	if (await home.count()) { await home.click().catch(() => {}); await settle(t, 220); await once('home', ''); }
 	const domains = await f.evaluate(() => [...document.querySelectorAll('#pm-settings-root .domain-link[data-domain]')].map((el) => el.getAttribute('data-domain')));
