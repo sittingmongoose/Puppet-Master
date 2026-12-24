@@ -14,9 +14,12 @@ from pm_request_carry_check import (
     numbered_sentences,
     overlaps,
     packet_text,
+    quoted_names,
     request_carry_check,
     sha256_text,
     stands_in,
+    stands_in_the_plan,
+    text_at,
     titled_amendments,
 )
 
@@ -1412,7 +1415,7 @@ def numbered_wishes_for_nobody(*texts: str) -> list[PlanChange]:
     return listed([sentence(f"S{number}", text, "MSG-3", binds_nothing_because="so it is today") for number, text in enumerate(texts, start=8)])
 
 
-FIRST_WISH, SECOND_WISH = (line[3:] for line in TWO_WISHES.split("\n"))
+FIRST_WISH, SECOND_WISH = TWO_WISHES.split("\n")
 WISHES_BUILT: Change = (
     0,
     ("passages", 5),
@@ -1522,6 +1525,13 @@ EXCLUDED_ANSWER_LISTED: Change = (0, ("not_built_here", 2), {"what_ref": "S8", "
 NEW_WORDS_FOR_THE_REFUSAL = place_of("PLAN-refusal", REFUSAL_CHANGED)
 TITLES_OF_AN_AMENDMENT = {
     "without_a_blank_line": "Amendment to PU-2",
+    "with_a_word_in_front": "Second amendment to PU-2\n",
+    "with_a_number_and_a_word_in_front": "## 3. **Second amendment** to PU-2\n",
+    "in_the_plural": "Amendments to PU-2\n",
+    "with_a_colon": "Amendment: PU-2\n",
+    "without_the_word_to": "Amendment PU-2\n",
+    "with_the_name_in_front": "PU-2 amendment\n",
+    "in_a_plain_sentence": "The amendment to PU-2 was refused.\n",
     "in_stars": "**Amendment to PU-2**\n",
     "with_underlines": "_Amendment_ to _PU-2_\n",
     "in_capital_letters": "AMENDMENT TO PU-2\n",
@@ -1996,6 +2006,7 @@ SAYS_A_NAME_OF_ONE_WORD = {
     "at_the_beginning_of_a_sentence": ("Blank lines count as none.", None),
     "at_the_beginning_of_the_next_sentence": ("The last one counts. Blank lines do not.", None),
     "at_the_beginning_of_an_entry": ("- Blank lines count as none.", None),
+    "at_the_beginning_of_a_file_name": ("Blank.tsx holds the row.", "Blank"),
     "inside_a_sentence": ("the row says Blank", "Blank"),
     "in_marks": ('the row says "blank"', "Blank"),
     "in_marks_at_the_beginning": ('"Blank" stands in the row', "Blank"),
@@ -2357,7 +2368,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         "one_wish_of_a_numbered_list_never_listed",
         numbered_wishes(FIRST_WISH),
         [WISHES_BUILT, (0, ("passages", 5, "sentences", 1), None)],
-        {"workgraph": [f"sentence_not_listed: MSG-3: 2. {SECOND_WISH}"]},
+        {"workgraph": [f"sentence_not_listed: MSG-3: {SECOND_WISH}"]},
     ),
     (
         "file_for_own_tests_not_marked_as_chosen",
@@ -2787,7 +2798,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         "message_of_which_this_part_of_the_plan_lists_one_sentence",
         numbered_wishes_for_nobody(FIRST_WISH),
         [],
-        {"workgraph": [f"sentence_not_listed: MSG-3: 2. {SECOND_WISH}"]},
+        {"workgraph": [f"sentence_not_listed: MSG-3: {SECOND_WISH}"]},
     ),
     (
         "message_whose_other_sentence_another_feature_builds",
@@ -2834,7 +2845,7 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
     (
         "wish_taken_back_by_words_nobody_numbered",
         *wish_replaced_by(1, place_of("MSG-3", SECOND_WISH), *numbered_wishes_for_nobody(FIRST_WISH)),
-        {"workgraph": [f"sentence_not_listed: MSG-3: 2. {SECOND_WISH}"]},
+        {"workgraph": [f"sentence_not_listed: MSG-3: {SECOND_WISH}"]},
     ),
     (
         "newer_wish_taken_back_by_an_older_one",
@@ -3191,6 +3202,15 @@ CHANGED_PLANS: list[tuple[str, list[PlanChange], list[Change], dict[str, list[st
         [(("plan_units", 0, "build_rules", "feature_folder"), {**IMPORT_FEATURE, "path": "src/member"}), IMPORT_IN_A_FEATURE_FOLDER],
         IMPORT_BUILT_IN_ITS_FEATURE_FOLDER,
         {"workgraph": ["build_rule_differs_in_one_feature: feature_folder of PU-2"]},
+    ),
+    (
+        "one_feature_folder_with_and_without_its_slash",
+        [(("plan_units", index, "build_rules", "feature_folder"), {**IMPORT_FEATURE, "path": path}) for index, path in enumerate(("src/", "src"))],
+        [
+            *((index, ("feature_folder",), {**IMPORT_FEATURE, "path": path}) for index, path in enumerate(("src", "src/"))),
+            *(new_files(index, "src/", path) for index, path in enumerate(("src/member-page.ts", "src/import-page.ts"))),
+        ],
+        {},
     ),
 ]
 
@@ -3656,6 +3676,16 @@ def second_version_cases() -> list[tuple[str, Record, list[Record], dict[str, li
     ]
 
 
+LISTED_WITH_THEIR_MARKS = (
+    "numbers",
+    "numbers_with_a_bracket",
+    "numbers_in_brackets",
+    "letters_with_a_bracket",
+    "capital_letters_with_a_bracket",
+    "letters_in_brackets",
+    "boxes",
+    "ticks",
+)
 INTRODUCED_WITH_BLANK_LINES = {
     "points": "{}\n\n- {}\n\n- {}\n\n- {}",
     "stars": "{}\n\n* {}\n\n* {}\n\n* {}",
@@ -3774,39 +3804,135 @@ def message_with_two_wishes_cases() -> list[tuple[str, Record, list[Record], dic
     return cases
 
 
+SO_IT_IS_TODAY = {"binds_nothing_because": "so it is today"}
+SAID_WITHOUT_A_WORD = ("👍", "👎", "25.")
+ANSWERS_WITHOUT_A_WORD = {
+    "in_a_sign_behind_a_sentence": ("One number each.", "👍"),
+    "in_a_sign_in_front_of_a_sentence": ("👍", "One number each."),
+    "in_a_sign_alone": ("👎",),
+    "in_a_number_between_two_sentences": ("Thanks.", "25.", "Good night."),
+}
+SIGNS_THAT_CAN_BE_AN_ANSWER = {
+    "a_number": "20.",
+    "a_letter": "b)",
+    "a_tick": "✓",
+    "a_tick_from_a_phone": "✔\ufe0f",
+    "an_empty_box": "☐",
+    "a_ticked_box": "☑",
+    "a_crossed_box": "☒",
+    "a_large_box": "⬜",
+    "a_drawn_box": "□",
+    "a_typed_box": "[ ]",
+    "a_typed_box_without_a_blank": "[]",
+    "a_typed_box_with_a_cross": "[x]",
+}
 SIGNS_THAT_SAY_NOTHING = {
+    "a_dash": "- {}",
+    "a_star": "* {}",
+    "a_dot": "• {}",
     "a_line": "{}\n\n---",
     "a_line_of_underscores": "{}\n\n___",
     "a_drawn_line": "{}\n\n───",
     "stars": "**{}**",
     "underscores": "_{}_",
+    "brackets": "[{}]",
     "a_quote_mark": "> {}",
-    "a_tick": "✓ {}",
-    "a_tick_from_a_phone": "✔\ufe0f {}",
-    "a_ticked_box": "☑ {}",
-    "a_crossed_box": "☒ {}",
     "a_drawn_point": "● {}",
-    "a_large_box": "⬜ {}",
+    "a_small_box_as_a_point": "▪ {}",
+    "a_hollow_point": "◦ {}",
+    "a_thick_line": "{}\n\n▔▔▔",
     "an_arrow": "{} → {}",
     "a_hollow_arrow": "{} ⇨ {}",
     "an_arrow_from_a_phone": "{} ➡\ufe0f {}",
+    "an_arrow_down_from_a_phone": "{} ⬇\ufe0f {}",
 }
 
 
-def answers_in_a_sign_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
-    first, second, today = "One number each.", "The list goes on paper.", {"binds_nothing_because": "so it is today"}
-    answers = {"behind_a_sentence": (f"{first} 👍", "👍"), "in_front_of_a_sentence": (f"👍 {first}", "👍"), "alone": ("👎", "👎")}
-    messages = {**{f"answer_in_a_sign_{where}": said for where, said in answers.items()}, **{f"sentence_with_{sign}": (shape.format(first, second), None) for sign, shape in SIGNS_THAT_SAY_NOTHING.items()}}
+def answers_without_a_word_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
+    first, second = "Closed ones too", "The list goes on paper."
+    heard_so: list[tuple[str, str, tuple[str, ...], str | None]] = []
+    for name, said in ANSWERS_WITHOUT_A_WORD.items():
+        words = tuple(part for part in said if part not in SAID_WITHOUT_A_WORD)
+        [answer] = {*said} - {*words}
+        heard_so += [(f"answer_{name}", " ".join(said), words, answer), (f"answer_{name}_listed", " ".join(said), said, None)]
+    for name, sign in SIGNS_THAT_CAN_BE_AN_ANSWER.items():
+        whole = f"{sign} {first}"
+        heard_so += [(f"sentence_with_{name}_that_nobody_listed", whole, (first,), sign), (f"sentence_with_{name}", whole, (whole,), None)]
+    for name, shape in SIGNS_THAT_SAY_NOTHING.items():
+        message = shape.format(first, second)
+        heard_so.append((f"sentence_with_{name}", message, tuple(words for words in (first, second) if words in message), None))
     return [
-        (name, heard(message, *((words, today) for words in (first, second) if words in message)), example_requests(), {"workgraph": [f"sentence_not_listed: MSG-9: {left}"]} if left else {})
-        for name, (message, left) in messages.items()
+        (name, heard(message, *((words, SO_IT_IS_TODAY) for words in listed_so)), example_requests(), {"workgraph": [f"sentence_not_listed: MSG-9: {left}"]} if left else {})
+        for name, message, listed_so, left in heard_so
+    ]
+
+
+SIGN_OF_THE_PLAN_AND_OF_THE_USER = {
+    "a_straight_apostrophe": ("'", "’", "Helper{}s log", "Don{}t ask again"),
+    "a_curly_apostrophe": ("’", "'", "Helper{}s log", "Don{}t ask again"),
+    "a_plain_hyphen": ("-", "\u2011", "Check{}in", "Pick{}up"),
+    "a_hyphen_that_keeps_its_line": ("\u2011", "-", "Check{}in", "Pick{}up"),
+}
+
+
+def one_word_in_two_spellings_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
+    cases = []
+    for sign, (of_the_plan, of_the_user, term, label) in SIGN_OF_THE_PLAN_AND_OF_THE_USER.items():
+        term, name, said_so = term.format(of_the_plan), label.format(of_the_plan), label.format(of_the_user)
+        wish = f"The page shows each {term.replace(of_the_plan, of_the_user).lower()}."
+        entry, card = f"- {term}: one line of the book at the counter.", f'Card 10, not asked. Should the page say "{name}"? One: no. Two: yes. Suggested: one.'
+        texts = {"PLAN-book": entry, "MORE-CARDS": card}
+        definition, record = place_of("PLAN-book", entry, texts), {**CARD_FIVE, "decision_id": "CARD-10", "place": place_of("MORE-CARDS", card, texts)}
+        heard_it = heard(wish, (wish, FOR_THE_PAGE))
+        defined = {**heard_it, "sources": {**heard_it["sources"], "PLAN-book": entry}, "sentences": [*heard_it["sentences"], {"sentence_id": "W-9", "place": definition, "defines": term}]}
+        built = quoted_from(heard_it, 0, wish, {"sentence_id": "L1", "built_here": ["AI-1"]})
+        explained: Change = (0, ("terms", 1), {"term": term, "place": definition})
+        asks = {**EXAMPLE_PACK, "sources": {**EXAMPLE_PACK["sources"], "MORE-CARDS": card}, "context_records": [*EXAMPLE_PACK["context_records"], record]}
+        later = f"a wish for the year in which the button says {said_so}"
+        reasoned = {**asks, "exclusions": [{**asks["exclusions"][0], "because": later}]}
+        reason: list[Change] = [(index, ("not_built_here", 0, "because"), later) for index in (0, 1)]
+        answer = f"The button says {said_so}."
+        settled = heard(answer, (answer, SO_IT_IS_TODAY))
+        settled = {**settled, "sources": {**settled["sources"], "MORE-CARDS": card}, "context_records": asks["context_records"]}
+
+        def saying(words: str, record: Record = record) -> list[Record]:
+            return with_changes(example_requests(), [(0, ("context_records", 1), record), (0, ("input_meanings", 0, "repeated"), words)])
+
+        in_plain_signs = label.format(min(of_the_plan, of_the_user))
+        only_the_card = {"WR-1": [f"name_only_in_a_card: {in_plain_signs}"]}
+        cases += [
+            (f"term_with_{sign}_in_the_plan_explained", defined, with_changes(example_requests(), [built, explained]), {}),
+            (f"term_with_{sign}_in_the_plan_left_out", defined, with_changes(example_requests(), [built]), {"WR-1": [f"term_without_definition: {term}"]}),
+            (f"name_of_a_card_with_{sign}", asks, saying(f"the page never says {said_so}"), only_the_card),
+            (f"name_of_a_card_with_{sign}_in_marks", asks, saying(f'the page never says "{said_so.lower()}"'), only_the_card),
+            (f"name_of_a_card_with_{sign}_that_the_user_says_too", settled, saying(f"the page never says {name}"), {}),
+            (f"name_of_a_card_with_{sign}_that_a_reason_of_the_plan_says_too", reasoned, with_changes(saying(f"the page never says {name}"), reason), {}),
+            (
+                f"words_of_a_card_with_{sign}_that_a_check_looks_for",
+                asks,
+                with_changes(example_requests(), [(0, ("context_records", 1), record), (0, ("check_looks_for", 1, "looks_for", 4), f'say "{said_so}"')]),
+                {"WR-1": [f'name_only_in_a_card: say "{in_plain_signs}"', f"name_only_in_a_card: {in_plain_signs}"]},
+            ),
+        ]
+    return cases
+
+
+def label_that_a_check_looks_for_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
+    as_it_stands, retyped = "Don’t ask again", "Don't ask again"
+    wish = f"The button says {as_it_stands}."
+    pack = heard(wish, (wish, FOR_THE_PAGE))
+    built = quoted_from(pack, 0, wish, {"sentence_id": "L1", "built_here": ["AI-1"]})
+    return [
+        (f"label_a_check_looks_for_{how}", pack, with_changes(example_requests(), [built, (0, ("check_looks_for", 1, "looks_for", 4), words)]), findings)
+        for how, words, findings in (("letter_for_letter", as_it_stands, {}), ("in_another_spelling", retyped, {"WR-1": [f"hole_looked_for_not_in_packet: {retyped}"]}))
     ]
 
 
 def answers_in_one_message_cases() -> list[tuple[str, Record, list[Record], dict[str, list[str]]]]:
     asked = {"ASKED-3": "May other members see the number?", "ASKED-4": "May the file have a line of names on top?", "ASKED-5": "Should the desk print the list?"}
     wanted_later = {"binds_nothing_because": SAID_LATER}
-    pack = heard("1. No, never.\n2. Yes, one line.\n3. Not before May.", ("No, never.", FOR_THE_PAGE), ("Yes, one line.", FOR_THE_DESK), ("Not before May.", wanted_later))
+    never, one_line, not_yet = "1. No, never.", "2. Yes, one line.", "3. Not before May."
+    pack = heard(f"{never}\n{one_line}\n{not_yet}", (never, FOR_THE_PAGE), (one_line, FOR_THE_DESK), (not_yet, wanted_later))
     sources = {**pack["sources"], **asked}
     questions = [place_of(name, text, sources) for name, text in asked.items()]
     every_question = {**pack, "sources": sources, "questions": {**pack["questions"], "MSG-9": questions}}
@@ -3927,7 +4053,8 @@ def list_with_blank_lines_cases() -> list[tuple[str, Record, list[Record], dict[
         introduces = {"binds_nothing_because": "it introduces the list"}
         ties = [introduces, FOR_THE_PAGE, FOR_THE_PAGE, FOR_THE_DESK, FOR_THE_DESK]
         message = f"{whole}\n\n\n{SAID_BEHIND_THE_LIST}"
-        pack = heard(f"{message} \n", *zip([LIST_IS_COMING, *THREE_THINGS, SAID_BEHIND_THE_LIST], ties))
+        said = [line for line in whole.split("\n") if line] if kind in LISTED_WITH_THEIR_MARKS else [LIST_IS_COMING, *THREE_THINGS]
+        pack = heard(f"{message} \n", *zip([*said, SAID_BEHIND_THE_LIST], ties))
         introduced = {"sentence_id": "L1", **introduces}
         of_the_page = [{"sentence_id": name, "built_here": ["AI-1"]} for name in ("L2", "L3")]
         of_the_desk = [{"sentence_id": name, "built_here": ["AI-3"]} for name in ("L4", "L5")]
@@ -3984,9 +4111,18 @@ WORD_FORMS = (
     ("Quiet page", "quiet pages", True, True),
     ("Quiet page", "the **quiet** page", True, True),
     ("Quiet page", "quiet-page", True, True),
+    ("Quiet page", "the quiet_page", True, True),
+    ("Quiet page", "the `quiet` page", True, True),
     ("Quiet page", "quiet, page", False, False),
     ("Quiet page", "a page that is quiet", False, False),
     ("T-shirt", "two t-shirts", True, True),
+    ("Helper's log", "the helper's logs", True, True),
+    ("Helper's log", "the helper’s log", True, True),
+    ("Helper’s log", "the helper's log", True, True),
+    ("Helpers' log", "the helpers‘ log", True, True),
+    ("Helper's log", "the helpers log", False, False),
+    ("Check-in", "at check\u2011in", True, True),
+    ("Check\u2010in", "at check-in", True, True),
     ("T-shirt", "a t shirt", True, True),
     ("Value", "value", True, True),
     ("Value", "values", True, True),
@@ -4008,6 +4144,7 @@ WORD_FORMS = (
     ("C++", "a file in C++", True, True),
     ("€", "5 €", True, True),
     ("-", "5 - 3", True, True),
+    ("_", "the _ between two words", True, True),
     ("Zebra", "no such word", False, False),
 )
 
@@ -4046,8 +4183,81 @@ NAMES_IN_A_TITLE = (
     ("Amendment to Page-old", []),
     ("Amendment to Old-Page", []),
     ("Amendment to Page.2", []),
+    ("Amendment to Page_rows", []),
+    ("Second amendment to Page", ["Page"]),
+    ("2nd Amendment to Page", ["Page"]),
+    ("Second\u00a0amendment to Page", ["Page"]),
+    ("Ann's amendment to Page", ["Page"]),
+    ("# 2. Second **amendment** to Page", ["Page"]),
+    ("12) Second amendment to Page", ["Page"]),
+    ("Amendments to Page and to Page rows", ["Page", "Page rows"]),
+    ("Amendment: Page", ["Page"]),
+    ("Amendment 2 (Page)", ["Page"]),
+    ("Page amendment", ["Page"]),
+    ("Amendment to Page\u2011old", []),
+    ("The second amendment to Page", []),
+    ("Amendmentary words on Page", []),
+    ("Amend Page", []),
+    ("Amendment\nPage", []),
+    ("Page\namendment", []),
+    ("Page \namendment", []),
     ("Amendment to Pages", []),
     ("Amendment to Homepage", []),
+)
+
+
+SENTENCES_OF_A_TEXT = (
+    ("One. Two! Three? Four.", ["One.", "Two!", "Three?", "Four."]),
+    ("At 5 p.m. on Monday.", ["At 5 p.m. on Monday."]),
+    ("\"One.\" Two.", ["\"One.", "Two."]),
+    ("“One.” Two.", ["“One.", "Two."]),
+    ("'One.' Two.", ["'One.", "Two."]),
+    ("(One.) Two.", ["(One.", "Two."]),
+    ("One\ntwo", ["One\ntwo"]),
+    ("One\n- two\n  1) three", ["One", "- two", "  1) three"]),
+    ("One\n12) two", ["One", "12) two"]),
+    ("One\n# two", ["One", "# two"]),
+)
+NAMES_IN_MARKS = (
+    ("the \"Blue list\" and the `red list`", {"Blue list", "red list"}),
+    ("the “Blue list” and the ‘red list’", {"Blue list", "red list"}),
+    ("the 'Blue list'.", {"Blue list"}),
+    ("the members' list and the guests' list", set()),
+    ("the 'red list' and the members' list", {"red list"}),
+    ("the ‘red list’ and the members’ list", {"red list"}),
+    ("the 'member's own' list and the 'red list'", {"member's own", "red list"}),
+    ("the ‘member’s own’ list and the ‘red list’", {"member’s own", "red list"}),
+    ("5\" wide\nand 6\" high", set()),
+    ("open 'til nine,\nas the members' list says", set()),
+    ("open ‘til nine,\nas the members’ list says", set()),
+    ("'Tis the member's row.", set()),
+    ("‘Tis the member’s row.", set()),
+    ("open ‘til nine, as the ‘red list’ says", {"red list"}),
+    ("“ opens a quote\nand ” closes it", set()),
+)
+NAMES_OF_A_CARD_IN_A_TEXT = (
+    ("Blank", "the row says Blank", True),
+    ("Blank", "Blank shows it", False),
+    ("Blank", "Blank.tsx shows it", True),
+    ("Blank", "(Blank lines show it)", False),
+    ("Blank", "Two things:\n  1) Blank lines show it", False),
+    ("#desk", "#desk shows it", True),
+    (".env", ".env shows it", True),
+    ("B2", "B2 shows it", True),
+    ("Blank_row", "Blank_row shows it", True),
+    ("Let's", "Let's show it", False),
+    ("Pick-up", "Pick-up lines show it", False),
+    ("Pick-up", "Pick\u2011up lines show it", False),
+    ("Pick-me-up", "Pick-me-up lines show it", False),
+    ("Other phone", "the row says Other\nphone", True),
+    ("Member's own", "the row says ‘member’s own’", True),
+)
+WORDS_OF_THE_PLAN = (
+    ("The row says Don't ask.", "Don't ask", True),
+    ("The row says Don’t ask.", "Don’t ask", True),
+    ("The row says Don’t\nask.", "Don't ask", True),
+    ("The row says Don't ask.", "Don’t\nask", True),
+    ("The row says Do ask.", "Don't ask", False),
 )
 
 
@@ -4059,7 +4269,23 @@ def name_and_place_failures() -> list[Record]:
         units = [{"plan_unit_id": name, "section": place(0, 1)} for name in UNITS_OF_THE_TITLES]
         return [name for name, _ in titled_amendments({"sources": {"PLAN-1": title}, "user_sources": [], "plan_units": units, "decisions": []})]
 
+    def sentences_in(text: str) -> list[str]:
+        sources = {"MSG-1": text}
+        return [text_at(part["place"], sources) for part in numbered_sentences("S", {**place(0, len(text)), "text_sha256": ""}, sources)]
+
+    def is_the_cards(name: str, words: str) -> bool:
+        card, texts = {**place(0, len(name) + 2), "source_ref": "CARDS"}, {"CARDS": f'"{name}"'}
+        pack = {"sources": texts, "sentences": [], "context_records": [{"place": card}], "plan_units": [], "project_files": {}}
+        return bool(names_from_a_card({"objective": words, "carried": {"check_looks_for": [], "agreements": []}}, pack))
+
+    def says(text: str, words: str) -> bool:
+        return stands_in_the_plan(words, {"sources": {"MSG-1": text}, "sentences": [], "context_records": [], "plan_units": []})
+
     rows = [(f"{name} in {said}", expected, stands_in(said, name)) for name, said, expected in NAMES_IN_A_TEXT]
+    rows += [(text, expected, sentences_in(text)) for text, expected in SENTENCES_OF_A_TEXT]
+    rows += [(text, expected, quoted_names([text])) for text, expected in NAMES_IN_MARKS]
+    rows += [(f"{name} of a card in: {words}", expected, is_the_cards(name, words)) for name, words, expected in NAMES_OF_A_CARD_IN_A_TEXT]
+    rows += [(f"{words} in: {text}", expected, says(text, words)) for text, words, expected in WORDS_OF_THE_PLAN]
     rows += [(f"{one} and {other}", expected, overlaps(place(*one), place(*other))) for one, other, expected in TWO_PLACES]
     rows += [(title, expected, named_in(title)) for title, expected in NAMES_IN_A_TITLE]
     return [{"error": "name_or_place_differs", "case": case, "expected": expected, "found": found} for case, expected, found in rows if found != expected]
@@ -4129,7 +4355,7 @@ def example_failures() -> list[Record]:
         for case_id, plan_changes, changes, expected in CHANGED_PLANS
     ]
     cases += [*rule_unit_cases(), *split_cases(), *one_request_cases(), *second_version_cases(), *list_with_blank_lines_cases(), *message_in_pieces_cases(), *interview_cases(), *decisions_in_a_list_cases()]
-    cases += [*message_with_two_wishes_cases(), *answers_in_a_sign_cases(), *answers_in_one_message_cases(), *question_inside_a_message_cases(), *entry_with_more_behind_it_cases()]
+    cases += [*message_with_two_wishes_cases(), *answers_without_a_word_cases(), *one_word_in_two_spellings_cases(), *label_that_a_check_looks_for_cases(), *answers_in_one_message_cases(), *question_inside_a_message_cases(), *entry_with_more_behind_it_cases()]
     cases += [*namesake_cases(), *message_that_nobody_carries_cases(), *longest_packet_cases()]
     for case_id, pack, requests, expected in cases:
         found = request_carry_check(pack, requests)

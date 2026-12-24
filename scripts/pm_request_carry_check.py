@@ -53,7 +53,7 @@ ASK_FOR_CONTENT = ("minLength", "minItems", "pattern")
 NOT_IN_FORCE = "\0"
 
 BLANK_LINES = re.compile(r"\n(?:[ \t]*\n)+")
-LIST_MARK = r"(?:[-*+–—·][ \t]|[•☐☑☒✓✔]\ufe0f?|\(?\d+[.)]|\(?[A-Za-z]\)|\|)"
+LIST_MARK = r"(?:[-*+–—·][ \t]|[•☐☑☒✓✔]|\(?\d+[.)]|\(?[A-Za-z]\)|\|)"
 SET_OFF = rf"(?:{LIST_MARK}|>|```)"
 BLOCK_OF_CODE = r"```[^`\n]*\n.*?```"
 BLOCK = re.compile(
@@ -62,18 +62,19 @@ BLOCK = re.compile(
     re.DOTALL,
 )
 BEHIND_A_COLON = " \t*_\"'”)"
-QUOTED_NAME = re.compile(r"`([^`\n]+)`|\"([^\"\n]+)\"|“([^”\n]+)”|(?<!\w)'([^'\n]+)'(?!\w)|‘([^’\n]+)’(?!\w)")
+QUOTED_NAME = re.compile(r"`([^`\n]+)`|\"([^\"\n]+)\"|“([^”\n]+)”|(?<!\w)'((?:[^'\n]|\b'\b)+)'(?!\w)|‘((?:[^‘’\n]|\b’\b)+)’(?!\w)")
 WORD_OR_SIGN = re.compile(r"[^\W_]+|[^\w\s]|_")
 HOLDS_WORDS_TOGETHER = "-*_`"
 BETWEEN_TWO_WORDS = rf" (?:[{HOLDS_WORDS_TOGETHER}] )*"
 MARKS = r"(?:[^\w\n]|_)"
-TITLE_OF_AN_AMENDMENT = re.compile(rf"^(?:{MARKS}|\d+[.)])*amendment{MARKS}+to{MARKS}+(.+)", re.MULTILINE | re.IGNORECASE)
+TITLE_OF_AN_AMENDMENT = re.compile(rf"^(?:{MARKS}|\d+[.)])*(?:(?!\d+[.)])[^\W_]\S*[^\S\n]{MARKS}*)?amendments?(?![^\W_]).*", re.MULTILINE | re.IGNORECASE)
 BETWEEN_PATHS = re.compile(r"[\s()\[\]{}<>,;:#']+")
 UNDERLINED = re.compile(r"(?<!\w)_+|_+(?!\w)")
-ARROW_LINE_OR_BOX = re.compile(r"[\u2190-\u21ff\u2500-\u25ff\u2798-\u27be\u2b00-\u2b1c]")
-MARK_BEFORE_THE_WORDS = re.compile(rf"(?:^|\n)[ \t]*{LIST_MARK}[ \t]*\Z")
+ARROW_LINE_OR_POINT = re.compile(r"[\u2190-\u21ff\u2500-\u259f\u25aa-\u25e6\u2798-\u27be\u2b00-\u2b11]")
+EMPTY_TYPED_BOX = re.compile(r"\[\s?\]")
+PLAIN_SIGNS = (("’", "'"), ("‘", "'"), ("\u2010", "-"), ("\u2011", "-"))
 SENTENCE_BREAK = re.compile(rf"(?<=[.!?])[\"'”)]*[ \t\n]+(?=[^a-z\s])|\n(?=[ \t]*(?:{LIST_MARK}|#))")
-FIRST_WORD = re.compile(rf"\A\s*{LIST_MARK}?[^\w/#.]*[^\W\d_]+(?:[-'’][^\W\d_]+)*(?!\S*\w)")
+FIRST_WORD = re.compile(rf"\A\s*{LIST_MARK}?[^\w/#.]*[^\W\d_]+(?:[-'][^\W\d_]+)*(?!\S*\w)")
 
 SETTLED_BY_THE_PLAN = ("defines", "binds_nothing_because", "taken_back_by")
 ACCOUNTS = ("built_here", "built_by_request_ids", *SETTLED_BY_THE_PLAN, "context_because")
@@ -240,8 +241,14 @@ def by_writer(entry: Record) -> bool:
     return entry["filled"]["by"] == "writer"
 
 
-def on_one_line(text: str) -> str:
-    return " ".join(text.split())
+def plain_form(text: str) -> str:
+    for sign, plain in PLAIN_SIGNS:
+        text = text.replace(sign, plain)
+    return text
+
+
+def on_one_plain_line(text: str) -> str:
+    return " ".join(plain_form(text).split())
 
 
 def each(value: Any) -> list[Any]:
@@ -256,7 +263,7 @@ def words_in(value: Any) -> list[str]:
 
 @functools.lru_cache(maxsize=8)
 def words_apart(text: str) -> str:
-    return " ".join(["", *WORD_OR_SIGN.findall(text.casefold()), ""])
+    return " ".join(["", *WORD_OR_SIGN.findall(plain_form(text).casefold()), ""])
 
 
 def forms_of(word: str, fewer_letters: int, more_letters: int) -> str:
@@ -267,7 +274,7 @@ def forms_of(word: str, fewer_letters: int, more_letters: int) -> str:
 
 
 def stands_in_a_form(term: str, text: str, of_each: tuple[int, int], of_the_last: tuple[int, int]) -> bool:
-    *others, last = [word for word in WORD_OR_SIGN.findall(term) if word not in HOLDS_WORDS_TOGETHER] or [term]
+    *others, last = [word for word in WORD_OR_SIGN.findall(plain_form(term)) if word not in HOLDS_WORDS_TOGETHER] or [term]
     forms = [*(forms_of(word, *of_each) for word in others), forms_of(last, *of_the_last)]
     return re.search(f" {BETWEEN_TWO_WORDS.join(forms)} ", words_apart(text)) is not None
 
@@ -292,22 +299,22 @@ def texts_in_force(pack: Record) -> list[str]:
 
 def stands_in_the_plan(words: str, pack: Record) -> bool:
     called = {entry["name"] for unit in pack["plan_units"] for entry in unit["must_call"]}
-    name = on_one_line(words)
-    return name in called or any(stands_in(on_one_line(text), name) for text in texts_in_force(pack))
+    name = on_one_plain_line(words)
+    return name in called or any(stands_in(on_one_plain_line(text), name) for text in texts_in_force(pack))
 
 
 def said_beside_the_sources(pack: Record) -> str:
     beside = [part for name, part in pack.items() if name != "sources"]
-    return on_one_line(NOT_IN_FORCE.join([*words_in(beside), *pack["project_files"], *planned_places(pack)]))
+    return on_one_plain_line(NOT_IN_FORCE.join([*words_in(beside), *pack["project_files"], *planned_places(pack)]))
 
 
 def said_by_the_plan(names: list[str], pack: Record) -> set[str]:
-    return {name for name in names if stands_in_the_plan(name, pack) or stands_in(said_beside_the_sources(pack), on_one_line(name))}
+    return {name for name in names if stands_in_the_plan(name, pack) or stands_in(said_beside_the_sources(pack), name)}
 
 
 def only_in_a_card(names: list[str], pack: Record) -> list[str]:
-    cards = on_one_line(NOT_IN_FORCE.join(text_at(record["place"], pack["sources"]) for record in pack["context_records"]))
-    found = [name for name in names if stands_in(cards, on_one_line(name))]
+    cards = on_one_plain_line(NOT_IN_FORCE.join(text_at(record["place"], pack["sources"]) for record in pack["context_records"]))
+    found = [name for name in names if stands_in(cards, name)]
     known = said_by_the_plan(found, pack)
     return [name for name in found if name not in known]
 
@@ -343,16 +350,22 @@ def accounts_in(request: Record) -> list[Record]:
     return [account for name in ("passages", "decisions") for entry in request["carried"][name] for account in entry.get("sentences", [])]
 
 
-def places_of(layout: Record) -> list[str]:
-    return [f"{layout['path'].rstrip('/')}/"] if layout["kind"] == "feature" else layout["paths"]
+def feature_folder_of(owner: Record) -> Record:
+    folder = owner["feature_folder"]
+    return {**folder, "path": f"{folder['path'].rstrip('/')}/"} if folder["kind"] == "feature" else folder
+
+
+def places_of(owner: Record) -> list[str]:
+    folder = feature_folder_of(owner)
+    return [folder["path"]] if folder["kind"] == "feature" else folder["paths"]
 
 
 def owned_places(request: Record, pack: Record) -> list[str]:
-    return [place for unit in units_of(request, pack) if "build_rules" in unit for place in places_of(unit["build_rules"]["feature_folder"])]
+    return [place for unit in units_of(request, pack) if "build_rules" in unit for place in places_of(unit["build_rules"])]
 
 
 def planned_places(pack: Record) -> set[str]:
-    return {place for unit in pack["plan_units"] if "build_rules" in unit for place in places_of(unit["build_rules"]["feature_folder"])}
+    return {place for unit in pack["plan_units"] if "build_rules" in unit for place in places_of(unit["build_rules"])}
 
 
 def called_files(pack: Record) -> set[str]:
@@ -728,8 +741,8 @@ def owners_in_the_plan(request: Record, pack: Record) -> list[str]:
 
 
 def build_rule_findings(request: Record, pack: Record, requests: dict[str, Record]) -> list[str]:
-    given = {**request["unit_stage_card"], "feature_folder": request["feature_folder"]}
-    planned = {unit["plan_unit_id"]: unit["build_rules"] for unit in units_of(request, pack) if "build_rules" in unit}
+    given = {**request["unit_stage_card"], "feature_folder": feature_folder_of(request)}
+    planned = {unit["plan_unit_id"]: {**rules, "feature_folder": feature_folder_of(rules)} for unit in units_of(request, pack) if (rules := unit.get("build_rules"))}
     findings = [
         f"build_rule_not_carried: {field} of {name}"
         for name, rules in planned.items()
@@ -1017,14 +1030,16 @@ def spellings(name: str, said: str, inside_a_sentence: str, marked: set[str]) ->
 
 def names_from_a_card(request: Record, pack: Record) -> list[str]:
     texts = words_in(request)
-    behind_the_first_words = [FIRST_WORD.sub("", sentence) for text in texts for sentence in SENTENCE_BREAK.split(text)]
-    said, inside_a_sentence = (on_one_line(NOT_IN_FORCE.join(parts)) for parts in (texts, behind_the_first_words))
-    marked, of_the_cards = (quoted_names(words) for words in (texts, [text_at(record["place"], pack["sources"]) for record in pack["context_records"]]))
-    spelled = {name: spellings(on_one_line(name), said, inside_a_sentence, marked) for name in of_the_cards}
+    in_the_cards = [text_at(record["place"], pack["sources"]) for record in pack["context_records"]]
+    behind_the_first_words = [FIRST_WORD.sub("", sentence) for text in texts for sentence in SENTENCE_BREAK.split(plain_form(text))]
+    said, inside_a_sentence = (on_one_plain_line(NOT_IN_FORCE.join(parts)) for parts in (texts, behind_the_first_words))
+    marked, of_the_cards = ({on_one_plain_line(name) for name in quoted_names(words)} for words in (texts, in_the_cards))
+    spelled = {name: spellings(name, said, inside_a_sentence, marked) for name in of_the_cards}
     known = said_by_the_plan([way for ways in spelled.values() for way in ways], pack)
     repeated = {name for name, ways in spelled.items() if not known.issuperset(ways)}
     agreed = [entry["value"] for entry in request["carried"]["agreements"]]
-    return only_in_a_card([*dict.fromkeys([*looked_for_in(request), *agreed, *sorted(repeated | marked)])], pack)
+    names = map(on_one_plain_line, [*looked_for_in(request), *agreed, *sorted(repeated | marked)])
+    return only_in_a_card([*dict.fromkeys(names)], pack)
 
 
 def check_findings(request: Record, pack: Record, checks_written: bool) -> list[str]:
@@ -1036,7 +1051,7 @@ def check_findings(request: Record, pack: Record, checks_written: bool) -> list[
     findings = [f"check_looks_for_missing: {ref}" for ref in held if ref not in listed]
     findings += [f"check_of_an_item_not_held: {ref}" for ref in sorted(listed - set(request["source_acceptance_unit_ids"]))]
     findings += [f"name_only_in_a_card: {text}" for text in of_a_card]
-    findings += [f"hole_looked_for_not_in_packet: {text}" for text in texts if text not in of_a_card and not stands_in(packet, text)]
+    findings += [f"hole_looked_for_not_in_packet: {text}" for text in texts if on_one_plain_line(text) not in of_a_card and not stands_in(packet, text)]
     too_long = len(packet_text(request, pack)) > LONGEST_PACKET
     return findings + ([f"packet_too_long: more than {LONGEST_PACKET} characters"] if too_long else [])
 
@@ -1075,7 +1090,8 @@ def listed_splits(request_list: list[Record]) -> list[Record]:
 
 
 def says_something(text: str) -> bool:
-    return any(sign.isalnum() or (unicodedata.category(sign) == "So" and not ARROW_LINE_OR_BOX.match(sign)) for sign in text)
+    can_be_an_answer = (sign.isalnum() or (unicodedata.category(sign) == "So" and not ARROW_LINE_OR_POINT.match(sign)) for sign in text)
+    return any(can_be_an_answer) or EMPTY_TYPED_BOX.search(text) is not None
 
 
 def unlisted_text(place: Record, pack: Record) -> list[str]:
@@ -1085,7 +1101,7 @@ def unlisted_text(place: Record, pack: Record) -> list[str]:
     at = place["start_offset"]
     rest = []
     for start, end in listed:
-        rest.append(MARK_BEFORE_THE_WORDS.sub("", text[at:start]))
+        rest.append(text[at:start])
         at = max(at, end)
     rest.append(text[at : place["end_offset"]])
     return [part.strip() for part in rest if says_something(part)]
@@ -1147,11 +1163,11 @@ def titled_amendments(pack: Record) -> list[tuple[str, Record]]:
     names = {name.casefold(): name for name, _ in units_and_decisions(pack)}
     a_name = re.compile("|".join(rf"(?<![\w-]){re.escape(name)}(?!\w|[-.]\w)" for name in sorted(names, key=len, reverse=True)))
     of_the_plan = {name: text for name, text in pack["sources"].items() if name not in pack["user_sources"]}
-    titles = [(source, found) for source, text in of_the_plan.items() for found in TITLE_OF_AN_AMENDMENT.finditer(text)]
+    titles = [(source, found) for source, text in of_the_plan.items() for found in TITLE_OF_AN_AMENDMENT.finditer(plain_form(text))]
     return [
         (names[name], {"source_ref": source, "start_offset": found.start(), "end_offset": found.end()})
         for source, found in titles
-        for name in a_name.findall(UNDERLINED.sub(" ", found[1]).casefold())
+        for name in a_name.findall(UNDERLINED.sub(" ", found[0]).casefold())
     ]
 
 
@@ -1218,7 +1234,7 @@ def build_rules_that_differ(pack: Record) -> list[str]:
     first: dict[tuple[str, str, str], Any] = {}
     findings = []
     for unit in (unit for unit in pack["plan_units"] if "build_rules" in unit):
-        rules, folder = unit["build_rules"], unit["build_rules"]["feature_folder"]
+        rules, folder = unit["build_rules"], feature_folder_of(unit["build_rules"])
         in_common = {
             ("project", "", "document_rule_ref"): rules["document_rule_ref"],
             ("project", "", "comment_rule"): rules["comment_rule"],
