@@ -287,6 +287,55 @@ const SETTING_ROWS = ([ids]) => ids.map((id) => ({
 
 const PAGE_RETIRED_IDS = () => PM51.placement.audit().retiredIds;
 
+const MENU_OPENERS = [
+	'[aria-haspopup="menu"]', '[data-action$="-menu"]', 'button[aria-label^="More"]',
+	'[data-action="pm51-source-add-repo"]', '[data-action="pm51-personas-add"]',
+	'[data-action="pm51-notifications-add-sound"]', '[data-action="pm51-providers-add-account"]',
+].map((sel) => `#panel-settings ${sel}`).join(', ');
+
+export const DRAWN_WORDS = async ([words, openers]) => {
+	const want = new Set(words);
+	const norm = (s) => (s || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+	const settingOf = (el) => {
+		const s = el && el.closest('[data-setting], [id^="setting-"]');
+		return s ? s.getAttribute('data-setting') || s.id.replace(/^setting-/, '') : '';
+	};
+	const namesOf = (el) => [
+		norm([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')),
+		norm(el.textContent),
+		norm(el.getAttribute('aria-label')),
+		norm(el.getAttribute('title')),
+		el.matches('input[type="button"], input[type="submit"], input[type="reset"]') ? norm(el.value) : '',
+	];
+	const hits = [];
+	const seen = new Set();
+	const scan = (root, trigger) => {
+		const found = [];
+		for (const el of [root, ...root.querySelectorAll('*')]) {
+			if (seen.has(el) || el.matches('script, style, template')) continue;
+			seen.add(el);
+			const word = el.textContent.length > 600 ? '' : namesOf(el).find((n) => want.has(n));
+			if (word) found.push({ el, word });
+		}
+		for (const { el, word } of found) {
+			if (found.some((x) => x.word === word && x.el !== el && el.contains(x.el))) continue;
+			hits.push({ word, setting: settingOf(el) || settingOf(trigger), tag: el.tagName.toLowerCase(), menu: !!trigger });
+		}
+	};
+	for (const root of document.querySelectorAll('#panel-settings, #pm-settings-portals, .pm51-popout, .drawer-wrap, .overlay')) scan(root, null);
+	for (const trigger of document.querySelectorAll(openers)) {
+		if (trigger.matches('[disabled], [aria-disabled="true"]')) continue;
+		const before = new Set(document.querySelectorAll('.pm51-popout, .drawer-wrap, .overlay'));
+		trigger.click();
+		await new Promise((painted) => requestAnimationFrame(painted));
+		const opened = [...document.querySelectorAll('.pm51-popout, .drawer-wrap, .overlay')].filter((m) => !before.has(m));
+		for (const root of opened) scan(root, trigger);
+		if (opened.some((m) => m.matches('.pm51-menu'))) trigger.click();
+		else if (opened.length) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+	}
+	return hits;
+};
+
 /* Every element that draws its own words, the lines it draws them on, the size they are painted at, and (for the
    baseline) how full its fullest line was against the box's content width. Self-contained: serialized into the
    page alone. `minRatio` keeps a line that could gain a line when its glyphs grow 4.8% (10.5 -> 11 px): a line
@@ -609,6 +658,41 @@ function recordedTabs(states) {
 
 const rowRuleKey = (where, row) => JSON.stringify([where, row]);
 
+const wordsOf = (row) => row.slice(row.indexOf('|') + 1);
+
+export function retiredRecording(cells, retiredStates, listedRetired, elsewhereByState) {
+	const words = new Map();
+	for (const states of Object.values(cells)) {
+		for (const [state, rows] of Object.entries(states)) {
+			for (const [row] of rows) {
+				const listed = listedRetired.get(rowRuleKey(state, row));
+				if (!listed && !retiredStates.has(state)) continue;
+				const places = words.get(wordsOf(row)) || new Map();
+				for (const place of (listed ? listed.elsewhere : elsewhereByState.get(state)?.[row]) || []) places.set(JSON.stringify(place), { ...place, row });
+				words.set(wordsOf(row), places);
+			}
+		}
+	}
+	return words;
+}
+
+export function retiredWordsDrawn(words, hits, cells) {
+	const bad = [];
+	const at = (hit, place) => hit.setting === place.setting && (!place.recordedIn || hit.where === place.recordedIn);
+	for (const hit of hits) {
+		if ([...words.get(hit.word).values()].some((place) => hit.setting === place.setting)) continue;
+		bad.push(`"${hit.word}" is drawn in ${hit.where} (${hit.menu ? 'in a menu, ' : ''}${hit.tag}${hit.setting ? `, setting ${hit.setting}` : ''})`);
+	}
+	for (const [word, places] of words) {
+		for (const place of places.values()) {
+			if (!hits.some((hit) => hit.word === word && at(hit, place))) bad.push(`"${word}" is not drawn as setting ${place.setting}${place.recordedIn ? ` in ${place.recordedIn}` : ''}, which the entry names`);
+			if (place.recordedIn && !Object.values(cells).some((states) => (states[place.recordedIn] || []).some(([row]) => row === place.row))) bad.push(`"${word}": the recording holds no such row in ${place.recordedIn}`);
+			if (!place.recordedIn && !place.commit) bad.push(`"${word}" as setting ${place.setting}: the entry names neither a recorded state nor a commit`);
+		}
+	}
+	return [...new Set(bad)];
+}
+
 export const tests = {};
 for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-159 Settings text is 11 px or more (${surface})`] = async (t) => {
@@ -756,17 +840,22 @@ for (const surface of ['normal', 'sandbox']) {
 		const movedRows = new Map();
 		const retiredControls = new Set();
 		const stateControls = new Map();
+		const stateElsewhere = new Map();
+		let retiredWords = new Map();
 		/* one baseline entry exactly as the baseline stores it: the state the cell records, then the row key */
 		const listedRetired = new Map();
 		const listedByState = new Map();
 		const lineCounts = new Map();
 		let renamed = 0, supplemented = 0;
 		const mapErrors = [];
+		let recorded = {};
+		if (baseline) recorded = Object.fromEntries(Object.entries(baseline.cells).map(([id, states]) => [id, { ...states }]));
 		if (baseline && mapPath) {
 			const map = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
 			for (const r of map.retired || []) {
 				retiredStates.add(r.state);
 				stateControls.set(r.state, r.controls || {});
+				stateElsewhere.set(r.state, r.elsewhere || {});
 				for (const setting of Object.values(r.controls || {})) retiredControls.add(setting);
 			}
 			for (const r of map.rowRenames || []) rowRenames.set(rowRuleKey(r.state, r.from), r.to);
@@ -811,6 +900,8 @@ for (const surface of ['normal', 'sandbox']) {
 			}
 		}
 		if (baseline) {
+			retiredWords = retiredRecording(recorded, retiredStates, listedRetired, stateElsewhere);
+			t.log(`retired words from the recording: ${[...retiredWords.keys()].map((w) => `"${w}"`).join(', ') || 'none'}`);
 			t.log(`line baseline ${baselinePath}; key map ${mapPath || 'none'} (${renamed} state keys renamed, ${retiredStates.size} retired); supplement ${suppPath || 'none'} (${supplemented} states); retired list ${retPath || 'none'} (${listedRetired.size} entries)`);
 			await t.check(`${surface}: the key map and supplement apply cleanly`, mapErrors.length === 0, mapErrors.slice(0, 4).join(' | ') || `${renamed} renamed, ${supplemented} supplemented`);
 		}
@@ -874,10 +965,12 @@ for (const surface of ['normal', 'sandbox']) {
 					const controlIds = [...retiredControls];
 					const pageRetired = new Set(controlIds.length ? await f.evaluate(PAGE_RETIRED_IDS) : []);
 					const controlsDrawn = new Map();
+					const wordHits = [];
 					const states = await walkSettings(t, f, async (where, ws) => {
 						await f.evaluate(LAYOUT_ALL);
 						for (const x of await f.evaluate(SETTING_ROWS, [controlIds])) if (x.row || x.controls) controlsDrawn.set(x.id, where);
 						const r = await f.evaluate(LINES, [ratio, [...(wants.get(where) || [])], ws]);
+						if (retiredWords.size) wordHits.push(...(await f.evaluate(DRAWN_WORDS, [[...retiredWords.keys()], MENU_OPENERS])).map((hit) => ({ ...hit, where })));
 						return { where, rows: r.rows };
 					});
 					const mine = {};
@@ -1001,6 +1094,11 @@ for (const surface of ['normal', 'sandbox']) {
 						t.log(`${id}: ${states.length} states, ${measured} baseline rows seen, ${compared} of ${resized} resized elements compared, ${missing} gone, ${retiredTaken} of ${listedHere} listed retired proven gone, ${renamedRows} retexted, ${unmatched.length} baseline states unmatched`);
 						await t.check(`${id}: every baseline row has its head row (${missing} gone)`, missing === 0,
 							gone.map((d) => `${d.where} ${d.expected}`).join(' | ') || 'every baseline row matched or was explicitly retired');
+						if (retiredWords.size) {
+							const bad = retiredWordsDrawn(retiredWords, wordHits, recorded);
+							await t.check(`${id}: the recorded words of every retired row are drawn nowhere else (${retiredWords.size} texts)`, bad.length === 0,
+								bad.slice(0, 6).join(' | ') || [...retiredWords.keys()].join(', '));
+						}
 						if (controlIds.length) {
 							const drawn = [...controlsDrawn].map(([setting, where]) => `${setting} is drawn in ${where}`);
 							const kept = controlIds.filter((setting) => !pageRetired.has(setting)).map((setting) => `${setting} is not a setting the page retires`);
