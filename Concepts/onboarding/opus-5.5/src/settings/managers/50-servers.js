@@ -313,7 +313,6 @@
     ((state.sourceControl || {}).forges || []).forEach(f => { if (forgeKeyId(f) === id) out.push(`${f.name} (Git)`); });
     return out;
   }
-  function copyText(text, what) { const done = () => PM51.toast(`${what} copied`, text.length > 90 ? text.slice(0, 88) + '…' : text); try { navigator.clipboard.writeText(text).then(done, done); } catch (_e) { done(); } }
   const copyBox = (text, what) => `<div class="o55-key-line"><code class="o55-key-code">${h(text)}</code>${PM51.btn({ label: 'Copy', small: true, icon: 'copy', action: 'pm51-servers-copy-text', data: { text, what: what || 'Text' } })}</div>`;
   const NAS_SSH = { Synology: 'Control Panel › Terminal & SNMP › Terminal › Enable SSH service', TrueNAS: 'System Settings › Services › SSH', QNAP: 'Control Panel › Network & File Services › Telnet / SSH', Unraid: 'Settings › Management Access' };
   const FORGE_KEYS = { GitHub: 'Settings › SSH and GPG keys › New SSH key', 'GitHub Enterprise': 'Settings › SSH and GPG keys › New SSH key', 'GitLab.com': 'Preferences › SSH Keys › Add new key', 'GitLab Self-Managed': 'Preferences › SSH Keys › Add new key', Bitbucket: 'Personal settings › SSH keys › Add key', 'Azure DevOps': 'User settings › SSH public keys › New key', Forgejo: 'Settings › SSH / GPG Keys › Add key', Gitea: 'Settings › SSH / GPG Keys › Add key' };
@@ -1391,7 +1390,7 @@
   PM51.on('servers-attach-key', el => { const s = serverById(ds(el, 'id')); if (s) attachServerKey(s); });
   PM51.on('servers-ssh-key', el => attachSshKey(Number(ds(el, 'index'))));
   PM51.on('servers-key-add', () => keyWizard({}));
-  PM51.on('servers-copy-text', el => copyText(ds(el, 'text'), ds(el, 'what') || 'Text'));
+  PM51.on('servers-copy-text', el => { const text = ds(el, 'text'); PM51.copyOut(text, ds(el, 'what') || 'Text', text.length > 90 ? text.slice(0, 88) + '…' : text); });
   /* wizard answers: a card picks and moves on, or redraws its step when it reveals more to fill in */
   const redraw = w => { const at = w.step(); window.setTimeout(() => { if (w.step() === at) w.go(at); }, 0); };
   PM51.on('servers-key-mode', el => {
@@ -1469,7 +1468,7 @@
 
   /* devices */
   PM51.on('servers-pair', openPairing);
-  PM51.on('servers-pair-copy', () => { const link = sp().pairing.link; try { const p = navigator.clipboard && navigator.clipboard.writeText(link); if (p && p.catch) p.catch(() => {}); } catch (_e) {} PM51.toast('Link copied', link, 'info'); });
+  PM51.on('servers-pair-copy', () => { const link = sp().pairing.link; PM51.copyOut(link, 'Link', link); });
   PM51.on('servers-pair-new', () => { const S = sp(); S.pairing.code = newCode(); S.pairing.expiresIn = '10:00'; saveState(); const holder = portalRoot().querySelector('[data-pairing-dialog]'); if (holder) holder.innerHTML = pairingBody(); });
   PM51.on('servers-device', el => devicePanel(ds(el, 'id')));
   /* A device's own actions (Rename, Review Access, Check device, Revoke) open in place of its panel; when one closes,

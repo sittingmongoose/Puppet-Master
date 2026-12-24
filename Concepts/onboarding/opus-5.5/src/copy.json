@@ -1604,7 +1604,8 @@
       "codeLead": "On any device, go to {url} and enter this code:",
       "linkLead": "On any device, open {url} and finish signing in there. This row carries on by itself.",
       "copy": "Copy address",
-      "copied": "Address copied: {url}. Paste it into a browser on any device."
+      "copied": "Address copied: {url}. Paste it into a browser on any device.",
+      "copyRefused": "Nothing was copied: this window may not use your clipboard. Type this address into a browser on any device: {url}"
     }
   },
   "aiNone": {

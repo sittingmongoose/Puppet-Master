@@ -272,7 +272,7 @@
       /* the page stays in sight with its address; a new wait for it, as a device code's (RV-15) */
       showLink(S) { if (!siOffered(S)) return; const si = SI(S); dropToast(S); si.remote = 'link'; si.attempt = (si.attempt || 0) + 1; S.save(); O55.ui.refresh(); O55.sound.play('reveal'); waitForBrowser(S, 7000); },
       openPage(S) { const si = SI(S), url = pageUrl(S, si); if (url) O55.official.open(S, { forge_target: targetOf(si), name: si.name, url }); },
-      copyPage(S) { const si = SI(S), url = pageUrl(S, si); if (!url) return; U.copyText(url); O55.sound.play('copy'); O55.ui.toast(T('ai.remote.copied', { url: bare(url) })); },
+      copyPage(S) { const si = SI(S), url = pageUrl(S, si); if (url) F.copyAddress(url, bare(url)); },
       code(S) { if (!siOffered(S)) return; const si = SI(S); dropToast(S); si.state = 'code'; si.remote = null; si.code = 'WDJB-MJHT'; si.codeUntil = Date.now() + codeTtl(si); si.attempt = (si.attempt || 0) + 1; S.save(); O55.ui.refresh(); O55.sound.play('reveal'); F.ticker(S, 'online-signin', 1000, () => SI(S).state !== 'code'); waitForBrowser(S, 7000); },
       newCode(S) { if (!siOffered(S)) return; const si = SI(S); si.code = ['WDJB', 'K3PX', 'R7QM', 'T2LN'][Math.floor(Math.random() * 4)] + '-' + ['MJHT', 'V9CZ', 'H4WE', 'B8KD'][Math.floor(Math.random() * 4)]; si.codeUntil = Date.now() + codeTtl(si); si.attempt = (si.attempt || 0) + 1; S.save(); O55.ui.refresh(); O55.sound.play('reveal'); waitForBrowser(S, 7000); },
       create(S) { const si = SI(S); si.state = 'create'; S.save(); O55.official.open(S, { forge_target: targetOf(si), kind: 'signup', name: si.name, url: si.kind === 'forge' ? O55.official.forgeUrl(S, si.service, 'signup') : null }); O55.ui.refresh(); },

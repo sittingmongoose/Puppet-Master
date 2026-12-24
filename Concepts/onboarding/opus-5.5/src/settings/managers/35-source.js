@@ -64,7 +64,6 @@
   const ghOnly = () => String(PM51.value('ai.accounts.github-host-policy') || 'github.com_only') !== 'enterprise_allowed';
   const pinned = () => { const v = PM51.value(PIN); return Array.isArray(v) ? v.map(String) : []; };
   const safety = () => { const p = String(PM51.value(PRESET) || 'strict'); return p === 'custom' ? cfg() : (PRESETS[p] || PRESETS.strict); };
-  const copyText = (text, what) => { const done = () => PM51.toast(`${what} copied`, text); try { navigator.clipboard.writeText(text).then(done, () => PM51.toast(what, text, 'info')); } catch (e) { PM51.toast(what, text, 'info'); } };
   const forgeUrl = f => f.id === 'github' ? `https://github.com/${connected(f) ? f.defaultAccount : ''}` : f.instanceUrl || (API[f.id] ? 'https://' + API[f.id].split('/')[0].replace(/^api\./, '') : '');
   const connected = f => f.status === 'active';
   /* every signed-in account of a service, by name (FO-126, Jared 2026-11-09 #10: "shows 2 accounts signed in, but
@@ -199,7 +198,7 @@
     const on = connected(f); const isDefault = cfg().service === f.name;
     PM51.menu(anchor, [
       { label: 'Reauthorize', icon: 'refresh', ariaDisabled: !on, meta: on ? '' : 'Connect first', onClick: () => connectPanel(f, true) },
-      forgeUrl(f) ? { label: 'Copy link', icon: 'copy', meta: 'To open it in your browser', onClick: () => copyText(forgeUrl(f), 'Link') } : null,
+      forgeUrl(f) ? { label: 'Copy link', icon: 'copy', meta: 'To open it in your browser', onClick: () => PM51.copyOut(forgeUrl(f), 'Link', forgeUrl(f)) } : null,
       { label: 'Make default', icon: 'check', ariaDisabled: !on || isDefault, meta: !on ? 'Connect first' : isDefault ? 'Already the default' : '', onClick: () => { cfg().service = f.name; saveState(); refresh(); PM51.toast('Default code service', `New repositories are created on ${f.name}.`); } },
       { separator: true },
       { label: 'Disconnect', icon: 'close', danger: true, ariaDisabled: !on, meta: on ? '' : 'Not connected', onClick: () => disconnect(f) }
@@ -756,7 +755,7 @@
     const inUse = /Goal/.test(w.lease || '') || w.name === 'main';
     PM51.menu(el, [
       { label: 'Details', icon: 'info', onClick: () => PM51.panel({ title: w.name, pill: w.state === 'Clean' ? PM51.pill('Ready') : PM51.pill('Needs attention'), body: PM51.panelSection('Worktree', PM51.kv([['Folder', w.path], ['Branch', w.branch], ['Used by', ownerLabel(w)], ['Kept', w.lease], ['Changes', w.state === 'Clean' ? 'None waiting' : w.state]])) }) },
-      { label: 'Copy folder path', icon: 'copy', onClick: () => copyText(w.path, 'Folder path') },
+      { label: 'Copy folder path', icon: 'copy', onClick: () => PM51.copyOut(w.path, 'Folder path', w.path) },
       { separator: true },
       { label: 'Remove', icon: 'trash', danger: true, ariaDisabled: inUse, meta: inUse ? (w.name === 'main' ? 'Main worktree' : 'In use by a Goal') : '', onClick: () => PM51.confirm(`Remove worktree ${w.name}?`, w.state === 'Clean' ? 'The folder is deleted. Its branch is kept.' : `${w.state} that are not saved to history would be lost.`, 'Remove', () => { const i = worktrees().indexOf(w); if (i >= 0) worktrees().splice(i, 1); saveState(); refresh(); PM51.toast('Worktree removed', w.name, 'warning'); }, true) }
     ], w.name);
@@ -797,7 +796,7 @@
   PM51.on('source-restore-point', el => PM51.toast('Nothing restored', `Example data only. Restoring “${ds(el, 'name')}” runs in the app.`, 'info'));
 
   /* ---------- actions: pipelines --------------------------------------- */
-  PM51.on('source-open-external', el => { const f = byId(ds(el, 'id')) || forges().find(x => x.name === ds(el, 'name')); const url = f ? forgeUrl(f) : ''; if (url) copyText(url, 'Link'); });
+  PM51.on('source-open-external', el => { const f = byId(ds(el, 'id')) || forges().find(x => x.name === ds(el, 'name')); const url = f ? forgeUrl(f) : ''; if (url) PM51.copyOut(url, 'Link', url); });
   PM51.on('source-pin', el => { const n = ds(el, 'name'); const cur = pinned(); const next = cur.includes(n) ? cur.filter(x => x !== n) : [...cur, n]; if (commitSettingValue(PIN, next)) { saveState(); o55Notify(PIN, next); } refresh(); PM51.toast(next.includes(n) ? 'Pinned' : 'Unpinned', next.includes(n) ? `${n} shows in the Source Control panel.` : n); });
   PM51.on('source-run', el => {
     const w = workflows().find(x => x.name === ds(el, 'name')); if (!w) return;

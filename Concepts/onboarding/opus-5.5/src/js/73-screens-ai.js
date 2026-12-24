@@ -470,7 +470,7 @@
           onDone: () => { if (r.attempt === attempt && r.state === 'signingIn') signedIn(S, p); } });
       },
       openSigninPage(S, id) { const p = prov(id), r = R(S, id); O55.official.open(S, { name: p.vendor, url: fullUrl(pageOf(p, r)) }); },
-      copySigninPage(S, id) { const p = prov(id), r = R(S, id), url = fullUrl(pageOf(p, r)); if (!url) return; U.copyText(url); O55.sound.play('copy'); O55.ui.toast(T('ai.remote.copied', { url: bare(url) })); },
+      copySigninPage(S, id) { const p = prov(id), r = R(S, id), url = fullUrl(pageOf(p, r)); if (url) F.copyAddress(url, bare(url)); },
       submitCode(S, id) {
         const p = prov(id), r = R(S, id), i = S.root.querySelector('#o55f-paste-' + id), v = i ? i.value.trim() : '';
         if (i) i.value = ''; r.pasteTyped = false; r.replaced = false; S.save(); O55.ui.refresh();
@@ -764,7 +764,7 @@
       fnoBrowser(S, id) { dropToast(S); freeSignin(S, FR().find((x) => x.id === id), true); },
       fcancelSignin(S, id) { const rec = A(S).freeRows[id]; if (rec) Object.assign(rec, { attempt: (rec.attempt || 0) + 1, state: null, remote: false }); S.save(); O55.ui.refresh(); },
       fopenPage(S, id) { const r = FR().find((x) => x.id === id); O55.official.open(S, { name: r.provider, url: freeUrl(r) }); },
-      fcopyPage(S, id) { const url = freeUrl(FR().find((x) => x.id === id)); if (!url) return; U.copyText(url); O55.sound.play('copy'); O55.ui.toast(T('ai.remote.copied', { url: bare(url) })); },
+      fcopyPage(S, id) { const url = freeUrl(FR().find((x) => x.id === id)); if (url) F.copyAddress(url, bare(url)); },
       freeMore(S) { S.sess.ui['details:freeMore'] = !S.sess.ui['details:freeMore']; S.save(); O55.ui.refresh(); O55.sound.play('reveal'); },
       routeOff(S, id) {
         const a = A(S), r = FR().find((x) => x.id === id);

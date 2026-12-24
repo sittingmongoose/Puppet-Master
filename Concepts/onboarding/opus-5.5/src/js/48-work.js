@@ -578,8 +578,8 @@
   }
 
   /* --------------------------------------------------------------------------------------------- actions */
-  function say(text, quiet) {
-    try { if (window.PM_TITLEBAR_NOTIFY && typeof window.PM_TITLEBAR_NOTIFY.push === 'function') { window.PM_TITLEBAR_NOTIFY.push({ title: text, kind: 'ephemeral', important: false, ttlMs: quiet ? 2600 : 4200 }); return; } } catch (_) { /* fall through */ }
+  function say(text, quiet, type) {
+    try { if (window.PM_TITLEBAR_NOTIFY && typeof window.PM_TITLEBAR_NOTIFY.push === 'function') { window.PM_TITLEBAR_NOTIFY.push({ title: text, kind: 'ephemeral', important: false, ttlMs: quiet ? 2600 : 4200, type: type }); return; } } catch (_) { /* fall through */ }
     try { if (typeof window.toast === 'function') window.toast(text); } catch (_) { /* nothing */ }
   }
   function goPage(page) { try { if (window.PM_PAGES && typeof window.PM_PAGES.go === 'function') { window.PM_PAGES.go(page); return true; } } catch (_) { /* fall through */ } return false; }
@@ -632,7 +632,7 @@
     if (a === 'stop' && it) { w.stop({ scope: 'item', id: id }); return; }
     if (a === 'restart' && it) { w.restart(id); say(T('say.restart', { title: it.title }), true); return; }
     if (a === 'rerun' && it) { w.restart(id); say(T('say.rerun', { command: it.command }), true); return; }
-    if (a === 'copy' && it) { try { navigator.clipboard.writeText(it.command); } catch (_) { /* sandboxed */ } say(T('say.copied', { command: it.command }), true); return; }
+    if (a === 'copy' && it) { O55.util.copyText(it.command).then((ok) => say(T(ok ? 'say.copied' : 'say.copyRefused', { command: it.command }), ok, ok ? undefined : 'warning')); return; }
     if (a === 'terminal' && it) { if (openTerminal(it)) { close(); say(T('say.terminal', { title: it.title })); } return; }
     if (a === 'port') { if (openPort(el.getAttribute('data-port'))) { close(); say(T('say.port', { port: el.getAttribute('data-port') })); } return; }
     if (a === 'owner') { const o = byId(el.getAttribute('data-owner')); if (o) showOwner(o, el); return; }
