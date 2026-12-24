@@ -10908,17 +10908,17 @@ canonical_text: >-
   Offline, the draft is saved and Check service says that the service was not reached. The key is kept as a
   reference and is not asked for again.
   Without permission to change services the button is greyed out with that reason.
-  Not yet: the draft record does not take the kind provider_service (SIR-077). SP-3208 is the step that changes
-  it. Until it is done, Add a service is greyed out with handler_unavailable and says: Not available yet. No form
-  opens, and no draft and no key is saved.
+  The draft (SP-3223) belongs to the application, so no Project has to be open. A name, a kind or an address that
+  holds a key is refused, and so is an address with a user name, a question mark or a part after #. The answer
+  names the field, nothing is saved, and the rest of the form stays.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
 depends_on: [SIR-035, SIR-077, SSYS-015]
 unblocks: []
 acceptance_criteria:
-  - "Before SP-3208 is done: Add a service is greyed out and says Not available yet, and no draft and no key exist. A service that Puppet Master lists is set up as before. Wrong: the form opens and what was typed is lost, or a draft with the kind forge is saved."
-  - "After SP-3208 is done: a service with a good address and key goes draft, check, on. Its models are in the picker after the check. Wrong: they are there before it."
+  - "The key is typed into the field for the name: the answer names that field, no draft exists, and the rest of the form stays. Wrong: the draft keeps the key as its name, or everything that was typed is lost."
+  - "A service with a good address and key goes draft, check, on. Its models are in the picker after the check. Wrong: they are there before it."
   - "The service names a model without a word on pictures: the picker says unknown. Wrong: it says that the model reads pictures."
   - "The key is wrong: the service stays Not set up and says that the key was refused. Wrong: the service was not reached."
   - "http://models.example.test is refused with the reason, and http://localhost:11434 is accepted. Wrong: both are accepted, or both are refused."
@@ -10948,8 +10948,8 @@ preserved_exact_tokens:
   - "cmd.credential_source.add"
   - "cmd.integration.connection.test"
   - "cmd.integration.connection.activate"
-  - "handler_unavailable"
-  - "SP-3208"
+  - "Not set up"
+  - "SP-3223"
 negative_constraints:
   - "Do not revive cmd.provider.connection.add."
   - "Do not keep a key in the draft."
@@ -10959,4 +10959,4 @@ owner_hints:
   - Plans/Multi-Account.md
 ```
 
-ContractRef: ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Shared_Integration_Runtime.md#SIR-035, ContractName:Plans/storage-plan.md#SP-3208, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+ContractRef: ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Shared_Integration_Runtime.md#SIR-035, ContractName:Plans/storage-plan.md#SP-3223, ContractName:Plans/UI_Command_Catalog.md#UCC-252

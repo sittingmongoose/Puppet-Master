@@ -334887,6 +334887,308 @@
           "Plans/storage-plan.md#SP-3220"
         ]
       }
+    },
+    {
+      "family_id": "connection_draft_record",
+      "storage_kind": "redb",
+      "status": "materialized",
+      "tier": "later_gui_or_feature_projection",
+      "key_shape": "connection_draft_record.v1:{scope_partition}:{connection_id}",
+      "compatibility_key_shapes": [],
+      "value_schema_id": "pm.storage_value.connection_draft_record.v2",
+      "value_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/ConnectionDraftRecordV2",
+      "owner_doc": "Plans/storage-plan.md#SP-3223",
+      "producer": [
+        "IntegrationConnectionRegistry (Plans/Shared_Integration_Runtime.md#SIR-035); specified_unimplemented"
+      ],
+      "consumers": [
+        "IntegrationConnectionRegistry",
+        "Settings > Providers & Accounts",
+        "Docker Manager > Registries",
+        "Doctor"
+      ],
+      "schema_version": "2.0.0",
+      "encoding": "messagepack_canonical",
+      "required_fields": [
+        "schema_id",
+        "schema_version",
+        "scope",
+        "record_kind",
+        "connection_id",
+        "connection_kind",
+        "provider_id",
+        "provider_variant",
+        "execution_host_id",
+        "execution_environment_id",
+        "draft_state",
+        "connection_generation",
+        "nonsecret_configuration_ref",
+        "profile_ref",
+        "credential_ref",
+        "auth_continuation_ref",
+        "capability_requirement_ref",
+        "capability_snapshot_ref",
+        "verification_evidence_ref",
+        "active_connection_ref",
+        "persistence_owner",
+        "created_at_utc",
+        "updated_at_utc",
+        "runtime_evidence_claimed",
+        "typed_connection",
+        "created_by",
+        "last_command"
+      ],
+      "optional_fields": [],
+      "nullable_fields": [
+        "nonsecret_configuration_ref",
+        "profile_ref",
+        "credential_ref",
+        "auth_continuation_ref",
+        "capability_snapshot_ref",
+        "verification_evidence_ref",
+        "active_connection_ref",
+        "typed_connection",
+        "created_by",
+        "last_command"
+      ],
+      "replay_behavior": "Each change writes the next connection_generation under the same key. created_by and last_command show whether a repeated command already had its effect. No event writes or rebuilds this row. Writer and readers of both editions: Plans/connection_draft_version_routes.json.",
+      "migration": "A draft of the first edition is read as a draft of its Project. Its next change writes edition 2.0.0.",
+      "retention_compaction": "RP-CONFIG-CURRENT@1.0.0 (DL-2653). An unfinished draft is the current value and stays. A replaced version is kept 90 days; a cancelled draft counts as replaced from updated_at_utc on.",
+      "retention_policy_ref": "RP-CONFIG-CURRENT",
+      "redaction_no_secret_rule": "The key of a service is never in the draft, only the reference that the credential broker gives for it. A name, kind or address that holds a key is refused before the first write.",
+      "legacy_canonical_crosswalk_status": "Newly registered. The first edition named IntegrationConnectionRegistry as its keeper and had no row here (DL-2653).",
+      "value_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema_id",
+          "schema_version",
+          "scope",
+          "record_kind",
+          "connection_id",
+          "connection_kind",
+          "provider_id",
+          "provider_variant",
+          "execution_host_id",
+          "execution_environment_id",
+          "draft_state",
+          "connection_generation",
+          "nonsecret_configuration_ref",
+          "profile_ref",
+          "credential_ref",
+          "auth_continuation_ref",
+          "capability_requirement_ref",
+          "capability_snapshot_ref",
+          "verification_evidence_ref",
+          "active_connection_ref",
+          "persistence_owner",
+          "created_at_utc",
+          "updated_at_utc",
+          "runtime_evidence_claimed",
+          "typed_connection",
+          "created_by",
+          "last_command"
+        ],
+        "properties": {
+          "schema_id": {
+            "const": "pm.storage_value.connection_draft_record.v2"
+          },
+          "schema_version": {
+            "const": "2.0.0"
+          },
+          "scope": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+          },
+          "record_kind": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/record_kind"
+          },
+          "connection_id": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/connection_id"
+          },
+          "connection_kind": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/connection_kind"
+          },
+          "provider_id": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/provider_id"
+          },
+          "provider_variant": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/provider_variant"
+          },
+          "execution_host_id": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/execution_host_id"
+          },
+          "execution_environment_id": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/execution_environment_id"
+          },
+          "draft_state": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/draft_state"
+          },
+          "connection_generation": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/connection_generation"
+          },
+          "nonsecret_configuration_ref": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/NullableNonSecretRef"
+          },
+          "profile_ref": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/profile_ref"
+          },
+          "credential_ref": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/credential_ref"
+          },
+          "auth_continuation_ref": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/auth_continuation_ref"
+          },
+          "capability_requirement_ref": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/capability_requirement_ref"
+          },
+          "capability_snapshot_ref": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/capability_snapshot_ref"
+          },
+          "verification_evidence_ref": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/verification_evidence_ref"
+          },
+          "active_connection_ref": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/active_connection_ref"
+          },
+          "persistence_owner": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/persistence_owner"
+          },
+          "created_at_utc": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/created_at_utc"
+          },
+          "updated_at_utc": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/updated_at_utc"
+          },
+          "runtime_evidence_claimed": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/runtime_evidence_claimed"
+          },
+          "typed_connection": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "if": {
+              "type": "object"
+            },
+            "then": {
+              "$ref": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json#/$defs/TypedConnection"
+            }
+          },
+          "created_by": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "if": {
+              "type": "object"
+            },
+            "then": {
+              "$ref": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json#/$defs/ChangingCommand"
+            }
+          },
+          "last_command": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "if": {
+              "type": "object"
+            },
+            "then": {
+              "$ref": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json#/$defs/ChangingCommand"
+            }
+          }
+        },
+        "allOf": [
+          {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/allOf/0"
+          },
+          {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/allOf/1"
+          },
+          {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/allOf/2"
+          },
+          {
+            "if": {
+              "properties": {
+                "connection_kind": {
+                  "$ref": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json#/$defs/TypedConnectionKind"
+                }
+              },
+              "required": [
+                "connection_kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "typed_connection": {
+                  "type": "object"
+                },
+                "nonsecret_configuration_ref": {
+                  "type": "null"
+                },
+                "created_by": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "connection_kind": {
+                  "not": {
+                    "$ref": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json#/$defs/TypedConnectionKind"
+                  }
+                }
+              },
+              "required": [
+                "connection_kind"
+              ]
+            },
+            "then": {
+              "properties": {
+                "typed_connection": {
+                  "type": "null"
+                },
+                "nonsecret_configuration_ref": {
+                  "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/NonSecretRef"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "recovery_disposition": {
+        "authority_class": "canonical_non_rebuildable",
+        "strategy": "restore_from_mandatory_backup",
+        "source_family_ids": [],
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3223"
+        ],
+        "backup_required": true,
+        "data_loss_if_unavailable": true,
+        "user_disclosure_required": true
+      },
+      "migration_disposition": {
+        "mode": "current_schema",
+        "canonical_write_key_only": true,
+        "compatibility_keys_read_only": false,
+        "ambiguity_policy": "not_applicable",
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3223"
+        ]
+      },
+      "restore_disposition": {
+        "mode": "mandatory_backup",
+        "transaction_family_id": null,
+        "outcome_owner_ref": null,
+        "mutation_fence_on_unresolved": true,
+        "source_refs": [
+          "Plans/storage-plan.md#SP-3223"
+        ]
+      }
     }
   ],
   "storage_profile": {

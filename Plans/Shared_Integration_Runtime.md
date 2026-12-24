@@ -1118,14 +1118,14 @@ This addendum closes only the owner-side machine contracts for six exact shared 
 
 The closed schema pointers are:
 
-- connection request: `Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest`;
-- connection result: `Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult`;
-- connection availability: `Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability`;
+- connection request: `Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2`, the first edition `Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest` or the second `#/$defs/IntegrationConnectionCommandRequestV2` (SP-3223);
+- connection result: `Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2`, the first edition `Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult` or the second `#/$defs/IntegrationConnectionCommandResultV2` (SP-3223);
+- connection availability: `Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionAvailabilityScopeV2`, the first edition `Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability` or the second `#/$defs/IntegrationConnectionAvailabilityV2` (SP-3223);
 - shared permission: `Plans/shared_integration_runtime.schema.json#/$defs/SharedIntegrationPermissionDecision`;
 - connection error: `Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandError`;
 - installation-selection request/result/availability/error: `Plans/shared_integration_runtime.schema.json#/$defs/InstallationSelectCommandRequest`, `#/$defs/InstallationSelectCommandResult`, `#/$defs/InstallationSelectAvailability`, and `#/$defs/InstallationSelectCommandError`.
 
-`cmd.integration.connection.add`, `.activate`, `.update`, `.test`, `.remove`, and `.open_details` carry exact provider/variant/connection/Project/route/Home Server/Host/Environment identity, expected connection and topology generations, permission snapshot, work and return context, and one closed `ConnectionMutation`. Add is the canonical inactive-draft creation route: it accepts typed non-secret configuration and optional broker/profile references, persists the draft in `IntegrationConnectionRegistry`, and can return a protected `auth_continuation_ref` without requiring a preexisting authenticated profile. Activate is separately CAS-fenced and requires the authenticated profile ref, minimum-capability requirement, and non-destructive verification evidence before an atomic registry transition to ready or ready-with-limits. Update requires a bounded patch ref. Test requires probe-policy and capability-requirement refs, returns currentness/freshness through availability plus probe evidence, and performs no write probe. Remove requires explicit confirmation plus credential and remote-data dispositions and never silently deletes provider or Backup data. Open Details for a persisted connection is read-only, bounded, redacted, and carries no `ObservableWork` mutation.
+`cmd.integration.connection.add`, `.activate`, `.update`, `.test`, `.remove`, and `.open_details` carry the exact application or Project scope, provider/variant/connection/route/Home Server/Host/Environment identity, expected connection and topology generations, permission snapshot, work and return context, and one closed `ConnectionMutation`. Add is the canonical inactive-draft creation route: it accepts typed non-secret configuration and optional broker/profile references, persists the draft in `IntegrationConnectionRegistry`, and can return a protected `auth_continuation_ref` without requiring a preexisting authenticated profile. Activate is separately CAS-fenced and requires the authenticated profile ref, minimum-capability requirement, and non-destructive verification evidence before an atomic registry transition to ready or ready-with-limits. Update requires a bounded patch ref, or for a service or registry that a person typed its complete name and address (SP-3223). Test requires probe-policy and capability-requirement refs, returns currentness/freshness through availability plus probe evidence, and performs no write probe. Remove requires explicit confirmation plus credential and remote-data dispositions and never silently deletes provider or Backup data. Open Details for a persisted connection is read-only, bounded, redacted, and carries no `ObservableWork` mutation.
 
 Provider-specific values remain data behind the `connection_kind`, `provider_id`, `provider_variant`, and non-secret setup/profile refs. This contract does not create provider command namespaces or provider-specific handlers. The semantic route remains Shared Integration Runtime connection supervision plus the named provider owner; the native handler route for these exact IDs is not materialized here.
 
@@ -2006,7 +2006,7 @@ owner_boundary_notes:
   - The former Repository_Automation.md hint named no existing owner document.
 ```
 
-The ConnectionDraft state machine (added 2026-11-29). The closed state set is `ConnectionDraftRecord.draft_state`, inactive, authentication_pending, verification_pending, activation_ready, activated and cancelled, and the rules above with the record's own field requirements in `Plans/shared_integration_runtime.schema.json` state these transitions, and no other apart from the open question below:
+The ConnectionDraft state machine (added 2026-11-29). The closed state set is `ConnectionDraftRecord.draft_state`, the same in both editions of the draft (SP-3223), inactive, authentication_pending, verification_pending, activation_ready, activated and cancelled, and the rules above with the record's own field requirements in `Plans/shared_integration_runtime.schema.json` state these transitions, and no other apart from the open question below:
 
 | From | To | Trigger | What the schema requires in that state |
 | --- | --- | --- | --- |
@@ -3628,18 +3628,18 @@ canonical_text: >-
   set-up, as its request schema already does. provider_service is an AI service of the person's own (MS-221).
   other_registered is a container registry (CRAU-141).
   The draft that is saved carries the same kind as the request. The kind never changes afterwards.
-  ConnectionDraftRecord in Plans/shared_integration_runtime.schema.json still lists only forge, automation and
-  backup. Its connection_kind must take the same values as IntegrationConnectionCommandRequest. That file's
-  hash stands in other contracts, so the change has a step of its own, SP-3208.
-  Until SP-3208 is done a request with one of these kinds answers handler_unavailable before anything is saved.
+  ConnectionDraftRecordV2 in Plans/integration_connection_contracts.schema.json takes its connection_kind from the
+  list of IntegrationConnectionCommandRequest, so the two can't differ. SP-3223 owns the stored row. Both kinds
+  carry the typed name and address, and the draft belongs to the application or to one Project.
+  A first-edition add or update for one of these kinds answers invalid_request before anything is saved.
 gui_related: false
 gui_classification_reason: Fixes a data rule that a visible button relies on.
 split_recommended: false
-depends_on: [SIR-035]
+depends_on: [SIR-035, SP-3223]
 unblocks: []
 acceptance_criteria:
-  - "After SP-3208 is done, a request with provider_service saves a draft with provider_service. Wrong: the draft says forge to pass the old list."
-  - "Before SP-3208 is done, the same request answers handler_unavailable and no draft exists, and a request with forge saves its draft as before. Wrong: a draft without a kind, or a refused forge."
+  - "A request with provider_service saves a draft with provider_service. Wrong: the draft says forge to pass the old list."
+  - "A first-edition request with provider_service answers invalid_request and no draft exists, and a request with forge saves its draft as before. Wrong: a draft without a kind, or a refused forge."
   - "The kinds of the draft and of the request are compared and are the same list. Wrong: the request takes a kind that the draft refuses."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
@@ -3661,13 +3661,13 @@ preserved_exact_tokens:
   - "connection_kind"
   - "provider_service"
   - "other_registered"
-  - "ConnectionDraftRecord"
-  - "handler_unavailable"
-  - "SP-3208"
+  - "ConnectionDraftRecordV2"
+  - "invalid_request"
+  - "SP-3223"
 negative_constraints:
   - "Do not map a kind to another one to pass validation."
 owner_hints:
   - Plans/Shared_Integration_Runtime.md
 ```
 
-ContractRef: ContractName:Plans/Shared_Integration_Runtime.md#SIR-035, ContractName:Plans/Models_System.md#MS-221, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-141, ContractName:Plans/storage-plan.md#SP-3208
+ContractRef: ContractName:Plans/Shared_Integration_Runtime.md#SIR-035, ContractName:Plans/Models_System.md#MS-221, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-141, ContractName:Plans/storage-plan.md#SP-3223

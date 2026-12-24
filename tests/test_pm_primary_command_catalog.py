@@ -150,11 +150,12 @@ class PrimaryCommandCatalogTests(unittest.TestCase):
 
     def test_schema_definition_must_actually_resolve(self):
         original_read = Path.read_text
-        schema_path = ROOT / "Plans/shared_integration_runtime.schema.json"
         for field, ref in guard.expected_contracts("cmd.integration.connection.add").items():
             with self.subTest(field=field):
+                schema_name, definition = ref.split("#/$defs/")
+                schema_path = ROOT / schema_name
                 schema = json.loads(original_read(schema_path))
-                del schema["$defs"][ref.split("/")[-1]]
+                del schema["$defs"][definition]
 
                 def read(path, *args, **kwargs):
                     return json.dumps(schema) if path == schema_path else original_read(path, *args, **kwargs)

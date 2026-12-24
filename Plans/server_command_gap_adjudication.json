@@ -1806,7 +1806,7 @@
       "proposed_exact_target": "cmd.integration.connection.add",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::add",
       "gui_consumers": [
         "Settings > Integrations",
@@ -1870,7 +1870,7 @@
       "proposed_exact_target": "cmd.integration.connection.update",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::update",
       "gui_consumers": [
         "Settings > Integrations",
@@ -1934,7 +1934,7 @@
       "proposed_exact_target": "cmd.integration.connection.update",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::update",
       "gui_consumers": [
         "Settings > Integrations",
@@ -1998,7 +1998,7 @@
       "proposed_exact_target": "cmd.integration.connection.open_details",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::open_details",
       "gui_consumers": [
         "Settings > Integrations",
@@ -2062,7 +2062,7 @@
       "proposed_exact_target": "cmd.integration.connection.test",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::test",
       "gui_consumers": [
         "Settings > Integrations",
@@ -2126,7 +2126,7 @@
       "proposed_exact_target": "cmd.integration.connection.remove",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::remove",
       "gui_consumers": [
         "Settings > Integrations",
@@ -2190,7 +2190,7 @@
       "proposed_exact_target": "cmd.integration.connection.update",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::update",
       "gui_consumers": [
         "Settings > Integrations",
@@ -2254,7 +2254,7 @@
       "proposed_exact_target": "cmd.integration.connection.test",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::test",
       "gui_consumers": [
         "Settings > Integrations",
@@ -5066,7 +5066,7 @@
       "proposed_exact_target": "cmd.integration.connection.test",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::test",
       "gui_consumers": [
         "Settings > Integrations/Credentials",
@@ -8696,7 +8696,7 @@
       "proposed_exact_target": "cmd.integration.connection.add",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::add",
       "gui_consumers": [
         "Settings > Integrations",
@@ -8760,7 +8760,7 @@
       "proposed_exact_target": "cmd.integration.connection.update",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::update",
       "gui_consumers": [
         "Settings > Integrations",
@@ -8824,7 +8824,7 @@
       "proposed_exact_target": "cmd.integration.connection.open_details",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::open_details",
       "gui_consumers": [
         "Settings > Integrations",
@@ -8888,7 +8888,7 @@
       "proposed_exact_target": "cmd.integration.connection.remove",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::remove",
       "gui_consumers": [
         "Settings > Integrations",
@@ -8952,7 +8952,7 @@
       "proposed_exact_target": "cmd.integration.connection.test",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::test",
       "gui_consumers": [
         "Settings > Integrations",
@@ -9016,7 +9016,7 @@
       "proposed_exact_target": "cmd.integration.connection.test",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::test",
       "gui_consumers": [
         "Settings > Integrations/Credentials",
@@ -9144,7 +9144,7 @@
       "proposed_exact_target": "cmd.integration.connection.add",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::add",
       "gui_consumers": [
         "Settings > Integrations",
@@ -9208,7 +9208,7 @@
       "proposed_exact_target": "cmd.integration.connection.update",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::update",
       "gui_consumers": [
         "Settings > Integrations",
@@ -9272,7 +9272,7 @@
       "proposed_exact_target": "cmd.integration.connection.update",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::update",
       "gui_consumers": [
         "Settings > Integrations",
@@ -9336,7 +9336,7 @@
       "proposed_exact_target": "cmd.integration.connection.open_details",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::open_details",
       "gui_consumers": [
         "Settings > Integrations",
@@ -9400,7 +9400,7 @@
       "proposed_exact_target": "cmd.integration.connection.remove",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::remove",
       "gui_consumers": [
         "Settings > Integrations",
@@ -9464,7 +9464,7 @@
       "proposed_exact_target": "cmd.integration.connection.update",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::update",
       "gui_consumers": [
         "Settings > Integrations",
@@ -9528,7 +9528,7 @@
       "proposed_exact_target": "cmd.integration.connection.test",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::test",
       "gui_consumers": [
         "Settings > Integrations",
@@ -9775,7 +9775,7 @@
       "proposed_exact_target": "cmd.integration.connection.test",
       "alias_registration": false,
       "normalization_rule": "Normalize before policy/dispatch; preserve invoked token only in compatibility/source receipt identity; no second handler.",
-      "proposed_schema": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest|IntegrationConnectionCommandResult",
+      "proposed_schema": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2|IntegrationConnectionCommandResultScopeV2",
       "proposed_sole_handler": "handlers::integration_connection::test",
       "gui_consumers": [
         "Settings > Integrations/Credentials",

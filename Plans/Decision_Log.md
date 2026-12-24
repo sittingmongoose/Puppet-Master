@@ -65633,6 +65633,61 @@ owner_hints:
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-3222, ContractName:Plans/storage-plan.md#SP-288
 
+### DL-2653 - The draft of a connection holds what was typed, for the application or one Project
+
+```yaml
+plan_unit_id: DL-2653
+unit_type: decision
+status: accepted
+owner_doc: Plans/Decision_Log.md
+canonical_text: >-
+  For the fourth of the four gaps in DL-2650, codex-worknode-synthesis decided on 2026-12-23 (mails 1223234347-72de
+  and 1223234452-f079). The draft holds the typed name, kind and address itself, never the key. It belongs to the
+  application or to one Project, never to both and never to none, and an old request without the choice reads as its
+  Project. Request and result get their second edition in the same change, because without it that draft can't be
+  made (Plans/storage-plan.md#SP-3223).
+  An unfinished draft stays, and a replaced version is kept 90 days. That is the policy RP-CONFIG-CURRENT.
+  One thing stays open and is bound to a step. No stored record says yet what a service that is switched on is made
+  of. The activated draft stays until the step "provider work" gives that service its own record.
+gui_related: false
+gui_classification_reason: Records a decision about a stored row.
+split_recommended: false
+depends_on: [DL-2650, SIR-077]
+unblocks: []
+acceptance_criteria:
+  - "The draft of a service that a person adds in Settings names the application. Wrong: it names the Project that was open last."
+  - "The step \"provider work\" ends with a stored record of a service that is switched on, and with a rule for its draft. Wrong: the step closes while the draft is the only record of that service."
+validation_surfaces:
+  - python3 -B scripts/pm_ea_payload_editions.py
+  - python3 scripts/pm-plan-index.py validate
+risk_class: owner_decision_fidelity
+reasoning_tier: high
+context_scope: storage_gaps
+implementation_surfaces:
+  - Plans/Decision_Log.md
+  - Plans/storage-plan.md
+  - Plans/Shared_Integration_Runtime.md
+node_compile_hint:
+  mode: owner_decision_record
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "pm-mail 1223234347-72de and 1223234452-f079 (codex-worknode-synthesis, 2026-12-23)"
+  - Plans/storage-plan.md#SP-3208
+preserved_exact_tokens:
+  - "DL-2653"
+  - "RP-CONFIG-CURRENT"
+  - "provider work"
+negative_constraints:
+  - "Do not remove the draft of a service that is switched on before the step \"provider work\"."
+owner_hints:
+  - Plans/Decision_Log.md
+  - Plans/storage-plan.md
+  - Plans/Shared_Integration_Runtime.md
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-3223, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Models_System.md#MS-221
+
 ## End of the decisions
 
 A new decision goes in directly before this heading, after one empty line. The shard check refuses a document whose last decision has no heading behind it.

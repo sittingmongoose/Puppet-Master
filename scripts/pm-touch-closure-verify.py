@@ -98,7 +98,7 @@ REPOSITORY_LOCAL_PACKET_TOKENS = {
 }
 CONNECTION_DRAFT_LOCAL_PACKET_TOKENS = {"cmd.connection.draft.open_details"}
 # 2026-11-04: P2-01 aligns Settings Transfer and Saved setups consumer labels; packet identity is unchanged.
-ADJUDICATION_SHA256 = "d33aef98ef2c440bbc93ca72c9a81f6508ff0fb5010037a0cb59c7923d72fa6d"
+ADJUDICATION_SHA256 = "755e5c64a34d3c95bafb9697c12feb199c085082b164f80b10d63f16d5dffc02"
 
 
 def load_json(path: Path) -> Any:

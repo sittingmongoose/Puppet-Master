@@ -22,6 +22,7 @@ STORED_FIXTURES = 'Plans/stored_value_edition_fixtures.json'
 STORAGE_REGISTRY = 'Plans/storage_value_registry.json'
 VERSION_ROUTES = 'Plans/*_version_routes.json'
 IDENTITY = ('schema_id', 'schema_version')
+SITE = 'https://puppetmaster.local/'
 NAMED_PART = re.compile(r'\{([^{}|]+)(?:\|([^{}|]+))?\}')
 NO_RULE = {'$schema', '$id', '$comment', '$defs', 'title', 'description'}
 
@@ -73,7 +74,7 @@ def edition_validator(edition):
         document = document_at(path)
         resource = Resource(document, specification=DRAFT202012)
         registry = registry.with_resource(document['$id'], resource)
-        registry = registry.with_resource('https://puppetmaster.local/' + path, resource)
+        registry = registry.with_resource(SITE + path, resource)
     pointer = '' if edition['json_pointer'] == '#' else edition['json_pointer']
     return Draft202012Validator({'$ref': edition['schema_id'] + pointer}, registry=registry)
 
@@ -206,10 +207,14 @@ def routes(document, reading):
                         if isinstance(route, dict) and 'schema_ref' in route)
 
 
+def named_by_its_path(address):
+    return Resource(schema_at(address.removeprefix(SITE)), specification=DRAFT202012)
+
+
 def form_at(reference):
     path, _, pointer = reference.partition('#')
     document = schema_at(path)
-    registry = Registry().with_resource(document['$id'], Resource(document, specification=DRAFT202012))
+    registry = Registry(retrieve=named_by_its_path).with_resource(document['$id'], Resource(document, specification=DRAFT202012))
     return Draft202012Validator({'$ref': document['$id'] + '#' + pointer}, registry=registry)
 
 

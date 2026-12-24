@@ -17141,8 +17141,8 @@
       "command_id": "cmd.integration.connection.activate",
       "owner_ref": "Plans/Shared_Integration_Runtime.md#SIR-055",
       "handler": "handlers::integration_connection::activate",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "group": "no_project",
       "gui_consumers": [
         "Doctor deep links/remediation; Product Onboarding owner setup; Settings > Integrations connection/destination rows; connection managers; palette/API"
@@ -17197,8 +17197,8 @@
       "command_id": "cmd.integration.connection.add",
       "owner_ref": "Plans/Shared_Integration_Runtime.md#SIR-055",
       "handler": "handlers::integration_connection::add",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "group": "no_project",
       "gui_consumers": [
         "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API"
@@ -17253,8 +17253,8 @@
       "command_id": "cmd.integration.connection.open_details",
       "owner_ref": "Plans/Shared_Integration_Runtime.md#SIR-055",
       "handler": "handlers::integration_connection::open_details",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "group": "no_project",
       "gui_consumers": [
         "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API"
@@ -17309,8 +17309,8 @@
       "command_id": "cmd.integration.connection.remove",
       "owner_ref": "Plans/Shared_Integration_Runtime.md#SIR-055",
       "handler": "handlers::integration_connection::remove",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "group": "no_project",
       "gui_consumers": [
         "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API"
@@ -17365,8 +17365,8 @@
       "command_id": "cmd.integration.connection.test",
       "owner_ref": "Plans/Shared_Integration_Runtime.md#SIR-055",
       "handler": "handlers::integration_connection::test",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "group": "no_project",
       "gui_consumers": [
         "Doctor; Doctor remediation; Product Onboarding owner setup; Project copy/move readiness; Settings > Integrations; Settings > Integrations/Credentials; connection managers; palette/API"
@@ -17421,8 +17421,8 @@
       "command_id": "cmd.integration.connection.update",
       "owner_ref": "Plans/Shared_Integration_Runtime.md#SIR-055",
       "handler": "handlers::integration_connection::update",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "group": "no_project",
       "gui_consumers": [
         "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API"

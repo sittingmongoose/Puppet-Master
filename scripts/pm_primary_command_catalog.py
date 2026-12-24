@@ -46,8 +46,8 @@ def expected_binding(command: str) -> dict[str, str]:
         request, result = "AuthProfileCommandRequest", "AuthProfileCommandResult"
     elif command.startswith("cmd.integration.connection."):
         handler = "handlers::integration_connection::" + command.rsplit(".", 1)[1]
-        schema = "Plans/shared_integration_runtime.schema.json"
-        request, result = "IntegrationConnectionCommandRequest", "IntegrationConnectionCommandResult"
+        schema = "Plans/integration_connection_contracts.schema.json"
+        request, result = "IntegrationConnectionCommandRequestScopeV2", "IntegrationConnectionCommandResultScopeV2"
     else:
         handler = "handlers::remote_access::route_test"
         schema = "Plans/remote_access_system_contracts.schema.json"
@@ -67,16 +67,18 @@ def expected_contracts(command: str) -> dict[str, str]:
     binding = expected_binding(command)
     schema = binding["request_schema_ref"].split("#", 1)[0]
     if command == "cmd.auth_profile.open_official_page":
-        extra = ("AuthProfileCommandError", "AuthProfileCommandAvailability", "AuthProfilePermissionDecision")
+        extra = [(schema, name) for name in ("AuthProfileCommandError", "AuthProfileCommandAvailability", "AuthProfilePermissionDecision")]
     elif command.startswith("cmd.integration.connection."):
-        extra = ("IntegrationConnectionCommandError", "IntegrationConnectionAvailability", "SharedIntegrationPermissionDecision")
+        shared = "Plans/shared_integration_runtime.schema.json"
+        extra = [(shared, "IntegrationConnectionCommandError"), (schema, "IntegrationConnectionAvailabilityScopeV2"),
+                 (shared, "SharedIntegrationPermissionDecision")]
     else:
-        extra = ("command_error", "command_availability", "command_permission")
+        extra = [(schema, name) for name in ("command_error", "command_availability", "command_permission")]
     return {
         "request": binding["request_schema_ref"],
         "result": binding["result_schema_ref"],
-        **{label: f"{schema}#/$defs/{definition}"
-           for label, definition in zip(("error", "availability", "permission"), extra)},
+        **{label: f"{path}#/$defs/{definition}"
+           for label, (path, definition) in zip(("error", "availability", "permission"), extra)},
     }
 
 

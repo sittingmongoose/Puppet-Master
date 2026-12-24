@@ -532,7 +532,7 @@ For the exact `dch_bundle_selection_forward_blocked_checkpoint` family, SP-610 (
 - **SP-320 keyed value compositions.** For exactly `coordination_event_records` and `coordination_read_model_projections` (SP-320, 2026-09-25), the registry `value_schema_id`, `schema_version` and inline `value_schema` name a nonstored validation composition, not a stored header. The inline schema has only `$id`, `$comment`, `oneOf` and `$defs`, and its `$id` is the row's `value_schema_id`. `oneOf` holds one local `#/$defs` reference per key shape of the row, in key-shape order, each to a distinct closed object that requires `schema_version` with the row's version as its constant. A projection member requires its own literal `schema_id`, distinct from the other members and never the composition identity. An event-record member is an EventRecord payload: it carries `schema_version` and no `schema_id`, because the envelope's `payload_schema_id` names it. The row's `required_fields` are the fields every member requires, in the first member's order, and `required_fields` plus `optional_fields` are exactly the member properties. The members are copies of the definitions in the owner schema file that `value_schema_ref` names, with references made local; readiness checks the shape above, and the coordination static checker compares the copies with the owner file. Secret material and a stored `redb_snapshot_id` are rejected as for every inline value schema. Every other row keeps the single stored header, and readiness rejects this shape on any other row.
 - **MVP rows retired to import readers.** Exactly two MVP-required, non-launch families, `runtime_resource_admission` and `observable_work_projection`, keep their MVP membership at tier `migration_only`. Their owner retired their vocabulary to a one-time owner-boundary import under the Shared_Integration_Runtime full-thread addendum of 2026-08-31. This holds only while the row has no writer, its only consumer is the `StorageMigrationCoordinator one-time owner-boundary normalizer`, its `migration_disposition` is `compatibility_read_only` with read-only compatibility keys and fail-closed ambiguity, and its crosswalk names the successor as `legacy_reader_import_only_to_<successor>`. Every other MVP row keeps its required tier, whatever its shape; retiring another family this way needs the owner to name it here first.
 - **Retention-hold authority.** The family-level recovery authority of `retention_hold_record` is the SP-288 v2 `canonical_non_rebuildable` with `restore_from_mandatory_backup`. `canonical_dual_homed` belongs only to the separate v1 roles. A pin of edition 3.0.0 (SP-3222) has the authority of the family.
-- **Census.** Readiness pins the family count, the retention-policy count and the status and tier counts. It re-pins them only to landed, recorded registry changes. The 2026-11-05 pin is 344 families and 41 retention policies (DL-401 and DL-415 through DL-421 materialize the telemetry policy and six separate no-project count policies, and DL-454, DL-455, DL-457, DL-460, DL-463 and DL-464 add six further application count policies): 320 materialized, 23 deferred and 1 compatibility alias; 61 tier-0 launch-critical, 273 later GUI or feature projection and 10 migration-only. It moved from the 2026-09-25 pin (294 families and 27 policies; 274 materialized, 19 deferred; 40 tier-0, 251 later and 3 migration-only) through the family additions and re-tierings that `scripts/pm-implementation-readiness.py` records from 2026-09-27 to 2026-11-04, and when Case L-3 materialized the Chat content class as `RP-CHAT-THREAD-LIFETIME@1.0.0` after the DL-084 and DL-092 reuse check, the one policy added by that 2026-11-04 step; the seven Card 1 policies were added on 2026-11-05, and the six third-sitting application policies (DL-454, DL-455, DL-457, DL-460, DL-463, DL-464) were added the same day. The 2026-09-25 pin had moved from the 2026-09-23 pin (272 materialized, 21 deferred) when SP-320 materialized `coordination_event_records` and `coordination_read_model_projections` in place; the family count, the policies and the tiers did not change then. The batch-2 integration pin, taken once from the merged registry of that landing rather than from any lane, is 496 families and 41 retention policies: 465 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 407 later GUI or feature projection and 10 migration-only. Its 152 added families come from the batch's lanes (DO 1, DG6B 19, DC 9, DT 41, DCH 17, DMEM 8, DS15 17, DG6A 33, DFM 2, DCW 5), and DG6A also moves `concern_record` from deferred to materialized; no retention policy is added. The batch-3 integration pin, taken once from the merged registry of that landing, is 678 families and 41 retention policies: 647 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 589 later GUI or feature projection and 10 migration-only. Its 182 added families, all materialized later GUI or feature projection, come from the batch's items (DG-INT 6, W3A 70, W3E 66, W3F 2, W3H 32, W3I 6); W3E's 66 include the six `*_application` editions of its backup and restore values, split from their Project rows under DL-455 at integration. No retention policy is added. `scripts/pm-implementation-readiness.py` records the pins after it up to 735 families. SP-3207 then adds `chat_draft_import_project` and `chat_draft_import_application`, both materialized later GUI or feature projection: 737 families and 41 retention policies; 706 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 648 later GUI or feature projection and 10 migration-only. DL-2650 adds `plugin_permission_override_receipt` (SP-3220), materialized later GUI or feature projection: 738 families and 41 retention policies; 707 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 649 later GUI or feature projection and 10 migration-only.
+- **Census.** Readiness pins the family count, the retention-policy count and the status and tier counts. It re-pins them only to landed, recorded registry changes. The 2026-11-05 pin is 344 families and 41 retention policies (DL-401 and DL-415 through DL-421 materialize the telemetry policy and six separate no-project count policies, and DL-454, DL-455, DL-457, DL-460, DL-463 and DL-464 add six further application count policies): 320 materialized, 23 deferred and 1 compatibility alias; 61 tier-0 launch-critical, 273 later GUI or feature projection and 10 migration-only. It moved from the 2026-09-25 pin (294 families and 27 policies; 274 materialized, 19 deferred; 40 tier-0, 251 later and 3 migration-only) through the family additions and re-tierings that `scripts/pm-implementation-readiness.py` records from 2026-09-27 to 2026-11-04, and when Case L-3 materialized the Chat content class as `RP-CHAT-THREAD-LIFETIME@1.0.0` after the DL-084 and DL-092 reuse check, the one policy added by that 2026-11-04 step; the seven Card 1 policies were added on 2026-11-05, and the six third-sitting application policies (DL-454, DL-455, DL-457, DL-460, DL-463, DL-464) were added the same day. The 2026-09-25 pin had moved from the 2026-09-23 pin (272 materialized, 21 deferred) when SP-320 materialized `coordination_event_records` and `coordination_read_model_projections` in place; the family count, the policies and the tiers did not change then. The batch-2 integration pin, taken once from the merged registry of that landing rather than from any lane, is 496 families and 41 retention policies: 465 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 407 later GUI or feature projection and 10 migration-only. Its 152 added families come from the batch's lanes (DO 1, DG6B 19, DC 9, DT 41, DCH 17, DMEM 8, DS15 17, DG6A 33, DFM 2, DCW 5), and DG6A also moves `concern_record` from deferred to materialized; no retention policy is added. The batch-3 integration pin, taken once from the merged registry of that landing, is 678 families and 41 retention policies: 647 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 589 later GUI or feature projection and 10 migration-only. Its 182 added families, all materialized later GUI or feature projection, come from the batch's items (DG-INT 6, W3A 70, W3E 66, W3F 2, W3H 32, W3I 6); W3E's 66 include the six `*_application` editions of its backup and restore values, split from their Project rows under DL-455 at integration. No retention policy is added. `scripts/pm-implementation-readiness.py` records the pins after it up to 735 families. SP-3207 then adds `chat_draft_import_project` and `chat_draft_import_application`, both materialized later GUI or feature projection: 737 families and 41 retention policies; 706 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 648 later GUI or feature projection and 10 migration-only. DL-2650 adds `plugin_permission_override_receipt` (SP-3220) and `connection_draft_record` (SP-3223), both materialized later GUI or feature projection: 739 families and 41 retention policies; 708 materialized, 30 deferred and 1 compatibility alias; 79 tier-0 launch-critical, 650 later GUI or feature projection and 10 migration-only.
 
 These rules describe existing canon. They add no family, policy, field or stored identity, and they do not change the registry schema. The 2026-09-24 additions are owner decisions recorded as DL-076: the SP-310 member digest recipe, and the durable read token that removes `redb_snapshot_id` from four stored checkpoint values. Neither adds a family, policy or stored identity. On 2026-09-25 the `browser_workspace_created_index_checkpoint` v2 value, admitted under DL-046 as SP-266's same-family successor, became a fifth stored checkpoint value holding the same nine-field durable token; it adds no family or policy. The 2026-09-25 addition, SP-320 keyed value compositions, is a newly authored Storage owner contract under DL-045 for the two coordination rows. It adds no family or policy and does not change the registry schema; the stored schema IDs of the projection and checkpoint members are SP-320's newly authored values.
 
@@ -80660,41 +80660,41 @@ owner_hints:
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-337, ContractName:Plans/storage-plan.md#SP-349
 
-### SP-3208 - Two Stored Records That Are Still Too Narrow (Open)
+### SP-3208 - Two Stored Records That Were Too Narrow (Done)
 
 ```yaml
 plan_unit_id: SP-3208
 unit_type: schema_contract
-status: draft
+status: retired
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  OPEN. Two buttons wait for a stored record that cannot hold what they need. The table below this unit has one row
-  for each. Both records change in one plan change of its own, after the seven new editions of stored records (DL-2625
-  to DL-2631), because the hashes of their files stand in other contracts and are renewed there in the same change. The
-  change of the two records is Jared's to allow.
-  Until a row is done, its buttons are greyed out with handler_unavailable and save nothing. The three units that own the
-  buttons say what a person sees before and after.
+  DONE and retired as an open item by DL-2650, DL-2652 and DL-2653. Two buttons waited for a stored record that could not
+  hold what they need. The table below this unit has one row for each and names the unit that holds it now: SP-3222 for
+  a pin on one artifact and SP-3223 for the draft of a connection. Both came in one plan change of its own, after the
+  seven new editions of stored records (DL-2625 to DL-2631). Jared allowed it on 2026-12-23 (card storage-gaps).
+  No file whose hash stands in other contracts was changed, because each record got a new edition in a file of its own.
+  The criteria below are facts of those two units, and no work is compiled from this one.
 gui_related: false
-gui_classification_reason: Holds two open stored records; RAP-150, MS-221 and CRAU-141 own what a person sees.
+gui_classification_reason: Held two open stored records; RAP-150, MS-221 and CRAU-141 own what a person sees.
 split_recommended: false
 depends_on: [SP-231]
 unblocks: []
 acceptance_criteria:
   - "A hold of kind manual_keep on one artifact passes the schema, one named unit is its writer, and cleaning up after the artifact's last day leaves that artifact. Wrong: the pin stands on the run and keeps every artifact of it."
   - "A legal hold on a run and a hold of kind recent_run read and write as before. Wrong: an old hold no longer passes the schema."
-  - "The kinds of ConnectionDraftRecord and of IntegrationConnectionCommandRequest are the same list, and a draft of each kind passes the schema. Wrong: a kind that the request takes and the draft refuses."
+  - "The kinds of ConnectionDraftRecordV2 and of IntegrationConnectionCommandRequest are the same list, and a draft of each kind passes the schema. Wrong: a kind that the request takes and the draft refuses."
   - "A draft of kind forge that was saved before the change is still read. Wrong: it must be typed again."
-  - "Every contract that names the hash of one of the two files names the new one. Wrong: a check passes on the old file."
+  - "Plans/storage_retention_hold_contracts.schema.json and Plans/shared_integration_runtime.schema.json are unchanged. Wrong: a contract that names their hash fails."
 validation_surfaces:
   - python3 scripts/pm-implementation-readiness.py validate
   - python3 scripts/pm-plan-index.py validate
-risk_class: button_waits_for_a_record_nobody_changes
+risk_class: retired_open_item
 reasoning_tier: high
-context_scope: open_stored_records
+context_scope: closed_stored_records
 implementation_surfaces:
   - Plans/storage-plan.md
-  - Plans/storage_retention_hold_contracts.schema.json
-  - Plans/shared_integration_runtime.schema.json
+  - Plans/storage_artifact_pin_hold.schema.json
+  - Plans/integration_connection_contracts.schema.json
 node_compile_hint:
   mode: planning_contract
   create_worknodes: false
@@ -80707,12 +80707,12 @@ source_lineage:
 preserved_exact_tokens:
   - "retention_hold_record"
   - "manual_keep"
-  - "ConnectionDraftRecord"
-  - "connection_kind"
-  - "handler_unavailable"
+  - "ConnectionDraftRecordV2"
+  - "SP-3222"
+  - "SP-3223"
 negative_constraints:
   - "Do not give SP-288 this work; only legal_hold belongs to its producer."
-  - "Do not mark a row done while RAP-150, SIR-077, MS-221 or CRAU-141 still says that its record cannot hold it."
+  - "Do not reopen this unit for a new gap; a new gap gets a unit of its own."
 owner_hints:
   - Plans/storage-plan.md
   - Plans/Shared_Integration_Runtime.md
@@ -80721,9 +80721,9 @@ owner_hints:
 | Record | What is missing | Who is held up | What shows that it is done |
 |---|---|---|---|
 | `retention_hold_record`, done by SP-3222 | Nothing any more. Edition 3.0.0 has a scope for one artifact with its artifact_id, and SP-3222 is the unit that writes and clears `manual_keep` on it | Pin and Unpin, `Plans/Runtime_Artifacts_Panel.md#RAP-150` | A pinned artifact is there after its last day, and Unpin lets it go |
-| `ConnectionDraftRecord` | The kinds of `IntegrationConnectionCommandRequest` that it does not take yet, `provider_service` and `other_registered` among them | Add a service, `Plans/Models_System.md#MS-221`, and Add registry, the first set-up of a container registry, `Plans/Containers_Registry_and_Unraid.md#CRAU-141`; both kinds stand in `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
+| `ConnectionDraftRecord`, done by SP-3223 | Nothing any more. `ConnectionDraftRecordV2` takes every kind of `IntegrationConnectionCommandRequest`, `provider_service` and `other_registered` among them | Add a service, `Plans/Models_System.md#MS-221`, and Add registry, the first set-up of a container registry, `Plans/Containers_Registry_and_Unraid.md#CRAU-141`; both kinds stand in `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
 
-ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Models_System.md#MS-221
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-3222, ContractName:Plans/storage-plan.md#SP-3223, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Models_System.md#MS-221
 
 ### SP-3220 - The Stored Answer A Plugin Gives To A Permission Question
 
@@ -81010,3 +81010,106 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-269, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+
+### SP-3223 - The Draft Of A Connection That A Person Types
+
+```yaml
+plan_unit_id: SP-3223
+unit_type: schema_contract
+status: accepted
+owner_doc: Plans/storage-plan.md
+canonical_text: >-
+  Add a service (MS-221) and Add registry (CRAU-141) need a draft that holds what a person typed. The first edition
+  of the draft doesn't take these two kinds, always belongs to a Project and has no row in the registry. This unit
+  adds the second editions of request, availability, result and draft in
+  Plans/integration_connection_contracts.schema.json. The first editions stay unchanged and readable in
+  Plans/shared_integration_runtime.schema.json.
+  Scope: request, availability, result and draft name either the application or one Project, as one WorkflowScopeV2
+  in scope. It replaces project_id and home_server_id. A request of the first edition reads as a request for its
+  Project. New requests are written in the second edition, and a result has the edition of its request. The forms
+  whose name ends in ScopeV2 take either edition, and the command tables name them.
+  What is typed: for provider_service and other_registered, add and update carry typed_connection, the name and the
+  address. The kind of service that the person picks is provider_variant. The draft holds the same, and
+  nonsecret_configuration_ref and patch_ref are null. The other five kinds keep their references and have no
+  typed_connection. A first-edition add or update for one of the two kinds can't say what was typed. It is answered
+  with invalid_request before anything is saved.
+  The key is in none of these records. It goes to cmd.credential_source.add, and credential_ref is the reference to
+  it. The forms refuse a name, a provider_variant or an address that looks like a key, and an address with a user
+  name, a query or a fragment. The command checks the rule of MS-221 for an address that is not https, and compares
+  address and account with the drafts and services of the same scope in its write transaction.
+  The row is ConnectionDraftRecordV2 (pm.storage_value.connection_draft_record.v2, edition 2.0.0) under the key
+  connection_draft_record.v1:{scope_partition}:{connection_id}. IntegrationConnectionRegistry is its one writer and
+  makes the connection_id. The page that opens the form makes a new provider_id for each connection of the two kinds.
+  Scope, connection_kind, provider_id and provider_variant never change. A new name or address is the next
+  connection_generation.
+  Repeats: created_by names the add that made the draft, and last_command the last command that changed it, or null.
+  A change and these fields are one write. After a restart a repeated idempotency_key is found there: add makes no
+  second draft, no change is made twice, and the answer is the first one.
+  Older drafts: a draft of the first edition is read as a draft of its Project, with its home_server_id as server_id
+  and project_home_server_id. typed_connection, created_by and last_command are null. Its next change writes the
+  second edition. Plans/connection_draft_version_routes.json names the writer and the readers.
+  Retention is RP-CONFIG-CURRENT. An unfinished draft stays until the person finishes or removes it. The version
+  before a change is kept 90 days. Remove on an unfinished draft cancels it. A cancelled draft is not shown any more
+  and counts as a replaced version from updated_at_utc on. An activated draft stays; the stored record of a service
+  that is switched on follows in the step "provider work" (DL-2653). Rows come back only from the mandatory backup.
+gui_related: false
+gui_classification_reason: Defines a stored row and three command forms; MS-221 and CRAU-141 own what a person sees.
+split_recommended: false
+depends_on: [SP-231, SIR-019, SIR-035, SIR-055]
+unblocks: []
+acceptance_criteria:
+  - "A person adds a service while no Project is open. After a restart Settings shows it as Not set up, with the same name, kind and address. Wrong: a Project must be opened first, or the draft names a Project that nobody chose."
+  - "A key is pasted into the name. The answer says that this field holds a key, and no draft and no receipt has the text. Wrong: the draft is saved and the name is hidden only on the page."
+  - "The power fails after the draft is saved and before the answer. The same press again answers with that draft. Wrong: two drafts of one service."
+  - "A backup draft of the first edition is opened, changed and finished in its Project. Wrong: it must be typed again, or it belongs to the application afterwards."
+  - "A draft of each of the seven kinds of the request passes the form of the draft. Wrong: a kind that the request takes and the draft refuses."
+  - "The address is corrected. The draft has the next connection_generation, and the old address is gone after 90 days. Wrong: the list shows the service twice."
+  - "A first-edition request adds a provider_service. It is answered with invalid_request and there is no draft. Wrong: a draft without an address."
+validation_surfaces:
+  - python3 -B scripts/pm_ea_payload_editions.py
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+  - python3 scripts/pm-implementation-readiness.py validate
+  - python3 scripts/pm-plan-index.py validate
+risk_class: typed_service_is_lost
+reasoning_tier: high
+context_scope: connection_draft_row
+implementation_surfaces:
+  - Plans/storage-plan.md
+  - Plans/integration_connection_contracts.schema.json
+  - Plans/connection_draft_version_routes.json
+  - Plans/storage_value_registry.json
+  - Plans/stored_value_edition_fixtures.json
+  - Plans/Shared_Integration_Runtime.md
+node_compile_hint:
+  mode: storage_value_edition
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared, 2026-12-23, card storage-gaps: yes to one later change for all four"
+  - Plans/Decision_Log.md#DL-2650
+  - Plans/Decision_Log.md#DL-2653
+  - Plans/Models_System.md#MS-221
+  - Plans/Containers_Registry_and_Unraid.md#CRAU-141
+  - Plans/storage-plan.md#SP-3208
+preserved_exact_tokens:
+  - "connection_draft_record.v1:{scope_partition}:{connection_id}"
+  - "pm.storage_value.connection_draft_record.v2"
+  - "ConnectionDraftRecordV2"
+  - "typed_connection"
+  - "WorkflowScopeV2"
+  - "created_by"
+  - "last_command"
+  - "RP-CONFIG-CURRENT"
+  - "Plans/connection_draft_version_routes.json"
+negative_constraints:
+  - "Do not store a key, or the text of a refused field, in a draft, a request or a result."
+  - "Do not give a draft a Project that nobody chose."
+  - "Do not write a first edition any more."
+owner_hints:
+  - Plans/storage-plan.md
+  - Plans/Shared_Integration_Runtime.md
+  - Plans/Models_System.md
+  - Plans/storage_value_registry.json
+```
+
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/Shared_Integration_Runtime.md#SIR-035, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Models_System.md#MS-221, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-141

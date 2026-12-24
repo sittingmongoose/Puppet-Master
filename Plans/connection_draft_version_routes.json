@@ -1,0 +1,42 @@
+{
+  "schema_id": "pm.connection_draft_record.version_routes.v1",
+  "schema_version": "1.0.0",
+  "status": "DEFINED_EXPLICIT_FAMILY_VERSION_ROUTES",
+  "family_id": "connection_draft_record",
+  "key_shape": "connection_draft_record.v1:{scope_partition}:{connection_id}",
+  "encoding": "messagepack_canonical",
+  "current_writer": {
+    "binding": "IntegrationConnectionRegistry",
+    "schema_id": "pm.storage_value.connection_draft_record.v2",
+    "schema_version": "2.0.0",
+    "schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/ConnectionDraftRecordV2"
+  },
+  "read_routes": [
+    {
+      "schema_id": "pm.storage_value.connection_draft_record.v2",
+      "schema_version": "2.0.0",
+      "schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/ConnectionDraftRecordV2",
+      "consumers": [
+        "IntegrationConnectionRegistry",
+        "Settings > Providers & Accounts",
+        "Docker Manager > Registries",
+        "Doctor"
+      ]
+    },
+    {
+      "schema_id": "pm.shared_integration_runtime.command_contracts.v1",
+      "schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord",
+      "consumers": [
+        "IntegrationConnectionRegistry"
+      ],
+      "output": "The second edition: scope is the Project of the draft with its home_server_id as server_id and project_home_server_id; typed_connection, created_by and last_command are null; every other field is unchanged.",
+      "output_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/ConnectionDraftRecordV2"
+    }
+  ],
+  "owner_refs": [
+    "Plans/storage-plan.md#SP-3223",
+    "Plans/Shared_Integration_Runtime.md#SIR-035",
+    "Plans/Shared_Integration_Runtime.md#SIR-077"
+  ],
+  "unknown_route": "A draft in any other edition is unavailable. It is not shown as absent and not overwritten."
+}

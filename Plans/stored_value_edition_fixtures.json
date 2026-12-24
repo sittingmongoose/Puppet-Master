@@ -2031,6 +2031,1977 @@
           }
         }
       ]
+    },
+    {
+      "edition_id": "SP-3223-request",
+      "owner_basis": "Plans/storage-plan.md#SP-3223",
+      "schema_path": "Plans/integration_connection_contracts.schema.json",
+      "json_pointer": "#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "schema_id": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json",
+      "resources": [
+        "Plans/shared_integration_runtime.schema.json",
+        "Plans/coordination_projection_contracts.schema.json"
+      ],
+      "readers": [],
+      "bases": {
+        "first_edition": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v1",
+          "record_kind": "integration_connection_command_request",
+          "command_id": "cmd.integration.connection.add",
+          "action": "add",
+          "command_instance_id": "cmdinst-connection-add-1",
+          "idempotency_key": "idem-connection-add-1",
+          "command_context_ref": "command-context-connection-add-1",
+          "origin": "forge_gui",
+          "connection_kind": "forge",
+          "provider_id": "gitea",
+          "provider_variant": "gitea_self_managed",
+          "connection_id": null,
+          "project_id": "project-1",
+          "route_id": "gitea_protected_auth",
+          "home_server_id": "server-1",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "expected_connection_generation": 0,
+          "topology_generation": 4,
+          "permission_snapshot_ref": "permission-snapshot-1",
+          "observable_work_ref": "work-connection-add-1",
+          "return_context_ref": "return-forge-settings",
+          "mutation": {
+            "setup_route": "gitea-protected-auth-route",
+            "profile_ref": null,
+            "account_id": null,
+            "credential_ref": null,
+            "nonsecret_configuration_ref": "connection-config-ref-origin-1",
+            "auth_continuation_ref": null,
+            "capability_requirement_ref": "capability-requirement-origin-1",
+            "verification_evidence_ref": null,
+            "patch_ref": null,
+            "probe_policy_ref": null,
+            "confirmation_ref": null,
+            "credential_disposition": "not_applicable",
+            "remote_data_disposition": "not_applicable",
+            "details_projection_ref": null
+          }
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-request-of-the-first-edition",
+          "base": "first_edition",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "the-same-request-in-the-second-edition",
+          "base": "first_edition",
+          "changes": [
+            {
+              "path": [
+                "schema_id"
+              ],
+              "value": "pm.shared_integration_runtime.command_contracts.v2"
+            },
+            {
+              "path": [
+                "record_kind"
+              ],
+              "value": "integration_connection_command_request"
+            },
+            {
+              "path": [
+                "command_id"
+              ],
+              "value": "cmd.integration.connection.add"
+            },
+            {
+              "path": [
+                "action"
+              ],
+              "value": "add"
+            },
+            {
+              "path": [
+                "command_instance_id"
+              ],
+              "value": "cmdinst-connection-add-1"
+            },
+            {
+              "path": [
+                "idempotency_key"
+              ],
+              "value": "idem-connection-add-1"
+            },
+            {
+              "path": [
+                "command_context_ref"
+              ],
+              "value": "command-context-connection-add-1"
+            },
+            {
+              "path": [
+                "origin"
+              ],
+              "value": "forge_gui"
+            },
+            {
+              "path": [
+                "connection_kind"
+              ],
+              "value": "forge"
+            },
+            {
+              "path": [
+                "provider_id"
+              ],
+              "value": "gitea"
+            },
+            {
+              "path": [
+                "provider_variant"
+              ],
+              "value": "gitea_self_managed"
+            },
+            {
+              "path": [
+                "connection_id"
+              ],
+              "value": null
+            },
+            {
+              "path": [
+                "route_id"
+              ],
+              "value": "gitea_protected_auth"
+            },
+            {
+              "path": [
+                "execution_host_id"
+              ],
+              "value": "host-1"
+            },
+            {
+              "path": [
+                "execution_environment_id"
+              ],
+              "value": "env-1"
+            },
+            {
+              "path": [
+                "expected_connection_generation"
+              ],
+              "value": 0
+            },
+            {
+              "path": [
+                "topology_generation"
+              ],
+              "value": 4
+            },
+            {
+              "path": [
+                "permission_snapshot_ref"
+              ],
+              "value": "permission-snapshot-1"
+            },
+            {
+              "path": [
+                "observable_work_ref"
+              ],
+              "value": "work-connection-add-1"
+            },
+            {
+              "path": [
+                "return_context_ref"
+              ],
+              "value": "return-forge-settings"
+            },
+            {
+              "path": [
+                "mutation"
+              ],
+              "value": {
+                "setup_route": "gitea-protected-auth-route",
+                "profile_ref": null,
+                "account_id": null,
+                "credential_ref": null,
+                "nonsecret_configuration_ref": "connection-config-ref-origin-1",
+                "auth_continuation_ref": null,
+                "capability_requirement_ref": "capability-requirement-origin-1",
+                "verification_evidence_ref": null,
+                "patch_ref": null,
+                "probe_policy_ref": null,
+                "confirmation_ref": null,
+                "credential_disposition": "not_applicable",
+                "remote_data_disposition": "not_applicable",
+                "details_projection_ref": null,
+                "typed_connection": null
+              }
+            },
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "2.0.0"
+            },
+            {
+              "path": [
+                "scope"
+              ],
+              "value": {
+                "schema_id": "pm.workflow_scope.v2",
+                "schema_version": "2.0.0",
+                "scope_kind": "project",
+                "scope_partition": "project~cHJvamVjdC1vbmU",
+                "server_id": "server-original",
+                "project_id": "project-one",
+                "project_home_server_id": "server-original",
+                "named_plan_id": null
+              }
+            },
+            {
+              "path": [
+                "project_id"
+              ],
+              "delete": true
+            },
+            {
+              "path": [
+                "home_server_id"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "the-first-edition-for-a-typed-service",
+          "base": "first_edition",
+          "changes": [
+            {
+              "path": [
+                "connection_kind"
+              ],
+              "value": "provider_service"
+            }
+          ],
+          "expect": {
+            "keyword": "oneOf",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-project-and-a-scope",
+          "base": "first_edition",
+          "changes": [
+            {
+              "path": [
+                "scope"
+              ],
+              "value": {
+                "schema_id": "pm.workflow_scope.v2",
+                "schema_version": "2.0.0",
+                "scope_kind": "project",
+                "scope_partition": "project~cHJvamVjdC1vbmU",
+                "server_id": "server-original",
+                "project_id": "project-one",
+                "project_home_server_id": "server-original",
+                "named_plan_id": null
+              }
+            }
+          ],
+          "expect": {
+            "keyword": "oneOf",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "neither-a-project-nor-a-scope",
+          "base": "first_edition",
+          "changes": [
+            {
+              "path": [
+                "project_id"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "oneOf",
+            "instance_path": []
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3223-request-2",
+      "owner_basis": "Plans/storage-plan.md#SP-3223",
+      "schema_path": "Plans/integration_connection_contracts.schema.json",
+      "json_pointer": "#/$defs/IntegrationConnectionCommandRequestV2",
+      "schema_id": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json",
+      "resources": [
+        "Plans/shared_integration_runtime.schema.json",
+        "Plans/coordination_projection_contracts.schema.json"
+      ],
+      "readers": [],
+      "bases": {
+        "add_a_service": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+          "record_kind": "integration_connection_command_request",
+          "command_id": "cmd.integration.connection.add",
+          "action": "add",
+          "command_instance_id": "add-command-1",
+          "idempotency_key": "add-press-1",
+          "command_context_ref": "command-context-connection-add-1",
+          "origin": "settings_gui",
+          "connection_kind": "provider_service",
+          "provider_id": "own-service-1",
+          "provider_variant": "openai_compatible",
+          "connection_id": null,
+          "route_id": "own-service",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "expected_connection_generation": 0,
+          "topology_generation": 4,
+          "permission_snapshot_ref": "permission-snapshot-1",
+          "observable_work_ref": null,
+          "return_context_ref": "return-providers-1",
+          "mutation": {
+            "setup_route": "settings-providers-add-a-service",
+            "profile_ref": null,
+            "account_id": null,
+            "credential_ref": "broker-entry-1",
+            "nonsecret_configuration_ref": null,
+            "auth_continuation_ref": null,
+            "capability_requirement_ref": "capability-requirement-chat-1",
+            "verification_evidence_ref": null,
+            "patch_ref": null,
+            "probe_policy_ref": null,
+            "confirmation_ref": null,
+            "credential_disposition": "not_applicable",
+            "remote_data_disposition": "not_applicable",
+            "details_projection_ref": null,
+            "typed_connection": {
+              "name": "Workshop server",
+              "address": "http://localhost:11434/v1"
+            }
+          },
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "scope_partition": "app",
+            "server_id": "server-original",
+            "project_id": null,
+            "project_home_server_id": null,
+            "named_plan_id": null
+          }
+        },
+        "add_a_registry": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+          "record_kind": "integration_connection_command_request",
+          "command_id": "cmd.integration.connection.add",
+          "action": "add",
+          "command_instance_id": "add-command-1",
+          "idempotency_key": "add-press-1",
+          "command_context_ref": "command-context-connection-add-1",
+          "origin": "settings_gui",
+          "connection_kind": "other_registered",
+          "provider_id": "own-registry-1",
+          "provider_variant": "container_registry",
+          "connection_id": null,
+          "route_id": "own-service",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "expected_connection_generation": 0,
+          "topology_generation": 4,
+          "permission_snapshot_ref": "permission-snapshot-1",
+          "observable_work_ref": null,
+          "return_context_ref": "return-providers-1",
+          "mutation": {
+            "setup_route": "settings-providers-add-a-service",
+            "profile_ref": null,
+            "account_id": null,
+            "credential_ref": "broker-entry-1",
+            "nonsecret_configuration_ref": null,
+            "auth_continuation_ref": null,
+            "capability_requirement_ref": "capability-requirement-chat-1",
+            "verification_evidence_ref": null,
+            "patch_ref": null,
+            "probe_policy_ref": null,
+            "confirmation_ref": null,
+            "credential_disposition": "not_applicable",
+            "remote_data_disposition": "not_applicable",
+            "details_projection_ref": null,
+            "typed_connection": {
+              "name": "Company registry",
+              "address": "https://registry.example.test:5000"
+            }
+          },
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "scope_partition": "project~cHJvamVjdC1vbmU",
+            "server_id": "server-original",
+            "project_id": "project-one",
+            "project_home_server_id": "server-original",
+            "named_plan_id": null
+          }
+        },
+        "add_a_forge": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+          "record_kind": "integration_connection_command_request",
+          "command_id": "cmd.integration.connection.add",
+          "action": "add",
+          "command_instance_id": "cmdinst-connection-add-1",
+          "idempotency_key": "idem-connection-add-1",
+          "command_context_ref": "command-context-connection-add-1",
+          "origin": "forge_gui",
+          "connection_kind": "forge",
+          "provider_id": "gitea",
+          "provider_variant": "gitea_self_managed",
+          "connection_id": null,
+          "route_id": "gitea_protected_auth",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "expected_connection_generation": 0,
+          "topology_generation": 4,
+          "permission_snapshot_ref": "permission-snapshot-1",
+          "observable_work_ref": "work-connection-add-1",
+          "return_context_ref": "return-forge-settings",
+          "mutation": {
+            "setup_route": "gitea-protected-auth-route",
+            "profile_ref": null,
+            "account_id": null,
+            "credential_ref": null,
+            "nonsecret_configuration_ref": "connection-config-ref-origin-1",
+            "auth_continuation_ref": null,
+            "capability_requirement_ref": "capability-requirement-origin-1",
+            "verification_evidence_ref": null,
+            "patch_ref": null,
+            "probe_policy_ref": null,
+            "confirmation_ref": null,
+            "credential_disposition": "not_applicable",
+            "remote_data_disposition": "not_applicable",
+            "details_projection_ref": null,
+            "typed_connection": null
+          },
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "scope_partition": "project~cHJvamVjdC1vbmU",
+            "server_id": "server-original",
+            "project_id": "project-one",
+            "project_home_server_id": "server-original",
+            "named_plan_id": null
+          }
+        },
+        "change_the_address": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+          "record_kind": "integration_connection_command_request",
+          "command_id": "cmd.integration.connection.update",
+          "action": "update",
+          "command_instance_id": "update-command-1",
+          "idempotency_key": "update-press-1",
+          "command_context_ref": "command-context-connection-add-1",
+          "origin": "settings_gui",
+          "connection_kind": "provider_service",
+          "provider_id": "own-service-1",
+          "provider_variant": "openai_compatible",
+          "connection_id": "connection-1",
+          "route_id": "own-service",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "expected_connection_generation": 1,
+          "topology_generation": 4,
+          "permission_snapshot_ref": "permission-snapshot-1",
+          "observable_work_ref": null,
+          "return_context_ref": "return-providers-1",
+          "mutation": {
+            "setup_route": "settings-providers-add-a-service",
+            "profile_ref": null,
+            "account_id": null,
+            "credential_ref": "broker-entry-1",
+            "nonsecret_configuration_ref": null,
+            "auth_continuation_ref": null,
+            "capability_requirement_ref": "capability-requirement-chat-1",
+            "verification_evidence_ref": null,
+            "patch_ref": null,
+            "probe_policy_ref": null,
+            "confirmation_ref": null,
+            "credential_disposition": "not_applicable",
+            "remote_data_disposition": "not_applicable",
+            "details_projection_ref": null,
+            "typed_connection": {
+              "name": "Workshop server",
+              "address": "http://localhost:11434/v1"
+            }
+          },
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "scope_partition": "app",
+            "server_id": "server-original",
+            "project_id": null,
+            "project_home_server_id": null,
+            "named_plan_id": null
+          }
+        },
+        "check_the_service": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+          "record_kind": "integration_connection_command_request",
+          "command_id": "cmd.integration.connection.test",
+          "action": "test",
+          "command_instance_id": "update-command-1",
+          "idempotency_key": "update-press-1",
+          "command_context_ref": "command-context-connection-add-1",
+          "origin": "settings_gui",
+          "connection_kind": "provider_service",
+          "provider_id": "own-service-1",
+          "provider_variant": "openai_compatible",
+          "connection_id": "connection-1",
+          "route_id": "own-service",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "expected_connection_generation": 1,
+          "topology_generation": 4,
+          "permission_snapshot_ref": "permission-snapshot-1",
+          "observable_work_ref": null,
+          "return_context_ref": "return-providers-1",
+          "mutation": {
+            "setup_route": "settings-providers-add-a-service",
+            "profile_ref": null,
+            "account_id": null,
+            "credential_ref": "broker-entry-1",
+            "nonsecret_configuration_ref": null,
+            "auth_continuation_ref": null,
+            "capability_requirement_ref": "capability-requirement-chat-1",
+            "verification_evidence_ref": null,
+            "patch_ref": null,
+            "probe_policy_ref": "probe-policy-models-1",
+            "confirmation_ref": null,
+            "credential_disposition": "not_applicable",
+            "remote_data_disposition": "not_applicable",
+            "details_projection_ref": null,
+            "typed_connection": null
+          },
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "scope_partition": "app",
+            "server_id": "server-original",
+            "project_id": null,
+            "project_home_server_id": null,
+            "named_plan_id": null
+          }
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-service-of-the-application",
+          "base": "add_a_service",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-registry-of-a-project",
+          "base": "add_a_registry",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-forge-as-before",
+          "base": "add_a_forge",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-new-address",
+          "base": "change_the_address",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-check",
+          "base": "check_the_service",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "https",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "https://models.example.test"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-port-and-a-path",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "https://10.0.0.7:8443/api/v1"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "an-address-in-the-local-network",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "http://[fd00::7]:11434/v1"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "an-account-number-in-the-path",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "https://gateway.example.test/accounts/0123456789abcdef0123456789abcdef/v1"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "letters-of-another-alphabet",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "https://bücher.example/v1"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-user-name",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "https://me@models.example.test/v1"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "address"
+            ]
+          }
+        },
+        {
+          "case_id": "a-query",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "https://models.example.test/v1?key=abc"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "address"
+            ]
+          }
+        },
+        {
+          "case_id": "a-fragment",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "https://models.example.test/v1#key"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "address"
+            ]
+          }
+        },
+        {
+          "case_id": "another-scheme",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "file:///etc/hosts"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "address"
+            ]
+          }
+        },
+        {
+          "case_id": "no-scheme",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "models.example.test"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "address"
+            ]
+          }
+        },
+        {
+          "case_id": "a-line-end",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "https://models.example.test/v1\n"
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "address"
+            ]
+          }
+        },
+        {
+          "case_id": "a-key-as-the-name",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "name"
+              ],
+              "value": "sk-a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "name"
+            ]
+          }
+        },
+        {
+          "case_id": "a-key-without-a-known-beginning-as-the-name",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "name"
+              ],
+              "value": "0123456789abcdef0123456789abcdef"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "name"
+            ]
+          }
+        },
+        {
+          "case_id": "a-key-in-the-address",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "address"
+              ],
+              "value": "https://models.example.test/sk-a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "address"
+            ]
+          }
+        },
+        {
+          "case_id": "a-key-as-the-kind",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "provider_variant"
+              ],
+              "value": "sk-a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "provider_variant"
+            ]
+          }
+        },
+        {
+          "case_id": "an-empty-name",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "name"
+              ],
+              "value": " "
+            }
+          ],
+          "expect": {
+            "keyword": "pattern",
+            "instance_path": [
+              "mutation",
+              "typed_connection",
+              "name"
+            ]
+          }
+        },
+        {
+          "case_id": "a-field-for-the-key",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection",
+                "api_key"
+              ],
+              "value": "x"
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": [
+              "mutation",
+              "typed_connection"
+            ]
+          }
+        },
+        {
+          "case_id": "a-service-without-what-was-typed",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "mutation",
+              "typed_connection"
+            ]
+          }
+        },
+        {
+          "case_id": "a-service-with-an-address-twice",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "nonsecret_configuration_ref"
+              ],
+              "value": "connection-config-1"
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "mutation",
+              "nonsecret_configuration_ref"
+            ]
+          }
+        },
+        {
+          "case_id": "a-forge-with-a-typed-address",
+          "base": "add_a_forge",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection"
+              ],
+              "value": {
+                "name": "Workshop server",
+                "address": "http://localhost:11434/v1"
+              }
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "mutation",
+              "typed_connection"
+            ]
+          }
+        },
+        {
+          "case_id": "a-forge-without-its-configuration",
+          "base": "add_a_forge",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "nonsecret_configuration_ref"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "mutation",
+              "nonsecret_configuration_ref"
+            ]
+          }
+        },
+        {
+          "case_id": "a-new-address-behind-a-patch-too",
+          "base": "change_the_address",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "patch_ref"
+              ],
+              "value": "patch-1"
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "mutation",
+              "patch_ref"
+            ]
+          }
+        },
+        {
+          "case_id": "a-check-that-changes-the-address",
+          "base": "check_the_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "typed_connection"
+              ],
+              "value": {
+                "name": "Workshop server",
+                "address": "http://localhost:11434/v1"
+              }
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "mutation",
+              "typed_connection"
+            ]
+          }
+        },
+        {
+          "case_id": "a-check-without-its-rule",
+          "base": "check_the_service",
+          "changes": [
+            {
+              "path": [
+                "mutation",
+                "probe_policy_ref"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "mutation",
+              "probe_policy_ref"
+            ]
+          }
+        },
+        {
+          "case_id": "a-new-service-that-names-a-draft",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "connection_id"
+              ],
+              "value": "connection-1"
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "connection_id"
+            ]
+          }
+        },
+        {
+          "case_id": "an-application-with-a-project",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "scope",
+                "project_id"
+              ],
+              "value": "project-one"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "scope",
+              "project_id"
+            ]
+          }
+        },
+        {
+          "case_id": "a-project-beside-the-scope",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "project_id"
+              ],
+              "value": "project-one"
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "no-scope",
+          "base": "add_a_service",
+          "changes": [
+            {
+              "path": [
+                "scope"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-kind-nobody-registered",
+          "base": "add_a_forge",
+          "changes": [
+            {
+              "path": [
+                "connection_kind"
+              ],
+              "value": "cluster"
+            }
+          ],
+          "expect": {
+            "keyword": "enum",
+            "instance_path": [
+              "connection_kind"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3223-result",
+      "owner_basis": "Plans/storage-plan.md#SP-3223",
+      "schema_path": "Plans/integration_connection_contracts.schema.json",
+      "json_pointer": "#/$defs/IntegrationConnectionCommandResultScopeV2",
+      "schema_id": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json",
+      "resources": [
+        "Plans/shared_integration_runtime.schema.json",
+        "Plans/coordination_projection_contracts.schema.json"
+      ],
+      "readers": [],
+      "bases": {
+        "second_edition": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "scope_partition": "app",
+            "server_id": "server-original",
+            "project_id": null,
+            "project_home_server_id": null,
+            "named_plan_id": null
+          },
+          "record_kind": "integration_connection_command_result",
+          "result_id": "result-1",
+          "command_id": "cmd.integration.connection.add",
+          "command_instance_id": "add-command-1",
+          "provider_id": "own-service-1",
+          "connection_id": "connection-1",
+          "prior_connection_generation": 0,
+          "result_connection_generation": 1,
+          "outcome": "succeeded",
+          "connection_state": "inactive_draft",
+          "availability": {
+            "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+            "schema_version": "2.0.0",
+            "scope": {
+              "schema_id": "pm.workflow_scope.v2",
+              "schema_version": "2.0.0",
+              "scope_kind": "application",
+              "scope_partition": "app",
+              "server_id": "server-original",
+              "project_id": null,
+              "project_home_server_id": null,
+              "named_plan_id": null
+            },
+            "record_kind": "integration_connection_availability",
+            "command_id": "cmd.integration.connection.add",
+            "provider_id": "own-service-1",
+            "connection_id": "connection-1",
+            "execution_host_id": "host-1",
+            "execution_environment_id": "env-1",
+            "connection_generation": 1,
+            "topology_generation": 4,
+            "state": "available",
+            "disabled_reason": null,
+            "currentness": "current",
+            "evaluated_at_utc": "2026-12-24T01:00:00Z"
+          },
+          "permission_decision_ref": "permission-decision-1",
+          "non_secret_connection_ref": null,
+          "auth_continuation_ref": null,
+          "capability_snapshot_ref": null,
+          "probe_evidence_ref": null,
+          "details_projection_ref": null,
+          "observable_work_ref": null,
+          "return_settlement": {
+            "return_context_ref": "return-providers-1",
+            "settlement": "restored",
+            "initiating_surface_restored": true
+          },
+          "error": null,
+          "receipt_ref": "receipt-1",
+          "event_effect_policy": "receipt_only_no_eventrecord_pending_event_authority",
+          "completed_at_utc": "2026-12-24T01:00:00Z"
+        },
+        "first_edition": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v1",
+          "record_kind": "integration_connection_command_result",
+          "result_id": "result-1",
+          "command_id": "cmd.integration.connection.add",
+          "command_instance_id": "add-command-1",
+          "provider_id": "own-service-1",
+          "connection_id": "connection-1",
+          "prior_connection_generation": 0,
+          "result_connection_generation": 1,
+          "outcome": "succeeded",
+          "connection_state": "inactive_draft",
+          "availability": {
+            "schema_id": "pm.shared_integration_runtime.command_contracts.v1",
+            "record_kind": "integration_connection_availability",
+            "command_id": "cmd.integration.connection.add",
+            "provider_id": "own-service-1",
+            "connection_id": "connection-1",
+            "execution_host_id": "host-1",
+            "execution_environment_id": "env-1",
+            "connection_generation": 1,
+            "topology_generation": 4,
+            "state": "available",
+            "disabled_reason": null,
+            "currentness": "current",
+            "evaluated_at_utc": "2026-12-24T01:00:00Z",
+            "project_id": "project-1"
+          },
+          "permission_decision_ref": "permission-decision-1",
+          "non_secret_connection_ref": null,
+          "auth_continuation_ref": null,
+          "capability_snapshot_ref": null,
+          "probe_evidence_ref": null,
+          "details_projection_ref": null,
+          "observable_work_ref": null,
+          "return_settlement": {
+            "return_context_ref": "return-providers-1",
+            "settlement": "restored",
+            "initiating_surface_restored": true
+          },
+          "error": null,
+          "receipt_ref": "receipt-1",
+          "event_effect_policy": "receipt_only_no_eventrecord_pending_event_authority",
+          "completed_at_utc": "2026-12-24T01:00:00Z",
+          "project_id": "project-1"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-result-of-the-second-edition",
+          "base": "second_edition",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-result-of-the-first-edition",
+          "base": "first_edition",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-result-with-availability-of-the-first-edition",
+          "base": "second_edition",
+          "changes": [
+            {
+              "path": [
+                "availability"
+              ],
+              "value": {
+                "schema_id": "pm.shared_integration_runtime.command_contracts.v1",
+                "record_kind": "integration_connection_availability",
+                "command_id": "cmd.integration.connection.add",
+                "provider_id": "own-service-1",
+                "connection_id": "connection-1",
+                "execution_host_id": "host-1",
+                "execution_environment_id": "env-1",
+                "connection_generation": 1,
+                "topology_generation": 4,
+                "state": "available",
+                "disabled_reason": null,
+                "currentness": "current",
+                "evaluated_at_utc": "2026-12-24T01:00:00Z",
+                "project_id": "project-1"
+              }
+            }
+          ],
+          "expect": {
+            "keyword": "oneOf",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-failure-without-its-error",
+          "base": "second_edition",
+          "changes": [
+            {
+              "path": [
+                "outcome"
+              ],
+              "value": "failed"
+            }
+          ],
+          "expect": {
+            "keyword": "oneOf",
+            "instance_path": []
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3223-result-2",
+      "owner_basis": "Plans/storage-plan.md#SP-3223",
+      "schema_path": "Plans/integration_connection_contracts.schema.json",
+      "json_pointer": "#/$defs/IntegrationConnectionCommandResultV2",
+      "schema_id": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json",
+      "resources": [
+        "Plans/shared_integration_runtime.schema.json",
+        "Plans/coordination_projection_contracts.schema.json"
+      ],
+      "readers": [],
+      "bases": {
+        "saved": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "scope_partition": "app",
+            "server_id": "server-original",
+            "project_id": null,
+            "project_home_server_id": null,
+            "named_plan_id": null
+          },
+          "record_kind": "integration_connection_command_result",
+          "result_id": "result-1",
+          "command_id": "cmd.integration.connection.add",
+          "command_instance_id": "add-command-1",
+          "provider_id": "own-service-1",
+          "connection_id": "connection-1",
+          "prior_connection_generation": 0,
+          "result_connection_generation": 1,
+          "outcome": "succeeded",
+          "connection_state": "inactive_draft",
+          "availability": {
+            "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+            "schema_version": "2.0.0",
+            "scope": {
+              "schema_id": "pm.workflow_scope.v2",
+              "schema_version": "2.0.0",
+              "scope_kind": "application",
+              "scope_partition": "app",
+              "server_id": "server-original",
+              "project_id": null,
+              "project_home_server_id": null,
+              "named_plan_id": null
+            },
+            "record_kind": "integration_connection_availability",
+            "command_id": "cmd.integration.connection.add",
+            "provider_id": "own-service-1",
+            "connection_id": "connection-1",
+            "execution_host_id": "host-1",
+            "execution_environment_id": "env-1",
+            "connection_generation": 1,
+            "topology_generation": 4,
+            "state": "available",
+            "disabled_reason": null,
+            "currentness": "current",
+            "evaluated_at_utc": "2026-12-24T01:00:00Z"
+          },
+          "permission_decision_ref": "permission-decision-1",
+          "non_secret_connection_ref": null,
+          "auth_continuation_ref": null,
+          "capability_snapshot_ref": null,
+          "probe_evidence_ref": null,
+          "details_projection_ref": null,
+          "observable_work_ref": null,
+          "return_settlement": {
+            "return_context_ref": "return-providers-1",
+            "settlement": "restored",
+            "initiating_surface_restored": true
+          },
+          "error": null,
+          "receipt_ref": "receipt-1",
+          "event_effect_policy": "receipt_only_no_eventrecord_pending_event_authority",
+          "completed_at_utc": "2026-12-24T01:00:00Z"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-saved-draft",
+          "base": "saved",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-result-without-a-scope",
+          "base": "saved",
+          "changes": [
+            {
+              "path": [
+                "scope"
+              ],
+              "delete": true
+            }
+          ],
+          "expect": {
+            "keyword": "required",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-greyed-out-command-that-is-available",
+          "base": "saved",
+          "changes": [
+            {
+              "path": [
+                "availability",
+                "disabled_reason"
+              ],
+              "value": "handler_unavailable"
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "availability",
+              "disabled_reason"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3223-availability",
+      "owner_basis": "Plans/storage-plan.md#SP-3223",
+      "schema_path": "Plans/integration_connection_contracts.schema.json",
+      "json_pointer": "#/$defs/IntegrationConnectionAvailabilityScopeV2",
+      "schema_id": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json",
+      "resources": [
+        "Plans/shared_integration_runtime.schema.json",
+        "Plans/coordination_projection_contracts.schema.json"
+      ],
+      "readers": [],
+      "bases": {
+        "second_edition": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v2",
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "scope_partition": "app",
+            "server_id": "server-original",
+            "project_id": null,
+            "project_home_server_id": null,
+            "named_plan_id": null
+          },
+          "record_kind": "integration_connection_availability",
+          "command_id": "cmd.integration.connection.add",
+          "provider_id": "own-service-1",
+          "connection_id": "connection-1",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "connection_generation": 1,
+          "topology_generation": 4,
+          "state": "available",
+          "disabled_reason": null,
+          "currentness": "current",
+          "evaluated_at_utc": "2026-12-24T01:00:00Z"
+        },
+        "first_edition": {
+          "schema_id": "pm.shared_integration_runtime.command_contracts.v1",
+          "record_kind": "integration_connection_availability",
+          "command_id": "cmd.integration.connection.add",
+          "provider_id": "own-service-1",
+          "connection_id": "connection-1",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "connection_generation": 1,
+          "topology_generation": 4,
+          "state": "available",
+          "disabled_reason": null,
+          "currentness": "current",
+          "evaluated_at_utc": "2026-12-24T01:00:00Z",
+          "project_id": "project-1"
+        }
+      },
+      "cases": [
+        {
+          "case_id": "availability-of-the-second-edition",
+          "base": "second_edition",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "availability-of-the-first-edition",
+          "base": "first_edition",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "availability-with-both",
+          "base": "second_edition",
+          "changes": [
+            {
+              "path": [
+                "project_id"
+              ],
+              "value": "project-1"
+            }
+          ],
+          "expect": {
+            "keyword": "oneOf",
+            "instance_path": []
+          }
+        }
+      ]
+    },
+    {
+      "edition_id": "SP-3223",
+      "owner_basis": "Plans/storage-plan.md#SP-3223",
+      "schema_path": "Plans/integration_connection_contracts.schema.json",
+      "json_pointer": "#/$defs/ConnectionDraftRecordV2",
+      "schema_id": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json",
+      "resources": [
+        "Plans/shared_integration_runtime.schema.json",
+        "Plans/coordination_projection_contracts.schema.json"
+      ],
+      "readers": [],
+      "bases": {
+        "service": {
+          "schema_id": "pm.storage_value.connection_draft_record.v2",
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "application",
+            "scope_partition": "app",
+            "server_id": "server-original",
+            "project_id": null,
+            "project_home_server_id": null,
+            "named_plan_id": null
+          },
+          "record_kind": "connection_draft_record",
+          "connection_id": "connection-1",
+          "connection_kind": "provider_service",
+          "provider_id": "own-service-1",
+          "provider_variant": "openai_compatible",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "draft_state": "inactive",
+          "connection_generation": 1,
+          "nonsecret_configuration_ref": null,
+          "profile_ref": null,
+          "credential_ref": "broker-entry-1",
+          "auth_continuation_ref": null,
+          "capability_requirement_ref": "capability-requirement-chat-1",
+          "capability_snapshot_ref": null,
+          "verification_evidence_ref": null,
+          "active_connection_ref": null,
+          "persistence_owner": "IntegrationConnectionRegistry",
+          "created_at_utc": "2026-12-24T01:00:00Z",
+          "updated_at_utc": "2026-12-24T01:00:00Z",
+          "runtime_evidence_claimed": false,
+          "typed_connection": {
+            "name": "Workshop server",
+            "address": "http://localhost:11434/v1"
+          },
+          "created_by": {
+            "command_instance_id": "add-command-1",
+            "idempotency_key": "add-press-1"
+          },
+          "last_command": null
+        },
+        "carried_over": {
+          "schema_id": "pm.storage_value.connection_draft_record.v2",
+          "record_kind": "connection_draft_record",
+          "connection_id": "connection-draft-backup-1",
+          "connection_kind": "backup",
+          "provider_id": "object_storage",
+          "provider_variant": "s3_compatible",
+          "execution_host_id": "host-1",
+          "execution_environment_id": "env-1",
+          "draft_state": "authentication_pending",
+          "connection_generation": 1,
+          "nonsecret_configuration_ref": "connection-config-ref-backup-1",
+          "profile_ref": null,
+          "credential_ref": null,
+          "auth_continuation_ref": "auth-continuation-backup-first-profile-1",
+          "capability_requirement_ref": "capability-requirement-backup-nondestructive-1",
+          "capability_snapshot_ref": null,
+          "verification_evidence_ref": null,
+          "active_connection_ref": null,
+          "persistence_owner": "IntegrationConnectionRegistry",
+          "created_at_utc": "2026-09-01T00:10:00Z",
+          "updated_at_utc": "2026-09-01T00:10:00Z",
+          "runtime_evidence_claimed": false,
+          "schema_version": "2.0.0",
+          "scope": {
+            "schema_id": "pm.workflow_scope.v2",
+            "schema_version": "2.0.0",
+            "scope_kind": "project",
+            "scope_partition": "project~cHJvamVjdC0x",
+            "server_id": "server-1",
+            "project_id": "project-1",
+            "project_home_server_id": "server-1",
+            "named_plan_id": null
+          },
+          "typed_connection": null,
+          "created_by": null,
+          "last_command": null
+        }
+      },
+      "cases": [
+        {
+          "case_id": "a-service-of-the-application",
+          "base": "service",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-draft-of-the-first-edition-carried-over",
+          "base": "carried_over",
+          "changes": [],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-draft-of-the-kind-forge",
+          "base": "carried_over",
+          "changes": [
+            {
+              "path": [
+                "connection_kind"
+              ],
+              "value": "forge"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-draft-of-the-kind-automation",
+          "base": "carried_over",
+          "changes": [
+            {
+              "path": [
+                "connection_kind"
+              ],
+              "value": "automation"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-draft-of-the-kind-backup",
+          "base": "carried_over",
+          "changes": [
+            {
+              "path": [
+                "connection_kind"
+              ],
+              "value": "backup"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-draft-of-the-kind-source_control_host",
+          "base": "carried_over",
+          "changes": [
+            {
+              "path": [
+                "connection_kind"
+              ],
+              "value": "source_control_host"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-draft-of-the-kind-mcp_service",
+          "base": "carried_over",
+          "changes": [
+            {
+              "path": [
+                "connection_kind"
+              ],
+              "value": "mcp_service"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-draft-of-the-kind-other_registered",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "connection_kind"
+              ],
+              "value": "other_registered"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-changed-draft",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "last_command"
+              ],
+              "value": {
+                "command_instance_id": "update-command-1",
+                "idempotency_key": "update-press-1"
+              }
+            },
+            {
+              "path": [
+                "connection_generation"
+              ],
+              "value": 2
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-cancelled-draft",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "draft_state"
+              ],
+              "value": "cancelled"
+            }
+          ],
+          "expect": "accept"
+        },
+        {
+          "case_id": "a-service-without-what-was-typed",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "typed_connection"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "typed_connection"
+            ]
+          }
+        },
+        {
+          "case_id": "a-service-nobody-made",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "created_by"
+              ],
+              "value": null
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "created_by"
+            ]
+          }
+        },
+        {
+          "case_id": "a-service-whose-address-lies-elsewhere",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "nonsecret_configuration_ref"
+              ],
+              "value": "connection-config-1"
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "nonsecret_configuration_ref"
+            ]
+          }
+        },
+        {
+          "case_id": "a-backup-with-a-typed-address",
+          "base": "carried_over",
+          "changes": [
+            {
+              "path": [
+                "typed_connection"
+              ],
+              "value": {
+                "name": "Workshop server",
+                "address": "http://localhost:11434/v1"
+              }
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "typed_connection"
+            ]
+          }
+        },
+        {
+          "case_id": "a-key-as-the-name",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "typed_connection",
+                "name"
+              ],
+              "value": "sk-a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4"
+            }
+          ],
+          "expect": {
+            "keyword": "not",
+            "instance_path": [
+              "typed_connection",
+              "name"
+            ]
+          }
+        },
+        {
+          "case_id": "a-project-beside-the-scope",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "project_id"
+              ],
+              "value": "project-one"
+            }
+          ],
+          "expect": {
+            "keyword": "additionalProperties",
+            "instance_path": []
+          }
+        },
+        {
+          "case_id": "a-service-that-is-on-without-a-check",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "draft_state"
+              ],
+              "value": "activation_ready"
+            },
+            {
+              "path": [
+                "capability_snapshot_ref"
+              ],
+              "value": "capabilities-1"
+            },
+            {
+              "path": [
+                "verification_evidence_ref"
+              ],
+              "value": "evidence-1"
+            }
+          ],
+          "expect": {
+            "keyword": "type",
+            "instance_path": [
+              "profile_ref"
+            ]
+          }
+        },
+        {
+          "case_id": "the-identity-of-the-first-edition",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "schema_id"
+              ],
+              "value": "pm.shared_integration_runtime.command_contracts.v1"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_id"
+            ]
+          }
+        },
+        {
+          "case_id": "a-later-edition",
+          "base": "service",
+          "changes": [
+            {
+              "path": [
+                "schema_version"
+              ],
+              "value": "2.1.0"
+            }
+          ],
+          "expect": {
+            "keyword": "const",
+            "instance_path": [
+              "schema_version"
+            ]
+          }
+        }
+      ]
     }
   ],
   "comparisons": [
@@ -3031,6 +5002,527 @@
           ],
           "unequal": [
             "row/key"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "SP-3223-a-service-from-the-press-to-the-draft",
+      "owner_basis": "Plans/storage-plan.md#SP-3223",
+      "records": {
+        "asked": {
+          "edition_id": "SP-3223-request-2",
+          "base": "add_a_service"
+        },
+        "stored": {
+          "edition_id": "SP-3223",
+          "base": "service"
+        },
+        "answer": {
+          "edition_id": "SP-3223-result-2",
+          "base": "saved"
+        },
+        "row": {
+          "value": {
+            "key": "connection_draft_record.v1:app:connection-1"
+          }
+        }
+      },
+      "equal": [
+        [
+          [
+            "asked",
+            "scope"
+          ],
+          [
+            "stored",
+            "scope"
+          ]
+        ],
+        [
+          [
+            "asked",
+            "connection_kind"
+          ],
+          [
+            "stored",
+            "connection_kind"
+          ]
+        ],
+        [
+          [
+            "asked",
+            "provider_id"
+          ],
+          [
+            "stored",
+            "provider_id"
+          ]
+        ],
+        [
+          [
+            "asked",
+            "provider_variant"
+          ],
+          [
+            "stored",
+            "provider_variant"
+          ]
+        ],
+        [
+          [
+            "asked",
+            "mutation",
+            "typed_connection"
+          ],
+          [
+            "stored",
+            "typed_connection"
+          ]
+        ],
+        [
+          [
+            "asked",
+            "mutation",
+            "credential_ref"
+          ],
+          [
+            "stored",
+            "credential_ref"
+          ]
+        ],
+        [
+          [
+            "asked",
+            "mutation",
+            "capability_requirement_ref"
+          ],
+          [
+            "stored",
+            "capability_requirement_ref"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "created_by",
+            "command_instance_id"
+          ],
+          [
+            "asked",
+            "command_instance_id"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "created_by",
+            "idempotency_key"
+          ],
+          [
+            "asked",
+            "idempotency_key"
+          ]
+        ],
+        [
+          [
+            "answer",
+            "command_instance_id"
+          ],
+          [
+            "asked",
+            "command_instance_id"
+          ]
+        ],
+        [
+          [
+            "answer",
+            "scope"
+          ],
+          [
+            "answer",
+            "availability",
+            "scope"
+          ]
+        ],
+        [
+          [
+            "row",
+            "key"
+          ],
+          "connection_draft_record.v1:{stored/scope/scope_partition}:{stored/connection_id}"
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "they-agree",
+          "changes": [],
+          "unequal": []
+        },
+        {
+          "case_id": "another-asked-scope",
+          "changes": [
+            {
+              "path": [
+                "asked",
+                "scope"
+              ],
+              "value": {
+                "schema_id": "pm.workflow_scope.v2",
+                "schema_version": "2.0.0",
+                "scope_kind": "application",
+                "scope_partition": "app",
+                "server_id": "server-other",
+                "project_id": null,
+                "project_home_server_id": null,
+                "named_plan_id": null
+              }
+            }
+          ],
+          "unequal": [
+            "asked/scope"
+          ]
+        },
+        {
+          "case_id": "another-asked-connection_kind",
+          "changes": [
+            {
+              "path": [
+                "asked",
+                "connection_kind"
+              ],
+              "value": "other_registered"
+            }
+          ],
+          "unequal": [
+            "asked/connection_kind"
+          ]
+        },
+        {
+          "case_id": "another-asked-provider_id",
+          "changes": [
+            {
+              "path": [
+                "asked",
+                "provider_id"
+              ],
+              "value": "own-service-2"
+            }
+          ],
+          "unequal": [
+            "asked/provider_id"
+          ]
+        },
+        {
+          "case_id": "another-asked-provider_variant",
+          "changes": [
+            {
+              "path": [
+                "asked",
+                "provider_variant"
+              ],
+              "value": "anthropic_compatible"
+            }
+          ],
+          "unequal": [
+            "asked/provider_variant"
+          ]
+        },
+        {
+          "case_id": "another-asked-mutation-typed_connection",
+          "changes": [
+            {
+              "path": [
+                "asked",
+                "mutation",
+                "typed_connection"
+              ],
+              "value": {
+                "name": "Workshop server",
+                "address": "http://localhost:11435/v1"
+              }
+            }
+          ],
+          "unequal": [
+            "asked/mutation/typed_connection"
+          ]
+        },
+        {
+          "case_id": "another-asked-mutation-credential_ref",
+          "changes": [
+            {
+              "path": [
+                "asked",
+                "mutation",
+                "credential_ref"
+              ],
+              "value": "broker-entry-2"
+            }
+          ],
+          "unequal": [
+            "asked/mutation/credential_ref"
+          ]
+        },
+        {
+          "case_id": "another-asked-mutation-capability_requirement_ref",
+          "changes": [
+            {
+              "path": [
+                "asked",
+                "mutation",
+                "capability_requirement_ref"
+              ],
+              "value": "capability-requirement-2"
+            }
+          ],
+          "unequal": [
+            "asked/mutation/capability_requirement_ref"
+          ]
+        },
+        {
+          "case_id": "another-stored-created_by-command_instance_id",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "created_by",
+                "command_instance_id"
+              ],
+              "value": "another-press"
+            }
+          ],
+          "unequal": [
+            "stored/created_by/command_instance_id"
+          ]
+        },
+        {
+          "case_id": "another-stored-created_by-idempotency_key",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "created_by",
+                "idempotency_key"
+              ],
+              "value": "another-press"
+            }
+          ],
+          "unequal": [
+            "stored/created_by/idempotency_key"
+          ]
+        },
+        {
+          "case_id": "another-answer-command_instance_id",
+          "changes": [
+            {
+              "path": [
+                "answer",
+                "command_instance_id"
+              ],
+              "value": "add-command-2"
+            }
+          ],
+          "unequal": [
+            "answer/command_instance_id"
+          ]
+        },
+        {
+          "case_id": "another-answer-scope",
+          "changes": [
+            {
+              "path": [
+                "answer",
+                "scope"
+              ],
+              "value": {
+                "schema_id": "pm.workflow_scope.v2",
+                "schema_version": "2.0.0",
+                "scope_kind": "application",
+                "scope_partition": "app",
+                "server_id": "server-other",
+                "project_id": null,
+                "project_home_server_id": null,
+                "named_plan_id": null
+              }
+            }
+          ],
+          "unequal": [
+            "answer/scope"
+          ]
+        },
+        {
+          "case_id": "another-row-key",
+          "changes": [
+            {
+              "path": [
+                "row",
+                "key"
+              ],
+              "value": "connection_draft_record.v1:app:connection-2"
+            }
+          ],
+          "unequal": [
+            "row/key"
+          ]
+        }
+      ]
+    },
+    {
+      "comparison_id": "SP-3223-a-draft-of-the-first-edition-and-how-it-is-read",
+      "owner_basis": "Plans/storage-plan.md#SP-3223",
+      "records": {
+        "first": {
+          "path": "Plans/shared_integration_runtime_fixtures.json",
+          "place": [
+            "other_positive_cases",
+            {
+              "name": "first_time_backup_connection_draft_persists_auth_continuation"
+            },
+            "instance"
+          ],
+          "schema_path": "Plans/shared_integration_runtime.schema.json",
+          "schema_id": "pm.shared_integration_runtime.command_contracts.schema.v1",
+          "json_pointer": "#/$defs/ConnectionDraftRecord"
+        },
+        "stored": {
+          "edition_id": "SP-3223",
+          "base": "carried_over"
+        }
+      },
+      "equal": [
+        [
+          [
+            "stored",
+            "scope",
+            "project_id"
+          ],
+          [
+            "first",
+            "project_id"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "scope",
+            "project_home_server_id"
+          ],
+          [
+            "first",
+            "home_server_id"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "scope",
+            "scope_partition"
+          ],
+          "project~{first/project_id|base64url}"
+        ],
+        [
+          [
+            "stored",
+            "connection_kind"
+          ],
+          [
+            "first",
+            "connection_kind"
+          ]
+        ],
+        [
+          [
+            "stored",
+            "nonsecret_configuration_ref"
+          ],
+          [
+            "first",
+            "nonsecret_configuration_ref"
+          ]
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "they-agree",
+          "changes": [],
+          "unequal": []
+        },
+        {
+          "case_id": "another-stored-scope-project_id",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "scope",
+                "project_id"
+              ],
+              "value": "project-2"
+            }
+          ],
+          "unequal": [
+            "stored/scope/project_id"
+          ]
+        },
+        {
+          "case_id": "another-stored-scope-project_home_server_id",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "scope",
+                "project_home_server_id"
+              ],
+              "value": "server-2"
+            }
+          ],
+          "unequal": [
+            "stored/scope/project_home_server_id"
+          ]
+        },
+        {
+          "case_id": "another-stored-scope-scope_partition",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "scope",
+                "scope_partition"
+              ],
+              "value": "project~cHJvamVjdC0y"
+            }
+          ],
+          "unequal": [
+            "stored/scope/scope_partition"
+          ]
+        },
+        {
+          "case_id": "another-stored-connection_kind",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "connection_kind"
+              ],
+              "value": "forge"
+            }
+          ],
+          "unequal": [
+            "stored/connection_kind"
+          ]
+        },
+        {
+          "case_id": "another-stored-nonsecret_configuration_ref",
+          "changes": [
+            {
+              "path": [
+                "stored",
+                "nonsecret_configuration_ref"
+              ],
+              "value": "connection-config-2"
+            }
+          ],
+          "unequal": [
+            "stored/nonsecret_configuration_ref"
           ]
         }
       ]

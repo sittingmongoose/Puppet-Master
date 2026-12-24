@@ -43089,7 +43089,7 @@
     "catalog.integration_connection_activate": {
       "acceptance_checks": [
         "cmd.integration.connection.activate names exactly one specified target handlers::integration_connection::activate; ACT-149 cmd.connection.activate normalizes before every gate and receives no peer handler.",
-        "Validate Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest -> Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult plus IntegrationConnectionCommandError, IntegrationConnectionAvailability, and SharedIntegrationPermissionDecision; reject stale identity/generation/topology, missing authenticated profile, capability requirement, verification evidence, permission, or lease.",
+        "Validate Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2 -> Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2 plus IntegrationConnectionCommandError, IntegrationConnectionAvailabilityScopeV2, and SharedIntegrationPermissionDecision; reject stale identity/generation/topology, missing authenticated profile, capability requirement, verification evidence, permission, or lease.",
         "Read state.commands.integration_connection_activate.availability and state.commands.integration_connection_activate.disabled_reason before dispatch; remain handler_unavailable until source-hashed native proof exists.",
         "Persisted inactive-draft intent and protected auth continuation remain IntegrationConnectionRegistry-owned; activation returns only non-secret capability, receipt, ObservableWork, and exact-return references and emits no unregistered EventRecord.",
         "Prove Settings integration/destination rows, Product Onboarding, Doctor deep links/remediation, connection managers, and palette/API preserve keyboard-pointer parity, exact disabled announcement, and deterministic initiating focus/route/continuation return.",
@@ -43111,7 +43111,7 @@
         "description": "Receipt/projection-only static intent for an expected-generation registry activation; dispatch acceptance is not activation and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent for an expected-generation registry activation; dispatch acceptance is not activation and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+          "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
           "missing_event_registration"
         ]
       },
@@ -43121,8 +43121,8 @@
       "evidence_required": "Future production evidence for cmd.integration.connection.activate: source-hashed dispatcher and sole native handler, IntegrationConnectionRegistry draft persistence/restart reconciliation, typed request/result/error/availability/permission fixtures, protected first-time auth continuation, generation/topology/currentness/capability/permission/lease/idempotency negatives, atomic activation and race recovery, zero unregistered events, accessibility, and every named reverse consumer. This production-intent row proves none of those runtime facts.",
       "expected_event_types": [],
       "handler_location": "handlers::integration_connection::activate",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "state_selector": "state.commands.integration_connection_activate.availability",
       "test_evidence": [
         {
@@ -43168,7 +43168,7 @@
     "catalog.integration_connection_add": {
       "acceptance_checks": [
         "cmd.integration.connection.add names exactly one specified target handlers::integration_connection::add; ACT-148 cmd.connection.draft.create normalizes before every gate, and add persists an inactive IntegrationConnectionRegistry draft before protected auth without claiming implementation.",
-        "Validate the exact request/result pair Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest -> Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult and reject unknown, stale, conflicting, or authority-widening fields.",
+        "Validate the exact request/result pair Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2 -> Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2 and reject unknown, stale, conflicting, or authority-widening fields.",
         "Read state.commands.integration_connection_add.availability and state.commands.integration_connection_add.disabled_reason before dispatch; remain handler_unavailable until source-hashed native proof exists.",
         "Return receipt/projection evidence only and emit no unregistered EventRecord until Event Authority admits an exact event family.",
         "Prove every named reverse consumer, keyboard/pointer parity, exact disabled announcement, and deterministic initiating focus/route return.",
@@ -43190,7 +43190,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+          "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
           "missing_event_registration"
         ]
       },
@@ -43200,8 +43200,8 @@
       "evidence_required": "Future production evidence for cmd.integration.connection.add: source-hashed dispatcher and native handler, inactive ConnectionDraft persistence before protected authentication, first-time no-profile auth continuation and cancel/restart cleanup, typed request/result fixtures, state and disabled-reason fixtures, permission/currentness/idempotency and restart/race negatives, receipt/projection assertion with zero unregistered events, render/control/accessibility evidence, and exact reverse coverage. This production-intent row alone proves none of those runtime facts.",
       "expected_event_types": [],
       "handler_location": "handlers::integration_connection::add",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "state_selector": "state.commands.integration_connection_add.availability",
       "test_evidence": [
         {
@@ -43247,7 +43247,7 @@
     "catalog.integration_connection_open_details": {
       "acceptance_checks": [
         "cmd.integration.connection.open_details names exactly one specified target handlers::integration_connection::open_details; the target string is not implementation or dispatch proof.",
-        "Validate the exact request/result pair Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest -> Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult and reject unknown, stale, conflicting, or authority-widening fields.",
+        "Validate the exact request/result pair Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2 -> Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2 and reject unknown, stale, conflicting, or authority-widening fields.",
         "Read state.commands.integration_connection_open_details.availability and state.commands.integration_connection_open_details.disabled_reason before dispatch; remain handler_unavailable until source-hashed native proof exists.",
         "Return receipt/projection evidence only and emit no unregistered EventRecord until Event Authority admits an exact event family.",
         "Prove every named reverse consumer, keyboard/pointer parity, exact disabled announcement, and deterministic initiating focus/route return.",
@@ -43269,7 +43269,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+          "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
           "missing_event_registration"
         ]
       },
@@ -43279,8 +43279,8 @@
       "evidence_required": "Future production evidence for cmd.integration.connection.open_details: source-hashed dispatcher and native handler, typed request/result fixtures, state and disabled-reason fixtures, permission/FileSafe/currentness/idempotency and restart/race negatives, receipt/projection assertion with zero unregistered events, render/control/accessibility evidence, and exact reverse coverage. This production-intent row alone proves none of those runtime facts.",
       "expected_event_types": [],
       "handler_location": "handlers::integration_connection::open_details",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "state_selector": "state.commands.integration_connection_open_details.availability",
       "test_evidence": [
         {
@@ -43326,7 +43326,7 @@
     "catalog.integration_connection_remove": {
       "acceptance_checks": [
         "cmd.integration.connection.remove names exactly one specified target handlers::integration_connection::remove; ACT-152 normalizes before every gate and removal never implies deletion of provider or Backup data.",
-        "Validate the exact request/result pair Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest -> Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult and reject unknown, stale, conflicting, or authority-widening fields.",
+        "Validate the exact request/result pair Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2 -> Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2 and reject unknown, stale, conflicting, or authority-widening fields.",
         "Read state.commands.integration_connection_remove.availability and state.commands.integration_connection_remove.disabled_reason before dispatch; remain handler_unavailable until source-hashed native proof exists.",
         "Return receipt/projection evidence only and emit no unregistered EventRecord until Event Authority admits an exact event family.",
         "Prove every named reverse consumer, keyboard/pointer parity, exact disabled announcement, and deterministic initiating focus/route return.",
@@ -43348,7 +43348,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+          "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
           "missing_event_registration"
         ]
       },
@@ -43358,8 +43358,8 @@
       "evidence_required": "Future production evidence for cmd.integration.connection.remove: source-hashed dispatcher and native handler, typed request/result fixtures, state and disabled-reason fixtures, permission/FileSafe/currentness/idempotency and restart/race negatives, receipt/projection assertion with zero unregistered events, render/control/accessibility evidence, and exact reverse coverage. This production-intent row alone proves none of those runtime facts.",
       "expected_event_types": [],
       "handler_location": "handlers::integration_connection::remove",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "state_selector": "state.commands.integration_connection_remove.availability",
       "test_evidence": [
         {
@@ -43405,7 +43405,7 @@
     "catalog.integration_connection_test": {
       "acceptance_checks": [
         "cmd.integration.connection.test names exactly one specified target handlers::integration_connection::test; ACT-151 normalizes before every gate, and the bounded read returns currentness/probe evidence without a write probe.",
-        "Validate the exact request/result pair Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest -> Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult and reject unknown, stale, conflicting, or authority-widening fields.",
+        "Validate the exact request/result pair Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2 -> Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2 and reject unknown, stale, conflicting, or authority-widening fields.",
         "Read state.commands.integration_connection_test.availability and state.commands.integration_connection_test.disabled_reason before dispatch; remain handler_unavailable until source-hashed native proof exists.",
         "Return receipt/projection evidence only and emit no unregistered EventRecord until Event Authority admits an exact event family.",
         "Prove every named reverse consumer, keyboard/pointer parity, exact disabled announcement, and deterministic initiating focus/route return.",
@@ -43427,7 +43427,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+          "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
           "missing_event_registration"
         ]
       },
@@ -43437,8 +43437,8 @@
       "evidence_required": "Future production evidence for cmd.integration.connection.test: source-hashed dispatcher and native handler, typed request/result fixtures, state and disabled-reason fixtures, permission/FileSafe/currentness/idempotency and restart/race negatives, receipt/projection assertion with zero unregistered events, render/control/accessibility evidence, and exact reverse coverage. This production-intent row alone proves none of those runtime facts.",
       "expected_event_types": [],
       "handler_location": "handlers::integration_connection::test",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "state_selector": "state.commands.integration_connection_test.availability",
       "test_evidence": [
         {
@@ -43484,7 +43484,7 @@
     "catalog.integration_connection_update": {
       "acceptance_checks": [
         "cmd.integration.connection.update names exactly one specified target handlers::integration_connection::update; the target string is not implementation or dispatch proof.",
-        "Validate the exact request/result pair Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest -> Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult and reject unknown, stale, conflicting, or authority-widening fields.",
+        "Validate the exact request/result pair Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2 -> Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2 and reject unknown, stale, conflicting, or authority-widening fields.",
         "Read state.commands.integration_connection_update.availability and state.commands.integration_connection_update.disabled_reason before dispatch; remain handler_unavailable until source-hashed native proof exists.",
         "Return receipt/projection evidence only and emit no unregistered EventRecord until Event Authority admits an exact event family.",
         "Prove every named reverse consumer, keyboard/pointer parity, exact disabled announcement, and deterministic initiating focus/route return.",
@@ -43506,7 +43506,7 @@
         "description": "Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted. Projects refresh: Receipt/projection-only static intent; dispatch acceptance is not completion and no unregistered EventRecord is admitted.",
         "effect_kind": "receipt",
         "receipt_or_event_refs": [
-          "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+          "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
           "missing_event_registration"
         ]
       },
@@ -43516,8 +43516,8 @@
       "evidence_required": "Future production evidence for cmd.integration.connection.update: source-hashed dispatcher and native handler, typed request/result fixtures, state and disabled-reason fixtures, permission/FileSafe/currentness/idempotency and restart/race negatives, receipt/projection assertion with zero unregistered events, render/control/accessibility evidence, and exact reverse coverage. This production-intent row alone proves none of those runtime facts.",
       "expected_event_types": [],
       "handler_location": "handlers::integration_connection::update",
-      "request_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest",
-      "result_schema_ref": "Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult",
+      "request_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandRequestScopeV2",
+      "result_schema_ref": "Plans/integration_connection_contracts.schema.json#/$defs/IntegrationConnectionCommandResultScopeV2",
       "state_selector": "state.commands.integration_connection_update.availability",
       "test_evidence": [
         {

@@ -239,7 +239,7 @@ class OnboardingPhaseTests(unittest.TestCase):
         ids = SCHEMA["$defs"]["onboarding_precommit_authorization"]["properties"]["owner_command_id"]["enum"]
         self.assertEqual(set(ids), {"cmd.project.refresh", "cmd.settings.transaction.preview", "cmd.server.discovery.refresh",
                                     "cmd.forge.repository.list", "cmd.auth_profile.sign_in", "cmd.auth_profile.open_official_page"})
-        self.assertNotIn("cmd.integration.connection.add", ids)  # Owner request currently requires an actual Project.
+        self.assertNotIn("cmd.integration.connection.add", ids)
         self.assertNotIn("cmd.authentication.start", ids)  # Shared runtime command context requires an actual Project.
 
     def test_free_models_follows_explicit_paid_provider_skip(self):

@@ -1,0 +1,1040 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://puppetmaster.local/Plans/integration_connection_contracts.schema.json",
+  "title": "Connection commands and drafts, second editions",
+  "description": "Second editions of the request, availability and result of the six cmd.integration.connection commands, and of the stored draft (Plans/storage-plan.md#SP-3223). The first editions stay in Plans/shared_integration_runtime.schema.json. A form that ends in ScopeV2 takes either edition.",
+  "$defs": {
+    "TypedConnectionKind": {
+      "description": "The kinds whose name and address a person types.",
+      "enum": [
+        "provider_service",
+        "other_registered"
+      ]
+    },
+    "TypedConnection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "address"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^(?=.*\\S)[^\\u0000-\\u001F\\u007F]+(?![\\s\\S])",
+          "not": {
+            "anyOf": [
+              {
+                "$ref": "https://puppetmaster.local/schemas/coordination_projection_contracts/1.0.0/coordination_projection_contracts.schema.json#/$defs/status_reason/not"
+              },
+              {
+                "pattern": "(?=[A-Za-z_]*[0-9])[A-Za-z0-9_]{32,}"
+              }
+            ]
+          }
+        },
+        "address": {
+          "description": "Without user name, password, query and fragment.",
+          "type": "string",
+          "maxLength": 2048,
+          "pattern": "^https?://[^\\s/?#@\\\\\\u0000-\\u001F\\u007F]+(?:/[^\\s?#\\\\\\u0000-\\u001F\\u007F]*)?(?![\\s\\S])",
+          "not": {
+            "$ref": "https://puppetmaster.local/schemas/coordination_projection_contracts/1.0.0/coordination_projection_contracts.schema.json#/$defs/status_reason/not"
+          }
+        }
+      },
+      "description": "What a person types for a connection of their own. Never a key: the key goes to cmd.credential_source.add."
+    },
+    "ConnectionMutationV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "setup_route",
+        "profile_ref",
+        "account_id",
+        "credential_ref",
+        "nonsecret_configuration_ref",
+        "auth_continuation_ref",
+        "capability_requirement_ref",
+        "verification_evidence_ref",
+        "patch_ref",
+        "probe_policy_ref",
+        "confirmation_ref",
+        "credential_disposition",
+        "remote_data_disposition",
+        "details_projection_ref",
+        "typed_connection"
+      ],
+      "properties": {
+        "setup_route": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/setup_route"
+        },
+        "profile_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/profile_ref"
+        },
+        "account_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/account_id"
+        },
+        "credential_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/credential_ref"
+        },
+        "nonsecret_configuration_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/nonsecret_configuration_ref"
+        },
+        "auth_continuation_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/auth_continuation_ref"
+        },
+        "capability_requirement_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/capability_requirement_ref"
+        },
+        "verification_evidence_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/verification_evidence_ref"
+        },
+        "patch_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/patch_ref"
+        },
+        "probe_policy_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/probe_policy_ref"
+        },
+        "confirmation_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/confirmation_ref"
+        },
+        "credential_disposition": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/credential_disposition"
+        },
+        "remote_data_disposition": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/remote_data_disposition"
+        },
+        "details_projection_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionMutation/properties/details_projection_ref"
+        },
+        "typed_connection": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "if": {
+            "type": "object"
+          },
+          "then": {
+            "$ref": "#/$defs/TypedConnection"
+          }
+        }
+      }
+    },
+    "IntegrationConnectionCommandRequestV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_version",
+        "scope",
+        "record_kind",
+        "command_id",
+        "action",
+        "command_instance_id",
+        "idempotency_key",
+        "command_context_ref",
+        "origin",
+        "connection_kind",
+        "provider_id",
+        "provider_variant",
+        "connection_id",
+        "route_id",
+        "execution_host_id",
+        "execution_environment_id",
+        "expected_connection_generation",
+        "topology_generation",
+        "permission_snapshot_ref",
+        "observable_work_ref",
+        "return_context_ref",
+        "mutation"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.shared_integration_runtime.command_contracts.v2"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "scope": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+        },
+        "record_kind": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/record_kind"
+        },
+        "command_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/command_id"
+        },
+        "action": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/action"
+        },
+        "command_instance_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/command_instance_id"
+        },
+        "idempotency_key": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/idempotency_key"
+        },
+        "command_context_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/command_context_ref"
+        },
+        "origin": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/origin"
+        },
+        "connection_kind": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/connection_kind"
+        },
+        "provider_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/provider_id"
+        },
+        "provider_variant": {
+          "allOf": [
+            {
+              "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/provider_variant"
+            },
+            {
+              "not": {
+                "anyOf": [
+                  {
+                    "$ref": "https://puppetmaster.local/schemas/coordination_projection_contracts/1.0.0/coordination_projection_contracts.schema.json#/$defs/status_reason/not"
+                  },
+                  {
+                    "pattern": "(?=[A-Za-z_]*[0-9])[A-Za-z0-9_]{32,}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "connection_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/connection_id"
+        },
+        "route_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/route_id"
+        },
+        "execution_host_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/execution_host_id"
+        },
+        "execution_environment_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/execution_environment_id"
+        },
+        "expected_connection_generation": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/expected_connection_generation"
+        },
+        "topology_generation": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/topology_generation"
+        },
+        "permission_snapshot_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/permission_snapshot_ref"
+        },
+        "observable_work_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/observable_work_ref"
+        },
+        "return_context_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/return_context_ref"
+        },
+        "mutation": {
+          "$ref": "#/$defs/ConnectionMutationV2"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/0/if"
+          },
+          "then": {
+            "properties": {
+              "action": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/0/then/properties/action"
+              },
+              "connection_id": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/0/then/properties/connection_id"
+              },
+              "mutation": {
+                "properties": {
+                  "credential_disposition": {
+                    "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/0/then/properties/mutation/allOf/1/properties/credential_disposition"
+                  },
+                  "remote_data_disposition": {
+                    "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/0/then/properties/mutation/allOf/1/properties/remote_data_disposition"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/1/if"
+          },
+          "then": {
+            "properties": {
+              "action": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/1/then/properties/action"
+              },
+              "connection_id": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/1/then/properties/connection_id"
+              },
+              "mutation": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/1/then/properties/mutation/allOf/1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/2/if"
+          },
+          "then": {
+            "properties": {
+              "action": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/2/then/properties/action"
+              },
+              "connection_id": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/2/then/properties/connection_id"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/3/if"
+          },
+          "then": {
+            "properties": {
+              "action": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/3/then/properties/action"
+              },
+              "connection_id": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/3/then/properties/connection_id"
+              },
+              "mutation": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/3/then/properties/mutation/allOf/1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/4/if"
+          },
+          "then": {
+            "properties": {
+              "action": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/4/then/properties/action"
+              },
+              "connection_id": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/4/then/properties/connection_id"
+              },
+              "mutation": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/4/then/properties/mutation/allOf/1"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/5/if"
+          },
+          "then": {
+            "properties": {
+              "action": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/5/then/properties/action"
+              },
+              "connection_id": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/5/then/properties/connection_id"
+              },
+              "observable_work_ref": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/allOf/5/then/properties/observable_work_ref"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "connection_kind": {
+                    "$ref": "#/$defs/TypedConnectionKind"
+                  }
+                },
+                "required": [
+                  "connection_kind"
+                ]
+              },
+              {
+                "properties": {
+                  "command_id": {
+                    "enum": [
+                      "cmd.integration.connection.add",
+                      "cmd.integration.connection.update"
+                    ]
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "mutation": {
+                "properties": {
+                  "typed_connection": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "connection_kind": {
+                    "not": {
+                      "$ref": "#/$defs/TypedConnectionKind"
+                    }
+                  }
+                },
+                "required": [
+                  "connection_kind"
+                ]
+              },
+              {
+                "not": {
+                  "properties": {
+                    "command_id": {
+                      "enum": [
+                        "cmd.integration.connection.add",
+                        "cmd.integration.connection.update"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "command_id"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "mutation": {
+                "properties": {
+                  "typed_connection": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "connection_kind": {
+                "$ref": "#/$defs/TypedConnectionKind"
+              }
+            },
+            "required": [
+              "connection_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mutation": {
+                "properties": {
+                  "nonsecret_configuration_ref": {
+                    "type": "null"
+                  },
+                  "patch_ref": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "connection_kind": {
+                    "not": {
+                      "$ref": "#/$defs/TypedConnectionKind"
+                    }
+                  }
+                },
+                "required": [
+                  "connection_kind"
+                ]
+              },
+              {
+                "properties": {
+                  "command_id": {
+                    "enum": [
+                      "cmd.integration.connection.add"
+                    ]
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "mutation": {
+                "properties": {
+                  "nonsecret_configuration_ref": {
+                    "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/NonSecretRef"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "connection_kind": {
+                    "not": {
+                      "$ref": "#/$defs/TypedConnectionKind"
+                    }
+                  }
+                },
+                "required": [
+                  "connection_kind"
+                ]
+              },
+              {
+                "properties": {
+                  "command_id": {
+                    "enum": [
+                      "cmd.integration.connection.update"
+                    ]
+                  }
+                },
+                "required": [
+                  "command_id"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "mutation": {
+                "properties": {
+                  "patch_ref": {
+                    "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/NonSecretRef"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "IntegrationConnectionAvailabilityV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_version",
+        "scope",
+        "record_kind",
+        "command_id",
+        "provider_id",
+        "connection_id",
+        "execution_host_id",
+        "execution_environment_id",
+        "connection_generation",
+        "topology_generation",
+        "state",
+        "disabled_reason",
+        "currentness",
+        "evaluated_at_utc"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.shared_integration_runtime.command_contracts.v2"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "scope": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+        },
+        "record_kind": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/record_kind"
+        },
+        "command_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/command_id"
+        },
+        "provider_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/provider_id"
+        },
+        "connection_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/connection_id"
+        },
+        "execution_host_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/execution_host_id"
+        },
+        "execution_environment_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/execution_environment_id"
+        },
+        "connection_generation": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/connection_generation"
+        },
+        "topology_generation": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/topology_generation"
+        },
+        "state": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/state"
+        },
+        "disabled_reason": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/disabled_reason"
+        },
+        "currentness": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/currentness"
+        },
+        "evaluated_at_utc": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/properties/evaluated_at_utc"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/allOf/0"
+        },
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability/allOf/1"
+        }
+      ]
+    },
+    "IntegrationConnectionCommandResultV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_version",
+        "scope",
+        "record_kind",
+        "result_id",
+        "command_id",
+        "command_instance_id",
+        "provider_id",
+        "connection_id",
+        "prior_connection_generation",
+        "result_connection_generation",
+        "outcome",
+        "connection_state",
+        "availability",
+        "permission_decision_ref",
+        "non_secret_connection_ref",
+        "auth_continuation_ref",
+        "capability_snapshot_ref",
+        "probe_evidence_ref",
+        "details_projection_ref",
+        "observable_work_ref",
+        "return_settlement",
+        "error",
+        "receipt_ref",
+        "event_effect_policy",
+        "completed_at_utc"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.shared_integration_runtime.command_contracts.v2"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "scope": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+        },
+        "record_kind": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/record_kind"
+        },
+        "result_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/result_id"
+        },
+        "command_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/command_id"
+        },
+        "command_instance_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/command_instance_id"
+        },
+        "provider_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/provider_id"
+        },
+        "connection_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/connection_id"
+        },
+        "prior_connection_generation": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/prior_connection_generation"
+        },
+        "result_connection_generation": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/result_connection_generation"
+        },
+        "outcome": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/outcome"
+        },
+        "connection_state": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/connection_state"
+        },
+        "availability": {
+          "$ref": "#/$defs/IntegrationConnectionAvailabilityV2"
+        },
+        "permission_decision_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/permission_decision_ref"
+        },
+        "non_secret_connection_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/non_secret_connection_ref"
+        },
+        "auth_continuation_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/auth_continuation_ref"
+        },
+        "capability_snapshot_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/capability_snapshot_ref"
+        },
+        "probe_evidence_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/probe_evidence_ref"
+        },
+        "details_projection_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/details_projection_ref"
+        },
+        "observable_work_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/observable_work_ref"
+        },
+        "return_settlement": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/return_settlement"
+        },
+        "error": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/error"
+        },
+        "receipt_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/receipt_ref"
+        },
+        "event_effect_policy": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/event_effect_policy"
+        },
+        "completed_at_utc": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/properties/completed_at_utc"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/allOf/0"
+        },
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/allOf/1"
+        },
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/allOf/2"
+        },
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/allOf/3"
+        },
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/allOf/4"
+        },
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult/allOf/5"
+        }
+      ]
+    },
+    "ConnectionDraftRecordV2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_version",
+        "scope",
+        "record_kind",
+        "connection_id",
+        "connection_kind",
+        "provider_id",
+        "provider_variant",
+        "execution_host_id",
+        "execution_environment_id",
+        "draft_state",
+        "connection_generation",
+        "nonsecret_configuration_ref",
+        "profile_ref",
+        "credential_ref",
+        "auth_continuation_ref",
+        "capability_requirement_ref",
+        "capability_snapshot_ref",
+        "verification_evidence_ref",
+        "active_connection_ref",
+        "persistence_owner",
+        "created_at_utc",
+        "updated_at_utc",
+        "runtime_evidence_claimed",
+        "typed_connection",
+        "created_by",
+        "last_command"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "pm.storage_value.connection_draft_record.v2"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "scope": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/WorkflowScopeV2"
+        },
+        "record_kind": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/record_kind"
+        },
+        "connection_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/connection_id"
+        },
+        "connection_kind": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest/properties/connection_kind"
+        },
+        "provider_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/provider_id"
+        },
+        "provider_variant": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/provider_variant"
+        },
+        "execution_host_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/execution_host_id"
+        },
+        "execution_environment_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/execution_environment_id"
+        },
+        "draft_state": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/draft_state"
+        },
+        "connection_generation": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/connection_generation"
+        },
+        "nonsecret_configuration_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/NullableNonSecretRef"
+        },
+        "profile_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/profile_ref"
+        },
+        "credential_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/credential_ref"
+        },
+        "auth_continuation_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/auth_continuation_ref"
+        },
+        "capability_requirement_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/capability_requirement_ref"
+        },
+        "capability_snapshot_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/capability_snapshot_ref"
+        },
+        "verification_evidence_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/verification_evidence_ref"
+        },
+        "active_connection_ref": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/active_connection_ref"
+        },
+        "persistence_owner": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/persistence_owner"
+        },
+        "created_at_utc": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/created_at_utc"
+        },
+        "updated_at_utc": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/updated_at_utc"
+        },
+        "runtime_evidence_claimed": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/properties/runtime_evidence_claimed"
+        },
+        "typed_connection": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "if": {
+            "type": "object"
+          },
+          "then": {
+            "$ref": "#/$defs/TypedConnection"
+          }
+        },
+        "created_by": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "if": {
+            "type": "object"
+          },
+          "then": {
+            "$ref": "#/$defs/ChangingCommand"
+          }
+        },
+        "last_command": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "if": {
+            "type": "object"
+          },
+          "then": {
+            "$ref": "#/$defs/ChangingCommand"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/allOf/0"
+        },
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/allOf/1"
+        },
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/ConnectionDraftRecord/allOf/2"
+        },
+        {
+          "if": {
+            "properties": {
+              "connection_kind": {
+                "$ref": "#/$defs/TypedConnectionKind"
+              }
+            },
+            "required": [
+              "connection_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "typed_connection": {
+                "type": "object"
+              },
+              "nonsecret_configuration_ref": {
+                "type": "null"
+              },
+              "created_by": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "connection_kind": {
+                "not": {
+                  "$ref": "#/$defs/TypedConnectionKind"
+                }
+              }
+            },
+            "required": [
+              "connection_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "typed_connection": {
+                "type": "null"
+              },
+              "nonsecret_configuration_ref": {
+                "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/NonSecretRef"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ChangingCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command_instance_id",
+        "idempotency_key"
+      ],
+      "properties": {
+        "command_instance_id": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/Id"
+        },
+        "idempotency_key": {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/Id"
+        }
+      }
+    },
+    "IntegrationConnectionCommandRequestScopeV2": {
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandRequest"
+            },
+            {
+              "not": {
+                "allOf": [
+                  {
+                    "properties": {
+                      "connection_kind": {
+                        "$ref": "#/$defs/TypedConnectionKind"
+                      }
+                    },
+                    "required": [
+                      "connection_kind"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "command_id": {
+                        "enum": [
+                          "cmd.integration.connection.add",
+                          "cmd.integration.connection.update"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "command_id"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "$ref": "#/$defs/IntegrationConnectionCommandRequestV2"
+        }
+      ]
+    },
+    "IntegrationConnectionCommandResultScopeV2": {
+      "oneOf": [
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionCommandResult"
+        },
+        {
+          "$ref": "#/$defs/IntegrationConnectionCommandResultV2"
+        }
+      ]
+    },
+    "IntegrationConnectionAvailabilityScopeV2": {
+      "oneOf": [
+        {
+          "$ref": "https://puppetmaster.local/Plans/shared_integration_runtime.schema.json#/$defs/IntegrationConnectionAvailability"
+        },
+        {
+          "$ref": "#/$defs/IntegrationConnectionAvailabilityV2"
+        }
+      ]
+    }
+  }
+}
