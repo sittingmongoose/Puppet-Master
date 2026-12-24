@@ -13,6 +13,25 @@ test('a control named by its row passes (the original FO-134 rule)', () => {
 		assert.equal(namingVerdict({ id: 'x', own, named: own, group: '', nested: '', names: [own] }, OTHER).ok, true, own);
 });
 
+test('a control named by its own visible words and then its row passes', () => {
+	const base = { id: 'x', own: 'Randomness', visible: 'Set a number', group: '', nested: '' };
+	const named = 'Set a number: Randomness';
+	const v = namingVerdict({ ...base, named, names: [named] }, OTHER);
+	assert.equal(v.ok, true, v.why);
+	assert.equal(v.why, 'its own words and its row');
+	const otherRow = namingVerdict({ ...base, named: 'Set a number: Theme', names: ['Set a number: Theme'] }, OTHER);
+	assert.equal(otherRow.ok, false, 'another row label fails');
+	const withoutRow = namingVerdict({ ...base, named: 'Set a number', names: ['Set a number'] }, OTHER);
+	assert.equal(withoutRow.ok, false, 'the visible words without the row label fail');
+	assert.equal(withoutRow.why, 'generic name');
+	for (const wrong of ['Set a number now: Randomness', 'Set a value: Randomness', 'Use automatic: Randomness']) {
+		assert.equal(namingVerdict({ ...base, named: wrong, names: [wrong] }, OTHER).ok, false, `${wrong} fails`);
+	}
+	const theme = { id: 'x', own: 'Corner roundness', visible: "Use the theme's", group: '', nested: '' };
+	const themeNamed = "Use the theme's: Corner roundness";
+	assert.equal(namingVerdict({ ...theme, named: themeNamed, names: [themeNamed] }, OTHER).ok, true);
+});
+
 test('a list button that says its count after the name passes', () => {
 	const v = namingVerdict({ own: 'Extra options for a service', named: 'Extra options for a service: No entries yet. Edit', group: '', nested: '', names: [] }, OTHER);
 	assert.equal(v.ok, true, v.why);

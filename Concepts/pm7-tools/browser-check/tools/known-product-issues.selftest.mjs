@@ -18,6 +18,26 @@ const modelsDetail = 'ai.models.temperature: "Set a number" vs "Randomness" (gen
 const glassTest = 'glass-pin-steady';
 const glassRow = (look, surface, changed) => `${look} ${surface} wheel-rail: pixels behind left panels stay steady during wheel pin (${changed} px <= 20)`;
 const glassDetail = (changed, maxD, rest) => `${changed} px changed > 8 levels (maxD=${maxD}); {"files-panel":{"pinVsSettled":0,"maxD":0,"restVsPin":0},"domain-rail":{"pinVsSettled":${changed},"maxD":${maxD},"restVsPin":${rest}}}`;
+const namingData = {
+	issues: [{
+		entry: 'TEST-NAMING',
+		check: 'settings-base-words',
+		testPattern: '^settings-base-words › FO-134 controls are named by their row \\((?:normal|sandbox)\\)$',
+		rowLabel: 'Models naming (every exposed value control)',
+		rowPattern: '^Models: (?<controls>\\d+) exposed controls have a row or purpose name$',
+		expected: 'test fixture: four buttons named "Set a number"',
+		match: {
+			type: 'naming-offenders',
+			rowGroups: { controls: 42 },
+			offenders: [
+				{ id: 'ai.models.temperature', accessibleName: 'Set a number', own: 'Randomness', why: 'generic name' },
+				{ id: 'ai.models.top-p', accessibleName: 'Set a number', own: 'Word-choice focus', why: 'generic name' },
+				{ id: 'ai.models.max-output-tokens', accessibleName: 'Set a number', own: 'Longest answer', why: 'generic name' },
+				{ id: 'ai.models.max-payload-size', accessibleName: 'Set a number', own: 'Largest request', why: 'generic name' },
+			],
+		},
+	}],
+};
 
 test('the machine-readable list is the one the Markdown uses', () => {
 	const md = fs.readFileSync(new URL('../KNOWN-PRODUCT-ISSUES.md', import.meta.url), 'utf8');
@@ -38,14 +58,14 @@ test('the stock SW01 detail is known, and changed edit flags are new', () => {
 	assert.ok(annotateKnownProductIssue(sw01Test, sw01Row, changed).startsWith('new failure: numbers differ from the known product issue in real-build list RB-TL-1'));
 });
 
-test('the four stock Set a number rows are known on either surface, and a changed name or count is new', () => {
+test('a naming-offenders entry knows its four rows on either surface, and a changed name or count is new', () => {
 	for (const surface of ['normal', 'sandbox']) {
 		const testName = `settings-base-words › FO-134 controls are named by their row (${surface})`;
-		assert.equal(classifyKnownProductIssue(testName, modelsRow, modelsDetail).status, 'known');
+		assert.equal(classifyKnownProductIssue(testName, modelsRow, modelsDetail, namingData).status, 'known');
 	}
 	const changedName = modelsDetail.replace('vs "Randomness"', 'vs "Randomness control"');
-	assert.equal(classifyKnownProductIssue(modelsTest, modelsRow, changedName).status, 'new');
-	assert.equal(classifyKnownProductIssue(modelsTest, modelsRow.replace('42', '43'), modelsDetail).status, 'new');
+	assert.equal(classifyKnownProductIssue(modelsTest, modelsRow, changedName, namingData).status, 'new');
+	assert.equal(classifyKnownProductIssue(modelsTest, modelsRow.replace('42', '43'), modelsDetail, namingData).status, 'new');
 });
 
 test('the stock glass rail numbers are known only in their recorded surface and look', () => {
@@ -106,7 +126,7 @@ test('unexpected detail keys and unrecorded rest-vs-pin counts classify as new',
 
 test('a new Models failure puts all four offender names before the 500-character summary clip', () => {
 	const changed = modelsDetail.replace('vs "Randomness"', 'vs "Randomness control"');
-	const detail = annotateKnownProductIssue(modelsTest, modelsRow, changed);
+	const detail = annotateKnownProductIssue(modelsTest, modelsRow, changed, namingData);
 	const summary = detail.replace(/\s+/g, ' ').trim().slice(0, 499);
 	assert.ok(summary.startsWith('new failure:'));
 	assert.match(summary, /ai\.models\.max-payload-size.*Largest request/);
