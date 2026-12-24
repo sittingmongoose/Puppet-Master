@@ -404,28 +404,96 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`support: Collect support details and the checkup summary are two things (${surface})`] = async (t) => {
 		if (await skip(t)) return;
 		const f = await settings(t, surface);
-		await go(t, f, 'system', 'doctor');
 		const B = body('doctor');
-		const before = (await toasts(f)).length;
-		const row = `${B} [data-setting="system.health.platform-diagnostics"], ${B} #setting-system\\.health\\.platform-diagnostics button`;
-		const pressed = await press(t, f, row);
-		if (!(await t.check('Collect support details is on the page', pressed))) return;
-		const panel = panelOf(f, 'Support details');
-		const opened = await panel.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false);
-		let a = (await toasts(f)).slice(before).join(' | ');
-		if (opened) {
+		const supportRow = `${B} [data-setting="system.health.platform-diagnostics"], ${B} #setting-system\\.health\\.platform-diagnostics button`;
+		const summaryRow = `${B} [data-action="pm51-doctor-copy"]`;
+		const setClipboard = (allowed) => f.evaluate((allowed) => {
+			window.__pm7Copied = [];
+			const policy = { allowsFeature: (name) => (name === 'clipboard-write' ? allowed : true) };
+			Object.defineProperty(document, 'permissionsPolicy', { configurable: true, get: () => policy });
+			Object.defineProperty(navigator, 'clipboard', {
+				configurable: true,
+				value: allowed
+					? { writeText: (text) => { window.__pm7Copied.push(String(text)); return Promise.resolve(); } }
+					: { writeText: () => Promise.reject(new Error('clipboard blocked')) },
+			});
+		}, allowed);
+		const copied = () => f.evaluate(() => (window.__pm7Copied || []).slice());
+		const waitToast = (from) => f.waitForFunction((n) => (window.__b11 ? __b11.toasts.length : 0) > n, from, { timeout: 5000 }).catch(() => {});
+		const reset = async () => { await closeAll(t, f); await go(t, f, 'system', 'doctor'); };
+		const supportPanel = async () => {
+			const panel = panelOf(f, 'Support details');
+			const opened = await panel.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false);
+			if (!opened) return false;
 			const txt = (await panel.textContent()).replace(/\s+/g, ' ');
-			await t.check('it lists the computer and install details it collects', /Computer/.test(txt) && /Puppet Master/.test(txt) && /Left out/.test(txt), txt.slice(0, 200));
-			await panel.locator('.drawer-footer button.primary, button.btn.primary').last().click();
-			await t.page.waitForTimeout(400);
-			a = (await toasts(f)).slice(before).join(' | ');
-		}
-		await closeAll(t, f);
-		const mid = (await toasts(f)).length;
-		const copy = await press(t, f, `${B} [data-action="pm51-doctor-copy"]`);
-		const b = (await toasts(f)).slice(mid).join(' | ');
-		await t.check('the two buttons give two different results', copy && a && b && a.split(' — ')[0] !== b.split(' — ')[0], `support: "${a}" / summary: "${b}"`);
-		await t.check('the support copy names computer and install details', /computer|install/i.test(a), a);
+			await t.check('Support details lists the computer and install details it collects', /Computer/.test(txt) && /Puppet Master/.test(txt) && /Left out/.test(txt), txt.slice(0, 200));
+			await panel.locator('button.btn.primary').last().click();
+			return true;
+		};
+		const copyBox = async (title) => {
+			const panel = panelOf(f, title);
+			const opened = await panel.waitFor({ state: 'visible', timeout: 4000 }).then(() => true).catch(() => false);
+			if (!opened) return { opened: false, title: '', subtitle: '', label: '', value: '', selected: false };
+			await f.waitForFunction((title) => {
+				const p = [...document.querySelectorAll('.drawer-wrap aside.drawer')].reverse().find((x) => x.getAttribute('aria-label') === title);
+				const b = p && p.querySelector('[data-doctor-copybox]');
+				return !!b && document.activeElement === b && b.selectionStart === 0 && b.selectionEnd === b.value.length;
+			}, title, { timeout: 4000 }).catch(() => {});
+			const got = await panel.evaluate((el) => {
+				const box = el.querySelector('[data-doctor-copybox]');
+				const text = (sel) => { const n = el.querySelector(sel); return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; };
+				return {
+					title: text('.pm51-panel-title'),
+					subtitle: text('.pm51-panel-sub'),
+					label: box ? box.getAttribute('aria-label') || '' : '',
+					value: box ? box.value : '',
+					selected: !!box && document.activeElement === box && box.selectionStart === 0 && box.selectionEnd === box.value.length,
+				};
+			});
+			return { opened: true, ...got };
+		};
+
+		await reset();
+		await setClipboard(true);
+		let before = (await toasts(f)).length;
+		await t.check('Collect support details is on the page', await press(t, f, supportRow));
+		await t.check('clipboard allowed: the Support details panel opens', await supportPanel());
+		await waitToast(before);
+		const supportToast = (await toasts(f)).slice(before).join(' | ');
+		const supportCopied = (await copied()).at(-1) || '';
+		await t.check('clipboard allowed: the support copy says it copied, and copied the details', /Support details copied/i.test(supportToast) && /Computer:/.test(supportCopied) && /Left out:/.test(supportCopied), `toast "${supportToast}", text ${supportCopied.length} chars: "${supportCopied.slice(0, 120)}"`);
+
+		await reset();
+		await setClipboard(true);
+		before = (await toasts(f)).length;
+		await t.check('Copy checkup summary is on the page', await press(t, f, summaryRow));
+		await waitToast(before);
+		const summaryToast = (await toasts(f)).slice(before).join(' | ');
+		const summaryCopied = (await copied()).at(-1) || '';
+		await t.check('clipboard allowed: the checkup summary copy says it copied, and copied the summary', /Checkup summary copied/i.test(summaryToast) && /AI providers/.test(summaryCopied) && /Performance/.test(summaryCopied), `toast "${summaryToast}", text ${summaryCopied.length} chars: "${summaryCopied.slice(0, 120)}"`);
+		await t.check('clipboard allowed: support details and checkup summary are two different copies', supportCopied !== summaryCopied && supportToast.split(' — ')[0] !== summaryToast.split(' — ')[0], `support "${supportToast}" / summary "${summaryToast}"`);
+
+		await reset();
+		await setClipboard(false);
+		before = (await toasts(f)).length;
+		await t.check('Collect support details is on the page (blocked)', await press(t, f, supportRow));
+		await t.check('clipboard blocked: the Support details panel opens', await supportPanel());
+		const supportBox = await copyBox('Copy the support details yourself');
+		const blockedSupportToast = (await toasts(f)).slice(before).join(' | ');
+		await t.check('clipboard blocked: the support copy opens the box to copy by hand', supportBox.opened && supportBox.title === 'Copy the support details yourself' && /Nothing was copied/i.test(supportBox.subtitle) && supportBox.label === 'Support details, to copy by hand', JSON.stringify({ ...supportBox, value: supportBox.value.slice(0, 60) }));
+		await t.check('clipboard blocked: the support box holds the selected details', supportBox.selected && /Computer:/.test(supportBox.value) && /Puppet Master:/.test(supportBox.value) && /Left out:/.test(supportBox.value), `selected ${supportBox.selected}, ${supportBox.value.length} chars: "${supportBox.value.slice(0, 160)}"`);
+		await t.check('clipboard blocked: nothing claims the support details were copied', !/copied/i.test(blockedSupportToast), blockedSupportToast || 'no toast');
+
+		await reset();
+		await setClipboard(false);
+		before = (await toasts(f)).length;
+		await t.check('Copy checkup summary is on the page (blocked)', await press(t, f, summaryRow));
+		const summaryBox = await copyBox('Copy the checkup summary yourself');
+		const blockedSummaryToast = (await toasts(f)).slice(before).join(' | ');
+		await t.check('clipboard blocked: the checkup summary copy opens the box to copy by hand', summaryBox.opened && summaryBox.title === 'Copy the checkup summary yourself' && /Nothing was copied/i.test(summaryBox.subtitle) && summaryBox.label === 'Checkup summary, to copy by hand', JSON.stringify({ ...summaryBox, value: summaryBox.value.slice(0, 60) }));
+		await t.check('clipboard blocked: the checkup summary box holds the selected summary', summaryBox.selected && /AI providers/.test(summaryBox.value) && /Performance/.test(summaryBox.value), `selected ${summaryBox.selected}, ${summaryBox.value.length} chars: "${summaryBox.value.slice(0, 160)}"`);
+		await t.check('clipboard blocked: nothing claims the checkup summary was copied', !/copied/i.test(blockedSummaryToast), blockedSummaryToast || 'no toast');
+		await t.check('clipboard blocked: support details and checkup summary are two different boxes', supportBox.opened && summaryBox.opened && supportBox.value !== summaryBox.value && supportBox.title !== summaryBox.title, `support ${supportBox.value.length} chars / summary ${summaryBox.value.length} chars`);
 	};
 
 	tests[`reset: one setting, a section or everything, seen first (${surface})`] = async (t) => {
