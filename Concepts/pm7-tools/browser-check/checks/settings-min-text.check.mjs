@@ -200,8 +200,6 @@ const SCAN = ([legacy, affected]) => {
 	return out;
 };
 
-/* The controls whose text this item grew: does each still hold its words inside its own box. Self-contained:
-   serialized into the page alone. A control that lets its text show (overflow visible) is not cutting it. */
 export const CUT = ([affected]) => {
 	const painted = (el) => el.getClientRects().length > 0 && el.checkVisibility({ opacityProperty: true });
 	const inked = (el) => painted(el) && getComputedStyle(el).visibility !== 'hidden';
@@ -233,6 +231,18 @@ export const CUT = ([affected]) => {
 		walk(el);
 		return out;
 	};
+	const drawnByRule = (el, pseudo) => { const c = getComputedStyle(el, pseudo); return c.content !== 'none' && c.content !== 'normal' && c.display !== 'none'; };
+	const outOfFlow = (el, pseudo) => ['absolute', 'fixed'].includes(getComputedStyle(el, pseudo).position);
+	const asideStyle = document.createElement('style');
+	asideStyle.textContent = '[data-pm-cut-aside~="before"]::before, [data-pm-cut-aside~="after"]::after { display: none !important; }';
+	const paintsWithoutBoxes = (el) => ['before', 'after'].some((p) => drawnByRule(el, `::${p}`) && !outOfFlow(el, `::${p}`)) || (el.matches('input[type="button"], input[type="submit"], input[type="reset"]') && !!el.value);
+	const scrolls = (el, clipsX, clipsY) => {
+		const aside = ['before', 'after'].filter((p) => drawnByRule(el, `::${p}`) && outOfFlow(el, `::${p}`));
+		if (aside.length) { document.head.appendChild(asideStyle); el.setAttribute('data-pm-cut-aside', aside.join(' ')); }
+		const past = (clipsX && el.scrollWidth > el.clientWidth + 1) || (clipsY && el.scrollHeight > el.clientHeight + 1);
+		if (aside.length) { el.removeAttribute('data-pm-cut-aside'); asideStyle.remove(); }
+		return past;
+	};
 	const out = { cut: [], sampled: 0, ellipsis: 0 };
 	const seen = new Set();
 	for (const sel of affected) {
@@ -240,8 +250,7 @@ export const CUT = ([affected]) => {
 			if (seen.has(el) || !el.getClientRects().length) continue;
 			seen.add(el);
 			if (!inked(el)) continue;
-			const text = (el.textContent || '').replace(/\s+/g, ' ').trim();
-			if (!text) continue;
+			const text = (el.textContent || el.value || el.getAttribute('aria-label') || el.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
 			out.sampled++;
 			const cs = getComputedStyle(el);
 			const b = el.getBoundingClientRect();
@@ -249,7 +258,6 @@ export const CUT = ([affected]) => {
 			const padB = b.bottom - (parseFloat(cs.borderBottomWidth) || 0);
 			const label = `${el.tagName.toLowerCase()}${typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : ''} "${text.slice(0, 32)}"`;
 			const rects = textRects(el).concat(childRects(el));
-			if (!rects.length) continue;
 			const left = Math.min(...rects.map((r) => r.left)), right = Math.max(...rects.map((r) => r.right));
 			const bottom = Math.max(...rects.map((r) => r.bottom));
 			const ellipsis = cs.textOverflow === 'ellipsis';
@@ -257,7 +265,10 @@ export const CUT = ([affected]) => {
 			const clipsX = cs.overflowX !== 'visible', clipsY = cs.overflowY !== 'visible';
 			const pastLeft = clipsX && left + Math.max(0, el.scrollLeft) < padL - 1;
 			const pastX = clipsX && right > padR + 1, pastY = clipsY && bottom > padB + 1;
-			if (!ellipsis && (pastLeft || pastX || pastY)) out.cut.push(`${label} content ${Math.round(left)}..${Math.round(right)} in ${Math.round(padL)}..${Math.round(padR)}${pastLeft ? ' past left' : ''}${pastX ? ' past right' : ''}${pastY ? ' past bottom' : ''}`);
+			const past = pastLeft || pastX || pastY;
+			const spilled = !ellipsis && !past && (clipsX || clipsY) && paintsWithoutBoxes(el) && scrolls(el, clipsX, clipsY);
+			if (!ellipsis && past) out.cut.push(`${label} content ${Math.round(left)}..${Math.round(right)} in ${Math.round(padL)}..${Math.round(padR)}${pastLeft ? ' past left' : ''}${pastX ? ' past right' : ''}${pastY ? ' past bottom' : ''}`);
+			if (spilled) out.cut.push(`${label} scrolls ${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight}`);
 		}
 	}
 	return out;
