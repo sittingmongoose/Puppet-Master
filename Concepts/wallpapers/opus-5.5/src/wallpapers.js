@@ -435,18 +435,24 @@
   }
   function row() { return document.getElementById(ROW_ID); }
   function mine(r) { return r && r.classList.contains('wpk-row') && !!r.querySelector('.wpk-gallery'); }
-  function mount() {
-    var themeRow = document.getElementById('setting-general.visual.theme'); if (!themeRow) return;
-    var r = row(); if (mine(r)) { if (warmRow !== r) watchWarm(r); return; }
+  function buildRow() {
     var el = document.createElement('div');
     el.className = 'setting-row o55-row wpk-row'; el.id = ROW_ID; el.setAttribute('data-o55-kind', 'gallery'); el.innerHTML = rowHtml();
+    syncRow(el);
+    return el;
+  }
+  function mount() {
+    if (window.PM51 && window.PM51.rowOwners) window.PM51.rowOwners[ROW_ID] = buildRow;
+    var themeRow = document.getElementById('setting-general.visual.theme'); if (!themeRow) return;
+    var r = row(); if (mine(r)) { if (warmRow !== r) watchWarm(r); return; }
+    var el = buildRow();
     if (r) r.parentNode.replaceChild(el, r);   /* an older picker in the same place */
     else { var after = document.getElementById('setting-general.visual.theme-mode') || themeRow; after.parentNode.insertBefore(el, after.nextSibling); }
-    sync(); watchWarm(el);
+    watchWarm(el);
   }
   /* bring the gallery's state up to the choice: the chosen tile, the one tab stop, the Changed mark, the note */
-  function sync() {
-    var r = row(); if (!mine(r)) return;
+  function sync() { var r = row(); if (mine(r)) syncRow(r); }
+  function syncRow(r) {
     var c = choice(), fam = look(), def = lookDefault(fam), w = byId[c];
     r.querySelectorAll('.wpk-tile').forEach(function (t) {
       var on = t.getAttribute('data-wpk-pick') === c;

@@ -2,9 +2,9 @@
    cost part; lane U, 2026-11-16). A chapter switch built the whole of the new page in one task and styled and laid it
    all out in the next frame, while the old chapter stayed on screen; only 8 to 19 % of what was built was on screen
    (Code & Tools: 195 of 2,472 elements). Now an arrival (another chapter, Home -> a chapter, a page that has to be
-   drawn new) builds the page's sections down to two screens' height of their estimated size, always through the
+   drawn new) builds the page's sections down to two screens' height, always through the
    section it lands on and one more; every later section is drawn as itself, with its heading, owner line and id, and
-   an empty row list of its estimated height (data-o55-fill="pending"). Its rows are filled:
+   an empty row list (data-o55-fill="pending"). Its rows are filled:
    - when the list comes within a screen of the view (an IntersectionObserver on the page's scroller);
    - in idle slices once the arrival's entrance is over, one section a slice, in page order;
    - at once, before anything reads a far section: a jump to a section, a setting revealed (search, Details links,
@@ -29,14 +29,23 @@ const o55fs = {
   seq: 0,            // renderApp calls
   seen: -1,          // the render whose first section decided the budget
   ws: null,          // the page whose later sections may be shells
-  budget: 0, used: 0, target: null, afterTarget: false,
+  budget: 0, used: 0, target: null, afterTarget: false, unsized: false, unchecked: false,
   pending: new Map(),  // section id -> { section, workspace, index }
   scroller: null, observer: null, idleTimer: 0, idleJob: null, ticket: 0
 };
 const o55fsSkipped = new Set();   /* sections content-visibility skips now (FO-245, below) */
 const o55fsRows = s => (s && Array.isArray(s.settings) ? s.settings.length : 0);
-const o55fsRowH = () => (hostIsNarrow() ? 112 : 70);
-const o55fsEst = s => 64 + o55fsRows(s) * o55fsRowH();
+const o55fsHeld = p => HEIGHTS.section(p.section, p.workspace);
+const o55fsRowsTo = (p, top, foot) => {
+  const held = o55fsHeld(p), count = o55fsRows(p.section);
+  return held ? Math.min(count, HEIGHTS.rowAt(held.rows, (foot - top) / o55pZoom() - held.listTop) + 1) : count;
+};
+const o55fsRowsLeft = r => r.nodes.filter(n => n.nodeType === 1).length;
+function o55fsTakes(section, workspace) {
+  const page = HEIGHTS.known(workspace), held = page && page.sections.get(section.id), typical = page ? null : HEIGHTS.typical();
+  if (!page) { o55fs.unchecked = true; o55fs.unsized = !typical; }
+  return page ? (held ? held.height : 0) : typical ? typical.frame + o55fsRows(section) * typical.row : o55fs.budget;
+}
 function o55fsReset() {
   o55fs.ticket++;
   o55fs.pending.clear();
@@ -61,7 +70,7 @@ function o55fsTarget() {
 const o55fsKit = renderSettingsSection;
 renderSettingsSection = function (section, workspace, index) {
   const plain = section && Array.isArray(section.settings) && workspace && workspace.type === 'settings' && !workspace.virtualAllSettings;
-  if (!plain) return o55fsKit.apply(this, arguments);
+  if (!plain || HEIGHTS.measuring) return o55fsKit.apply(this, arguments);
   if (o55fs.seen !== o55fs.seq) {
     o55fs.seen = o55fs.seq;
     if (o55cMode === 'arrival' && !state.home) {
@@ -78,7 +87,7 @@ renderSettingsSection = function (section, workspace, index) {
     const isTarget = section.id === o55fs.target, take = o55fs.used < o55fs.budget || isTarget || o55fs.afterTarget;
     if (o55fs.afterTarget) o55fs.afterTarget = false;
     if (isTarget) o55fs.afterTarget = true;
-    o55fs.used += o55fsEst(section);
+    o55fs.used += o55fsTakes(section, workspace);
     if (take) return o55fsKit.apply(this, arguments);
     o55fs.pending.set(section.id, { section, workspace, index });
     return o55fsShell(section, workspace, index);
@@ -89,32 +98,33 @@ renderSettingsSection = function (section, workspace, index) {
   }
   return o55fsKit.apply(this, arguments);
 };
-/* the section as drawn, without its rows: its own heading, owner line and id; the row list holds its estimated height */
+/* the section as drawn, without its rows: its own heading, owner line and id */
 function o55fsShell(section, workspace, index) {
   const html = o55fsKit.call(this, Object.assign({}, section, { settings: [] }), workspace, index);
-  const idle = section.settings.length > 0 && section.settings.every(st => (O55R[st.id] || {}).when && !PM51.relevant(st.id));
+  const idle = section.settings.length > 0 && section.settings.every(st => (O55R[st.id] || {}).when && !PM51.relevant(st.id)), held = HEIGHTS.section(section, workspace);
   return html
     .replace(/^(\s*<section class="settings-section o55-group)/, idle ? '$1 o55-sec-off' : '$1')
-    .replace(/style="contain-intrinsic-size:auto \d+px"/, `style="contain-intrinsic-size:auto ${o55fsEst(section)}px"`)
-    .replace('<div class="setting-list">', `<div class="setting-list" ${O55FS_ATTR}="pending" style="min-height:${o55fsRows(section) * o55fsRowH()}px">`);
+    .replace('style="contain-intrinsic-size:auto ', 'style="contain-intrinsic-size:')
+    .replace('<div class="setting-list">', `<div class="setting-list" ${O55FS_ATTR}="pending" style="min-height:${held ? held.list : 0}px">`);
 }
 
 /* ---------- filling ------------------------------------------------------------------------------------------------- */
 const o55fsTake = (nodes, n) => { let i = 0; for (let k = 0; i < nodes.length && k < n; i++) if (nodes[i].nodeType === 1) k++; return nodes.splice(0, i); };
 const o55fsHasRows = nodes => nodes.some(n => n.nodeType === 1);
 const o55fsOwnHeight = list => { list.style.removeProperty('min-height'); if (!list.getAttribute('style')) list.removeAttribute('style'); };
-const O55FS_TALL = 'data-o55-fill-tall';
-function o55fsOwnHeights() { for (const l of root.querySelectorAll(`[${O55FS_TALL}]`)) { l.removeAttribute(O55FS_TALL); o55fsOwnHeight(l); } }
-function o55fsOwnHeightLater(list) {
-  list.setAttribute(O55FS_TALL, '');
-  requestAnimationFrame(() => requestAnimationFrame(o55fsOwnHeights));
-}
 const O55FS_HEAD = 'data-o55-fill-head';
 function o55fsSpacer(rows) {
   const d = document.createElement('div');
-  d.setAttribute(O55FS_HEAD, ''); d.setAttribute('aria-hidden', 'true');
-  d.style.height = rows * o55fsRowH() + 'px';
+  d.setAttribute(O55FS_HEAD, rows); d.setAttribute('aria-hidden', 'true');
   return d;
+}
+function o55fsSize(sec, held) {
+  const p = o55fs.pending.get(sec.dataset.sectionId), r = p && p.rest;
+  sec.style.containIntrinsicSize = `${p ? '' : 'auto '}${held ? held.inner : 0}px`;
+  if (!p) return;
+  const list = r ? r.list : sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
+  if (list && (!r || o55fsHasRows(r.nodes))) list.style.minHeight = `${held ? held.list : 0}px`;
+  if (r && r.head && held) r.head.spacer.style.height = held.rows[r.head.spacer.getAttribute(O55FS_HEAD)] - held.rows[0] + 'px';
 }
 function o55fsFill(id, take = null) {
   const p = o55fs.pending.get(id);
@@ -126,7 +136,8 @@ function o55fsFill(id, take = null) {
     const head = rest.head;
     if (head && head.spacer.isConnected) head.spacer.replaceWith(...head.nodes); else if (head) rest.list.prepend(...head.nodes);
     rest.list.append(...rest.nodes.splice(0));
-    if (head) o55fsOwnHeightLater(rest.list); else o55fsOwnHeight(rest.list);
+    o55fsOwnHeight(rest.list);
+    o55fsSize(sec, o55fsHeld(p));
     try { o55ArmDisclosures(sec); } catch (e) {}
     if (!o55fs.pending.size) o55fsDone();
     return true;
@@ -148,6 +159,7 @@ function o55fsFill(id, take = null) {
   list.replaceChildren(...(head ? [head.spacer] : []), ...shown);
   list.removeAttribute(O55FS_ATTR);
   if (whole) o55fsOwnHeight(list);
+  o55fsSize(sec, o55fsHeld(p));
   if (fresh) sec.classList.toggle('o55-sec-off', fresh.classList.contains('o55-sec-off'));
   try { o55ArmDisclosures(sec); } catch (e) { /* cosmetic */ }
   if (!o55fs.pending.size) o55fsDone();
@@ -163,7 +175,7 @@ function o55fsFillTo(id) {
     if (stop >= 0 && sid === id) break;
   }
 }
-function o55fsFillThrough(id) { o55fsFillTo(id); o55fsOwnHeights(); }
+function o55fsFillThrough(id) { HEIGHTS.ask(id); o55fsFillTo(id); }
 function o55fsFillAll() { if (o55fs.pending.size) o55fsFillThrough(null); }
 /* Scroll events run before the frame's rAF/layout/paint. A fling can outrun IntersectionObserver delivery, so fill
    sections entering the view plus one viewport now (R93 #4). Read section boxes, retaining far content skipping. */
@@ -176,7 +188,7 @@ function o55fsFillNear(sc, margin = sc.clientHeight, part = false) {
       if (!p || (part && p.rest) || sec.closest('details:not([open])')) continue;
       const box = sec.getBoundingClientRect();
       if (box.height && box.bottom >= view.top - margin && box.top <= view.bottom + margin)
-        near.push([sec.dataset.sectionId, part && box.bottom > view.bottom ? Math.ceil((view.bottom - box.top) / o55fsRowH()) + 1 : null]);
+        near.push([sec.dataset.sectionId, part && box.bottom > view.bottom ? o55fsRowsTo(p, box.top, view.bottom) : null]);
     }
     if (!near.length) break;
     for (const [id, take] of near) if (o55fsFill(id, take)) filled++;
@@ -199,7 +211,7 @@ function o55fsFillRestsInView(sc) {
       if (!r || !r.list.isConnected || r.list.closest('details:not([open])')) continue;
       if (o55fsHeadInView(r, view)) { heads.push(id); continue; }
       const edge = o55fsHasRows(r.nodes) ? o55fsRowsEnd(r) : Infinity;
-      if (edge < view.bottom) short.push([id, r, Math.ceil((view.bottom - edge) / o55fsRowH()) + 1]);
+      if (edge < view.bottom) short.push([id, r, Math.max(1, o55fsRowsTo(p, r.list.closest('[data-section-id]').getBoundingClientRect().top, view.bottom) - o55fsRows(p.section) + o55fsRowsLeft(r))]);
     }
     if (!heads.length && !short.length) break;
     for (const id of heads) o55fsFill(id);
@@ -269,7 +281,6 @@ function o55fsDone() {
   clearTimeout(o55fs.idleTimer); o55fs.idleTimer = 0;
   if (o55fs.idleJob && o55fs.idleJob.cancel) o55fs.idleJob.cancel();
   o55fs.idleJob = null;
-  /* the end space under the page's last section was sized from its estimate */
   const sc = root.querySelector('#settings-document'), end = sc && sc.querySelector('.settings-end-space');
   if (sc && end) { try { sizeSettingsEndSpace(sc, end, [...sc.querySelectorAll('[data-section-id]')]); } catch (e) { /* cosmetic */ } }
 }
@@ -278,6 +289,7 @@ function o55fsArm() {
   const sc = root.querySelector('#settings-document'), ticket = o55fs.ticket;
   if (!sc || !o55fs.pending.size) return;
   o55fs.scroller = sc;
+  if (o55fs.unchecked && o55fsFirstWatch) o55fsFirstWatch.observe(sc);
   if (typeof IntersectionObserver === 'function') {
     o55fs.observer = new IntersectionObserver(entries => {
       /* A queued notification can outlive disconnect(). It belongs only to this live chapter and scroller (R97 P2). */
@@ -304,10 +316,33 @@ function o55fsArm() {
   /* the entrance (pageIn, 220 ms) runs first */
   o55fs.idleTimer = window.setTimeout(() => { o55fs.idleTimer = 0; if (ticket === o55fs.ticket) ask(); }, 450);
 }
+function o55fsFirst() {
+  const sc = root.querySelector('#settings-document'), view = sc && sc.getBoundingClientRect();
+  if (!view || !view.height) return;
+  o55fs.unsized = false;
+  const target = o55fs.target && sc.querySelector(`#section-${cssEscape(o55fs.target)}`), start = (target || sc).getBoundingClientRect().top;
+  const all = [...sc.querySelectorAll('[data-section-id]')].filter(o55fsOpen), sections = all.slice(Math.max(0, all.indexOf(target)));
+  const waits = sec => o55fs.pending.has(sec.dataset.sectionId), next = sections.findIndex(waits), rows = sections.slice(0, next).flatMap(sec => [...sec.querySelectorAll('.setting-row')]).length;
+  if (next < 1 || !rows) return;
+  const drawn = sections[next].getBoundingClientRect().top - start, fills = [];
+  let left = 2 * view.height - drawn;
+  for (const sec of sections.slice(next).filter(waits)) {
+    if (left <= 0) break;
+    fills.push([sec.dataset.sectionId, null]);
+    left -= o55fsRows(o55fs.pending.get(sec.dataset.sectionId).section) * drawn / rows;
+  }
+  o55fsDraw({ fills });
+}
+const o55fsFirstWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(([{ target }]) => {
+  o55fsFirstWatch.disconnect();
+  o55fs.unchecked = false;
+  if (target === root.querySelector('#settings-document') && o55fsJumpMissed(target)) o55fsFillAndShowInView(target);
+}) : null;
 const o55fsRender = renderApp;
 renderApp = function () {
   o55fs.seq++;
   const r = o55fsRender.apply(this, arguments);
+  if (o55fs.unsized) o55fsFirst();
   /* Home and manager-only pages render no plain section, so their replacement must end the old job here. */
   if (o55fs.scroller && o55fs.scroller !== root.querySelector('#settings-document')) o55fsReset();
   if (o55fs.pending.size && !o55fs.observer && !o55fs.idleTimer && !o55fs.idleJob) o55fsArm();
@@ -385,9 +420,6 @@ root.addEventListener('pointerdown', e => {
    sections in the view are touched, so an ordinary scroll, which content-visibility's own margin keeps ahead of, changes
    nothing, a shown section is never skipped again at the hand-back (no one-frame unlock), and an arrival's first frame
    still skips every far section (FO-196). */
-/* FO-248P: a section skipped since it was drawn, which content-visibility has never laid out, still holds its estimated
-   size; a smooth End / Home that crosses it lays it out on the way and the page's anchoring then stops the scroll off its
-   edge (General: Home after a one-step End stopped 70-2,760 px below the top, 6 of 6 presses; main 0). */
 const o55fsLaid = new WeakSet(), o55fsUnseen = new Set();
 root.addEventListener('contentvisibilityautostatechange', e => {
   const s = e.target;
@@ -734,48 +766,31 @@ function o55fsFillAndShowInView(sc) {
 const o55fsHiddenBlocks = (sc, view) => [...sc.querySelectorAll('.section-block.will-reveal')].filter(s => o55fsOpen(s) && o55fsInView(s.getBoundingClientRect(), view));
 function o55fsRevealBlocks(blocks) { for (const s of blocks) { s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant'); } }
 function o55fsRevealInView(sc) { o55fsRevealBlocks(o55fsHiddenBlocks(sc, sc.getBoundingClientRect())); }
-const O55FS_ROW_FLOOR = 0.6;
 function o55fsJumpPlan(sc) {
-  const view = sc.getBoundingClientRect(), rowH = o55fsRowH(), floor = rowH * O55FS_ROW_FLOOR, give = 1 - O55FS_ROW_FLOOR;
-  const fills = [], adds = [], shows = [], unjudged = o55fsUnjudged(sc);
-  let reach = view.bottom;
-  const rowsFrom = y => Math.ceil((reach - y) / floor) + 1;
+  const view = sc.getBoundingClientRect(), zoom = o55pZoom(), unjudged = o55fsUnjudged(sc), fills = [], adds = [], shows = [];
   for (const sec of sc.querySelectorAll('[data-section-id]')) {
     const id = sec.dataset.sectionId, p = o55fs.pending.get(id), hidden = o55fsSkipped.has(sec) || unjudged.includes(sec);
     if ((!p && !hidden) || !o55fsOpen(sec)) continue;
     const box = sec.getBoundingClientRect();
-    if (!box.height || box.bottom <= view.top || box.top >= reach) continue;
-    const r = p && p.rest, guessed = hidden && !o55fsLaid.has(sec);
+    if (!o55fsInView(box, view)) continue;
     if (hidden) shows.push(sec);
-    if (!p) { if (guessed) reach += box.height * give; continue; }
-    if (r && (hidden || o55fsHeadInView(r, view))) { fills.push([id, null]); reach += box.height * give; continue; }
-    if (r) {
-      const left = r.nodes.filter(n => n.nodeType === 1).length, end = left ? o55fsRowsEnd(r) : Infinity;
-      if (end >= reach) continue;
-      const n = rowsFrom(end);
-      adds.push([id, r, n]);
-      if (n >= left) reach += Math.max(0, box.bottom - end - left * floor);
-      continue;
-    }
-    const count = o55fsRows(p.section), list = hidden ? null : sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
-    const top = list ? list.getBoundingClientRect().top : box.bottom - count * rowH;
-    const from = Math.max(0, Math.floor((view.top - top) / rowH) - 1), n = Math.min(count - from, rowsFrom(top + from * rowH));
-    if (n > 0) fills.push([id, { from, to: from + n }]);
-    if (n > 0 && from + n >= count) reach += n * (rowH - floor);
-    if (guessed) reach += (box.height - count * rowH) * give;
+    if (!p) continue;
+    const r = p.rest, held = o55fsHeld(p), count = o55fsRows(p.section), to = o55fsRowsTo(p, box.top, view.bottom);
+    if (r && (hidden || o55fsHeadInView(r, view))) { fills.push([id, null]); continue; }
+    if (r) { const more = to - count + o55fsRowsLeft(r); if (more > 0) adds.push([id, r, more]); continue; }
+    const from = held ? HEIGHTS.rowAt(held.rows, (view.top - box.top) / zoom - held.listTop) : 0;
+    if (to > from) fills.push([id, { from, to }]);
   }
-  const reached = { top: view.top, bottom: reach };
-  for (const s of [...o55fsSkipped, ...unjudged]) if (!shows.includes(s) && s.isConnected && sc.contains(s) && o55fsOpen(s) && o55fsInView(s.getBoundingClientRect(), reached)) shows.push(s);
   return { fills, adds, shows, reveals: o55fsHiddenBlocks(sc, view) };
 }
-function o55fsJumpFill(sc) {
-  const { fills, adds, shows, reveals } = o55fsJumpPlan(sc);
+function o55fsDraw({ fills = [], adds = [], shows = [], reveals = [] }) {
   for (const [id, span] of fills) o55fsFill(id, span);
   for (const [id, r, n] of adds) o55fsAddRows(id, r, n);
   shows.forEach(o55fsShowNow);
   o55fsShowFor(shows);
   o55fsRevealBlocks(reveals);
 }
+const o55fsJumpFill = sc => o55fsDraw(o55fsJumpPlan(sc));
 function o55fsJumpMissed(sc) {
   const view = sc.getBoundingClientRect(), seen = n => o55fsOpen(n) && o55fsInView(n.getBoundingClientRect(), view);
   if ([...o55fsSkipped].some(s => sc.contains(s) && seen(s)) || o55fsUnjudged(sc).some(seen) || o55fsHiddenBlocks(sc, view).length) return true;
@@ -844,8 +859,9 @@ window.addEventListener('wheel', e => {
   if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.deltaMode !== 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   const sc = root.querySelector('#settings-document');
   if (!sc || !(e.target instanceof Node) || !sc.contains(e.target) || Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP) return;
-  const top = sc.scrollTop, to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + e.deltaY));
-  if (Math.abs(to - top) < 1 || o55fsInnerTakes(e.target, sc, e.deltaY)) return;
+  if (o55fsInnerTakes(e.target, sc, e.deltaY)) return;
+  const top = sc.scrollTop + HEIGHTS.through(sc, e.deltaY), to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + e.deltaY));
+  if (Math.abs(to - top) < 1) return;
   e.preventDefault();
   sc.scrollTo({ top: to, behavior: 'instant' });
   const landed = sc.scrollTop;
