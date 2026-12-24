@@ -2,9 +2,9 @@
 
 Source: `Plans/Tools.md`
 
-Source lines: L2636-L11180
+Source lines: L2636-L11182
 
-Source SHA256: `8cf00f59915a950366c2384a213bf8ed41e5d167147334b9e360bc79787386e0`
+Source SHA256: `4b38de6d10254dcd27afbf7d5e5f3308b01f6cf6fd19640b9587f49191360e82`
 
 ---
 
@@ -2437,6 +2437,8 @@ preserved_exact_tokens:
 - .env
 - .env.*
 - .env.example
+- .env.sample
+- .env.template
 negative_constraints: []
 preserved_contractrefs:
 - 'ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/LSPSupport.md, ContractName:Plans/FileSafe.md'

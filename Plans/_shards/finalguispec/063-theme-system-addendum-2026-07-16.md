@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L30763-L31867
+Source lines: L30780-L31886
 
-Source SHA256: `b293afd63a3716189b092840ab2379f4797c6ccabdfd37f796eb4e9777ac3781`
+Source SHA256: `56917644f6bd6b5a2102180ee966c03d5f9bc6db48c3318a19698a4c7aa88737`
 
 ---
 
@@ -99,6 +99,7 @@ split_recommended: false
 depends_on: [F3-425, F3-074, F3-078]
 unblocks: []
 acceptance_criteria:
+  - "A finished step of the node graph is #3DD68C in Basic Dark and #0B6B38 in Basic Light, where its words reach 4.5:1 on the background #EAECEF. Wrong: #4CAF50 in both, which reaches 2.35:1 on light."
   - "Every one of the ten built-in variants has a complete token table in the owner doc covering surfaces, text, borders, accents with the primary accent and RGB triple, graph-state colors, elevation, geometry, motion, diff tints, and typography."
   - "The addendum token table values are treated as canonical spec data, and per-variant values marked runtime-derived in the concept are precomputed constants in the product."
   - "No token value is derived at runtime through color-mix() or alpha-scaling calc() expressions."
@@ -115,6 +116,7 @@ node_compile_hint:
   mode: per_family_theme_token_contract
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 13 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a finished step has one green for dark and one for light in the Basic look.'
 - "DL-260 source lineage only (no product API or implementation obligation): --pm6-rb-shadow-hard was the concept CSS alias for the Retro hard offset shadow in the Theme Token Tables. The per-variant shadow values remain spec data, with no CSS-property-name obligation."
 - "Plans/FinalGUISpec.md:978"
 - "Plans/FinalGUISpec.md:7491"
@@ -718,7 +720,7 @@ Source since 2026-10-08 (DL-151): PMConcept7's retro-light, `Concepts/PMConcept7
 | Accents | `--accent-primary-rgb` | `0,86,179` |
 | Graph | `--graph-pending` | `#ADB5BD` |
 | Graph | `--graph-running` | `#FF9800` |
-| Graph | `--graph-passed` | `#4CAF50` |
+| Graph | `--graph-passed` | `#0B6B38` |
 | Graph | `--graph-failed` | `#F44336` |
 | Graph | `--graph-planning` | `#2196F3` |
 | Graph | `--graph-gating` | `#9C27B0` |
@@ -768,7 +770,7 @@ Source since 2026-10-08 (DL-151): PMConcept7's retro-light, `Concepts/PMConcept7
 | Accents | `--accent-primary-rgb` | `100,181,246` |
 | Graph | `--graph-pending` | `#6C757D` |
 | Graph | `--graph-running` | `#FF9800` |
-| Graph | `--graph-passed` | `#4CAF50` |
+| Graph | `--graph-passed` | `#3DD68C` |
 | Graph | `--graph-failed` | `#F44336` |
 | Graph | `--graph-planning` | `#2196F3` |
 | Graph | `--graph-gating` | `#9C27B0` |

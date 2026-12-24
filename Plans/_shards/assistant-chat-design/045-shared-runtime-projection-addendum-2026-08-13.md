@@ -2,9 +2,9 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L3784-L23231
+Source lines: L3784-L23237
 
-Source SHA256: `daf29513df85cfa5e46dd5ef37443da7ddfe3a7121d11b9a6d40bead23fb7026`
+Source SHA256: `bfe0cf9a9c455a72ed3da8dcb738eea0c78d46c0ff153ff5ccfcdefde10e1cdc`
 
 ---
 
@@ -13873,7 +13873,8 @@ status: accepted
 owner_doc: Plans/assistant-chat-design.md
 canonical_text: >-
   Crew confirmation shows each member as `model -> provider/runtime surface`;
-  the crew editor may expose per-member selectors for non-Copilot surfaces,
+  the Crew sheet that opens at each start may expose per-member selectors for non-Copilot surfaces, and the saved
+  crew keeps no model and no route (Plans/Models_System.md#MS-097),
   while Copilot normalizes the whole crew to a crew-level provider constraint
   with explanation.
 gui_related: true
@@ -13898,6 +13899,7 @@ node_compile_hint:
   mode: crew_runtime_surface_disclosure
   create_worknodes: false
 source_lineage:
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 10 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a saved crew remembers no model route, models are chosen when it starts.'
   - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:assistant-chat-design-S0132
 preserved_exact_tokens:
   - "model -> provider/runtime surface"
@@ -17351,13 +17353,17 @@ plan_unit_id: ACD-365
 unit_type: requirement
 status: accepted
 owner_doc: Plans/assistant-chat-design.md
-canonical_text: PR flow auto-pushes `git push -u origin {branch}` before panel open; push/API failures prevent panel opening, show failure behavior, emit `chat.thread_worktree_pr_failed` with `phase=push` or `phase=api`, require GitHub remote, and keep worktree bound post-PR with no cleanup modal.
+canonical_text: PR flow auto-pushes `git push -u origin {branch}` before panel open. After a rename (SCS-106) the push goes to the remote branch that the branch follows, and the pull request is made from that one. When a person pressed Create PR and has not answered yet, the question of SCS-106 comes first. An agent is not asked. Push/API failures prevent panel opening, show failure behavior, emit `chat.thread_worktree_pr_failed` with `phase=push` or `phase=api`, require GitHub remote, and keep worktree bound post-PR with no cleanup modal.
 gui_related: true
 gui_classification_reason: PR failure toasts/panel behavior and post-PR state are visible UI.
 depends_on: [ACD-364]
 unblocks: []
 acceptance_criteria:
   - PR flow pushes the worktree branch before opening the panel.
+  - "lane-b is on origin and was renamed to lane-api. A person who answered 'the old one' presses Create PR: origin still has the one branch lane-b, and the pull request is from lane-b. Wrong: a second branch lane-api on origin."
+  - "The same branch, and the person has not answered yet: Create PR asks once, and then the push and the pull request go as answered. Wrong: a branch is pushed before the answer, or the next push asks again."
+  - "The same branch, and an agent opens the pull request: nobody is asked, and it is from lane-b. Wrong: the agent waits for an answer."
+  - "A branch that was never renamed is pushed under its own name, and nobody is asked. Wrong: a question without a rename."
   - Push and API failures prevent panel opening and emit phase-specific failure events.
   - PR flow requires a configured GitHub remote and keeps the worktree bound after PR creation.
   - "The auto-push passes the W-096 managed-path admission as a GI-031 push before the panel opens. The pull request then passes its own admission against the proposed base. Each has its own record. A push that carries a managed plan change is blocked and nothing leaves the computer."
@@ -17390,7 +17396,7 @@ owner_hints:
   - Plans/GitHub_Integration.md
 ```
 
-ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/GitHub_Integration.md#GI-031
+ContractRef: ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/GitHub_Integration.md#GI-031, ContractName:Plans/Source_Control_System.md#SCS-106
 
 ### ACD-366 - Natural Language Merge Structured Action
 

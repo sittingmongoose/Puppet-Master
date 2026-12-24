@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1309-L8222
+Source lines: L1317-L8242
 
-Source SHA256: `24b944893028cf3140277aeebb0df89899e06e3d4e6c428660d8666ef50983f6`
+Source SHA256: `651eea23463547c5c7b26a992f90e7e5b2584a3faf1d295325c4aebfc68805cb`
 
 ---
 
@@ -2039,8 +2039,10 @@ unit_type: constraint
 status: accepted
 owner_doc: Plans/Permissions_System.md
 canonical_text: external_publish_side_effect remains the exact-target admission point for DockerHub repository
-  create/image push and managed template-repository create/push. Regular asks for each unapproved effect. Task-scoped
-  YOLO or an applicable PS-147 build grant records the PS-146 authority without an additional publication yes;
+  create/image push, managed template-repository create/push, and every change of which packages or releases
+  others can download, by publishing, withdrawing, yanking or deleting one. Section 4.3 holds the list. Regular asks for each unapproved effect. Task-scoped
+  YOLO or an applicable PS-147 build grant records the PS-146 authority without an additional publication yes; withdrawing or deleting a published package
+  or release is no ordinary publication and asks in YOLO too, unless a PS-147 build grant covers it;
   capability, auth, target/privacy, FileSafe, trust, currentness and remote reconciliation still run.
 gui_related: false
 gui_classification_reason: This unit defines backend/runtime, policy, security, storage, dispatch, compatibility,
@@ -2060,6 +2062,9 @@ acceptance_criteria:
   files, or source code are created by this PlanUnit.
 - "DockerHub repository creation, DockerHub image push and managed template-repository create or push each pass the external_publish_side_effect exact-target admission point."
 - "In Regular mode an unapproved publish effect asks."
+- "In Regular with bash on allow, an agent runs npm publish and gh release create: each asks before it sends anything, and npm publish --dry-run and npm ci run without asking for a publication. Wrong: both go out because the list named only Docker Hub and template repositories."
+- "In Regular with bash on allow, an agent runs cargo yank: it asks before it sends anything. npm ci only installs and runs without asking for a publication. Wrong: the version is gone for everyone who would download it, because only publishing was covered."
+- "In ordinary YOLO an agent runs cargo publish and it goes out without another yes. Then it runs cargo yank, npm unpublish and gh release delete, and each asks with its exact target. Wrong: a version others build on is gone without a question, or the publish asks as well."
 - "Capability, auth, target and privacy, FileSafe, trust, currentness and remote reconciliation still run for an effect with task-scoped YOLO or build-grant authority."
 - "An ordinary tool allow is not target identity, capability or secret authority."
 - "An otherwise admitted publish effect under task-scoped YOLO or an applicable PS-147 build grant records its PS-146 authority, and no additional publication confirmation is asked for that effect."
@@ -2085,6 +2090,9 @@ preserved_exact_tokens:
 - DockerHub image push
 - managed remote template repository
 - managed Unraid template repository
+- npm publish
+- gh release create
+- cargo yank
 - 'Default action: ask'
 - non-bypassable
 - yolo
@@ -3378,6 +3386,8 @@ preserved_exact_tokens:
 - "*.env"
 - "*.env.*"
 - "*.env.example"
+- "*.env.sample"
+- "*.env.template"
 - "[guards]"
 - "doom_loop"
 - "external_directory"
@@ -4768,7 +4778,7 @@ acceptance_criteria:
 - "The home-read exception and an allowlisted path grant no Project mutation, no PM private-data access, no secrets and no Everywhere path rule."
 - "An extract request to docs.example.com derives webextract:example.com. A research request categorized as docs derives webresearch:docs independently of any host."
 - "In an interactive run with the default doom_loop threshold and action, three consecutive identical invocations of the same tool trigger ask and do not execute before approval."
-- "For files inside an admitted root, the default read-rule matcher returns deny for .env and .env.production, and allow for a non-secret .env.example."
+- "For files inside an admitted root, the default read-rule matcher returns deny for .env, .env.local and .env.production, and allow for .env.example, .env.sample and .env.template, which hold no secret."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -4795,6 +4805,8 @@ preserved_exact_tokens:
 - .env
 - .env.*
 - .env.example
+- .env.sample
+- .env.template
 - webextract:{domain}
 - webresearch:{query_category}
 - webcrawl:{domain}
@@ -5464,8 +5476,8 @@ status: accepted
 owner_doc: Plans/Permissions_System.md
 canonical_text: Domain classes remain separate from generic tool permission. PS-146 admits task-scoped YOLO
   ordinary push/publication/needed repository creation and leased force-push on a PM-created branch for this
-  work. Prune, remote branch/repository delete, destructive discard and Kubernetes delete/exec still ask unless
-  the exact approved build grant covers that operation on demonstrably grant-created resources. Workflow admin,
+  work. Prune, remote branch/repository delete, withdrawing or deleting a published package or release, destructive
+  discard and Kubernetes delete/exec still ask unless the exact approved build grant covers that operation on demonstrably grant-created resources. Workflow admin,
   Docker exec/attach, tunnels, protection changes and other domain actions retain their own authority checks;
   no grant widens main/default/protected force-push, secret, auth, trust or paid-signup authority.
 gui_related: false
@@ -5487,7 +5499,7 @@ acceptance_criteria:
   dispositions, owner boundaries, and source lineage from the source spans remain preserved.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation
   files, or source code are created by this PlanUnit.
-- "In ordinary YOLO, prune, remote branch or repository delete, destructive discard and Kubernetes delete/exec still ask with their exact targets, so an exact human approval covers that one action unless a separately human-approved PS-147 grant covers the exact operation on demonstrably grant-created resources."
+- "In ordinary YOLO, prune, remote branch or repository delete, withdrawing or deleting a published package or release, destructive discard and Kubernetes delete/exec still ask with their exact targets, so an exact human approval covers that one action unless a separately human-approved PS-147 grant covers the exact operation on demonstrably grant-created resources."
 - "No grant widens force-push on main, default or a protected branch, nor secret, auth, trust or paid-signup authority."
 - "Docker exec, Docker attach, tunnels, workflow admin and protection changes keep their own authority checks and stay separate from generic tool permission."
 - "Under task-scoped YOLO, PS-146 admits ordinary push and publication, the needed repository creation and a leased force-push on a PM-created branch for this work."

@@ -2,9 +2,9 @@
 
 Source: `Plans/Wiring_Matrix.md`
 
-Source lines: L5994-L6085
+Source lines: L5994-L6088
 
-Source SHA256: `f5ad452d8f11e5152ccea44ce6f8fb0786ff297211461ca64860f41c9a3ff671`
+Source SHA256: `52548e02d015d3ec4b43a8031e30195a80fb65a389f0911c7ae1009337527895`
 
 ---
 
@@ -19,7 +19,7 @@ plan_unit_id: WM-060
 unit_type: integration_contract
 status: accepted
 owner_doc: Plans/Wiring_Matrix.md
-canonical_text: 'Eight Git-only command rows bind the UCC-167 primaries to the SCS-024 owner request/result,
+canonical_text: 'Ten Git-only command rows bind the UCC-167 primaries to the SCS-024 owner request/result,
   sole future handler, projected availability/disabled reason, owner receipt and deterministic return. Source
   Control, palette and authorized automation share exact target and refusal semantics. The rows are production
   intent only and retain handler_unavailable and expected_event_types=[].
@@ -43,7 +43,7 @@ depends_on:
 - CS-083
 unblocks: []
 acceptance_criteria:
-- Eight exact production rows and reverse touch-closure entries agree on command ID, owner, handler, request/result
+- Ten exact production rows and reverse touch-closure entries agree on command ID, owner, handler, request/result
   and consumer surfaces.
 - Dispatch refuses stale, wrong-backend, wrong-target, FileSafe, permission, preview and dangerous-action failures
   before any effect.
@@ -69,6 +69,7 @@ node_compile_hint:
   create_worknodes: false
   create_nodeseeds: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 18 and 19 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a branch can be renamed on this computer, and merged into the current one after a preview.'
 - Plans/Source_Control_System.md#SCS-024
 - Plans/UI_Command_Catalog.md#UCC-167
 - Plans/Commands_System.md#CS-083
@@ -82,6 +83,8 @@ preserved_exact_tokens:
 - cmd.source_control.stash.apply
 - cmd.source_control.branch.create
 - cmd.source_control.branch.delete
+- cmd.source_control.branch.rename
+- cmd.source_control.branch.merge
 - handler_unavailable
 - expected_event_types=[]
 - "cmd.source_control.stop_tracking_managed_plans"

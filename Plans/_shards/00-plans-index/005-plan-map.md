@@ -4,7 +4,7 @@ Source: `Plans/00-plans-index.md`
 
 Source lines: L454-L821
 
-Source SHA256: `10976d34a69de0fe129e29635e6f2e6520301949fbc13927265e73f500a26b9d`
+Source SHA256: `408b6799ca562e154297bf3f8e4156c96db00b46e55affb06001d85b550ffe7e`
 
 ---
 
@@ -48,7 +48,7 @@ ContractRef: ContractName:Plans/External_Research.md, ContractName:Plans/Decisio
 Scout and typed decision cards use this owner split:
 - `Plans/Scout_Competitive_Analysis.md` (`SCA-001`..`SCA-025`) owns Scout: its stages and admitted inputs, the rule that a source is a product, verbatim claims and their routing to plan sections, the Scout card contract with its keep ours, borrow and adapt stances, the phone and desk views and the judge's deciding quotes, the conflict check, card identity inside a deck, the must-ask labels, cap and hard-card guard, the rule that silence is never an answer for its cards, the per-plan Scout decision record, its two tiers, and what it measures and what stops it.
 - `Plans/Planning_Wizard.md` (`PWIZ-133`) owns typed decision cards for every decision card, Scout's included: the card fields, the decision cards panel with an overview and one detailed card at a time, how DL-036's four response types are given, Accept all suggested answers, silence, not asked against pending and what each answer records. `Plans/Decision_Log.md` (`DL-036`, `DL-2624`) owns the decision behaviour; `Plans/assistant-chat-design.md` owns the decision artifact and the questionnaire mechanism; `Plans/storage-plan.md` (`SP-258`) owns disposition storage; `Plans/Assistant_Plan_Runtime.md` (`QMAX-021`) counts Scout's asked cards as an additive extension of the question counter.
-- Consumers keep their own surfaces and gates: `Plans/External_Research.md` (sourcing, provenance and budget accounting; product-borrowing decisions are Scout's), `Plans/Plan_To_Node_Compilation.md` (`PNC-041`, how WorkNode creation reads decision record rows, not-asked cards as context records), `Plans/usage-feature.md` (`UF-090`, the Scout competitive analysis purpose), `Plans/Models_System.md` (tier resolution) and `Plans/FinalGUISpec.md` (the phone and desk views and the panel). Subject-matter owners receive answered cards and keep their own gates.
+- Consumers keep their own surfaces and gates: `Plans/External_Research.md` (sourcing, provenance and budget accounting; product-borrowing decisions are Scout's), `Plans/Plan_To_Node_Compilation.md` (`PNC-041`, how WorkNode creation reads decision record rows, those of cards that were not asked among them), `Plans/usage-feature.md` (`UF-090`, the Scout competitive analysis purpose), `Plans/Models_System.md` (tier resolution) and `Plans/FinalGUISpec.md` (the phone and desk views and the panel). Subject-matter owners receive answered cards and keep their own gates.
 
 ContractRef: ContractName:Plans/Scout_Competitive_Analysis.md, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/assistant-chat-design.md, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Assistant_Plan_Runtime.md
 

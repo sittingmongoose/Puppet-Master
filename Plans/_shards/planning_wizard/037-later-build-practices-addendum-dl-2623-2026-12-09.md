@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6706-L6924
+Source lines: L6771-L6989
 
-Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7`
+Source SHA256: `cf988cdd86df2790a4ddc6468f24f2029c650dd6f28c9f6239a5d062b4acb4a4`
 
 ---
 
@@ -28,7 +28,7 @@ canonical_text: >-
   in the project for code that already does part of the work. It lists every piece the unit's new code must call
   and only those pieces. When a later unit of a feature needs a piece that an earlier unit of the same feature
   builds, the earlier unit names the piece and its file, and the later unit lists it, also when one builder makes both
-  units. A unit without the list is incomplete and goes back to the planning run before the plan freezes.
+  units. PWIZ-156 says which file such a piece gets. A unit without the list is incomplete and goes back to the planning run before the plan freezes.
 
   For each entry the gate must show that the code the change adds calls the named implementation from the listed
   file on the path that does the work. A direct call or an indirect call the gate can verify counts. The name must

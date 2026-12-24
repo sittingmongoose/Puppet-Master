@@ -2,15 +2,15 @@
 
 Source: `Plans/assistant-chat-design.md`
 
-Source lines: L26292-L26397
+Source lines: L26298-L26403
 
-Source SHA256: `daf29513df85cfa5e46dd5ef37443da7ddfe3a7121d11b9a6d40bead23fb7026`
+Source SHA256: `bfe0cf9a9c455a72ed3da8dcb738eea0c78d46c0ff153ff5ccfcdefde10e1cdc`
 
 ---
 
 ## Research decision packet review
 
-DL-036 applies this profile to research and audit decision packets, and DL-2624 makes each packet item a typed decision card. This owner keeps the packet artifact, its chat delivery and its OpenSubject route, and the questionnaire reuse below. The typed card itself, the decision cards panel, how the four response types are given on a card, Accept all suggested answers, silence and not asked belong to Plans/Planning_Wizard.md#PWIZ-133. Deliver one complete artifact containing every item to the user in chat before any card of the packet appears in the decision cards panel. The artifact must resolve to the same packet revision and item manifest as the review; partial handoff or an unresolved artifact cannot be presented as a complete packet. Throughout review, its existing OpenSubject route (`cmd.nav.open_subject`) keeps the full artifact openable, independently of the detailed card. Opening it is read-only and neither submits nor answers a decision.
+DL-036 applies this profile to research and audit decision packets, and DL-2624 makes each packet item a typed decision card. This owner keeps the packet artifact, its chat delivery and its OpenSubject route, and the questionnaire reuse below. The typed card itself, the decision cards panel, how the four response types are given on a card, Accept all suggested answers, silence and not asked belong to Plans/Planning_Wizard.md#PWIZ-133. When a card comes from Scout, what it says, which cards are asked and why one is not belong to Plans/Scout_Competitive_Analysis.md (SCA-001, SCA-015). Deliver one complete artifact containing every item to the user in chat before any card of the packet appears in the decision cards panel. The artifact must resolve to the same packet revision and item manifest as the review; partial handoff or an unresolved artifact cannot be presented as a complete packet. Throughout review, its existing OpenSubject route (`cmd.nav.open_subject`) keeps the full artifact openable, independently of the detailed card. Opening it is read-only and neither submits nor answers a decision.
 
 The decision cards panel shows one detailed card at a time, as PWIZ-133 defines; only that card is answerable, and it may contain the choice and its conditional text field. PWIZ-133 defines the card's fields. Technical source IDs, owner codes and hashes belong in the artifact's technical companion and never replace the card's plain-language text. Status/disposition use text labels only, with no colored border bars/stripes and no emoji glyphs. The artifact lists every card of the packet; a card that was not asked appears with the text label not asked, as context only, with any reason recorded for not asking it, kept apart from pending cards.
 
@@ -22,7 +22,7 @@ Dismissal, navigation, timeout or headless/unavailable questionnaire outcomes pr
 
 The typed request, user-submission projection and disposition identity are owned by CV-328; SP-258 persists them independently of questionnaire lifecycle state. Existing command currentness, user-source checks and publication-after-persistence apply, and an Accept all suggested answers action records each answer it gives through the same CV-328 checks and SP-258 commit. No inline visual, `sendPrompt`, assistant suggestion, timeout or client-provided claim of being the user substitutes for the explicit user response. A card's suggested answer takes effect only when the owner chooses it on the card or takes the explicit Accept all suggested answers action (PWIZ-133). Approval authorizes planning only; Planning Wizard consumes dispositions under its own flow and PWIZ-010 remains the separate Approve And Build gate.
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Contracts_V0.md#CV-328, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/FinalGUISpec.md, ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/Wiring_Matrix.md
+ContractRef: ContractName:Plans/Decision_Log.md#DL-036, ContractName:Plans/Decision_Log.md#DL-2624, ContractName:Plans/Planning_Wizard.md#PWIZ-133, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-001, ContractName:Plans/Scout_Competitive_Analysis.md#SCA-015, ContractName:Plans/Contracts_V0.md#CV-328, ContractName:Plans/storage-plan.md#SP-258, ContractName:Plans/Planning_Wizard.md#PWIZ-010, ContractName:Plans/FinalGUISpec.md, ContractName:Plans/UI_Command_Catalog.md, ContractName:Plans/Wiring_Matrix.md
 
 ### ACD-459 - Research Decision Artifact And Sequential Questionnaire Profile
 

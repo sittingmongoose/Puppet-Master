@@ -1,32 +1,32 @@
 {
-  "generated_at_utc": "2026-12-23T10:59:23Z",
+  "generated_at_utc": "2026-12-24T06:14:08Z",
   "index_path": "Plans/_shards/prd_planning_runtime_contracts/00-index.md",
-  "index_sha256": "fc579795644d06b10663be0d10c3fe9a3f425e3c9983cd5ea6f3ff64dd223e1d",
+  "index_sha256": "e53cebd3e214552dc124d932c89a179a5727ffbedc6afe4cf3e6c463f0a4c7e4",
   "manifest_path": "Plans/_shards/prd_planning_runtime_contracts/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Lines 1-200",
       "path": "Plans/_shards/prd_planning_runtime_contracts/001-lines-1-200.md",
-      "sha256": "2ac961ec134defce6171c6c43eac29963077680f875a95652ae2543f26d0b6de",
+      "sha256": "6c441e421c6329ca6ee85ce572a8e2dc9f2024d3b9baf7ff3de7fedc6875cc56",
       "shard_id": "001",
       "source_line_end": 200,
       "source_line_start": 1,
       "split_rule": "line-count-200"
     },
     {
-      "heading": "Lines 201-240",
-      "path": "Plans/_shards/prd_planning_runtime_contracts/002-lines-201-240.md",
-      "sha256": "00706e6e9c17ba451e32c70a05984542dc54f009d13e2473ef9228c259301b44",
+      "heading": "Lines 201-246",
+      "path": "Plans/_shards/prd_planning_runtime_contracts/002-lines-201-246.md",
+      "sha256": "33143456ceb11045c5939b95faa5e99d495c3826e82afda8214479cb4305b430",
       "shard_id": "002",
-      "source_line_end": 240,
+      "source_line_end": 246,
       "source_line_start": 201,
       "split_rule": "line-count-200"
     }
   ],
   "source": {
-    "line_count": 240,
+    "line_count": 246,
     "path": "Plans/prd_planning_runtime_contracts.json",
-    "sha256": "eec9885e50d6451a8723fb9d897af942d91b731d6ef8cb9755a29f560c97120a"
+    "sha256": "42d47f836aee88897ceb37b7b46f3b4d5168f966296277ce21fb49524965251a"
   }
 }

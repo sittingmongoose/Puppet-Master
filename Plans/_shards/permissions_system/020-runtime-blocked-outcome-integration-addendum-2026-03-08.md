@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L1094-L1273
+Source lines: L1102-L1281
 
-Source SHA256: `24b944893028cf3140277aeebb0df89899e06e3d4e6c428660d8666ef50983f6`
+Source SHA256: `651eea23463547c5c7b26a992f90e7e5b2584a3faf1d295325c4aebfc68805cb`
 
 ---
 
@@ -44,7 +44,7 @@ Rules:
 - `blocked_preflight` is used for stale target, undeclared host, drift, or capability/preflight failures discovered before dispatch; these outcomes do not masquerade as `failure_class`
 - payload consumers must render blocked family + action ids without inventing local enum families or alias field names
 - Domain-sensitive operational sessions use permission classes instead of one generic run-command approval. Read-only inspection, interactive shell `/exec`, and network tunnel exposure are separate classes for `docker exec`, `docker attach`, `kubectl exec`, and `kubectl port-forward`; approvals for one class do not imply approval for another.
-- Domain classes remain separate from generic tool allow. PS-146 permits task-scoped YOLO ordinary Git push/image/package/template publish/needed repo create, plus exact leased force-push on a PM-created work branch. Prune, remote branch/repository delete, destructive discard and Kubernetes delete/exec still ask unless explicitly within a human-approved PS-147 grant on verified grant-created resources. CI/workflow admin, Docker exec/attach, tunnels, protection changes and other classes keep their own exact authority; no namespace/name implies permission. PS-148 composes final admission and prohibits a duplicate ordinary YOLO publication yes.
+- Domain classes remain separate from generic tool allow. PS-146 permits task-scoped YOLO ordinary Git push/image/package/template publish/needed repo create, plus exact leased force-push on a PM-created work branch. Prune, remote branch/repository delete, withdrawing or deleting a published package or release, destructive discard and Kubernetes delete/exec still ask unless explicitly within a human-approved PS-147 grant on verified grant-created resources. CI/workflow admin, Docker exec/attach, tunnels, protection changes and other classes keep their own exact authority; no namespace/name implies permission. PS-148 composes final admission and prohibits a duplicate ordinary YOLO publication yes.
 - `/queued` and background approval requests bind to the exact queued attempt, target, guard, and preflight snapshot. Approval may pause one node, block the whole run, or block only a follow-on step according to the blocked payload, but resumption always re-runs preflight when the target, policy, or permission snapshot may have changed.
 - Policy-denied, approval-missing, and preflight-failed outcomes remain distinct: `blocked_policy`, `blocked_approval`, and `blocked_preflight` choose different copy, recovery actions, and retry paths instead of collapsing into a generic blocked reason.
 - Mutating actions use a per-target in-flight operation key for `/dedupe` across the main window, detached windows, Dashboard, and Orchestrator shortcuts. Identical operations coalesce, while conflicting operations surface `operation_in_progress` with the owning target/action context.

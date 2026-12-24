@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5348-L6505
+Source lines: L5382-L6552
 
-Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7`
+Source SHA256: `cf988cdd86df2790a4ddc6468f24f2029c650dd6f28c9f6239a5d062b4acb4a4`
 
 ---
 
@@ -33,6 +33,12 @@ canonical_text: >-
   PWIZ-005. The program lists each sentence without an account, and such a sentence keeps the plan from Approve And
   Build. Plan review shows the user the sentences that later words replaced, each with those words, and the sentences
   that bind nothing, each with its reason.
+
+  A wish about how everything is built, such as no comments or no packages from outside, becomes a decision that names
+  no unit, with the wish's own words as its text, also when it is only a part of a sentence. So it stands in every
+  packet (Plans/Plan_To_Node_Compilation.md#PNC-042). Its sentence keeps one of the accounts above and never counts as
+  binding nothing. Where the wish asks for more than a default rule of the plan does, such as that of PWIZ-121, the
+  wish holds.
 
   The plan opens with the user's words. Just below them, one or two plain lines state what the PlanningRun takes the
   goal to be and how the user will know it is done. These lines are visible from the plan's first topic onward. They
@@ -72,6 +78,7 @@ acceptance_criteria:
   - "Each request message, imported document and handoff seed is stored unchanged with its source identity and SHA-256, and the same text given by chat and by import has equal preserved text and hash, differing only in source identity."
   - "A wish said in the chat, in an answer or beside an approval has one account: the requirements it ended in, the term it defines, the later words that replaced it, or the reason why it binds nothing; plan review shows the last two kinds, each with those words or that reason. A program lists a sentence without an account, and the plan does not reach Approve And Build with one."
   - "The user asks for a list the desk can read and later says that nobody reads it there. The first sentence names the later words as what replaced it and ends in no requirement. A later sentence that only adds a column leaves the first one's requirement as it is."
+  - "The user asks in one sentence for a list of the orders, a form and no comments in the code. The sentence ends in the requirements of the list and the form, and the plan also holds the decision 'no comments in the code', which names no unit, so the packets of the list and of the form both have it. Wrong: the sentence counts as built because the list and the form work, and no builder reads that part as a rule. 'No pictures on the list' is about one page: it ends in that page's requirement, and no such decision is made."
   - "The plan opens with the user's words followed by one or two lines restating the goal and how the user will know it is done; the lines ask nothing, and a user correction to them is recorded as a planning answer."
   - "Every acceptance item in a plan the Planning Wizard writes has an id and its Action, Result and Second look parts; a missing part is a PWIZ-110 finding that the planning agent repairs, reaching the user only when the expected result is a product-policy choice, and a missing Still works line is a non-blocking note."
   - "A bug item's Action is the report's steps and its Result names the symptom shown on the unfixed build; an item with no user-visible behaviour says so and names the behaviour that must stay the same."
@@ -87,6 +94,7 @@ source_lineage:
   - "/mnt/Cursor/share/puppet-master/2026-12-02-build-practices-handoff/README.md, Part A item A2 and 'For the planning wizard flow'; SHA-256 9cf5eab7ec64ab3a746251861c6cacdf2ba3fd0e4b51626054c5f5d34c7659b0"
   - "/mnt/Cursor/share/t3-code/2026-11-27-agent-process/PLAN.md v3.4, section 4d rules 1 and 8; SHA-256 9c1c3fe951b2935e15586f576c098e3a1a1847e631f7870ffb0c5768b5ec0246"
   - "Second reading of the plan stack, 2026-12-23, point 4 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/panel-2/RULINGS-programs.md)"
+  - "Second reading of plan change B, 2026-12-23, point 13 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-b/read-2/RULINGS-2.md)"
 preserved_exact_tokens:
   - "Action:"
   - "Result:"
@@ -101,7 +109,7 @@ negative_constraints:
 owner_hints: [Plans/Planning_Wizard.md, Plans/PRD_Builder.md, Plans/Plan_To_Node_Compilation.md]
 ```
 
-ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-112
+ContractRef: ContractName:Plans/Decision_Log.md#DL-2615, ContractName:Plans/Planning_Wizard.md#PWIZ-004, ContractName:Plans/Planning_Wizard.md#PWIZ-005, ContractName:Plans/Planning_Wizard.md#PWIZ-110, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/Planning_Wizard.md#PWIZ-112, ContractName:Plans/Planning_Wizard.md#PWIZ-121, ContractName:Plans/Plan_To_Node_Compilation.md#PNC-042
 
 ### PWIZ-114 - One Journey Across The Units Of Work Of A Feature
 
@@ -176,8 +184,8 @@ canonical_text: >-
   The planning run settles technical choices without asking the user to make them. This covers how to build the work,
   which library, pattern or test to use, the layout in PWIZ-118 and any silencing switch in PWIZ-119. As PWIZ-004 and
   PWIZ-012 require, the planning run uses evidence, research, a trial or a safe default with a recorded assumption. A
-  choice that risks losing data, spends money, affects privacy or cannot be undone follows the existing card policy in
-  PWIZ-004, PWIZ-006 and PWIZ-012's requires_user_risk_acceptance. The card puts the choice to the user as a plain
+  risky choice (PWIZ-012) follows the existing card policy in PWIZ-004, PWIZ-006 and PWIZ-012's
+  requires_user_risk_acceptance. The card puts the choice to the user as a plain
   decision even if it also has a technical side.
 
   A technical unknown shapes the plan if its answer would change which requirements or units exist, their order, a
@@ -209,7 +217,8 @@ gui_classification_reason: Trials run in the background as planning evidence; th
 depends_on: [DL-2615, PWIZ-004, PWIZ-006, PWIZ-008, PWIZ-012]
 unblocks: [PWIZ-116, PWIZ-118, PWIZ-119]
 acceptance_criteria:
-  - "No card the user sees asks a technical choice; a choice with data-loss, money, privacy or irreversible risk reaches the user as a plain decision under the existing card policy."
+  - "No card the user sees asks a technical choice; a risky choice (PWIZ-012) reaches the user as a plain decision under the existing card policy."
+  - "How somebody gets in again after a forgotten password touches security: the user is asked. Which library sends the mail is not asked. Wrong: the way back in is settled silently, because it looks technical."
   - "For a technical unknown that changes the plan's shape, the plan records either the trial that settled it (what ran, in a planning-owned scratch workspace outside the user's project and within its budget, what came out and the choice it settled) or, when no admissible trial could answer it, its disposition: a design that works under either answer, recorded with a PWIZ-012 deferral class, or a typed blocker; no unit the unknown shapes is frozen on a guess."
   - "No trial is planned that would write to the user's project, use the user's credentials or accounts, spend money or cause an outside effect, and no trial's code appears in any unit's surfaces."
   - "An unknown that does not change the plan's shape is recorded as safe_default_with_assumption, never as a user question, and no deferral leaves an incomplete item other than a user_approved_incomplete_item."
@@ -418,7 +427,7 @@ canonical_text: >-
   the project.
 
   Each unit of work names the place it owns: its feature folder where the layout applies, and otherwise the
-  directories or files it changes or creates. A unit that changes no project file, such as one that proves an existing
+  directories or files it changes or creates. Units that can be built side by side own no file in common (PWIZ-156). A unit that changes no project file, such as one that proves an existing
   driver under PWIZ-117, names the part of the project it verifies. Where the layout does not apply, the plan adds no
   folder for the layout's sake. A unit that needs something across a wall says so and names its legal way: the shared
   place, or a request at run time. A crossing is never an import, and the plan grants no exception to a wall. A new
@@ -495,13 +504,16 @@ canonical_text: >-
   planned check pass.
 
   Before test receipts are accepted, a deterministic check, not a model, audits every change a builder makes against
-  the frozen plan. A change fails the audit when it edits a protected test harness or test helper, weakens or skips an
-  assertion, turns off an error check, or adds a silencing switch, unless the session that accepts checks under
+  the frozen plan. A change fails the audit when it edits a protected test harness or test helper or any other file a
+  check is judged by, weakens or skips an assertion, turns off an error check, or adds a silencing switch, unless the
+  session that accepts checks under
   PWIZ-124, never its builder, approved it: before the build for a change the frozen plan named with the check it
   affects and its place, or during the build. A change the plan named but that session did not approve still fails. A
   change that alters what an accepted check proves goes through that acceptance again. The plan names the protected
-  test harnesses and helpers: the files that the accepted checks of PWIZ-124 run through. The gates for user projects
-  in Plans/Progression_Gates.md own this audit.
+  test harnesses and helpers: the files that the accepted checks of PWIZ-124 run through. The other files a check is
+  judged by, such as a lint setting, a list of old faults or an expected picture, stand in no list of the plan:
+  Plans/Progression_Gates.md#PG-063 pair 3 names them for every project. The gates for user projects
+  in Plans/Progression_Gates.md own this audit (PG-062).
 
   For an existing project, the planning run records switches found during project discovery as existing and shows them
   in plan review. It does not remove them on a guess or count them as switches the plan requires.
@@ -512,7 +524,8 @@ unblocks: [PWIZ-121, PWIZ-123]
 acceptance_criteria:
   - "Every silencing switch the plan requires is listed before Approve And Build with its line or setting, the check it silences, its unit, file or path and scope, and why the silenced rule is wrong at that place, and the list is frozen with the ApprovedPlanPack; a plan with none records an empty list."
   - "Each unit of work names the switches the list gives for its places; the plan states that naming a switch admits nothing by itself, that the session that accepts checks approves a listed switch before the build only when the silenced rule is faulty, pedantic or style-only at that place and refuses one that hides a real fault, that the gate fails a change carrying a switch its unit does not name or that was not approved, and that a switch asked for during the build is admitted only with that session's yes by the same test, never by its builder alone."
-  - "The plan names the protected test harnesses and helpers and states that every builder change is audited before test receipts are accepted, failing on an edit to them, a weakened or skipped assertion, a disabled error check or a silencing switch, unless the session that accepts checks approved it, before the build for a change the frozen plan named or during the build."
+  - "The plan names the protected test harnesses and helpers and states that every builder change is audited before test receipts are accepted, failing on an edit to them or to any other file a check is judged by (PG-063 pair 3), a weakened or skipped assertion, a disabled error check or a silencing switch, unless the session that accepts checks approved it, before the build for a change the frozen plan named or during the build."
+  - "A builder loosens a rule in the project's lint setting so that its own change passes. The plan names no such edit and the audit fails the change. Wrong: it passes because the setting is neither a test harness nor a test helper. The same edit passes with the yes of the session that accepts checks, and a change of ordinary code needs none."
   - "A formatter switch is not listed as a silencing switch, and switches already present in an existing project are recorded as existing and not counted as required by this plan."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate

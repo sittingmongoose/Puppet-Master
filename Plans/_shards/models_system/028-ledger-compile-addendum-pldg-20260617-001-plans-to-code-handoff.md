@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L7982-L8172
+Source lines: L7992-L8183
 
-Source SHA256: `8177e9f5a99eef162e8bfbace968cb21ea0e03e85752976faa2f25ae8fed2a3f`
+Source SHA256: `52127a1c9b8b7a01e25464a4037653af8154592db788f6a214417117bcc35a79`
 
 ---
 
@@ -38,7 +38,8 @@ canonical_text: >-
   Effort Worker Model is Easy, routine jobs: small, low-risk, non-design implementation only. A blank
   value inherits Worker Model with its effort and never performs checking. The PRD Builder, Planning
   Wizard, building and Scout start from the common defaults and permit run overrides; their screens are
-  redesigned separately.
+  redesigned separately. Which tier each step of Scout uses belongs to
+  Plans/Scout_Competitive_Analysis.md#SCA-021.
 
   Under Checking finished work (Auditor Model), the user can open the advanced Review roles list,
   collapsed by default.

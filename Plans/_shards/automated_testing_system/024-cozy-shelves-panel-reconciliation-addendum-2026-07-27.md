@@ -2,9 +2,9 @@
 
 Source: `Plans/Automated_Testing_System.md`
 
-Source lines: L2912-L3227
+Source lines: L2912-L3228
 
-Source SHA256: `9f081dc37a8f61fd97b8306d677276026bdfd912e5ebe6b598540d9d61f468cd`
+Source SHA256: `c3ab2461defc42d8b1bba9901fa0e3380f4dce944ddbb820516fd3e7f91f2eea`
 
 ---
 
@@ -267,7 +267,8 @@ canonical_text: >-
   are hidden or disabled with reason while a run is queued, running, or blocked. Flaky tests show n/m attempt
   badges and a passed-with-flaky-count summary, governed by an explicit flaky counting-policy setting whose
   default never hides flakiness; repeated flaky results feed the cmd.testing.quarantine suggestion flow.
-  Cancelled runs render their partial counts plus artifact disposition from the receipt. The panel is a
+  Cancelled runs render their partial counts plus artifact disposition from the receipt. Every run row has Output,
+  which opens the text the run printed (ATS-436). The panel is a
   projection/consumer only: it cites, never re-owns, the visible-session surface (ATS-009), artifact presentation
   (Runtime_Artifacts_Panel.md), and the expander contract owner. Amended 2026-10-09 (DL-162): in the rail the n/m attempt
   badges, states and counts draw as FinalGUISpec F3-619 says, a status glyph with its word and plain numbers, never

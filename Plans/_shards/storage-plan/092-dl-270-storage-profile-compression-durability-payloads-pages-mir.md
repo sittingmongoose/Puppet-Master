@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L35253-L38647
+Source lines: L35254-L38649
 
-Source SHA256: `159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26`
+Source SHA256: `b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0`
 
 ---
 
@@ -453,7 +453,8 @@ canonical_text: >-
   month, an analytics archive. DuckDB runs embedded, on demand and read-only over that archive for ad-hoc SQL over
   the user's own history, offline. The archive and anything DuckDB builds are derived from seglog and never
   authoritative. Scout's fetched pages go to the payload store, stored once across plans; passages and judgments
-  go to Parquet plus Tantivy, with no file per item. Usage, per Jared's note and his follow-up answer: the Usage
+  go to Parquet plus Tantivy, with no file per item. What a Scout page, passage or judgment is belongs to
+  Plans/Scout_Competitive_Analysis.md (SCA-001). Usage, per Jared's note and his follow-up answer: the Usage
   page and widgets read redb rollups updated as each usage.event lands, and their totals, windows and charts never
   scan raw history. Detailed usage records follow the existing Keep usage history for setting,
   ai.usage.usage-retention (90 days by default), in the event log and the Parquet archive alike, and daily usage

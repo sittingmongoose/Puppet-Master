@@ -2,9 +2,9 @@
 
 Source: `Plans/MiscPlan.md`
 
-Source lines: L1385-L6424
+Source lines: L1385-L6427
 
-Source SHA256: `ffb2e0c27ebfa181ae04571528fd7d99ed46ec6f53554f217c1d60b7a125859a`
+Source SHA256: `075aa2599de0319245fe99ca25efaf6602199cf33367f54d8f9ccf4bee4a7235`
 
 ---
 
@@ -1670,7 +1670,7 @@ plan_unit_id: M-027
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: Shortcut editing/import must reject or explicitly resolve duplicate bindings, recover from invalid shortcut config with defaults and a toast, distinguish empty filters from no matches, and avoid blank or undefined labels while the key map is loading.
+canonical_text: Shortcut editing/import must show duplicate bindings and let the user save them anyway as Plans/Commands_System.md#CS-081 says, recover from invalid shortcut config with defaults and a toast, distinguish empty filters from no matches, and avoid blank or undefined labels while the key map is loading.
 gui_related: true
 gui_classification_reason: The unit defines user-visible validation errors, toasts, inline empty states, loading labels, and conflict behavior.
 split_recommended: true
@@ -1678,7 +1678,8 @@ depends_on:
 - M-026
 unblocks: []
 acceptance_criteria:
-- Duplicate bindings are rejected or intentionally resolved by the implementation choice, with the recommendation to reject and show Already used by &lt;ActionName&gt;.
+- A binding that another action already has shows Already used by &lt;ActionName&gt; and can be saved anyway; both stay in the list, marked, until one is changed.
+- "A list with a saved clash is exported and imported again: both bindings are back and marked. Wrong: the import is refused because of a clash the user had accepted."
 - Corrupt or invalid shortcuts config falls back to defaults, logs a warning, and shows Shortcuts reset to defaults due to config error.
 - Unsupported import versions are rejected or explicitly handled by documented version behavior.
 - Empty filter shows all rows; a non-empty no-match filter shows No shortcuts match 'xyz'.
@@ -1696,6 +1697,7 @@ node_compile_hint:
   mode: shortcut_conflict_config_failure_ux
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 2 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a taken shortcut warns and can be saved.'
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:MiscPlan-S0044
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:MiscPlan-S0046
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:MiscPlan-S0048
@@ -1714,7 +1716,7 @@ negative_constraints:
 - The UI must not show blank or (undefined) shortcut labels.
 - The app must not crash on missing, corrupt, or invalid shortcut config.
 compatibility_only_notes:
-- Reject-vs-steal and unknown-version handling are implementation choices; the recommended stance is reject with clear copy.
+- Unknown-version handling is an implementation choice; the recommended stance is reject with clear copy.
 stale_retired_dispositions: []
 owner_boundary_notes:
 - Shortcut conflict details remain coupled to M-026 registry behavior.
@@ -1722,7 +1724,7 @@ owner_hints:
 - Plans/MiscPlan.md
 preserved_contractrefs:
 - 'ContractRef: Primitive:DRYRules, ContractName:Plans/DRY_Rules.md#7, PolicyRule:Decision_Policy.md§2'
-split_recommendation_reason: The source carries several implementation choices; this unit preserves the choices and recommendations as node-readiness considerations, not product blockers.
+split_recommendation_reason: The source carries implementation choices; this unit preserves the choices and recommendations as node-readiness considerations, not product blockers.
 ```
 
 ### M-028 - Shortcut Export Import Filter And Label Helpers
@@ -4008,7 +4010,7 @@ plan_unit_id: M-066
 unit_type: requirement
 status: accepted
 owner_doc: Plans/MiscPlan.md
-canonical_text: Shortcut gap guards must preserve startup/config failure recovery, duplicate-binding rejection recommendation, export/import versioning, and unloaded-key-map tooltip behavior.
+canonical_text: Shortcut gap guards must preserve startup/config failure recovery, duplicate-binding warning, export/import versioning, and unloaded-key-map tooltip behavior.
 gui_related: true
 gui_classification_reason: The unit defines user-visible shortcut toasts, tooltips, import errors, and conflict behavior.
 split_recommended: false
@@ -4019,7 +4021,8 @@ depends_on:
 unblocks: []
 acceptance_criteria:
 - Corrupted or invalid shortcut config never crashes the app and falls back to defaults with the required toast.
-- New shortcut conflicts are rejected with Already used by &lt;ActionName&gt; unless implementation intentionally selects another documented resolution.
+- New shortcut conflicts show Already used by &lt;ActionName&gt; and can be saved anyway (Plans/Commands_System.md#CS-081).
+- "Ctrl+B is taken and the person gives it to a second action: the window names the first action, and after Save anyway the shortcut is saved. An import that cannot be read is refused, and the shortcuts stay as they were. Wrong: the taken key is refused, or the broken import is taken over."
 - Export JSON includes version and unsupported imports are rejected clearly.
 - Unloaded key maps show action label only or (Loading...) and never blank or (undefined).
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.

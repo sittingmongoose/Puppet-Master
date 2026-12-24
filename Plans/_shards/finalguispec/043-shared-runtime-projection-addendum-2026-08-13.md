@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L5417-L27501
+Source lines: L5420-L27518
 
-Source SHA256: `b293afd63a3716189b092840ab2379f4797c6ccabdfd37f796eb4e9777ac3781`
+Source SHA256: `56917644f6bd6b5a2102180ee966c03d5f9bc6db48c3318a19698a4c7aa88737`
 
 ---
 
@@ -3296,6 +3296,10 @@ canonical_text: >-
   chat/file/search/runtime/debug commands, and a Rust-side registry normalizes Cmd on macOS and
   Ctrl on Windows/Linux while auto-generating help.
   Amended 2026-10-29 (B2/B6; PM7): The project-switch shortcut opens F3-661’s secondary project-box menu; Ctrl/Cmd+Enter on its focused row opens that Project in a new workspace tab. Other editor/palette chords preserve their contexts.
+  Ctrl+Shift+, opens Settings, Ctrl+Shift+E the File Manager and Ctrl+Shift+C compacts the session. Ctrl+Alt+C is
+  kept for Copy as context. Explain terms (ELI5) has no keys until the user gives it some. No two default shortcuts
+  of one scope share keys; the keys of text fields are CS-086's. While a terminal has focus, Ctrl+Shift+E and
+  Ctrl+Shift+C keep the terminal's meaning (F3-640).
 gui_related: true
 gui_classification_reason: >-
   This unit defines user-visible GUI surface, shell, copy, control, or projection behavior.
@@ -3303,6 +3307,8 @@ split_recommended: true
 depends_on: []
 unblocks: []
 acceptance_criteria:
+- "On a fresh start the shortcut list shows no clash between two actions of the app: Settings has Ctrl+Shift+,, the File Manager Ctrl+Shift+E and Compact Ctrl+Shift+C. Wrong: Explain terms holds Ctrl+Shift+E too, or Compact and Copy as context share Ctrl+Alt+C."
+- "Ctrl+Shift+E with the focus in a terminal starts Quick select, and with the focus in the editor opens the File Manager. Wrong: the File Manager opens over the terminal, or one press does both."
 - "The covered source span remains losslessly available for exact-text audit."
 - "The behavior is addressable through this fine-grained PlanUnit instead of broad F3-001 coverage."
 - "ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable."
@@ -3319,8 +3325,13 @@ node_compile_hint:
   mode: shortcut_tiers_and_platform_normalization
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 1 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: every action has its own keys.'
 - "Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:FinalGUISpec-S0043"
 preserved_exact_tokens:
+- "Ctrl+Shift+,"
+- "Ctrl+Shift+E"
+- "Ctrl+Shift+C"
+- "Ctrl+Alt+C"
 - "Ctrl+K"
 - "Ctrl+Shift+F"
 - "Ctrl+Shift+`"
@@ -4619,7 +4630,8 @@ owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   The title-bar theme selector is a morphing sun/moon trigger (sun for manual Light, moon for manual Dark and
   continuous morph for Auto), opening a Light/Dark/Auto segmented control above five family rows in order Basic,
-  Friendly, Glass, Retro and NieR. Each row shows its family name and swatch preview and lists no Light or Dark
+  Friendly, Glass, Retro and NieR. Each row shows its family name and swatch preview, two dots with the background of
+  that look when it is dark and when it is light, and lists no Light or Dark
   variant; the single Light/Dark/Auto control chooses the variant for every family (DL-301). NieR is an ordinary
   family row, and Adjust NieR opens ui.settings.nier_editor.open. The old NieR Mode menuitemcheckbox is
   removed. The segmented control uses cmd.settings.transaction.preview then cmd.settings.transaction.apply for
@@ -4644,6 +4656,7 @@ depends_on: []
 unblocks: []
 acceptance_criteria:
   - "Five ordered family rows include NieR; the NieR Mode checkbox is retired."
+  - "Each family row has two dots, in Basic #121212 and #EAECEF, and they stay the same whether the app is light or dark now. Wrong: four dots with panel, blue and green, or dots that change with the mode."
   - "All ten variants are reachable with pointer and keyboard; Auto follows OS appearance."
   - "A family pick previews/applies the atomic pair; Adjust uses the existing local editor action."
   - "Entering NieR uses its one Reboot moment only when the Reboot moment part is installed; otherwise it uses the standard look cover. Leaving NieR and switching Light/Dark within NieR use the standard look cover. Reduced Motion keeps the existing calm/instant settle policy. Explicit Play reboot moment remains a local rehearsal that changes no setting."
@@ -4660,6 +4673,7 @@ node_compile_hint:
   mode: theme_selector_management_surface
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 11 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: two dots stand beside each look, its dark and its light background.'
 - "Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:FinalGUISpec-S0064"
 preserved_exact_tokens:
 - ">4 themes"
@@ -6577,8 +6591,8 @@ owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Agent-Config setup copy separates setup success from operational evidence, exposes stable selection and
   failover reason codes plus requested/effective runtime controls, and owns Default Crew default-config
-  confirmation and provider constraint explanation. Default Crew now stores only ordered Personas and
-  enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
+  confirmation and provider constraint explanation. Default Crew now stores only its Personas in order, which of
+  them is the lead (MS-097), and enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
   each row, including existing Copilot whole-crew normalization.
 gui_related: true
 gui_classification_reason: >-
@@ -6594,7 +6608,7 @@ acceptance_criteria:
 - "Agent-Config setup copy reports setup success separately from operational evidence, so a finished setup does not read as a passing runtime check."
 - "provider-home paths, scheduler mechanics and overlay configuration internals stay out of setup copy and appear only where a concrete /debug or audit case needs the persisted evidence."
 - "A failover row shows one stable reason code (manual_pin, provider_default, preferred_account_retained, highest_priority_eligible, lowest_pressure_eligible, auth_surface_match or server_profile_default) beside the requested and effective runtime."
-- "Default Crew stores only ordered Personas and their enablement, with no per-member model or runtime defaults left in it."
+- "Default Crew stores only its Personas in order, the lead among them and its enablement, with no per-member model or runtime defaults left in it."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"

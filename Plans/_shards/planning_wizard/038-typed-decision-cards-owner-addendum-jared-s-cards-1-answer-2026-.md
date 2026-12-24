@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6926-L7141
+Source lines: L6991-L7208
 
-Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7`
+Source SHA256: `cf988cdd86df2790a4ddc6468f24f2029c650dd6f28c9f6239a5d062b4acb4a4`
 
 ---
 
@@ -29,7 +29,8 @@ canonical_text: >-
   the card says so and keeps the provenance its producing owner requires, and an absent item never satisfies evidence
   that owner requires. Each card is hard or soft. It is hard when its options
   differ in data safety, security or whether it can be undone, as Plans/Scout_Competitive_Analysis.md#SCA-014 defines
-  data_safety, security and cannot_undo; every other card is soft. The producing owner sets which. Status stays in
+  data_safety, security and cannot_undo, or when it puts a risky choice under PWIZ-012, such as one about money or
+  personal data; every other card is soft. The producing owner sets which. Status stays in
   text labels, with no coloured bars, stripes or emoji, as DL-036 requires.
 
   Cards sit in their own decision cards panel tab, never in the chat transcript. The panel shows an overview of every
@@ -91,7 +92,8 @@ canonical_text: >-
   and clears no blocker. Where the text leaves the owner's intent genuinely missing, that is a required clarification
   under Plans/Decision_Policy.md#DP-032 and sections 6.2 and 6.3 whether or not a card was asked, and it blocks
   Approve And Build and Start Run until it is resolved (PWIZ-012, PWIZ-038). PWIZ-010 carries each not-asked card
-  into the ApprovedPlanPack as a context record, never as a disposition, a change or an unresolved item, and
+  into the ApprovedPlanPack, one recorded as already settled with its reason and its source and every other one as a
+  context record, never as a disposition, a change or an unresolved item, and
   Plans/Plan_To_Node_Compilation.md#PNC-041 says how WorkNode creation reads it;
   Plans/Scout_Competitive_Analysis.md#SCA-020 applies this to Scout. At Approve And Build (PWIZ-010), a hard card
   that was asked and is still pending blocks approval, as material unresolved intent does under PWIZ-012. A soft card
@@ -114,13 +116,13 @@ split_recommended: false
 depends_on: [DL-2624, DL-036, ERS-001, UF-090, SCA-014, SCA-015, DP-032, PWIZ-012, PWIZ-112]
 unblocks: [SCA-017, SCA-018, SCA-020, PWIZ-010, PWIZ-013, PWIZ-027, PNC-041, ACD-459, ACD-467, CV-328, SP-258, ERS-005, ERS-007, ERS-1510, ATS-054, UCC-161, UIW-022, WM-053, F3-550]
 acceptance_criteria:
-  - "Every typed decision card shows a plain name, a one-sentence question, why it came up, two or more options each with what you get and what it costs and exactly one keeping the plan as it is, the suggested answer with its reason when the producer has one and never an invented one, an evidence block whose items are tied to sources, and whether it is hard or soft under SCA-014's categories. Evidence is never invented: when none is available the card says so, and an absent item never satisfies evidence its producing owner requires."
+  - "Every typed decision card shows a plain name, a one-sentence question, why it came up, two or more options each with what you get and what it costs and exactly one keeping the plan as it is, the suggested answer with its reason when the producer has one and never an invented one, an evidence block whose items are tied to sources, and whether it is hard or soft under SCA-014's categories and PWIZ-012. Evidence is never invented: when none is available the card says so, and an absent item never satisfies evidence its producing owner requires."
   - "Cards appear only in their own panel tab, never in the chat transcript. The panel shows an overview of every waiting card and one detailed card at a time, which the owner picks in any order; the overview answers nothing; the agent can switch the panel to a card and point at it; the full artifact stays openable and lists every card, a not-asked card labelled not asked as context only, with any reason recorded for not asking it. A reload or resume reopens the last detailed card when it still waits at the same version, and otherwise the overview; navigation answers nothing. By default an answered card stays detailed with its status, an agent's switch keeps the owner's unsent edit with the card version it was written for, pointing is a text label, and an Ask a question reply that arrives while another card is detailed is marked in the overview without moving the panel; no response, selection or loss of focus happens silently."
   - "A card is answered only by an explicit owner action on the detailed card with one of the four response types: an option that changes the plan (approved), the option that keeps it (denied), None of these, something else with the owner's exact text read back (denied_with_changes), or Ask a question, which leaves the card pending until it is shown again with the answer."
   - "Accept all suggested answers is one explicit panel action. It applies only to the cards the overview listed, at their listed versions, records each eligible card's own answer from its suggested option, and leaves cards with no suggestion, new or changed cards and not-asked cards as they are, leaves a card whose Ask a question still waits for its reply until the owner has the reply or answers it explicitly, leaves a card with an unsent edit that differs from its suggestion, and leaves a card whose owner requires a stricter approval, such as a PWIZ-112 deferral list, for its own card. It never answers a hard card: every hard card stays shown and waits for the owner's answer on its own card."
   - "Accept all suggested answers is one operation: its eligible cards are fixed when the owner chooses it and each answer gets its own durable acknowledgement. After an interrupted write, a retry records only unacknowledged cards that are still eligible, never writes an acknowledged answer again or applies a suggestion to a changed card, and altered inputs need the owner's fresh choice; a completed operation returns its recorded result. In the five-card example, with two answers acknowledged before the failure and one card changed before the retry, the retry records two and names the changed card."
   - "Dismissal, closing the panel, switching cards, timeout, end of input, reload, resume and the end of a session answer no card and change no record. No agent answers a card for the owner."
-  - "Not asked and asked-but-pending are separate states, in the record and on screen. A not-asked card is never listed as waiting and never applied as a change; PWIZ-010 carries it as a context record, never as an unresolved item, and its suggestion supplies no default, creates no answer and clears no blocker."
+  - "Not asked and asked-but-pending are separate states, in the record and on screen. A not-asked card is never listed as waiting and never applied as a change; PWIZ-010 carries it as a context record, or as already settled with its reason and its source, never as an unresolved item, and its suggestion supplies no default, creates no answer and clears no blocker."
   - "Genuinely missing intent in the text a card cites stays a required clarification under DP-032 that blocks Approve And Build and Start Run, whether or not the card was asked."
   - "At Approve And Build a hard card still pending blocks approval; a soft card still pending does not block it, is never applied, leaves the plan text it cites standing and stays visible as pending in the panel and in the ApprovedPlanPack; nothing approves a card automatically."
   - "For Scout, every hard card is asked, except one the deck's preparation records before questions as already settled with its exact binding source (SCA-015), and up to 10 soft cards per plan or plan part, counted apart from hard cards and from QMAX; for an ordinary plan the Wizard's deck preparation records each multi-part card's primary owning unit before questions, never by list order, a soft card it cannot place stays not asked with its reason, and it records settled cards under SCA-015's one preparation rule."

@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L5023-L5346
+Source lines: L5055-L5380
 
-Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7`
+Source SHA256: `cf988cdd86df2790a4ddc6468f24f2029c650dd6f28c9f6239a5d062b4acb4a4`
 
 ---
 
@@ -35,15 +35,16 @@ canonical_text: >-
   surface it maps to: a route, command, function or storage port, and the observation surfaces through which its
   state and effects are read, written by the planning agent), or without an observation surface for a state or
   effect assertion its owner text states; an edge the plan leaves open, which is an input whose empty, missing or
-  repeated value has no stated meaning at one of its ways in, or, for anything people can take, book, order, send or
-  store, no statement of how many there can be or of what happens when there are no more; and the same identifier
+  repeated value has no stated meaning at one of its ways in, or a point that Plans/PRD_Builder.md#PRDB-003 asks by
+  name and that is neither answered nor written down as an assumption; and the same identifier
   declared with incompatible types or enumeration members for overlapping cases, or
   two statements that contradict each other. A declared failure on a surface the contract declares refusal-only, or whose surface's
   evidenced limit is established, is therefore not that finding: PNC-038 binds its refusal with its stated effect
   assertions or with that limit and records no gap. A missing meaning of an input is settled as
   safe_default_with_assumption, and one still open after the audit reaches Plans/Plan_To_Node_Compilation.md#PNC-042
-  as a hole. A missing limit is a product-policy choice and reaches the user as a plain decision. Code finds a missing
-  meaning wherever a contract lists its inputs; the Auditor looks for a missing limit. Code finds, without a model
+  as a hole. An open point of PRDB-003 is settled as PRDB-003 says, and what has to be asked there reaches the user as
+  a plain decision. Code finds a missing meaning wherever a contract lists its inputs; the Auditor looks for an open
+  point of PRDB-003. Code finds, without a model
   call, what structured declarations show:
   fields without types in tables and schemas, unresolved pointers, and one identifier declared with incompatible types
   or enumeration members for overlapping cases, where one identifier is one named contract, type, enumeration, event, command or state, or one
@@ -80,6 +81,7 @@ acceptance_criteria:
   - "The check runs over the topic's contracts before the topic becomes Ready and over every contract at final integration, and records each finding with its contract, kind, PWIZ-012 gap class, finding_level and outcome."
   - "Fields without types in structured declarations, unresolved pointers, and one identifier (one named contract, type, enumeration, event, command or state, or one field path of one contract, including a field declared the same as another by reference or pointer) declared with incompatible types or enumeration members for overlapping cases are found by code without a model call, and must pass as PWIZ-028 deterministic checks; same-named fields of distinct contracts are left to the Auditor as possible drift; a lawful conditional pair, such as a terminal route's null target beside a continuing route's stage name, passes, a genuine same-scope conflict fails, and uncertain overlap, or established overlap with unresolved type or enumeration-member compatibility, goes to the Auditor."
   - "A plan with a search field and no word on an empty search gives one finding, and so does a plan with bookings and no word on how many fit or what a full one says. The first is settled without the user, the second reaches the user as a plain decision."
+  - "A plan that comes from a chat has bookings and no word on who sees the names: the user is asked. The chat said that twelve people fit: that is not asked again. Wrong: the names stand on the public page and nobody was asked, because this plan never had a PRD."
   - "Auditor-found findings go through PWIZ-028's bounded round; non-blocking ones left are recorded as open questions and as recorded gaps for PNC-038 and do not hold the topic out of Ready, and a blocking one left is a PWIZ-006 typed blocker."
   - "Every operation or event has an interface binding that resolves, including an observation surface for every owner-stated state or effect assertion, or a completeness finding of the pointer kind when the binding or surface is confirmed missing; a lookup blocked at an existing access or authority gate keeps that gate's class or blocker and is retried once access returns."
   - "No completeness finding becomes a technical question to the user; only a product-policy gap reaches the user, as a plain decision; a lookup stopped at an access or authority gate keeps that gate's PWIZ-012 class or typed blocker and is retried once access returns, never recorded as an unresolved pointer."

@@ -2,9 +2,9 @@
 
 Source: `Plans/storage-plan.md`
 
-Source lines: L20937-L21039
+Source lines: L20937-L21040
 
-Source SHA256: `159d55cede2b6fe6bccda6bb0e810a3bcbd392b88fc8dc384977c6db73b89f26`
+Source SHA256: `b4cf4050ffd530e6a6eb803d3792fe38c17ca46818f82f396e05804a58fa2be0`
 
 ---
 
@@ -38,7 +38,8 @@ canonical_text: >-
   offered, the chosen option for approved or denied, the owner's exact text for denied_with_changes, the route card or
   accept_all, and the time. Each card keeps its asked flag; a card that was not asked has asked false and no
   disposition. Storage keeps no answer order, because the owner picks the detailed card. Questions preserve pending
-  state and answered cards are never re-asked.
+  state and answered cards are never re-asked. The decision record of a plan that Scout ran on is a pm export of these
+  dispositions; its rows belong to Plans/Scout_Competitive_Analysis.md#SCA-019.
 gui_related: false
 gui_classification_reason: Durable structured disposition, replay and clarification persistence are backend contracts.
 split_recommended: false

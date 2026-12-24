@@ -4,7 +4,7 @@ Source: `Plans/WorktreeGitImprovement.md`
 
 Source lines: L5394-L5493
 
-Source SHA256: `e67a9969a2170fdc202016596ab15156f2dea637f542c9ec4b5e00260bf8fc46`
+Source SHA256: `4d8cf4a066fa5336473080248dfbda62f7fbe239608ae1006cb1d53ce9e2d2df`
 
 ---
 
@@ -92,7 +92,7 @@ The four catalog actions under "Source Control review and conflict commands" use
 | `cmd.source_control.resolve_conflict_side` | File selection, optional `hunk_id`, `resolution_side` of `ours\|theirs\|base\|manual`, `confirmation_ref`, and `manual_result_ref` for `manual` only | `side_applied` with `effect_receipt_ref` after the exact confirmed file or hunk content is written and verified. The index and resolution status are unchanged |
 | `cmd.source_control.mark_conflict_resolved` | File selection | `marked_resolved` with `effect_receipt_ref` after checking the exact saved content for conflict markers and verifying removal of that file's unmerged index entries |
 
-Side application and marking revalidate the exact conflict selection and current contents under FileSafe and the same Git writer lease before effect. A manual result ref names the exact built-in editor result for the confirmed target and revision. Mark Resolved performs its own marker check and currentness validation even after an earlier side application. Preserve other files and the active operation. Section 7.4 governs any worktree conflict-fence clear after verified resolution of the whole worktree. The low-level `cmd.git.conflict_apply_resolution` keeps its separate `ours\|theirs\|both` contract.
+Side application and marking revalidate the exact conflict selection and current contents under FileSafe and the same Git writer lease before effect. A manual result ref names the exact built-in editor result for the confirmed target and revision. Mark Resolved performs its own marker check and currentness validation even after an earlier side application. Preserve other files and the active operation. Section 7.4 governs any worktree conflict-fence clear after verified resolution of the whole worktree. For conflicts of `cmd.source_control.branch.merge` the assistant also shows Call off merge, which sends that command with `merge_step` `call_off` (`Plans/Source_Control_System.md#SCS-107`); it is no fifth assistant action. The low-level `cmd.git.conflict_apply_resolution` keeps its separate `ours\|theirs\|both` contract.
 
 The `source_control_command_result_v2` envelope carries an `owner_result_ref` to `conflict_assistant_owner_result_v1`, with the same command, operation and selection identity. Success maps to `succeeded`. On `failed`, the following closed codes map to the indicated outer status.
 

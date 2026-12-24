@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3033-L3670
 
-Source SHA256: `daf29513df85cfa5e46dd5ef37443da7ddfe3a7121d11b9a6d40bead23fb7026`
+Source SHA256: `bfe0cf9a9c455a72ed3da8dcb738eea0c78d46c0ff153ff5ccfcdefde10e1cdc`
 
 ---
 
@@ -410,7 +410,7 @@ ContractRef: ContractName:Plans/WorktreeGitImprovement.md, ContractName:Plans/UI
 
 Opens existing PR creation panel from GitHub_Integration.md §B with pre-filled fields: title (thread title), body (commit messages), target branch, source branch.
 
-**Auto-push:** `git push -u origin {branch}` before PR panel opens. Push failure → error toast, PR panel does NOT open, and Chat emits `chat.thread_worktree_pr_failed` with `phase=push`.
+**Auto-push:** `git push -u origin {branch}` before PR panel opens. After a rename (SCS-106) the push goes to the remote branch that the branch follows, and the pull request is made from that one. When a person pressed Create PR and has not answered yet, the question of SCS-106 comes first. An agent is not asked. Push failure → error toast, PR panel does NOT open, and Chat emits `chat.thread_worktree_pr_failed` with `phase=push`.
 
 **Guard:** Requires configured GitHub remote.
 

@@ -4,7 +4,7 @@ Source: `Plans/Shared_Integration_Runtime.md`
 
 Source lines: L3617-L3673
 
-Source SHA256: `92eb0ee955bacba0e400eb0095d2f668a9f1736d50911728b2c0317999744243`
+Source SHA256: `447668f4f3b1000c5c62cf75d7b7320273b5e787204873f9d55e50f0c91ddcb6`
 
 ---
 
@@ -20,7 +20,7 @@ owner_doc: Plans/Shared_Integration_Runtime.md
 canonical_text: >-
   cmd.integration.connection.add accepts connection_kind provider_service and other_registered for a first
   set-up, as its request schema already does. provider_service is an AI service of the person's own (MS-221).
-  other_registered is a container registry.
+  other_registered is a container registry (CRAU-141).
   The draft that is saved carries the same kind as the request. The kind never changes afterwards.
   ConnectionDraftRecord in Plans/shared_integration_runtime.schema.json still lists only forge, automation and
   backup. Its connection_kind must take the same values as IntegrationConnectionCommandRequest. That file's

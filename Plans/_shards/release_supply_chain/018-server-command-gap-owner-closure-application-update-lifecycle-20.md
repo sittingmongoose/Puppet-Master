@@ -2,9 +2,9 @@
 
 Source: `Plans/Release_Supply_Chain.md`
 
-Source lines: L1180-L1220
+Source lines: L1180-L1223
 
-Source SHA256: `f0129a34cb64fb7f74882078c007542fa8e846267b11af93d3270034ab279d42`
+Source SHA256: `bfa2678ccca107f65662d9b7c3f9a9599391cdc93dea351117e11faf49bd14e1`
 
 ---
 
@@ -28,6 +28,8 @@ canonical_text: >-
   and rollback commands through one closed family plus three presentation-only local actions. Every command remains
   handler_unavailable until its named sole handler and complete integration exist; verified provenance, recovery,
   generation, restart, rollback, exact-return, and secret-exclusion gates fail closed.
+  The check reads each newer release's known problem and returns every newer version in newer_versions: a version with
+  a known problem as skipped, with the reason, and the version that RSC-041 names as offered.
 gui_related: true
 gui_classification_reason: Update lifecycle and local details/logs/release-notes projections are visible in four named consumers.
 depends_on: [RSC-008, RSC-009, RSC-013]
@@ -37,6 +39,7 @@ acceptance_criteria:
   - Local actions have no domain handler or EventRecord and expose bounded redacted content only.
   - Fixtures cover coalescing, cache, download verification, cancel scope, safe install/restart, migration, post-verify, retained rollback, duplicate/race, restart recovery, permission, FileSafe, exact return, and secret negatives.
   - Static validation never claims an update was downloaded, installed, restarted, verified, or rolled back.
+  - "The check finds 0.8.2, which can lose open tabs, and 0.8.3: its result has 0.8.2 as skipped with that reason and 0.8.3 as offered. Wrong: 0.8.2 is offered, or it is missing from the result and no page can name it."
 validation_surfaces: [Plans/release_update_contracts.schema.json, Plans/release_update_contract_fixtures.json, focused Server owner-bundle-A validator]
 risk_class: application_update_unverified_activation_or_false_success
 reasoning_tier: high

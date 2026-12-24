@@ -2,9 +2,9 @@
 
 Source: `Plans/Skills_System.md`
 
-Source lines: L2562-L2628
+Source lines: L2563-L2629
 
-Source SHA256: `df538f0a0f34d14237bf0c37d0bce48485cacfe6d09c5358df1a74db3580bc27`
+Source SHA256: `1a083dd4d6cd3837238be9c49c03d079b8f63fbf033f35231b21ea04fdc2f06b`
 
 ---
 

@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L17147-L17310
+Source lines: L17147-L17317
 
-Source SHA256: `32961b4c168ed1e394f30a55a2fe6a5e53a5d53eb2a569fd8351fe24e22d8f69`
+Source SHA256: `e9cfb6e884288f20d1d5d26b9b00913f0d0914a95a9a7bddcca9646d335c2e79`
 
 ---
 
@@ -21,8 +21,10 @@ The Source Control owner keeps the nineteen backend-neutral primaries closed. Th
 | `cmd.source_control.stash.apply` | Apply Stash | Exact stash object, current preview and workspace state; conflict/stale preview, FileSafe denial, permission or handler absence disables | current preview | `handlers::source_control::stash_apply` |
 | `cmd.source_control.branch.create` | Create Branch | Exact validated branch ref and immutable base commit; name collision, stale base, permission or handler absence disables | none | `handlers::source_control::branch_create` |
 | `cmd.source_control.branch.delete` | Delete Branch | Exact branch/head and current destructive preview; protected, checked-out or attached branch, stale head, missing dangerous-action authority or handler absence disables | explicit dangerous action | `handlers::source_control::branch_delete` |
+| `cmd.source_control.branch.rename` | Rename Branch | Exact branch and head, and a new name that Git allows and no branch has; protected or moved branch, a worktree another writer holds, permission or handler absence disables | none; the window names each remote that keeps the old name | `handlers::source_control::branch_rename` |
+| `cmd.source_control.branch.merge` | Merge Branch | Exact branch and head, exact current branch and current preview; nothing new, no common history, an open merge, uncommitted work in the way, plan files that nobody has answered about (`managed_paths_need_an_answer`), stale preview, permission or handler absence disables. `merge_step` `call_off` ends a merge that stopped at conflicts | current preview; approval for a protected current branch; explicit confirmation to call off | `handlers::source_control::branch_merge` |
 
-The eighth command of the SCS-024 list, `cmd.source_control.stop_tracking_managed_plans`, has its one catalog row under "Addendum — Project planning file commands (2026-12-02)".
+The tenth command of the SCS-024 list, `cmd.source_control.stop_tracking_managed_plans`, has its one catalog row under "Addendum — Project planning file commands (2026-12-02)".
 
 `cmd.git.stage_hunks` and `cmd.git.unstage_hunks` keep their hunk-scoped payloads; neither is an alias for a whole-file action. Remote update changes local remote configuration only and does not fetch, publish or grant a credential lease. A branch-create request does not automatically switch the workspace. Every mutation receives an owner-typed result/receipt or typed refusal, with `expected_event_types=[]` pending separate Event Authority admission.
 
@@ -34,9 +36,9 @@ unit_type: command_binding
 status: accepted
 owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
-  Eight Git-only primaries resolve whole-file staging, local remote configuration, stash create/apply,
-  branch create/delete, and stop tracking of managed plan files through the Source Control owner contract. The existing stash and branch-create
-  command identities are retained; stage, unstage, remote update and branch delete are distinct primaries.
+  Ten Git-only primaries resolve whole-file staging, local remote configuration, stash create/apply,
+  branch create/delete/rename/merge, and stop tracking of managed plan files through the Source Control owner contract. The existing stash and branch-create
+  command identities are retained; stage, unstage, remote update and branch delete, rename and merge are distinct primaries.
   Availability is exact Git repository/workspace/currentness/capability/permission state, with FileSafe,
   preview and dangerous-action gates for the relevant effects. Every route remains handler_unavailable
   until native evidence and emits expected_event_types=[].
@@ -45,9 +47,10 @@ gui_classification_reason: Registers visible Source Control actions and exact di
 depends_on: [SCS-024, UCC-127]
 unblocks: [CS-083, WM-060]
 acceptance_criteria:
-  - The eight SCS-024 identities each have one catalog row, one owner, sole future handler, typed request/result and production-intent wiring row.
+  - The ten SCS-024 identities each have one catalog row, one owner, sole future handler, typed request/result and production-intent wiring row.
   - Whole-file paths include untracked and binary files and never normalize to hunk commands.
   - Existing stash and branch-create primaries retain their command IDs; historical Git-prefixed spellings are not independently registered.
+  - "Rename sends the new name and changes no remote. Merge is sent with its preview, or with call_off and a confirmation. Wrong: a third command that ends a merge, or a merge without a preview."
   - Remote update has no transport side effect and branch deletion fails closed on stale or protected targets.
   - "Stop tracking is offered only while the Source Control status lists managed plan files that Git still tracks. It shows the reviewed paths, asks for its own confirmation and names the reason when it is unavailable."
 validation_surfaces: [Plans/git_adapter_command_contracts.schema.json, Plans/git_adapter_command_contract_fixtures.json, Plans/Wiring_Matrix.production.json, scripts/pm_git_adapter_commands.py]
@@ -56,8 +59,12 @@ reasoning_tier: high
 context_scope: packet_git_command_mapping
 implementation_surfaces: [Plans/UI_Command_Catalog.md, future Git adapter and Source Control panel]
 node_compile_hint: {mode: static_command_catalog_only, create_worknodes: false, create_nodeseeds: false}
-source_lineage: [source_report:packet-sweep-20260927/cross-contracts/report.md, source_report:packet-sweep-20260927/egolite/command_followup.json, "Plans/Decision_Log.md#DL-2617"]
-preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, handler_unavailable, "expected_event_types=[]", cmd.source_control.stop_tracking_managed_plans]
+source_lineage:
+  - source_report:packet-sweep-20260927/cross-contracts/report.md
+  - source_report:packet-sweep-20260927/egolite/command_followup.json
+  - "Plans/Decision_Log.md#DL-2617"
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 18 and 19 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: a branch can be renamed on this computer, and merged into the current one after a preview.'
+preserved_exact_tokens: [cmd.git.stage, cmd.git.unstage, cmd.source_control.remote.update, cmd.source_control.stash.create, cmd.source_control.stash.apply, cmd.source_control.branch.create, cmd.source_control.branch.delete, cmd.source_control.branch.rename, cmd.source_control.branch.merge, handler_unavailable, "expected_event_types=[]", cmd.source_control.stop_tracking_managed_plans]
 negative_constraints:
   - Do not route whole-file Git staging through hunk commands or through Jujutsu.
   - Do not treat a catalog row, future handler string or planning receipt as runtime proof.

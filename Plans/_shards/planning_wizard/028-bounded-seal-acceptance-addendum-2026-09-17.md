@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L3505-L3621
+Source lines: L3511-L3653
 
-Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7`
+Source SHA256: `cf988cdd86df2790a4ddc6468f24f2029c650dd6f28c9f6239a5d062b4acb4a4`
 
 ---
 
@@ -69,10 +69,27 @@ canonical_text: >-
   sends the plan round again. Acceptance never requires a review that returns no findings, never
   proceeds on a review whose blocking findings were not repaired and re-reviewed, and never omits a
   remaining finding from the plan.
+
+  A small plan goes this way once. A plan starts this way when its input lists at most ten requirements: the
+  numbered Functional Requirements of the Approved PRD Pack, FR-001 and so on (Plans/PRD_Builder.md#PRDB-004), or
+  the requirement_refs of a normalized requirements pack or of an Assistant Chat seed (PWIZ-001). Every other plan
+  starts on the ordinary path and stays there, also one whose list is empty, because then nobody counted.
+
+  One planning agent writes all topics of a small plan in one conversation and converts them itself. The
+  deterministic checks run over the whole plan, one Auditor that wrote none of it reads it, one repair round
+  answers its blocking findings, and one re-review covers the affected rows. That pass is the topic audit of
+  PWIZ-006, the integration of PWIZ-007 and the final audit of PWIZ-011 in one. A contract whose PWIZ-111 referee has
+  to be written as code is read by a second Auditor in the same review, before the one repair. On the ordinary path
+  two readers see it as well. This second Auditor belongs to the review; the referee check itself needs none, as
+  PWIZ-111 says. The user gets the same questions and gives the same approvals.
+
+  A small plan stays on this way to its end, whatever its number of PlanUnits. It leaves only when an accepted change
+  brings its eleventh requirement, or when the re-review still finds a blocking finding, and goes on along the
+  ordinary path with everything written so far. A program counts the requirements.
 gui_related: false
 gui_classification_reason: Seal acceptance and review bounding are planning governance timing, not visual presentation.
 split_recommended: false
-depends_on: [PWIZ-006, PWIZ-011]
+depends_on: [PWIZ-006, PWIZ-007, PWIZ-011]
 unblocks: []
 acceptance_criteria:
   - A seal is accepted only after the deterministic checks pass, one scoped review has run, one bounded repair round has addressed that review's blocking findings with a further seal, and an affected-rows re-review finds no blocking finding.
@@ -81,6 +98,13 @@ acceptance_criteria:
   - The affected-rows re-review covers the rows the repair changed and the rows it was supposed to change, and raises no new subject.
   - Every finding remaining after the affected-rows re-review appears on the plan as an open question carrying its severity and its citations.
   - A recorded open question does not block acceptance, and a later review may raise it to blocking, which returns the plan to the loop.
+  - "An Approved PRD Pack lists ten Functional Requirements: its plan starts the short way. With eleven it takes the ordinary path from its first topic on. Wrong: one planning agent begins the plan of a large product, and somebody counts later."
+  - "A small plan is written by one planning agent, read once by an Auditor that wrote none of it, repaired once and re-reviewed once. With eleven requirements each topic has its fresh agent and the final audit its specialists. Wrong: the final audit of a small plan is refused, because no specialists ran."
+  - "Ten requirements become fourteen PlanUnits, with a setup unit and two driver units: the plan stays on the short way. The user adds an eleventh requirement while it is written: it goes on along the ordinary path, and nothing written is lost. Wrong: the eleventh PlanUnit ends the short way."
+  - "Two visitors can book the last free place at the same moment, so the referee of that contract is code: two Auditors read it in the one review, and the plan stays on the short way. A contact form whose referee is two tables has one Auditor. Wrong: the booking has one Auditor as well."
+  - "An Assistant Chat seed lists three requirements: its plan starts the short way. A seed with an empty list takes the ordinary path. Wrong: the empty list counts as zero, and so as at most ten."
+  - "The re-review of a small plan still finds a blocking finding: the plan goes on along the ordinary path. After a clean re-review it is accepted. Wrong: the plan stands still, or gets a second repair on the short way."
+  - "A small plan asks before the same risky choices as a big one and waits for the same Approve And Build. Wrong: a question is left out because the plan is short."
   - No acceptance waits for a review that returns no findings, and no acceptance proceeds on a review whose blocking findings were not repaired and re-reviewed.
   - No WorkNodes, NodeSeeds, executable queues, final node manifests, implementation files, or production build tasks are created by this PlanUnit.
 validation_surfaces:
@@ -103,6 +127,8 @@ source_lineage:
   - Plans/Decision_Log.md#DL-066
   - Plans/Planning_Wizard.md#PWIZ-006
   - Plans/Planning_Wizard.md#PWIZ-011
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card plan-rules (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--plan-rules.json), rule 3: a small plan takes a short road, written by one planner, checked by one reader and repaired once.'
+  - 'First reading of change C, 2026-12-24, rulings of the program lead (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-c/read-1/RULINGS-1.md): the number of requirements alone decides, from start to end'
 preserved_exact_tokens:
   - deterministic checks
   - scoped review
@@ -124,4 +150,4 @@ owner_hints:
   - Plans/Decision_Log.md
 ```
 
-ContractRef: ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Plan_Document_System.md
+ContractRef: ContractName:Plans/Planning_Wizard.md, ContractName:Plans/Plan_Document_System.md, ContractName:Plans/Planning_Wizard.md#PWIZ-001, ContractName:Plans/Planning_Wizard.md#PWIZ-111, ContractName:Plans/PRD_Builder.md#PRDB-004

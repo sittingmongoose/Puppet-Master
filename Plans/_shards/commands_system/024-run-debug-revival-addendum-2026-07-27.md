@@ -4,7 +4,7 @@ Source: `Plans/Commands_System.md`
 
 Source lines: L4572-L4826
 
-Source SHA256: `32057d5da4ac15c41cf52c80f300e1bc09527f39a92853b7c9e0bb6e1ef8e48a`
+Source SHA256: `fb9ed609e435d2374e4cc7c18c88fdba0d66d893281bea94aba2e3855d6382f6`
 
 ---
 
@@ -20,8 +20,8 @@ Run & Debug actions use a dedicated canonical UICommand family, `cmd.run_debug.*
 |---|---|---|---|
 | `cmd.run_debug.start` | Start Debugging | Launches the selected launch profile with the debugger | `config_selected && !session_initializing` |
 | `cmd.run_debug.start_no_debug` | Run Without Debugging | Launches the selected profile without attaching the debugger | `config_selected` |
-| `cmd.run_debug.stop` | Stop Session | Terminates the focused debug session | `session_active` |
-| `cmd.run_debug.disconnect` | Disconnect | Detaches from the focused attach-type session | `session_active && session_is_attach` |
+| `cmd.run_debug.stop` | Stop Session | Terminates the focused debug session, or the one whose × was confirmed in the session list (F3-484, referenced) | `session_active` |
+| `cmd.run_debug.disconnect` | Disconnect | Detaches from the focused attach-type session, or the one whose × was confirmed in the session list (F3-484, referenced) | `session_active && session_is_attach` |
 | `cmd.run_debug.restart` | Restart Session | Restarts the focused session with the same profile | `session_active or session_terminated` |
 | `cmd.run_debug.attach` | Attach to Process | Opens the attach flow and attaches the debugger to the chosen process | `adapter_available` |
 | `cmd.run_debug.pause` | Pause | Pauses the focused running session | `session_running` |

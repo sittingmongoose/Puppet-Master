@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L45788-L47846
+Source lines: L45835-L47893
 
-Source SHA256: `b293afd63a3716189b092840ab2379f4797c6ccabdfd37f796eb4e9777ac3781`
+Source SHA256: `56917644f6bd6b5a2102180ee966c03d5f9bc6db48c3318a19698a4c7aa88737`
 
 ---
 
@@ -958,8 +958,8 @@ canonical_text: 'Every tab in the home centre is one of fifteen kinds (DL-180, D
   this channel") and More with Wrap long lines, Copy all, Open as a document (a read-only editor tab titled with the
   channel, through cmd.panel_tab.open, the route of the terminal''s Open output) and Open <channel> in new tab, or Show
   in the Output tab on a split-off tab; Problems has Filter (errors, warnings or notes) and Check again; Ports has Forward
-  a port; the Debug Console has Continue or Pause, Restart, Stop and Clear ("Clear this session''s console"), disabled
-  once its session has ended. Follow, Clear, Wrap, Copy all and Filter are view-local; Check again, Forward a port and
+  a port; the Debug Console has Continue or Pause, Restart, Stop and Clear ("Clear this session''s console"); once
+  its session has ended Stop is greyed out, only Clear goes on working here, and Restart stands beside the exit code (F3-490). Follow, Clear, Wrap, Copy all and Filter are view-local; Check again, Forward a port and
   the Debug Console''s session controls dispatch their owners'' existing Problems, Ports and Run & Debug commands. Document
   kinds: a plan''s More holds Export as Markdown, Export as PDF, Send to Planning Wizard, Copy plan link (pm://plans/<id>@v<n>)
   and Cancel build, which confirms ("Cancel this build?", "Steps already done stay done.", Cancel the build or Keep building),

@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L10444-L11463
+Source lines: L10464-L11483
 
-Source SHA256: `24b944893028cf3140277aeebb0df89899e06e3d4e6c428660d8666ef50983f6`
+Source SHA256: `651eea23463547c5c7b26a992f90e7e5b2584a3faf1d295325c4aebfc68805cb`
 
 ---
 
@@ -702,8 +702,8 @@ canonical_text: 'Jared''s ruling is verbatim: "YOLO mode needs to absolutely be 
   fallback, stale lease reuse or automatic branch retarget is allowed.
 
 
-  Prune, remote branch/repository deletion, destructive discard and Kubernetes delete/exec still ask with exact
-  targets in ordinary YOLO, unless a separately human-approved PS-147 grant covers the exact operation on demonstrably
+  Prune, remote branch/repository deletion, withdrawing or deleting a published package or release, destructive
+  discard and Kubernetes delete/exec still ask with exact targets in ordinary YOLO, unless a separately human-approved PS-147 grant covers the exact operation on demonstrably
   grant-created resources. Other domain-sensitive actions keep their own authority class; secrets, protected
   auth/trust, durable Always and paid signup remain person decisions. Named pre-existing resources do not receive
   the created-resource risky-action exception. In guarded YOLO FileSafe independently admits or refuses every command/resource
@@ -728,7 +728,7 @@ acceptance_criteria:
   approval.
 - PM-created work branch plus exact current lease succeeds; foreign/default/protected/main/unrelated branch
   or lost lease refuses before effect.
-- 'Absent grant: prune, remote delete, discard and Kubernetes delete/exec still ask; changed target invalidates
+- 'Absent grant: prune, remote delete, withdrawing or deleting a published package or release, discard and Kubernetes delete/exec still ask; changed target invalidates
   authority.'
 - Mode receipts record no fabricated human confirmation; unknown remote outcomes reconcile before retry.
 validation_surfaces:
@@ -791,7 +791,7 @@ canonical_text: |-
 
   Each actual successful create appends a CreatedResourceManifest entry joined to the exact grant/build/task/operation receipt: provider/instance/account/parent, stable immutable resource ID/UID and generation, creation time, idempotency identity and verified result evidence. A failed or unknown create is not ownership proof; reconcile before adoption/retry. Pre-existing resources and a same-named replacement remain unowned regardless of selector or prefix. Observe identity/generation immediately before mutation/cleanup; replacement, owner drift, unknown provenance, user modification or other references/holds refuse the claimed automatic cleanup.
 
-  The grant can change its exact listed resources and delete only what the build itself demonstrably created. The retained Y1 risky actions—prune, remote branch/repository delete, destructive discard and Kubernetes delete/exec—avoid another ask only when that exact operation and verified grant-created object are inside the approved grant. A named pre-existing target may receive listed non-destructive build/deploy operations, but it never receives that risky-action exception. Broad Docker/system/registry prune cannot become a closed owned-resource cleanup by naming a namespace. There is no failure-setup or conversion-Undo automatic remote-repository deletion, no unrelated Project/environment mutation, no main/default/protected force-push, no secret value exposure or Recovery Kit export, no protected sign-in/trust/claim/Always bypass, no paid signup or human-only Azure team-project administration. Existing credentials may be consumed only as already-admitted opaque references under their owner; the grant never acquires or exports secret bytes.
+  The grant can change its exact listed resources and delete only what the build itself demonstrably created. The retained Y1 risky actions—prune, remote branch/repository delete, withdrawing or deleting a published package or release, destructive discard and Kubernetes delete/exec—avoid another ask only when that exact operation and verified grant-created object are inside the approved grant. A named pre-existing target may receive listed non-destructive build/deploy operations, but it never receives that risky-action exception. Broad Docker/system/registry prune cannot become a closed owned-resource cleanup by naming a namespace. There is no failure-setup or conversion-Undo automatic remote-repository deletion, no unrelated Project/environment mutation, no main/default/protected force-push, no secret value exposure or Recovery Kit export, no protected sign-in/trust/claim/Always bypass, no paid signup or human-only Azure team-project administration. Existing credentials may be consumed only as already-admitted opaque references under their owner; the grant never acquires or exports secret bytes.
 
   Every coordinator, task/child admission and final local/remote effect checks exact grant/Plan/build/task/target/permission/ownership generations, parent ceiling and Stop/revocation epoch. Children receive at most their exact subset and cannot transfer authority to another Project/run/chat or broaden selectors. Logical operation idempotency binds exact operation/target/request under the grant; original historical receipts remain fixed and cannot re-authorize an attempt after drift. A remote indeterminate outcome reconciles before repeating work. Stop/revoke races fence new effects and late completions remain truthful rather than erased or re-executed.
 

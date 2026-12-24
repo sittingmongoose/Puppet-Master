@@ -2,9 +2,9 @@
 
 Source: `Plans/Plan_To_Node_Compilation.md`
 
-Source lines: L634-L1060
+Source lines: L634-L1061
 
-Source SHA256: `d6a42378b898837a4e3db1959c73381d03188bd59612a175e31637cc08fdf43b`
+Source SHA256: `315962a58538848f9fb3f02063c8562948154564dfa3122aec93da60e3b928d2`
 
 ---
 
@@ -212,7 +212,7 @@ canonical_text: >-
     WorkGraph draft is the first executable-shaped artifact but remains reviewable and non-dispatched before Executor intake. It carries nodes, entrypoints, dependency_edges, scheduler_policy, graph_integrity, authority, evidence, and validation_state. When a later explicit runtime enablement exists, PlanCompile may draft WorkNodeRequest records for review, not runnable WorkNodes. Each WorkNode request schema must carry source PlanUnit refs, objective, implementation surfaces, read/write candidates, acceptance criteria, validator candidates, dependency refs, work_type, gui_related, frontend_related, effort_class, reasoning tier, context size, validation cost, risk class, authority risk, user-visible risk, capability_lane, capability_requirements, test_binding, model routing, and ordering metadata. The design-only default build order records discovery, source-control/worktree/safe-point discovery, environment/toolchain setup, contracts/schemas/storage, core runtime/execution, providers/models/settings/permissions, GUI shell/navigation, features, integration/seams, automated tests/browser/device checks, source-control promotion, and final Auditor certification.
     WorkNode request ordering metadata explicitly carries build_phase, dependency_type, depends_on, unblocks, manual_priority, required_before_start, required_after_start, required_before_completion, required_after_completion, parallel_group_id, scheduler_lane, and ordering_reason. Its test_binding includes generated_test_ids, reused_test_ids, completion_commands, browser_session_required, emulator_required, visual_evidence_required, expected_artifacts, flake_policy, test_gap_policy, and manual_only_acceptance_not_allowed when automated evidence is required. The current repair records schema contracts only and emits no NodeSeeds, WorkNodes, executable queues, or build tasks.
     Each request has its own request_id, and dependency_refs, depends_on and EP-105's source_request_id name requests by it. PNC-042 says what else a request carries to its builder. In a request risk_class is the level of the work: low, medium or high.
-    Groundwork gets no request of its own. A style sheet, a data store or a helper that several requests need belongs to the first request that needs it, and the others depend on that one. Two kinds of units are the exception, because a standing rule demands them and gives them acceptance items: the setup unit (PWIZ-134), which holds those of ATS-407 item 7, and the driver unit (PWIZ-117). Each has a request of its own that builds nothing else. The setup unit comes first, and every other request waits for it. The driver unit follows, and every request whose checks use that driver waits for it. The features come last.
+    Groundwork that several requests need, such as a style sheet, a data store or a helper, is made once, before every request that uses it (Plans/Planning_Wizard.md#PWIZ-156). The first request that needs it makes it when each of the others waits to start for that request for another cause too. Otherwise a unit of its own makes it before all of them. It names a requirement it serves and holds an acceptance item for it, like every other unit. No other groundwork gets a request of its own, except in two kinds of units that a standing rule demands and gives acceptance items: the setup unit (PWIZ-134), which holds those of ATS-407 item 7, and the driver unit (PWIZ-117). Each has a request of its own that builds nothing else. The setup unit comes first, and every other request waits for it. The driver unit follows, and every request whose checks use that driver waits for it. The features come last.
 gui_related: true
 gui_classification_reason: WorkNode request routing includes GUI/frontend flags and user-visible risk metadata that drive visible routing and testing surfaces.
 depends_on: [PNC-012, ATS-003, SP-231]
@@ -243,6 +243,7 @@ source_lineage:
   - pldg-20260617-001-plans-to-code-handoff:dec-0005
   - pldg-20260617-001-plans-to-code-handoff:dec-0010
   - pldg-20260617-001-plans-to-code-handoff:dec-0011
+  - "Second reading of plan change B, 2026-12-23, point 11 (/mnt/Cursor/PM-Experiments/worknode-integration/handoff/stack2022/change-b/read-2/RULINGS-2.md)"
 preserved_exact_tokens:
   - "WorkGraph draft"
   - "entrypoints"

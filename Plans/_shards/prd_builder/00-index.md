@@ -1,28 +1,28 @@
 # Shard Index: Plans/PRD_Builder.md
 
-Generated: 2026-12-23T07:31:00Z
+Generated: 2026-12-24T06:14:08Z
 
-Source SHA256: `874746115bcad70619a88f8f249553c4e25a5f392a331f1ece31a7789126bf89`
+Source SHA256: `b50fff6be65482a6e4aa50d3758510efd04fae987d1b5c94d186bc66a8a9b505`
 
 Manifest: [`manifest.json`](manifest.json)
 
 ## Shards
 
-- [001 - Preamble](001-preamble.md) L1-L5 `16b6be0757bcfc88b5fbde0dd42f40b76719777ed861fa8c31c758bc79e0333f`
-- [002 - 0. Scope](002-0.-scope.md) L7-L9 `5eae9fd6f92e377e329c651bf701c7ac1d247d6eeda980cf486079ee30d7ba42`
-- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L12-L20 `971e02f8130f25d5398d77b4a7c3257cd7f791b4c2ce456dbcba14506c500436`
-- [004 - 2. Canonical PlanUnits](004-2.-canonical-planunits.md) L23-L774 `c36e1ec53f9c98254df793d37de32db555cf4af8ca15c89e542d29d19297709a`
-- [005 - Assistant redesign: BSD, Wonderer and Grill Me in the PRD Builder start flow (2026-09-03)](005-assistant-redesign-bsd-wonderer-and-grill-me-in-the-prd-builder-.md) L780-L863 `016e8952b2d213636e1c64a2271dfc9a5c0da971b4bd5a088cf2c36cc1d036ab`
-- [006 - 3. Contracts, Schemas, Events, Or Data Shapes](006-3.-contracts-schemas-events-or-data-shapes.md) L865-L1243 `9a0c128a74bbbbc9ce821d38fc654777fe98dd096546df4499213f49cba9b35d`
-- [007 - 4. Integration Surfaces](007-4.-integration-surfaces.md) L1245-L1247 `54cadf0104e81e6c30380d738d2879c9f295292c9036eb772616fa918daaf330`
-- [008 - 5. Validation And Acceptance](008-5.-validation-and-acceptance.md) L1250-L1252 `85152e2a65dc0081579ffbde7d86b0d523c015546687e9efbcf8a0dc21f01879`
-- [009 - 6. Plan-To-Node Readiness](009-6.-plan-to-node-readiness.md) L1255-L1257 `2399b8b442687930ba39f98ef34c4f7e38f65ea97a9bbc1cbccd7130897268b6`
-- [010 - 7. Deferred, Retired, Compatibility, And Non-Goals](010-7.-deferred-retired-compatibility-and-non-goals.md) L1260-L1262 `146093015dd45197f5b498c6b672b6494f46ced2b6b988620def39494919aaef`
-- [011 - 8. Source Lineage And Governance](011-8.-source-lineage-and-governance.md) L1265-L1267 `821f9ddeef618d53d6aa6623cc528589b0c91152d6f87fb4229eed1ecfeeeb1b`
-- [012 - Ledger Compile Addendum - pldg-20260622-001-fff](012-ledger-compile-addendum-pldg-20260622-001-fff.md) L1269-L1314 `dda8053e3568ed7252473e42cf72790a520967e6cf24093003f7165a0241a7c2`
-- [013 - Ledger Compile Addendum - pldg-20260626-001-feature-name](013-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L1317-L1462 `cac07b9a56de16b654587ead302c0b70bacdd3bd41a8fb9307623f32788cf72a`
-- [014 - FABLE Residual PRD Builder Contract Cleanup Addendum - 2026-07-07](014-fable-residual-prd-builder-contract-cleanup-addendum-2026-07-07.md) L1464-L1621 `ed3eb2e0440d65e8b99b830880207ff89d24dabc6613b55705229999c2eb6e79`
-- [015 - Notebook Research Assistance Addendum (2026-09-05)](015-notebook-research-assistance-addendum-2026-09-05.md) L1623-L1656 `dbc7730142c5fe3b0c9630392a5354bb6c16b31508515599c2b4e45fd66302c0`
-- [016 - PERF-001 Named Plan consumer repair (2026-09-27)](016-perf-001-named-plan-consumer-repair-2026-09-27.md) L1658-L1739 `03589bd8703adf14990c6f694bc184324d597af0bc133eb9df8694e09b801718`
-- [017 - Command payload definitions (DL-333, 2026-11-05)](017-command-payload-definitions-dl-333-2026-11-05.md) L1741-L2220 `f3e2db9e111b16a58fe45fab1b49b9e6809da9bb8cdc32be85e34e851ff1ba82`
-- [018 - Build practices addendum (DL-2615, 2026-12-02)](018-build-practices-addendum-dl-2615-2026-12-02.md) L2222-L2276 `6013a4c0ff45eb5d44f25d3db103ed82be44c0af08f47c3c13f5cb4a087ecdcc`
+- [001 - Preamble](001-preamble.md) L1-L5 `4d419fcd060827591e8354e5539007ff04d1e01a25bdfdb184835f51e41aac5a`
+- [002 - 0. Scope](002-0.-scope.md) L7-L9 `82706e5401f812601a37052ec59b32dc1b0de2a6fa7503455b87e1b77d146fe8`
+- [003 - 1. Ownership And Consumers](003-1.-ownership-and-consumers.md) L12-L20 `7994bd71903b660333151757a8755df853f7a1c0b89fd3401c8e1d0bf2ae881c`
+- [004 - 2. Canonical PlanUnits](004-2.-canonical-planunits.md) L23-L787 `fa639d324baf92ad513f1b1f20c45243844935ba712718952ae461b7487d0b1b`
+- [005 - Assistant redesign: BSD, Wonderer and Grill Me in the PRD Builder start flow (2026-09-03)](005-assistant-redesign-bsd-wonderer-and-grill-me-in-the-prd-builder-.md) L793-L876 `d25c7c427093c38e170572979106288841aed982f657ed26b93f5381d4d61ec0`
+- [006 - 3. Contracts, Schemas, Events, Or Data Shapes](006-3.-contracts-schemas-events-or-data-shapes.md) L878-L1256 `8dffadc401f6ceb185a0bb2cf445a32e0fb4632c03a1b2c44371035cb3212b69`
+- [007 - 4. Integration Surfaces](007-4.-integration-surfaces.md) L1258-L1260 `dc1e51184b1a48a4b709865dc7bdb7e707984b57db16a8df2ba6781aa7da3cef`
+- [008 - 5. Validation And Acceptance](008-5.-validation-and-acceptance.md) L1263-L1265 `42fc1c36ffe861596bebf62cfced637f7e122fb2f52689ae002a030bfa9e61e4`
+- [009 - 6. Plan-To-Node Readiness](009-6.-plan-to-node-readiness.md) L1268-L1270 `0de36a6c1d96b170cdd26e5351ea8d82d1ef5dfdec0bb73c446334d85a07d5a3`
+- [010 - 7. Deferred, Retired, Compatibility, And Non-Goals](010-7.-deferred-retired-compatibility-and-non-goals.md) L1273-L1275 `91eb2b921b96849a9fbd36c1aaee8f365ef908db29928c739fbb4ae554ede2e5`
+- [011 - 8. Source Lineage And Governance](011-8.-source-lineage-and-governance.md) L1278-L1280 `3c83c6ea586ed6f9efb03fc835c7d2f1351a39394d9100cec110f2ee2e3e3c07`
+- [012 - Ledger Compile Addendum - pldg-20260622-001-fff](012-ledger-compile-addendum-pldg-20260622-001-fff.md) L1282-L1327 `9d84ad4b36e82c911a3db90bea20d339cbc4e1d9236cecaa232a5f9d6eeca6de`
+- [013 - Ledger Compile Addendum - pldg-20260626-001-feature-name](013-ledger-compile-addendum-pldg-20260626-001-feature-name.md) L1330-L1475 `68d1a2a08c6427d56dcfe77a3d7918e74f813e41ed2933969b2a3753c329579e`
+- [014 - FABLE Residual PRD Builder Contract Cleanup Addendum - 2026-07-07](014-fable-residual-prd-builder-contract-cleanup-addendum-2026-07-07.md) L1477-L1634 `7d13dd2bf75e05ffa511d38ecd2bec100ace5e1b6a47cd7f1f1875eaded03327`
+- [015 - Notebook Research Assistance Addendum (2026-09-05)](015-notebook-research-assistance-addendum-2026-09-05.md) L1636-L1669 `50f4cef5fad45f3211def338c392b1d8ebe97e9438d4402f7a856e5de0b54b41`
+- [016 - PERF-001 Named Plan consumer repair (2026-09-27)](016-perf-001-named-plan-consumer-repair-2026-09-27.md) L1671-L1752 `277ccce062701c9ea66c66887093b22492050eaa9787ed236eac5bfd4ab7cd91`
+- [017 - Command payload definitions (DL-333, 2026-11-05)](017-command-payload-definitions-dl-333-2026-11-05.md) L1754-L2233 `ab68ffae8273f4ec8ab2878f950929129167be7f8c5e9227f46d15681ebe3717`
+- [018 - Build practices addendum (DL-2615, 2026-12-02)](018-build-practices-addendum-dl-2615-2026-12-02.md) L2235-L2289 `6eec947e9ed14dc515462978232c121a8bb6a25836b38c082c141980c5130357`

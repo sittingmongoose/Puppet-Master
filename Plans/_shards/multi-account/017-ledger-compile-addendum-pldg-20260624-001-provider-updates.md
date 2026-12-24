@@ -2,9 +2,9 @@
 
 Source: `Plans/Multi-Account.md`
 
-Source lines: L844-L4896
+Source lines: L847-L4917
 
-Source SHA256: `c3cfe560216be6c6d0c923147e0430df58e2134d20c25d16006b9d12b379f49b`
+Source SHA256: `7faac11d86fd878c1b55b6d9c61e2042318807aa3245b43487a04e3110753724`
 
 ---
 
@@ -705,7 +705,12 @@ canonical_text: 'Each provider entry represents one concrete runtime surface, no
   a former-name/search alias; OpenCode Console replaces the Zen display name and is a pay-as-you-go gateway. A label
   change never changes a saved provider/account ID. DL-259 P17: provider-entry identifiers are typed non-secret IDs;
   a Token Plan name or ID is not a credential field. Secret filtering acts on the declared credential fields and channels,
-  without rejecting a registered ID because its spelling contains token.'
+  without rejecting a registered ID because its spelling contains token.
+
+  openai and codex are two entries. openai (OpenAI API key) calls the OpenAI API with an API key and is billed by use;
+  codex (ChatGPT / Codex) runs Codex, and its accounts sign in with a ChatGPT plan or with an API key. Every list that
+  offers services shows both, each under its own name. Neither name stands for the other entry, and no account moves
+  between them: a Codex account with an API key stays an account of codex.'
 gui_related: true
 gui_classification_reason: Provider entries, current display names, setup choices and billing identity appear in Settings
   and onboarding.
@@ -718,6 +723,13 @@ acceptance_criteria:
 - Concrete provider_entry_id is not replaced by provider_family_id.
 - Provider entries declare supported auth_surface values.
 - transport_kind remains direct_api, cli_runtime, or server_bridge.
+- 'Open the two settings lists of services, ai.models.default-provider and ai.models.provider-priority. Both offer openai
+  as OpenAI API key and codex as ChatGPT / Codex, and a user with only a ChatGPT plan can put codex first in each. Wrong:
+  one list names openai ChatGPT / Codex and leaves codex out, so that user picks the entry that is billed by use. Valid
+  neighbor: a Codex account with an API key is still listed under codex.'
+- 'On a fresh installation the try order shows Claude, ChatGPT / Codex and Gemini API, and the second place is stored as
+  codex. Wrong: openai is stored there, so work goes to the key that is billed by use although the user never put it in
+  the order. Valid neighbor: a user who adds openai to the order keeps it where they put it.'
 - Coding-plan provider identities preserve vendor-specific API boundaries.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
 - 'DL-259, Jared 2026-10-31, D4/D6: cursor_sdk is the separate Cursor SDK direct-provider entry, with API key as its
@@ -743,6 +755,7 @@ node_compile_hint:
   mode: provider_entry_identity
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card two-plan-gaps (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--two-plan-gaps.json): codex stands second in the standard try order.'
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Multi-Account-S0016
 preserved_exact_tokens:
 - provider_entry_id
@@ -752,6 +765,10 @@ preserved_exact_tokens:
 - gemini_cli
 - cursor_cli
 - claude_code_cli
+- codex
+- openai
+- OpenAI API key
+- ChatGPT / Codex
 - github_copilot
 - opencode
 - MiniMax Coding Plan
@@ -762,6 +779,7 @@ preserved_exact_tokens:
 negative_constraints:
 - provider_family_id is additive grouping metadata only and MUST NOT replace the concrete provider entry id.
 - Coding-plan provider identity must not collapse into a generic OpenAI-compatible or pay-as-you-go bucket.
+- The openai entry is never shown as ChatGPT / Codex, and codex never stands in for openai.
 compatibility_only_notes: []
 stale_retired_dispositions: []
 owner_boundary_notes:

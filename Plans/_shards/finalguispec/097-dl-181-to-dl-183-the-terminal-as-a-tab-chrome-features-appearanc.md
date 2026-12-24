@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L47848-L51112
+Source lines: L47895-L51159
 
-Source SHA256: `b293afd63a3716189b092840ab2379f4797c6ccabdfd37f796eb4e9777ac3781`
+Source SHA256: `56917644f6bd6b5a2102180ee966c03d5f9bc6db48c3318a19698a4c7aa88737`
 
 ---
 
@@ -3149,7 +3149,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FinalGUISpec.md
 canonical_text: |-
-  YOLO can perform task-authorized ordinary push/publish without another yes, preserving PS-146 guards. Full permission profile is not YOLO. Y1’s force-with-lease is only for a branch PM created for this work, never main/default/protected; ordinary prune/delete/discard/Kubernetes risky actions keep their asks absent exact approved grant authority.
+  YOLO can perform task-authorized ordinary push/publish without another yes, preserving PS-146 guards. Full permission profile is not YOLO. Y1’s force-with-lease is only for a branch PM created for this work, never main/default/protected; prune, delete, discard, risky Kubernetes actions and withdrawing or deleting a published package or release keep their asks absent exact approved grant authority.
   The person’s exact Plan approval can approve PS-147’s Project build grant once. Review names repositories it may create/push, registry names/privacy, CI operations and deployment containers/namespaces, exact allowed operations/targets, exclusions, permission/currentness and Stop/revocation. Listed pre-existing resources do not become cleanup-owned. Only verified grant-created stable UID/generation may be removed within its explicit operation list; same name is insufficient and child namespace operations must be enumerated. Agents may preview, never issue, expand, renew or un-revoke their own grant. Secrets, paid signups, protected auth/trust/durable Always and external admin remain separate human decisions.
   What the build did reads existing ObservableWork/History: every remote action, target, authority source, attempted/pending/succeeded/blocked/failed/unknown result and genuine owner receipt. Show No safe Undo when true, label compensation honestly, and offer only owner-admitted eligible Undo. Reuse run Stop and its exact target list/epoch; no grant start/stop engine or parallel action log. Mode, actual human decision and approved grant authority are visibly distinct; automation never opens a fake human-confirm modal or serializes human_confirmed=true. Stale/offline/unknown projection does not authorize another effect. Children and cross-chat requests remain within their own parent/receiving ceilings; an app Goal/Crew cannot inherit another Project’s grant.
 gui_related: true

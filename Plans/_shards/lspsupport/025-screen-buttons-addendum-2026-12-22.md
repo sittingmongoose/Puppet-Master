@@ -2,9 +2,9 @@
 
 Source: `Plans/LSPSupport.md`
 
-Source lines: L7559-L7645
+Source lines: L7559-L7652
 
-Source SHA256: `53f318249f7e41e2d18e09490ceb3302f36ba54eb6662e8ff8f7cfc28ffde764`
+Source SHA256: `f3ffaf32c9d538219afc54140c0d846bffb75e4c82d9c005a7884548b62daf7c`
 
 ---
 
@@ -33,6 +33,10 @@ canonical_text: >-
   Find tools in this project sends cmd.tool.discover with stage_limit installed and a capability query for the
   languages of this project. Its handler looks on the computer where the project runs, in the project folder and on
   that computer's program search path. It starts and adds nothing.
+  The request itself says who searches. Its agent_id is null when a person pressed the button, and it names the
+  agent when an agent searches for its own need; actor_ref names the same one. Only with agent_id null does the
+  handler look for programs in this way. An agent's request moves that agent's staged capabilities on and lists no
+  programs, also when its query names the same languages.
   ToolDiscoverResult itself holds no hits. Its projection_ref names the list of hits, and each entry has the name,
   the kind, which is language server or formatter, and the path on that computer. This unit owns the form of the
   entry. An answer without projection_ref shows its reason.
@@ -55,6 +59,7 @@ acceptance_criteria:
   - "Find tools finds rust-analyzer and rustfmt and the person picks only rust-analyzer: one entry is added. Wrong: both are added when the list appears."
   - "The project runs on another computer and zls is installed only there: zls is listed as a language server with its path there. Wrong: the list shows the programs of the computer with the window, or the abilities an agent can ask for."
   - "An agent sends cmd.tool.discover for its own need: it gets its staged capabilities as before. Wrong: it gets the programs of the project's computer."
+  - "One query for the languages of this project is sent twice, with agent_id null and with the id of an agent. The first answer names the list of programs, the second the agent's staged capabilities. Wrong: both answers are the same because the handler looks only at the query."
   - "The computer of the project is not reached, and in a second case permission is missing: each reason is shown. Wrong: No tools found for this project."
   - "The project has no known language: the sentence is shown. Wrong: the list of all built-in servers."
   - "Remove on rust-analyzer, a built-in server, is not offered. Wrong: it is removed and returns after an update."
@@ -82,6 +87,8 @@ preserved_exact_tokens:
   - "cmd.settings.transaction.apply"
   - "cmd.tool.discover"
   - "projection_ref"
+  - "agent_id"
+  - "actor_ref"
   - "topology_unavailable"
   - "policy_denied"
   - "lsp.servers.<id>"

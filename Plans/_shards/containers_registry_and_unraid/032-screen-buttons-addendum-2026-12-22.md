@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L10424-L10601
+Source lines: L10424-L10612
 
-Source SHA256: `57d3cb4fc2c08fae137a994b7c19de6e9268e0844047c8f025cbac06d4081296`
+Source SHA256: `4dd32cbfc6db960b7f5fd1f1a46491d69fa521403788f373bb2599e0f60b7b1b`
 
 ---
 
@@ -145,6 +145,11 @@ canonical_text: >-
   Offline says that the registry was not reached and offers no new sign-in, because the sign-in may be fine.
   Without permission to change connections, Reconnect still tests, and Sign in again and Change address are
   greyed out with that reason.
+  Add registry on the same page sets up a registry other than Docker Hub for the first time. It sends
+  cmd.integration.connection.add with connection_kind other_registered (SIR-077).
+  Not yet: the draft record does not take that kind. SP-3208 is the step that changes it. Until it is done, Add
+  registry is greyed out with handler_unavailable and says: Not available yet. No form opens, and no draft and no
+  sign-in is saved. Docker Hub and every registry that is already there work as before.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
@@ -156,6 +161,8 @@ acceptance_criteria:
   - "The address moved: Change address keeps the account. Wrong: the registry is removed and added."
   - "Offline: not reached, and the stored sign-in is kept. Wrong: the sign-in is deleted."
   - "Docker Hub fails and a second registry works: only Docker Hub is greyed out. Wrong: both are."
+  - "Before SP-3208 is done: Add registry is greyed out and says Not available yet, and no draft and no sign-in exist. A registry that is already there is still tested, browsed and pulled from. Wrong: the form opens and loses what was typed, or a draft with the kind forge is saved."
+  - "After SP-3208 is done: a registry with a good address and sign-in is saved as a draft with the kind other_registered, and it can be browsed after its test has passed. Wrong: it can be browsed before the test."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate
   - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
@@ -176,6 +183,10 @@ preserved_exact_tokens:
   - "CRAU-141"
   - "cmd.integration.connection.test"
   - "cmd.integration.connection.update"
+  - "cmd.integration.connection.add"
+  - "other_registered"
+  - "handler_unavailable"
+  - "SP-3208"
   - "cmd.docker.browser_login"
   - "cmd.auth_profile.retry"
 negative_constraints:

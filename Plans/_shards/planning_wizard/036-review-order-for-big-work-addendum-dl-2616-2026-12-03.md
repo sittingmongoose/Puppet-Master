@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L6507-L6704
+Source lines: L6554-L6769
 
-Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7`
+Source SHA256: `cf988cdd86df2790a4ddc6468f24f2029c650dd6f28c9f6239a5d062b4acb4a4`
 
 ---
 
@@ -41,8 +41,10 @@ canonical_text: >-
   lower-cost independent read: a single reader that built none of the work, chosen through the existing model
   selection of Checking finished work under MS-110 and run at its configured effort, never a panel. That read is the
   Auditor's first audit. When it is clean, the review stops there. When it shows a finding that matters, the builders
-  repair it and a re-audit in the next round confirms the fix, within the three rounds. This adds no setting, changes
-  no user override and sets no default.
+  repair it and a re-audit in the next round confirms the fix, within the three rounds. When a re-audit cannot show
+  whether a fix holds, it answers not shown, and the rule for waiting units applies with the next re-audit in place of
+  the final review. With no round left the feature is held as a failed last round. This adds no setting, changes no
+  user override and sets no default.
 
   When the last round a feature may use leaves a finding that matters open, review is over for that feature: no read
   repeats and no reader is added. The Overseer leads the diagnosis from the evidence already captured, which is
@@ -80,7 +82,18 @@ canonical_text: >-
   or memory, the better-way reader also looks for speed and memory gains there and gives each one as numbers measured
   before and after on the same workload and the same computer. A speed or memory number that an acceptance item states
   is held by that item's own check, not by this read. When a fix from round one waits for confirmation, the confirmer
-  sits in the same panel. Neither the wide read nor the better-way read ever runs again.
+  sits in the same panel. The plan declares that seat before the build, so the confirmer may answer for a fixed unit as
+  soon as that unit's accepted checks pass, and the units that wait for it are built on a confirmed fix. It answers once
+  for each fix, on that unit as it then stands, and its answers count in round two. Neither the wide read nor the
+  better-way read ever runs again.
+
+  A unit that waits for the repaired one starts once the confirmer has answered fixed. When it answers not fixed while
+  the feature is still being built, the next fix is confirmed the same way by round three's confirmer, whose seat the
+  plan declares before the build too, and that answer counts in round three. Such an early answer runs no part out of
+  order. When the answer is not shown, a waiting unit starts if the final review that settles the finding
+  cannot come before that unit is built. That is so for a unit of the same feature, and for one that this feature
+  waits for. Any other unit waits for that review, or for a small feature's next re-audit. When round three's confirmer also answers
+  not fixed, the feature is held as a failed last round.
 
   The confirmer is given only the findings whose fixes are due and the fixes made for them. For each finding it
   answers fixed or not fixed with PWIZ-126 evidence, or marks it not shown, and it raises nothing else; anything else
@@ -146,7 +159,7 @@ gui_classification_reason: The plan and feature summary name the roles. Settings
 depends_on: [DL-2616, PWIZ-111, PWIZ-114, PWIZ-115, PWIZ-123, PWIZ-125, PWIZ-126, PWIZ-128, HITL-014]
 unblocks: []
 acceptance_criteria:
-  - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records at most three review rounds: round one, the units' own reads declared before the build as one panel; round two, after any PWIZ-125 replay the feature needs, the wide reader's single read with the better-way reader once beside it and the confirmer for any fix from round one; and round three, the final review by two verdict reviewers that gives the verdict, with the confirmer for any fix still due for confirmation."
+  - "For each feature whose journey crosses more than one compiled unit or that crosses a risky contract under PWIZ-111, the plan records at most three review rounds: round one, the units' own reads declared before the build as one panel; round two, after any PWIZ-125 replay the feature needs, the wide reader's single read with the better-way reader once beside it and the confirmer for any fix from round one, which may answer for a fixed unit as soon as that unit's accepted checks pass; and round three, the final review by two verdict reviewers that gives the verdict, with the confirmer for any fix still due for confirmation."
   - "A small feature's review starts with one lower-cost independent read through the existing selection of Checking finished work at its configured effort, never a panel, and stops at once when that read is clean. Its reads, Auditor re-audits included, stop at three review rounds in all under this unit, and running out of rounds never certifies the feature. No setting, user override or default is added."
   - "PWIZ-129 is the one owner of the review limits of every feature. MS-110 and F3-396 refer to it and state no limit of their own."
   - "When the last round a feature may use fails, no reader is added. The Overseer diagnoses from the captured evidence and records it; the author makes one bounded repair, the tangled layer replaced at its owner, a single shown defect fixed, or a sound retry with a testable hypothesis and a measurable stop, that only deterministic checks follow; a cause that is not shown stays held, reported blocked under PWIZ-128."
@@ -156,6 +169,10 @@ acceptance_criteria:
   - "A fix, a successor plan version, a rebuilt approach, a new name or a new build of the same feature keeps the feature's round count. No stand-in, fresh session or shortage of models adds a round."
   - "An accepted suggestion from the better-way reader becomes work of its own. A big suggestion reaches the user as a choice before the fixes and the final review. For an item that claims speed or memory, the reader looks for gains and gives before and after numbers for each gain on the same workload and computer. The item's own check still holds its target."
   - "The confirmer answers only on the findings whose fixes are due and their fixes, with fixed, not fixed or not shown, in the round after the fix: round two for fixes from round one, round three for fixes from round two. No read repeats."
+  - "A unit whose fix from round one passes its accepted checks is confirmed before a unit that waits for it starts, and that answer counts in round two: the feature still has at most three rounds, and no fix is confirmed twice. Wrong: three pages are built on the repaired address check, and the confirmer then finds that it still lets a wrong address through."
+  - "The confirmer cannot show either way whether the fix of the address check holds. A page of the same feature that waits for it starts, and the final review settles the finding. The sign-up of another feature waits for that review, unless a later unit of this feature needs the sign-up: then it starts too. Wrong: the page waits for the final review, and the final review waits for the page."
+  - "The re-audit of a small feature in round two cannot show whether the fix holds: it answers not shown, a unit that waits starts as that rule says, and the re-audit of round three settles the finding. Wrong: the feature is done because nobody said not fixed, or the waiting unit has no answer."
+  - "The re-audit of a small feature in round three answers not shown: the feature is held as a failed last round. Wrong: a fourth read, or a pass."
   - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
   - "In round three both verdict reviewers read the whole feature, including every fix made since round two, and settle every finding the confirmer marked not shown. The feature passes when neither has an open finding that matters and every finding due for confirmation is closed as fixed with evidence."
   - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them. No role requires any particular model."
@@ -185,6 +202,7 @@ source_lineage:
   - "pm-mail 1219231201-67fb (codex-worknode-synthesis, 2026-12-19, D863): users' plans follow the three-round limit and the fresh start of the final review is withdrawn"
   - "pm-mail 1220063031-091c (codex-worknode-synthesis, 2026-12-20, D1070): every feature of a user's build shares the ceiling under one owner; small work starts with one lower-cost independent read; a failed final goes to diagnosis, never an extra reader"
   - "T3 message from codex-worknode-synthesis (2026-12-20, D1071): the Overseer leads that diagnosis and records the evidence, the repair and a measurable stop; the first read uses existing selection and configured effort; heading Review limits and the order of a feature review"
+  - 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card plan-rules (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--plan-rules.json), rule 4: a repair is confirmed before anyone builds on it.'
 preserved_exact_tokens:
   - "wide reader"
   - "better-way reader"

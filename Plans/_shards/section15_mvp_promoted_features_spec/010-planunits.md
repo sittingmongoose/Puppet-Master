@@ -2,9 +2,9 @@
 
 Source: `Plans/Section15_MVP_Promoted_Features_Spec.md`
 
-Source lines: L1056-L9127
+Source lines: L1056-L9130
 
-Source SHA256: `337d6a6081933ae7311372cce5549babe188052a40e8a68498f4ab86f86e05bd`
+Source SHA256: `ad4d04af827bd45a0a3c701606e0c4ecac522b07539f8b8ee69d3276089e5a0f`
 
 ---
 
@@ -976,7 +976,7 @@ plan_unit_id: SMPFS-017
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Section15_MVP_Promoted_Features_Spec.md
-canonical_text: Open in Terminal and Show Terminal reveal existing sessions first, historical state shows transcript or recovery state, and only explicit new/split/restart actions mint a new terminal runtime identity.
+canonical_text: Open in Terminal and Show Terminal reveal existing sessions first, historical state shows transcript or recovery state, and only explicit new/split/restart actions mint a new terminal runtime identity. Where there is no terminal to reveal, as for a port whose dev session has none, the surface says so and offers Start terminal, which is such an explicit action.
 gui_related: true
 gui_classification_reason: This unit preserves user-visible GUI, UI, surface, workflow, or visual presentation requirements.
 split_recommended: false
@@ -994,6 +994,7 @@ acceptance_criteria:
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, production build tasks, implementation files, or source code are created by this PlanUnit.
 - "Open in Terminal on a session that already has a terminal reveals that existing terminal instead of minting a second runtime identity."
 - "Show Terminal on a session whose terminal has ended shows its transcript or recovery state rather than a live terminal."
+- "Port 5173 belongs to tastebook-web, which has no terminal. Open in Terminal says 'tastebook-web has no terminal.' with Not now and Start terminal. Not now starts nothing; Start terminal opens one bound to tastebook-web. Wrong: the click on the port opens a new shell by itself."
 - "A new terminal runtime identity appears only after an explicit new, split or restart action; revealing a session mints none."
 - "A run/debug, IDE or remote surface that references or reveals Terminal redefines neither terminal ownership nor runtime identity."
 validation_surfaces:
@@ -1008,8 +1009,10 @@ node_compile_hint:
   mode: terminal_reveal_ownership
   create_worknodes: false
 source_lineage:
+- 'Jared, 2026-12-23, about 4:11 PM EST, in chat to the program lead: "yes to all". Option A of the card pm-choices (/mnt/Cursor/agent-reports/v1/writers/1070ti.codex-worknode-synthesis/cards/1070ti.codex-worknode-synthesis--pm-choices.json), choice 8 of /mnt/Cursor/share/puppet-master/2026-12-22-ten-choices/index.html: going from a port to a terminal that is not there says so and offers to start one.'
 - Plans/.plan_migration/pds-20260611-002-atomize-planunits/span_map.jsonl:Section15_MVP_Promoted_Features_Spec-S0014
 preserved_exact_tokens:
+- Start terminal
 - Cross-surface ownership and reveal rules
 - Open in Terminal
 - Show Terminal

@@ -2,9 +2,9 @@
 
 Source: `Plans/Planning_Wizard.md`
 
-Source lines: L3405-L3503
+Source lines: L3411-L3509
 
-Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7`
+Source SHA256: `cf988cdd86df2790a4ddc6468f24f2029c650dd6f28c9f6239a5d062b4acb4a4`
 
 ---
 
@@ -12,7 +12,7 @@ Source SHA256: `9ce2c9c5661a44d1709a1a42d6b1209fb3ad2baf5559bb9d8112484754d905a7
 
 When research or audit in a PlanningRun produces product choices, the existing embedded Assistant Chat receives the complete decision-packet artifact, and its items are presented as typed decision cards in the decision cards panel (PWIZ-133, under Plans/Decision_Log.md#DL-2624): an overview of every waiting card and one detailed card at a time, which the user picks and answers. The packet remains openable throughout review. This is a decision handoff within topic research, audit/repair and amendment work, not a new planning mode, independent ledger or execution controller. Planning Wizard consumes the typed packet/item identities and recorded dispositions through the Chat, Contracts and Storage owners; ordinary research evidence alone creates no user disposition.
 
-Approve, given by choosing an option that changes the plan, authorizes planning the exact reviewed option through the existing topic graph and ledger. Deny, given by choosing the option that keeps the plan as it is, excludes the proposal from accepted scope while retaining its source and disposition. Deny with changes, given by choosing None of these, something else, retains the user's exact requested change and routes it through existing clarification/immutable Planning Amendment and impact rules; it does not approve either the original or the changed proposal. Ask a question routes the inquiry through the owning agent/research path, leaves the same item pending, and re-presents it with the correlated answer. An answer recorded through Accept all suggested answers (PWIZ-133) is consumed exactly as the same response given on the card. A card that was not asked carries no disposition: it never enters approved scope, and PWIZ-010 carries it as a context record (PWIZ-133). Unaffected planning may continue under existing dependencies, but pending or denied items cannot silently enter approved scope. Existing PWIZ-005 invalidation and PRD immutability rules still apply.
+Approve, given by choosing an option that changes the plan, authorizes planning the exact reviewed option through the existing topic graph and ledger. Deny, given by choosing the option that keeps the plan as it is, excludes the proposal from accepted scope while retaining its source and disposition. Deny with changes, given by choosing None of these, something else, retains the user's exact requested change and routes it through existing clarification/immutable Planning Amendment and impact rules; it does not approve either the original or the changed proposal. Ask a question routes the inquiry through the owning agent/research path, leaves the same item pending, and re-presents it with the correlated answer. An answer recorded through Accept all suggested answers (PWIZ-133) is consumed exactly as the same response given on the card. A card that was not asked carries no disposition: it never enters approved scope, and PWIZ-010 says how the pack carries it (PWIZ-133). Unaffected planning may continue under existing dependencies, but pending or denied items cannot silently enter approved scope. Existing PWIZ-005 invalidation and PRD immutability rules still apply.
 
 The recorded decision is consumed before asking again. Dismissal, closing the decision cards panel, expiration of a questionnaire presentation, thread/window reload and wizard resume do not erase settled dispositions or turn pending into denial. Resolving a question round is distinct from resolving its pending decision. Exact requested changes and later reviewed revisions retain lineage; a changed proposal is never treated as approved because its predecessor was discussed. Feature planning approval does not freeze an ApprovedPlanPack, launch Plan Compile or execute work. The separate final Approve And Build transaction remains owned by PWIZ-010 and PWIZ-014.
 
@@ -67,7 +67,7 @@ acceptance_criteria:
   packet or a successful disposition.
 - An answer recorded through Accept all suggested answers (PWIZ-133) is consumed exactly as the same response given on
   its card. A card that was not asked is never consumed as a disposition and never enters authorized scope; PWIZ-010
-  carries it as a context record.
+  says how the pack carries it.
 - Within this decision packet, only approved proposals enter authorized feature scope for topic conversion and final
   integration under existing readiness and currentness gates. Feature Approve does not invoke Approve And Build,
   freeze ApprovedPlanPack, create PlanCompileRun, or bypass PWIZ-010/PWIZ-014. The user still separately approves

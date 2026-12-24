@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-03T10:30:27Z",
+  "generated_at_utc": "2026-12-24T06:14:08Z",
   "index_path": "Plans/_shards/opencode_coverage_matrix/00-index.md",
-  "index_sha256": "6eb1f678b80b33c287258c5935c5797c97842e372bed422b45620f064c3957b6",
+  "index_sha256": "3fb130a081ee4088b01d00cac86ce3bcdc557fb39ab4347813db35ff81630321",
   "manifest_path": "Plans/_shards/opencode_coverage_matrix/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/opencode_coverage_matrix/001-preamble.md",
-      "sha256": "a7281dcca717d937cff7ed279515aa12f7bae972b6f3440c126506e4e93fbbb6",
+      "sha256": "0aa13ea26708f446b240d16347d27cfcab1b58b9a58504ca660b8e2077342825",
       "shard_id": "001",
       "source_line_end": 6,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "1. Scope and Method",
       "path": "Plans/_shards/opencode_coverage_matrix/002-1.-scope-and-method.md",
-      "sha256": "43f519e56469b484f464aea8936c057fcc96d03b74e6779b36556a23f9b35e68",
+      "sha256": "33328206324db319fce4d6cd23d91414ed5e211c9cc39360301bb910d1e3c194",
       "shard_id": "002",
       "source_line_end": 66,
       "source_line_start": 8,
@@ -26,7 +26,7 @@
     {
       "heading": "2. Coverage Matrix",
       "path": "Plans/_shards/opencode_coverage_matrix/003-2.-coverage-matrix.md",
-      "sha256": "721c75f313a329e29394b6133d5fc263d9ac2dfe4ceb393febfa918c8c37214f",
+      "sha256": "20e2c98e193a2385a4172385f81cb524d76d9dad0f584ba4655e2e70c8aea9af",
       "shard_id": "003",
       "source_line_end": 123,
       "source_line_start": 68,
@@ -35,7 +35,7 @@
     {
       "heading": "3. DRY Authority Audit",
       "path": "Plans/_shards/opencode_coverage_matrix/004-3.-dry-authority-audit.md",
-      "sha256": "1c9b6d93feb0fb0f13dba1b1bc2146fb60f53ce2451dcc15ad969393c224c9a0",
+      "sha256": "b9a872018a792b3055f4c14031040ca5d663af790018910d1797c5aef6a87af5",
       "shard_id": "004",
       "source_line_end": 147,
       "source_line_start": 124,
@@ -44,7 +44,7 @@
     {
       "heading": "4. GUI + Config Wiring Audit",
       "path": "Plans/_shards/opencode_coverage_matrix/005-4.-gui-config-wiring-audit.md",
-      "sha256": "4b2dfc743bf85c8cf046eaeeebb8f910f7f8ed885f354d23b5b4105d4a3fa1d9",
+      "sha256": "1a8577eada7feb66423dbf5a6e4eb73384832e91f3f8907ce4c6e14b73f5d895",
       "shard_id": "005",
       "source_line_end": 205,
       "source_line_start": 149,
@@ -53,7 +53,7 @@
     {
       "heading": "5. Mandatory Fix List",
       "path": "Plans/_shards/opencode_coverage_matrix/006-5.-mandatory-fix-list.md",
-      "sha256": "4077e8ed0081d4863e9d986b2ae6053457547e5b9a85ef59a233c002a9c8043a",
+      "sha256": "185c48f32bb9ae60386d5f75f3e8812c40a942164044a9c6739209d6a0713fa3",
       "shard_id": "006",
       "source_line_end": 247,
       "source_line_start": 207,
@@ -62,7 +62,7 @@
     {
       "heading": "6. Summary",
       "path": "Plans/_shards/opencode_coverage_matrix/007-6.-summary.md",
-      "sha256": "4ce249506a23c5073520c960f6bd05e0b82677479ec9a65e5009005152c22b92",
+      "sha256": "aff99811e7672b4407a503aad54694b681024efaee31828bdc74516e7fffd15d",
       "shard_id": "007",
       "source_line_end": 256,
       "source_line_start": 249,
@@ -71,7 +71,7 @@
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/opencode_coverage_matrix/008-owner-consumer-map.md",
-      "sha256": "d55dc9df89932fa15f519bc9efd7549adc5869207cd3393df18fa23d3fa156f0",
+      "sha256": "d77e0f2dbd908792c8ef8a64053128a8d97ca2336c000a4b691f338bf3da8bf6",
       "shard_id": "008",
       "source_line_end": 262,
       "source_line_start": 258,
@@ -80,7 +80,7 @@
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/opencode_coverage_matrix/009-planunits.md",
-      "sha256": "d318bc8a7a92d1776b4cb1348592cd97cc3331b61224ef14bae1b22503b57aab",
+      "sha256": "c3b76d19068c009ac6a6e269220d6f9a05656a1a47238a11c168459330f5f6ad",
       "shard_id": "009",
       "source_line_end": 1198,
       "source_line_start": 264,
@@ -89,7 +89,7 @@
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/opencode_coverage_matrix/010-migration-coverage.md",
-      "sha256": "9c2b9713d0c3cb35aa5b6db72d6a7e887a88ff0e41a75c50f13de80ccb53eff2",
+      "sha256": "c791edbd215a5a725eaa7ee9f26a6f6431cec46c02fc23022c20e4aa7ce125ab",
       "shard_id": "010",
       "source_line_end": 1210,
       "source_line_start": 1200,
@@ -98,7 +98,7 @@
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/opencode_coverage_matrix/011-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "7f8041931682d4c78b0d96a9b14d159ee2b8dd89737576711cdc036d5bcfd120",
+      "sha256": "c0b2de96eb70d56e55944dbe09b5e25e67cbc9e4b81c606c0f8ba22cfabb2291",
       "shard_id": "011",
       "source_line_end": 1216,
       "source_line_start": 1212,
@@ -108,6 +108,6 @@
   "source": {
     "line_count": 1216,
     "path": "Plans/OpenCode_Coverage_Matrix.md",
-    "sha256": "a697d95ccdac332ee79da00a5ae31cce333b8f0f51a5629b7676d97b42d6fa2e"
+    "sha256": "40fec553eb339736e1258ac1d986a4125764449d217581c3c4d2065a6bf414c2"
   }
 }
