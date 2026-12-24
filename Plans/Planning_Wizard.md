@@ -6584,8 +6584,10 @@ canonical_text: >-
   lower-cost independent read: a single reader that built none of the work, chosen through the existing model
   selection of Checking finished work under MS-110 and run at its configured effort, never a panel. That read is the
   Auditor's first audit. When it is clean, the review stops there. When it shows a finding that matters, the builders
-  repair it and a re-audit in the next round confirms the fix, within the three rounds. This adds no setting, changes
-  no user override and sets no default.
+  repair it and a re-audit in the next round confirms the fix, within the three rounds. When a re-audit cannot show
+  whether a fix holds, it answers not shown, and the rule for waiting units applies with the next re-audit in place of
+  the final review. With no round left the feature is held as a failed last round. This adds no setting, changes no
+  user override and sets no default.
 
   When the last round a feature may use leaves a finding that matters open, review is over for that feature: no read
   repeats and no reader is added. The Overseer leads the diagnosis from the evidence already captured, which is
@@ -6712,6 +6714,8 @@ acceptance_criteria:
   - "The confirmer answers only on the findings whose fixes are due and their fixes, with fixed, not fixed or not shown, in the round after the fix: round two for fixes from round one, round three for fixes from round two. No read repeats."
   - "A unit whose fix from round one passes its accepted checks is confirmed before a unit that waits for it starts, and that answer counts in round two: the feature still has at most three rounds, and no fix is confirmed twice. Wrong: three pages are built on the repaired address check, and the confirmer then finds that it still lets a wrong address through."
   - "The confirmer cannot show either way whether the fix of the address check holds. A page of the same feature that waits for it starts, and the final review settles the finding. The sign-up of another feature waits for that review, unless a later unit of this feature needs the sign-up: then it starts too. Wrong: the page waits for the final review, and the final review waits for the page."
+  - "The re-audit of a small feature in round two cannot show whether the fix holds: it answers not shown, a unit that waits starts as that rule says, and the re-audit of round three settles the finding. Wrong: the feature is done because nobody said not fixed, or the waiting unit has no answer."
+  - "The re-audit of a small feature in round three answers not shown: the feature is held as a failed last round. Wrong: a fourth read, or a pass."
   - "The model that did the wide read makes none of the fixes for its findings. The confirmer must show PWIZ-126 evidence for both fixed and not fixed. Fixed closes the finding, not fixed sends it back for a fix, and not shown closes nothing and starts no fix."
   - "In round three both verdict reviewers read the whole feature, including every fix made since round two, and settle every finding the confirmer marked not shown. The feature passes when neither has an open finding that matters and every finding due for confirmation is closed as fixed with evidence."
   - "The plan names the wide reader, the better-way reader, the confirmer, the two verdict reviewers and a stand-in for each, and names no model; the models come from the one Default models list of SSYS-077, a blank role uses the model of the Checking finished work job of MS-109, which follows MS-109's own rule when it is blank too, and the wizard asks the user nothing about them. No role requires any particular model."

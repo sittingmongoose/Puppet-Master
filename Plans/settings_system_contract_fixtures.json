@@ -2233,6 +2233,134 @@
       }
     },
     {
+      "case_id": "valid-settings-snapshot-crew-led-by-tester",
+      "schema_ref": "#/$defs/settings_level_snapshot",
+      "record": {
+        "schema_id": "pm.settings_level_snapshot.v1",
+        "schema_version": "1.0.0",
+        "layer_model": "ladder_v1",
+        "target": {
+          "level": "everywhere",
+          "level_key": "everywhere",
+          "computer_key": null,
+          "project_id": null,
+          "client_id": null,
+          "provider_id": null,
+          "account_id": null
+        },
+        "snapshot_id": "snapshot-crew-led-by-tester",
+        "revision": 1,
+        "inventory_schema_version": "1.1.0",
+        "values_by_setting_id": {
+          "branching.crew.crew-members": [
+            {
+              "persona_id": "planner",
+              "leads": false
+            },
+            {
+              "persona_id": "builder",
+              "leads": false
+            },
+            {
+              "persona_id": "tester",
+              "leads": true
+            }
+          ]
+        },
+        "source_by_setting_id": {
+          "branching.crew.crew-members": "explicit"
+        },
+        "setting_revisions": {
+          "branching.crew.crew-members": 1
+        },
+        "writer_evidence": {
+          "schema_id": "pm.owner.evidence.v1",
+          "schema_version": "1.0.0",
+          "owner_ref": "owner-a",
+          "source_ref": "ref:source-a",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": 1,
+          "generation": 1
+        },
+        "committed_at_utc": "2026-11-03T00:00:00Z",
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "case_id": "valid-settings-snapshot-crew-from-before-the-lead",
+      "schema_ref": "#/$defs/settings_level_snapshot",
+      "record": {
+        "schema_id": "pm.settings_level_snapshot.v1",
+        "schema_version": "1.0.0",
+        "layer_model": "ladder_v1",
+        "target": {
+          "level": "everywhere",
+          "level_key": "everywhere",
+          "computer_key": null,
+          "project_id": null,
+          "client_id": null,
+          "provider_id": null,
+          "account_id": null
+        },
+        "snapshot_id": "snapshot-crew-names-only",
+        "revision": 1,
+        "inventory_schema_version": "1.1.0",
+        "values_by_setting_id": {
+          "branching.crew.crew-members": [
+            "planner",
+            "builder",
+            "tester"
+          ]
+        },
+        "source_by_setting_id": {
+          "branching.crew.crew-members": "explicit"
+        },
+        "setting_revisions": {
+          "branching.crew.crew-members": 1
+        },
+        "writer_evidence": {
+          "schema_id": "pm.owner.evidence.v1",
+          "schema_version": "1.0.0",
+          "owner_ref": "owner-a",
+          "source_ref": "ref:source-a",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": 1,
+          "generation": 1
+        },
+        "committed_at_utc": "2026-11-03T00:00:00Z",
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "case_id": "valid-crew-change-picks-the-lead",
+      "schema_ref": "#/$defs/settings_transaction_change",
+      "record": {
+        "setting_id": "branching.crew.crew-members",
+        "scope": "global",
+        "scope_id": null,
+        "value": [
+          {
+            "persona_id": "planner",
+            "leads": false
+          },
+          {
+            "persona_id": "builder",
+            "leads": false
+          },
+          {
+            "persona_id": "tester",
+            "leads": true
+          }
+        ],
+        "inherit": false,
+        "previous": [
+          "planner",
+          "builder",
+          "tester"
+        ]
+      }
+    },
+    {
       "case_id": "valid-transaction-preview-request",
       "schema_ref": "#/$defs/settings_transaction_preview_request",
       "record": {
@@ -5816,6 +5944,142 @@
         }
       },
       "expected_keyword": "uniqueItems"
+    },
+    {
+      "case_id": "invalid-settings-snapshot-crew-without-lead",
+      "schema_ref": "#/$defs/settings_level_snapshot",
+      "record": {
+        "schema_id": "pm.settings_level_snapshot.v1",
+        "schema_version": "1.0.0",
+        "layer_model": "ladder_v1",
+        "target": {
+          "level": "everywhere",
+          "level_key": "everywhere",
+          "computer_key": null,
+          "project_id": null,
+          "client_id": null,
+          "provider_id": null,
+          "account_id": null
+        },
+        "snapshot_id": "snapshot-crew-without-lead",
+        "revision": 1,
+        "inventory_schema_version": "1.1.0",
+        "values_by_setting_id": {
+          "branching.crew.crew-members": [
+            {
+              "persona_id": "planner",
+              "leads": false
+            },
+            {
+              "persona_id": "builder",
+              "leads": false
+            },
+            {
+              "persona_id": "tester",
+              "leads": false
+            }
+          ]
+        },
+        "source_by_setting_id": {
+          "branching.crew.crew-members": "explicit"
+        },
+        "setting_revisions": {
+          "branching.crew.crew-members": 1
+        },
+        "writer_evidence": {
+          "schema_id": "pm.owner.evidence.v1",
+          "schema_version": "1.0.0",
+          "owner_ref": "owner-a",
+          "source_ref": "ref:source-a",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": 1,
+          "generation": 1
+        },
+        "committed_at_utc": "2026-11-03T00:00:00Z",
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "expected_keyword": "contains"
+    },
+    {
+      "case_id": "invalid-crew-change-two-leads",
+      "schema_ref": "#/$defs/settings_transaction_change",
+      "record": {
+        "setting_id": "branching.crew.crew-members",
+        "scope": "global",
+        "scope_id": null,
+        "value": [
+          {
+            "persona_id": "planner",
+            "leads": true
+          },
+          {
+            "persona_id": "builder",
+            "leads": false
+          },
+          {
+            "persona_id": "tester",
+            "leads": true
+          }
+        ],
+        "inherit": false,
+        "previous": [
+          "planner",
+          "builder",
+          "tester"
+        ]
+      },
+      "expected_keyword": "maxContains"
+    },
+    {
+      "case_id": "invalid-crew-change-without-lead",
+      "schema_ref": "#/$defs/settings_transaction_change",
+      "record": {
+        "setting_id": "branching.crew.crew-members",
+        "scope": "global",
+        "scope_id": null,
+        "value": [
+          {
+            "persona_id": "planner",
+            "leads": false
+          },
+          {
+            "persona_id": "builder",
+            "leads": false
+          },
+          {
+            "persona_id": "tester",
+            "leads": false
+          }
+        ],
+        "inherit": false,
+        "previous": [
+          "planner",
+          "builder",
+          "tester"
+        ]
+      },
+      "expected_keyword": "contains"
+    },
+    {
+      "case_id": "invalid-crew-change-names-only",
+      "schema_ref": "#/$defs/settings_transaction_change",
+      "record": {
+        "setting_id": "branching.crew.crew-members",
+        "scope": "global",
+        "scope_id": null,
+        "value": [
+          "planner",
+          "builder",
+          "tester"
+        ],
+        "inherit": false,
+        "previous": [
+          "planner",
+          "builder",
+          "tester"
+        ]
+      },
+      "expected_keyword": "type"
     }
   ],
   "projects_refresh_cases": [

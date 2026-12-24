@@ -5,8 +5,8 @@
   "coverage": {
     "command_rows": 7,
     "local_action_rows": 3,
-    "positive_cases": 41,
-    "negative_cases": 23,
+    "positive_cases": 44,
+    "negative_cases": 26,
     "exact_gui_consumers": [
       "Doctor",
       "Server permanent web UI",
@@ -347,6 +347,165 @@
           "newer_versions": [
             {
               "version": "1.2.3",
+              "known_problem": "it can lose open tabs",
+              "offered": false
+            }
+          ],
+          "restart_disposition": "resume",
+          "secret_material_exposed": false,
+          "protected_auth_content_exposed": false
+        },
+        "completed_at_utc": "2026-09-01T04:00:00Z"
+      },
+      "row_index": 159
+    },
+    {
+      "name": "positive.check.newest_has_a_problem",
+      "definition": "ApplicationUpdateCommandResult",
+      "value": {
+        "schema_id": "pm.release_update.command_result.v1",
+        "record_kind": "ApplicationUpdateCommandResult",
+        "command_id": "cmd.update.app.check",
+        "operation": "check",
+        "command_instance_id": "command:release_update:32",
+        "status": "succeeded",
+        "application_id": "application:puppet-master",
+        "channel_id": "channel:stable",
+        "update_operation_id": "update-operation:1",
+        "active_generation_ref": "generation:1.2.2",
+        "expected_catalog_generation": 4,
+        "expected_update_generation": 7,
+        "receipt_ref": "receipt:release_update:32",
+        "observable_work_ref": "work:release_update:32",
+        "return_context": {
+          "surface_id": "settings.updates",
+          "route_id": "settings/updates",
+          "focus_target": "check-button",
+          "invocation_token": "return:settings.updates:1",
+          "return_generation": 3
+        },
+        "event_effect_policy": "receipt_only_no_eventrecord_pending_event_authority",
+        "output": {
+          "action": "cmd.update.app.check",
+          "changed": true,
+          "state": "completed",
+          "currentness": "current",
+          "operation_receipt_ref": "receipt:release_update:32",
+          "resulting_generation": 8,
+          "newer_versions": [
+            {
+              "version": "1.2.3",
+              "known_problem": null,
+              "offered": true
+            },
+            {
+              "version": "1.2.4",
+              "known_problem": "it can lose open tabs",
+              "offered": false
+            }
+          ],
+          "restart_disposition": "resume",
+          "secret_material_exposed": false,
+          "protected_auth_content_exposed": false
+        },
+        "completed_at_utc": "2026-09-01T04:00:00Z"
+      },
+      "row_index": 159
+    },
+    {
+      "name": "positive.check.newest_of_two_clean",
+      "definition": "ApplicationUpdateCommandResult",
+      "value": {
+        "schema_id": "pm.release_update.command_result.v1",
+        "record_kind": "ApplicationUpdateCommandResult",
+        "command_id": "cmd.update.app.check",
+        "operation": "check",
+        "command_instance_id": "command:release_update:33",
+        "status": "succeeded",
+        "application_id": "application:puppet-master",
+        "channel_id": "channel:stable",
+        "update_operation_id": "update-operation:1",
+        "active_generation_ref": "generation:1.2.2",
+        "expected_catalog_generation": 4,
+        "expected_update_generation": 7,
+        "receipt_ref": "receipt:release_update:33",
+        "observable_work_ref": "work:release_update:33",
+        "return_context": {
+          "surface_id": "settings.updates",
+          "route_id": "settings/updates",
+          "focus_target": "check-button",
+          "invocation_token": "return:settings.updates:1",
+          "return_generation": 3
+        },
+        "event_effect_policy": "receipt_only_no_eventrecord_pending_event_authority",
+        "output": {
+          "action": "cmd.update.app.check",
+          "changed": true,
+          "state": "completed",
+          "currentness": "current",
+          "operation_receipt_ref": "receipt:release_update:33",
+          "resulting_generation": 8,
+          "newer_versions": [
+            {
+              "version": "1.2.9",
+              "known_problem": null,
+              "offered": false
+            },
+            {
+              "version": "1.2.10",
+              "known_problem": null,
+              "offered": true
+            }
+          ],
+          "restart_disposition": "resume",
+          "secret_material_exposed": false,
+          "protected_auth_content_exposed": false
+        },
+        "completed_at_utc": "2026-09-01T04:00:00Z"
+      },
+      "row_index": 159
+    },
+    {
+      "name": "positive.check.both_have_a_problem",
+      "definition": "ApplicationUpdateCommandResult",
+      "value": {
+        "schema_id": "pm.release_update.command_result.v1",
+        "record_kind": "ApplicationUpdateCommandResult",
+        "command_id": "cmd.update.app.check",
+        "operation": "check",
+        "command_instance_id": "command:release_update:34",
+        "status": "succeeded",
+        "application_id": "application:puppet-master",
+        "channel_id": "channel:stable",
+        "update_operation_id": "update-operation:1",
+        "active_generation_ref": "generation:1.2.2",
+        "expected_catalog_generation": 4,
+        "expected_update_generation": 7,
+        "receipt_ref": "receipt:release_update:34",
+        "observable_work_ref": "work:release_update:34",
+        "return_context": {
+          "surface_id": "settings.updates",
+          "route_id": "settings/updates",
+          "focus_target": "check-button",
+          "invocation_token": "return:settings.updates:1",
+          "return_generation": 3
+        },
+        "event_effect_policy": "receipt_only_no_eventrecord_pending_event_authority",
+        "output": {
+          "action": "cmd.update.app.check",
+          "changed": true,
+          "state": "completed",
+          "currentness": "current",
+          "operation_receipt_ref": "receipt:release_update:34",
+          "resulting_generation": 8,
+          "newer_versions": [
+            {
+              "version": "1.2.3",
+              "known_problem": "it can lose open tabs",
+              "offered": false
+            },
+            {
+              "version": "1.2.4",
               "known_problem": "it can lose open tabs",
               "offered": false
             }
@@ -1684,6 +1843,167 @@
         },
         "completed_at_utc": "2026-09-01T04:00:00Z"
       }
+    },
+    {
+      "name": "negative.check.older_clean_version_offered",
+      "definition": "ApplicationUpdateCommandResult",
+      "value": {
+        "schema_id": "pm.release_update.command_result.v1",
+        "record_kind": "ApplicationUpdateCommandResult",
+        "command_id": "cmd.update.app.check",
+        "operation": "check",
+        "command_instance_id": "command:release_update:3",
+        "status": "succeeded",
+        "application_id": "application:puppet-master",
+        "channel_id": "channel:stable",
+        "update_operation_id": "update-operation:1",
+        "active_generation_ref": "generation:1.2.2",
+        "expected_catalog_generation": 4,
+        "expected_update_generation": 7,
+        "receipt_ref": "receipt:release_update:3",
+        "observable_work_ref": "work:release_update:3",
+        "return_context": {
+          "surface_id": "settings.updates",
+          "route_id": "settings/updates",
+          "focus_target": "check-button",
+          "invocation_token": "return:settings.updates:1",
+          "return_generation": 3
+        },
+        "event_effect_policy": "receipt_only_no_eventrecord_pending_event_authority",
+        "output": {
+          "action": "cmd.update.app.check",
+          "changed": true,
+          "state": "completed",
+          "currentness": "current",
+          "operation_receipt_ref": "receipt:release_update:3",
+          "resulting_generation": 8,
+          "newer_versions": [
+            {
+              "version": "1.2.9",
+              "known_problem": null,
+              "offered": true
+            },
+            {
+              "version": "1.2.10",
+              "known_problem": null,
+              "offered": false
+            }
+          ],
+          "restart_disposition": "resume",
+          "secret_material_exposed": false,
+          "protected_auth_content_exposed": false
+        },
+        "completed_at_utc": "2026-09-01T04:00:00Z"
+      },
+      "row_index": 159,
+      "semantic_rule": "update_offers_an_older_version"
+    },
+    {
+      "name": "negative.check.test_version_before_its_release",
+      "definition": "ApplicationUpdateCommandResult",
+      "value": {
+        "schema_id": "pm.release_update.command_result.v1",
+        "record_kind": "ApplicationUpdateCommandResult",
+        "command_id": "cmd.update.app.check",
+        "operation": "check",
+        "command_instance_id": "command:release_update:3",
+        "status": "succeeded",
+        "application_id": "application:puppet-master",
+        "channel_id": "channel:stable",
+        "update_operation_id": "update-operation:1",
+        "active_generation_ref": "generation:1.2.2",
+        "expected_catalog_generation": 4,
+        "expected_update_generation": 7,
+        "receipt_ref": "receipt:release_update:3",
+        "observable_work_ref": "work:release_update:3",
+        "return_context": {
+          "surface_id": "settings.updates",
+          "route_id": "settings/updates",
+          "focus_target": "check-button",
+          "invocation_token": "return:settings.updates:1",
+          "return_generation": 3
+        },
+        "event_effect_policy": "receipt_only_no_eventrecord_pending_event_authority",
+        "output": {
+          "action": "cmd.update.app.check",
+          "changed": true,
+          "state": "completed",
+          "currentness": "current",
+          "operation_receipt_ref": "receipt:release_update:3",
+          "resulting_generation": 8,
+          "newer_versions": [
+            {
+              "version": "1.2.4-beta.2",
+              "known_problem": null,
+              "offered": true
+            },
+            {
+              "version": "1.2.4",
+              "known_problem": null,
+              "offered": false
+            }
+          ],
+          "restart_disposition": "resume",
+          "secret_material_exposed": false,
+          "protected_auth_content_exposed": false
+        },
+        "completed_at_utc": "2026-09-01T04:00:00Z"
+      },
+      "row_index": 159,
+      "semantic_rule": "update_offers_an_older_version"
+    },
+    {
+      "name": "negative.check.clean_version_not_offered",
+      "definition": "ApplicationUpdateCommandResult",
+      "value": {
+        "schema_id": "pm.release_update.command_result.v1",
+        "record_kind": "ApplicationUpdateCommandResult",
+        "command_id": "cmd.update.app.check",
+        "operation": "check",
+        "command_instance_id": "command:release_update:3",
+        "status": "succeeded",
+        "application_id": "application:puppet-master",
+        "channel_id": "channel:stable",
+        "update_operation_id": "update-operation:1",
+        "active_generation_ref": "generation:1.2.2",
+        "expected_catalog_generation": 4,
+        "expected_update_generation": 7,
+        "receipt_ref": "receipt:release_update:3",
+        "observable_work_ref": "work:release_update:3",
+        "return_context": {
+          "surface_id": "settings.updates",
+          "route_id": "settings/updates",
+          "focus_target": "check-button",
+          "invocation_token": "return:settings.updates:1",
+          "return_generation": 3
+        },
+        "event_effect_policy": "receipt_only_no_eventrecord_pending_event_authority",
+        "output": {
+          "action": "cmd.update.app.check",
+          "changed": true,
+          "state": "completed",
+          "currentness": "current",
+          "operation_receipt_ref": "receipt:release_update:3",
+          "resulting_generation": 8,
+          "newer_versions": [
+            {
+              "version": "1.2.3",
+              "known_problem": null,
+              "offered": false
+            },
+            {
+              "version": "1.2.4",
+              "known_problem": "it can lose open tabs",
+              "offered": false
+            }
+          ],
+          "restart_disposition": "resume",
+          "secret_material_exposed": false,
+          "protected_auth_content_exposed": false
+        },
+        "completed_at_utc": "2026-09-01T04:00:00Z"
+      },
+      "row_index": 159
     },
     {
       "name": "negative.check.result_without_versions",

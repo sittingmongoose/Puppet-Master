@@ -223,6 +223,8 @@ def validate_input_seed_samples(wizard: dict[str, Any]) -> list[dict[str, Any]]:
         seen.add((sample["seed_kind"], sample["starts"]))
         if set(sample["value"]) != fields.get(sample["seed_kind"], set()):
             failures.append({**named, "error": "input_seed_sample_fields_differ_from_contract"})
+        elif "requirement_refs" not in sample["value"]:
+            failures.append({**named, "error": "input_seed_sample_without_requirement_refs"})
         elif sample["starts"] != seed_starts(sample["value"]["requirement_refs"]):
             failures.append({**named, "error": "input_seed_sample_starts_wrong_way"})
     for seed_kind in COUNTED_SEED_KINDS:

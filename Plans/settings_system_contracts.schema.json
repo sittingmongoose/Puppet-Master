@@ -182,6 +182,56 @@
         }
       ]
     },
+    "saved_crew_lineup": {
+      "description": "The Personas of a saved crew in order, exactly one of them its lead (Plans/Models_System.md#MS-097). Every change of the crew writes this form. An empty list is no saved crew.",
+      "type": "array",
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "persona_id",
+          "leads"
+        ],
+        "properties": {
+          "persona_id": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "leads": {
+            "type": "boolean"
+          }
+        }
+      },
+      "if": {
+        "minItems": 1
+      },
+      "then": {
+        "contains": {
+          "properties": {
+            "leads": {
+              "const": true
+            }
+          }
+        },
+        "minContains": 1,
+        "maxContains": 1
+      }
+    },
+    "readable_crew_lineup": {
+      "description": "A saved crew as it may stand in stored settings: the form of saved_crew_lineup, or the plain list of Personas from before a crew had a lead. The first Persona of a plain list is the lead.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/saved_crew_lineup"
+        },
+        {
+          "type": "array",
+          "maxItems": 2048,
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        }
+      ]
+    },
     "values_by_setting_id": {
       "type": "object",
       "propertyNames": {
@@ -2859,7 +2909,9 @@
             "minimum",
             "minProperties",
             "maxProperties",
-            "uniqueItems"
+            "uniqueItems",
+            "contains",
+            "maxContains"
           ]
         }
       },
@@ -3731,6 +3783,25 @@
             "properties": {
               "value": {
                 "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "setting_id": {
+                "const": "branching.crew.crew-members"
+              },
+              "inherit": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/saved_crew_lineup"
               }
             }
           }
@@ -5062,6 +5133,11 @@
           },
           "additionalProperties": {
             "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/setting_value"
+          },
+          "properties": {
+            "branching.crew.crew-members": {
+              "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/readable_crew_lineup"
+            }
           }
         },
         "source_by_setting_id": {
@@ -7662,6 +7738,11 @@
           },
           "additionalProperties": {
             "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/setting_value"
+          },
+          "properties": {
+            "branching.crew.crew-members": {
+              "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/readable_crew_lineup"
+            }
           }
         },
         "source_by_setting_id": {
@@ -9807,6 +9888,11 @@
           },
           "additionalProperties": {
             "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/setting_value"
+          },
+          "properties": {
+            "branching.crew.crew-members": {
+              "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/saved_crew_lineup"
+            }
           }
         },
         "expected_setting_revisions": {
@@ -11666,6 +11752,11 @@
           },
           "additionalProperties": {
             "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/setting_value"
+          },
+          "properties": {
+            "branching.crew.crew-members": {
+              "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/saved_crew_lineup"
+            }
           }
         },
         "expected_setting_revisions": {
@@ -12477,6 +12568,11 @@
           },
           "additionalProperties": {
             "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/setting_value"
+          },
+          "properties": {
+            "branching.crew.crew-members": {
+              "$ref": "https://puppetmaster.local/schemas/settings-system/1.0.0/settings_system_contracts.schema.json#/$defs/saved_crew_lineup"
+            }
           }
         },
         "expected_setting_revisions": {

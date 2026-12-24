@@ -2989,7 +2989,10 @@ Settings manager refresh under USER-SETTINGS-MANAGER-REFRESH-20260908 (§22, SSY
   are recognized as concept-stage proposals that project specialized roster templates and stage toggles.
   They are not canonically admitted into `Plans/settings_inventory.json` until their underlying domain
   runtimes establish persistence schemas. Existing Crew defaults continue to use
-  `branching.crew.crew-members`.
+  `branching.crew.crew-members`. Its value is the crew's Personas in order, exactly one of them
+  marked as the lead (`saved_crew_lineup` in `Plans/settings_system_contracts.schema.json`,
+  `Plans/Models_System.md#MS-097`). A list saved before there was a lead holds only the names. It stays
+  readable, its first Persona is the lead, and the next change of the crew saves it with the lead.
 
 ### 20. Truthful Persistence State (APR-044)
 

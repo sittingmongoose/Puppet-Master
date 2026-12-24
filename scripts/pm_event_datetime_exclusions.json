@@ -2,7 +2,7 @@
   {
     "path": "Plans/event_datetime_inventory.json",
     "origin": "json",
-    "sha256": "40faa5cf14085bd4292197de94d85b2db5517d11a667e097787261ca4cc833b9",
+    "sha256": "757d15028a76ae1d5a8f005993fcc9ee899cbf4cfa78319c244f278ffff8b6a5",
     "reason": "Classification evidence contains required arrays as quoted role evidence; this is inventory data, not a validator resource.",
     "citation": "scripts/pm_event_datetime_inventory.schema.json; reports/event-authority-20261104/NUMRULE.md#review-round-8-findings-and-responses"
   },
@@ -128,7 +128,7 @@
   {
     "path": "Plans/git_adapter_command_contract_fixtures.json",
     "origin": "json",
-    "sha256": "9525fb3d0b42a3eccf02a3c709c6ed97d28d99b7e2c2b2642fe04cb4e4698af7",
+    "sha256": "f78e85561b129be5ffc22f5c6a36ba3df6b34334b61b6dc96feab034e85d486e",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/git_adapter_command_contract_fixtures.json#json"
   },

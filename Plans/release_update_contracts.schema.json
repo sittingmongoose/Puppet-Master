@@ -798,6 +798,32 @@
           },
           "minContains": 0,
           "maxContains": 1,
+          "if": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "known_problem"
+              ],
+              "properties": {
+                "known_problem": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "then": {
+            "contains": {
+              "type": "object",
+              "required": [
+                "offered"
+              ],
+              "properties": {
+                "offered": {
+                  "const": true
+                }
+              }
+            }
+          },
           "items": {
             "type": "object",
             "additionalProperties": false,

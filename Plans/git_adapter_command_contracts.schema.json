@@ -2162,7 +2162,9 @@
         "changed_files_ref",
         "conflicting_paths",
         "uncommitted_paths_in_the_way",
-        "managed_plan_paths"
+        "managed_plan_paths",
+        "plan_files_answer",
+        "rebuilt_branch_head"
       ],
       "properties": {
         "schema_id": {
@@ -2273,13 +2275,83 @@
           "items": {
             "$ref": "#/$defs/relative_repo_path"
           }
+        },
+        "plan_files_answer": {
+          "enum": [
+            "none_needed",
+            "unanswered",
+            "keep_as_own",
+            "leave_out"
+          ]
+        },
+        "rebuilt_branch_head": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/git_oid"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "x-puppet-master-assertions": [
         "the preview is produced by the branch.merge owner projection, never inside the merge dispatch, and changes no file, index or ref",
         "expected conflicts are shown and do not refuse the merge; uncommitted work in the way does",
         "the preview is immutable: any state, target, currentness, permission, FileSafe, or finding change needs a new preview_id",
-        "plan files in the incoming commits are named here; the answer about them belongs to the W-096 admission before the merge starts"
+        "plan files in the incoming commits are named here with the person's answer about them; an unanswered preview starts no merge, and the W-096 admission checks the same commits before the merge starts",
+        "after leave_out the preview is that of the commits made again without the plan files: rebuilt_branch_head is the last of them, commits, files and conflicts are theirs, and expected_branch_head stays the head of the branch itself"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "plan_files_answer": {
+                "enum": [
+                  "none_needed",
+                  "leave_out"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "managed_plan_paths": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "managed_plan_paths": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "plan_files_answer": {
+                "const": "leave_out"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rebuilt_branch_head": {
+                "$ref": "#/$defs/git_oid"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "rebuilt_branch_head": {
+                "type": "null"
+              }
+            }
+          }
+        }
       ]
     },
     "stop_tracking_managed_plans_preview": {

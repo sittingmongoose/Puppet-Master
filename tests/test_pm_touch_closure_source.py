@@ -1080,5 +1080,13 @@ class GitAdapterMergeSampleTests(unittest.TestCase):
         self.assertEqual(named["preview_branch_merge_with_plan_file"], [".puppet-master/project/plan.md"])
         self.assertEqual(named["preview_branch_merge_current"], [])
 
+    def test_preview_shows_the_result_of_the_answer_about_plan_files(self) -> None:
+        shown = {case["value"]["plan_files_answer"]: case["value"] for case in self.fixtures["valid"] if case["definition"] == "branch_merge_preview"}
+        kept, left_out = shown["keep_as_own"], shown["leave_out"]
+        self.assertEqual((kept["commit_count"], kept["managed_plan_paths"]), (4, [".puppet-master/project/plan.md"]))
+        self.assertEqual((left_out["commit_count"], left_out["managed_plan_paths"]), (3, []))
+        self.assertEqual(kept["expected_branch_head"], left_out["expected_branch_head"])
+        self.assertNotEqual(left_out["rebuilt_branch_head"], left_out["expected_branch_head"])
+
 if __name__ == "__main__":
     unittest.main()

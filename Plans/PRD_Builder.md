@@ -281,7 +281,7 @@ plan_unit_id: PRDB-004
 unit_type: requirement
 status: accepted
 owner_doc: Plans/PRD_Builder.md
-canonical_text: 'Every substantive PRD Builder exchange must append an event and update affected PRD atoms, decisions, assumptions, constraints, questions, conflicts, annotations, projections, and handoff state before the turn is complete. The durable PRD ledger is working memory and source lineage; the visible PRD is a versioned human-readable projection of accepted ledger atoms and must not become the only source of truth. The primary PRD contains Summary, Problem or Opportunity, Goals, Users or Actors, Scope, Non-Goals, Functional Requirements, Non-Functional Requirements, UX Expectations, Data or Integration or Environment Constraints, Acceptance Criteria, Assumptions, Risks and Dependencies, Open Questions, and Source Notes. Material functional requirements and acceptance criteria receive stable identifiers such as FR-001 and AC-001, with stable internal atom IDs and source lineage.'
+canonical_text: 'Every substantive PRD Builder exchange must append an event and update affected PRD atoms, decisions, assumptions, constraints, questions, conflicts, annotations, projections, and handoff state before the turn is complete. The durable PRD ledger is working memory and source lineage; the visible PRD is a versioned human-readable projection of accepted ledger atoms and must not become the only source of truth. The primary PRD contains Summary, Problem or Opportunity, Goals, Users or Actors, Scope, Non-Goals, Functional Requirements, Non-Functional Requirements, UX Expectations, Data or Integration or Environment Constraints, Acceptance Criteria, Assumptions, Risks and Dependencies, Open Questions, and Source Notes. Material functional requirements and acceptance criteria receive stable identifiers such as FR-001 and AC-001, with stable internal atom IDs and source lineage. Every entry under Functional Requirements counts as material and gets its FR number, because PWIZ-028 counts them.'
 gui_related: true
 gui_classification_reason: Includes user-visible GUI/workspace/command/projection behavior.
 depends_on: []
@@ -293,6 +293,8 @@ acceptance_criteria:
 - "Every substantive exchange appends an event and updates the affected PRD atoms, decisions, assumptions, constraints, questions, conflicts, annotations, projections and handoff state before the turn is complete."
 - "The visible PRD is a versioned projection of accepted ledger atoms and is not the only source of truth."
 - "A material functional requirement or acceptance criterion gets a stable identifier such as an FR number or an AC number, with a stable internal atom ID and its source lineage."
+- "A PRD has eleven entries under Functional Requirements and one of them has no FR number: it is refused as a finished PRD until that entry has its number. Wrong: it counts as ten and takes the short way."
+- "A PRD has ten entries under Functional Requirements, each with its FR number: it is finished and may take the short way of PWIZ-028. Wrong: it is refused although nothing is missing."
 validation_surfaces:
 - python3 scripts/pm-plan-index.py validate
 - python3 scripts/pm-bootstrap-ledger-validate.py Plans/ledgers/v2/pldg-20260618-001-prd-planning-wizard

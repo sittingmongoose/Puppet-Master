@@ -54,7 +54,7 @@ EXPECTED_ADMISSION_BOUNDARIES = {
     "forge_review_merge_blocked", "forge_review_merge_refused_unpinned_head",
     "standalone_commit", "reviewed_removal_commit", "reviewed_removal_push",
     "existing_branch_interview_shard", "source_control_merge_commit",
-    "source_control_merge_forward", "source_control_merge_conflicts_open", "source_control_merge_blocked",
+    "source_control_merge_forward", "source_control_merge_left_out", "source_control_merge_conflicts_open", "source_control_merge_blocked",
 }
 EXPECTED_ADMISSION_NEGATIVES = {
     "missing_admission_record": "admission_ref_unresolved",
@@ -97,6 +97,7 @@ EXPECTED_ADMISSION_NEGATIVES = {
     "assistant_pr_bound_as_push_rejected": "invalid_admission_shape",
     "forge_merge_wrong_expected_head": "forge_merge_expected_head_mismatch",
     "source_control_merge_other_commit": "result_commit_does_not_match_admission",
+    "source_control_merge_left_out_brings_the_branch": "result_commit_does_not_match_admission",
     "source_control_merge_despite_block": "result_status_conflicts_with_admission",
     "source_control_merge_other_target": "result_target_does_not_match_admission",
     "source_control_merge_bound_as_commit": "invalid_admission_shape",
@@ -215,6 +216,14 @@ EXPECTED_NEGATIVE_IDS = {
     "neg_branch_merge_preview_more_conflicts_than_files",
     "neg_branch_merge_preview_without_commits",
     "neg_branch_merge_preview_without_plan_files",
+    "neg_branch_merge_preview_without_plan_files_answer",
+    "neg_branch_merge_preview_without_rebuilt_head",
+    "neg_branch_merge_preview_plan_file_needs_no_answer",
+    "neg_branch_merge_preview_keeps_no_plan_file",
+    "neg_branch_merge_preview_left_out_still_named",
+    "neg_branch_merge_preview_left_out_not_rebuilt",
+    "neg_branch_merge_preview_kept_but_rebuilt",
+    "neg_branch_merge_preview_left_out_same_head",
     "neg_branch_merge_carries_new_name",
     "neg_branch_merge_missing_step",
     "neg_branch_rename_receipt_without_remotes",
@@ -246,6 +255,11 @@ EXPECTED_JOIN_VERDICTS = {
     "join_branch_merge_nothing_new": "guarded",
     "join_branch_merge_unrelated_history": "guarded",
     "join_branch_merge_already_running": "guarded",
+    "join_branch_merge_plan_file_unanswered": "guarded",
+    "join_branch_merge_plan_file_kept": "admitted",
+    "join_branch_merge_plan_file_left_out": "admitted",
+    "join_branch_merge_left_out_then_branch_moved": "substitution",
+    "join_branch_merge_only_plan_files_left_out": "guarded",
     "join_branch_merge_call_off_is_no_start": "substitution",
 }
 
@@ -291,6 +305,7 @@ EXPECTED_SEMANTIC_NEGATIVES = {
     "neg_branch_merge_preview_forward_with_conflict",
     "neg_branch_merge_preview_forward_from_elsewhere",
     "neg_branch_merge_preview_more_conflicts_than_files",
+    "neg_branch_merge_preview_left_out_same_head",
 }
 
 
@@ -548,6 +563,8 @@ def preview_semantic_problems(label: str, definition: str, preview: dict[str, An
                 problems.append(f"{label}: a fast-forward cannot conflict")
             if preview["merge_base_oid"] != (state or {}).get("head_oid"):
                 problems.append(f"{label}: a fast-forward starts at the current head")
+        if preview.get("rebuilt_branch_head") == preview["expected_branch_head"]:
+            problems.append(f"{label}: the commits made again without plan files are not those of the branch")
     if definition == STOP_TRACKING_PREVIEW:
         selected = preview["selected_paths"]
         paths = [entry["path"] for entry in selected]
@@ -673,6 +690,8 @@ def preview_join_verdict(
             return ("guarded", "preview reports no common history")
         if preview_value["commit_count"] == 0:
             return ("guarded", "preview reports nothing to merge")
+        if preview_value["plan_files_answer"] == "unanswered":
+            return ("guarded", "preview names plan files that nobody has answered for")
         if preview_value["uncommitted_paths_in_the_way"]:
             return ("guarded", f"preview reports uncommitted work in the way: {', '.join(preview_value['uncommitted_paths_in_the_way'])}")
         if preview_value["into_protected"] and not scope.get("protected_branch_approval_ref"):

@@ -1198,7 +1198,7 @@ canonical_text: >-
   handler_unavailable until its named sole handler and complete integration exist; verified provenance, recovery,
   generation, restart, rollback, exact-return, and secret-exclusion gates fail closed.
   The check reads each newer release's known problem and returns every newer version in newer_versions: a version with
-  a known problem as skipped, with the reason, and at most one version as offered (RSC-041).
+  a known problem as skipped, with the reason, and the version that RSC-041 names as offered.
 gui_related: true
 gui_classification_reason: Update lifecycle and local details/logs/release-notes projections are visible in four named consumers.
 depends_on: [RSC-008, RSC-009, RSC-013]
@@ -1571,8 +1571,8 @@ canonical_text: >-
   and no button that installs such a version anyway.
   Settings, Updates says it in one sentence: Versions with known problems are always skipped. When a version was
   skipped, the page names it with its reason, for example: 0.8.2 was skipped: it can lose open tabs. The reason is
-  the known problem that the update check returns for that version (RSC-014), in plain words. The next version without a known problem
-  is offered as usual.
+  the known problem that the update check returns for that version (RSC-014), in plain words. The offered version is the
+  newest version without a known problem.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
 split_recommended: false
@@ -1581,6 +1581,8 @@ unblocks: []
 acceptance_criteria:
   - "0.8.2 can lose open tabs and 0.8.3 repairs it: Updates offers 0.8.3 and says that 0.8.2 was skipped and why. Wrong: 0.8.2 is offered with a warning, or it is missing without a word."
   - "Only 0.8.2 is newer than the installed version: no update is offered, and the page says that 0.8.2 was skipped and why. Wrong: it says only that everything is up to date."
+  - "0.8.2 has no known problem and 0.8.3 can lose open tabs: Updates offers 0.8.2 and says that 0.8.3 was skipped and why. Wrong: no update is offered because the newest one is bad."
+  - "0.8.2 and 0.8.3 are both without a known problem: Updates offers 0.8.3. Wrong: 0.8.2 is offered first."
   - "The settings have no row for skipping such versions. Wrong: a switch that can be turned off, or a button that installs 0.8.2 anyway."
 validation_surfaces:
   - python3 scripts/pm-plan-index.py validate

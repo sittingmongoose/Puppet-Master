@@ -2455,7 +2455,7 @@ Selection and failover explanations use a stable reason-code family: `manual_pin
 
 Requested/effective persona and `/model/variant/runtime` controls show project-owned multi-account policy, effective account selection, and provider-gap disclosure together: provider capability rows distinguish `honored`, `skipped`, and `clamped` states while preserving the `/effective` runtime value.
 
-Default Crew default-config is an Agent-Config feature-surface. The panel exposes enable/disable and ordered Persona-only crew defaults, with no per-member model/runtime defaults. Each invocation opens the Crew sheet, seeded from Everyday building (Review from Checking finished work; other rows from Everyday model), where model and depth can be changed for that invocation. Before launch, that confirmation resolves each member's model -> provider/runtime mapping and reconfirms it whenever mappings or `/defaults/restrictions` materially change; if Copilot is selected for any member, the visible confirmation normalizes the whole crew to Copilot and explains the crew-level provider constraint.
+Default Crew default-config is an Agent-Config feature-surface. The panel exposes enable/disable, the crew's Personas in order and which of them is the lead (`Plans/Models_System.md#MS-097`), with no per-member model/runtime defaults. Each invocation opens the Crew sheet, seeded from Everyday building (Review from Checking finished work; other rows from Everyday model), where model and depth can be changed for that invocation. Before launch, that confirmation resolves each member's model -> provider/runtime mapping and reconfirms it whenever mappings or `/defaults/restrictions` materially change; if Copilot is selected for any member, the visible confirmation normalizes the whole crew to Copilot and explains the crew-level provider constraint.
 
 #### 7.4.8A Docker Manager Panel Spec
 
@@ -12000,8 +12000,8 @@ owner_doc: Plans/FinalGUISpec.md
 canonical_text: >-
   Agent-Config setup copy separates setup success from operational evidence, exposes stable selection and
   failover reason codes plus requested/effective runtime controls, and owns Default Crew default-config
-  confirmation and provider constraint explanation. Default Crew now stores only ordered Personas and
-  enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
+  confirmation and provider constraint explanation. Default Crew now stores only its Personas in order, which of
+  them is the lead (MS-097), and enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
   each row, including existing Copilot whole-crew normalization.
 gui_related: true
 gui_classification_reason: >-
@@ -12017,7 +12017,7 @@ acceptance_criteria:
 - "Agent-Config setup copy reports setup success separately from operational evidence, so a finished setup does not read as a passing runtime check."
 - "provider-home paths, scheduler mechanics and overlay configuration internals stay out of setup copy and appear only where a concrete /debug or audit case needs the persisted evidence."
 - "A failover row shows one stable reason code (manual_pin, provider_default, preferred_account_retained, highest_priority_eligible, lowest_pressure_eligible, auth_surface_match or server_profile_default) beside the requested and effective runtime."
-- "Default Crew stores only ordered Personas and their enablement, with no per-member model or runtime defaults left in it."
+- "Default Crew stores only its Personas in order, the lead among them and its enablement, with no per-member model or runtime defaults left in it."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
@@ -35183,7 +35183,9 @@ canonical_text: >-
   by F3-634's tool affinity; the default Home layout's tools row is where it usually lands (F3-630).
   The close action of a row is an ×. On a session that is still starting, running or paused it asks first, with the name of the
   session: "End <name>? It is still running.", or "End <name>? It is still starting.", Keep it, End it. End it ends that session, as Stop or Disconnect would
-  (F3-483). On an ended session the × takes the row and its sub-tab away and asks nothing. The × acts on its own row,
+  (F3-483). On a session whose debugger crashed (adapter_crashed) it asks first too: "End <name>? Its debugger crashed.", Keep it, End it.
+  End it also ends the debugged program if it still runs, and no restart follows, also not the automatic one of F3-483.
+  On an ended session the × takes the row and its sub-tab away and asks nothing. The × acts on its own row,
   whichever session is focused. There is no button that stops all sessions: each one is ended by its own × or by Stop.
 gui_related: true
 gui_classification_reason: This unit defines the visible session picker, focus model, and per-session sub-tab behavior.
@@ -35196,6 +35198,7 @@ acceptance_criteria:
 - "Exactly one focused session exists at a time and every control acts on it, apart from the × of a row, which acts on that row."
 - "puppet-desktop is focused and cargo test runs beside it. The × of cargo test asks 'End cargo test? It is still running.' Keep it changes nothing; End it ends cargo test, and puppet-desktop goes on. Wrong: the focused session ends, or the session ends without a question."
 - "cargo test is still starting. Its × asks 'End cargo test? It is still starting.' End it ends the start, and no session is left behind. Wrong: the row goes away without a question, and the program starts anyway."
+- "The debugger of cargo test crashed and the program still runs. The × asks 'End cargo test? Its debugger crashed.' End it ends the program too, and the debugger does not start again. Keep it leaves the session with Restart Adapter. Wrong: the row goes away without a question while the program runs on, or the debugger comes back by itself after End it."
 - "The × of an ended session takes its row away at once. Wrong: a question about a session that has already ended."
 - "Three sessions run: no control offers to stop all three. Wrong: a Stop all that ends a session the person had forgotten."
 - "Starting an already-running configuration prompts a duplicate-session confirm; closing a bottom-tab sub-tab offers terminate."
