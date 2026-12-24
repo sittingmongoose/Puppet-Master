@@ -18,7 +18,7 @@ PMConcept7 is frozen (Jared, 2026-11-28: polish is redone in the real build). A 
 |---|---|---|---|
 ${rows.join('\n')}
 
-The first two rows read this way once \`fix/pm7-kit-day2-20261130\` and \`fix/pm7-kit-basewords-20261130\` land; before that, main's copies of those checks do not yet reach these defects.
+The SW01 row reads this way once \`fix/pm7-kit-day2-20261130\` lands; before that, main's copy of that check does not yet reach this defect.
 `;
 }
 

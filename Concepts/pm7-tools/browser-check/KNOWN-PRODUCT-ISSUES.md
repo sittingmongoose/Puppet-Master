@@ -7,7 +7,6 @@ PMConcept7 is frozen (Jared, 2026-11-28: polish is redone in the real build). A 
 | Check | Row | Expected result on the stock page | Real-build list entry |
 |---|---|---|---|
 | `chat-sweep` | SW01 "leaves a Theme row that already holds Basic Dark unmarked" (dark system preference, Light or dark > Match my computer) | fails: the unchanged Basic Dark Theme shows Changed, edit flags [true,true], after reload too | RB-TL-1 |
-| `settings-base-words` | Models naming (every exposed value control) | fails on exactly four buttons named "Set a number": Randomness, Word-choice focus, Longest answer, Largest request (both surfaces) | RB-TL-2 |
 | `glass-pin-steady` | Glass Dark rail steadiness (0 px) | fails: Glass Dark about 6189 px changed, maxD about 185, both surfaces; Glass Light about 1701 px changed, maxD about 237 in sandbox | RB-TL-3 |
 
-The first two rows read this way once `fix/pm7-kit-day2-20261130` and `fix/pm7-kit-basewords-20261130` land; before that, main's copies of those checks do not yet reach these defects.
+The SW01 row reads this way once `fix/pm7-kit-day2-20261130` lands; before that, main's copy of that check does not yet reach this defect.

@@ -9,6 +9,7 @@
 //
 // So a control passes when its accessible name is:
 //   - the row's own label ("Theme"), the original FO-134 rule; or
+//   - the control's own visible words, then its row's label ("Set a number: Randomness"); or
 //   - the row's list form, "<row>: N items. Edit"; or
 //   - a purpose name, in a row that is a labelled editor: its value slot shows a group/list/field whose label IS the
 //     row's label ("Model nicknames"), or the control sits inside a labelled field of its own ("Service and model").
@@ -51,9 +52,10 @@ export function isPurposeName(name, own, otherRowLabels = []) {
 	return !otherRowLabels.some((o) => same(n, o));
 }
 
-// row: { id, own, named, group, nested, names }   gathered from the page by the check
+// row: { id, own, named, visible, group, nested, names }   gathered from the page by the check
 //   own     the row's own visible label (its .setting-label's own text)
 //   named   the control's accessible name (a model picker can append its selected value)
+//   visible the control's own visible words
 //   actionName  the expected name of a known action in this slot, else ''
 //   group   the label of a visible group/list/field in the row's value slot that is named after the row, else ''
 //   nested  the label of a labelled field this control sits inside within the row, else ''
@@ -65,6 +67,8 @@ export function namingVerdict(row, otherRowLabels = []) {
 	const named = trim(row && row.named);
 	if (!own) return { ok: true, why: 'no own label' };            // nothing to compare: the row states no label
 	if (named && named === trim(row.actionName)) return { ok: true, why: 'names its action' };
+	const visible = trim(row && row.visible);
+	if (visible && named === `${visible}: ${own}`) return { ok: true, why: 'its own words and its row' };
 	if (named === own) return { ok: true, why: 'named by its row' };
 	if (named && isListForm(named, own)) return { ok: true, why: 'list count after its name' };
 	const group = trim(row && row.group);
