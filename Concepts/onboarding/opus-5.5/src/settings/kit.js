@@ -1189,14 +1189,7 @@ PM51.on('index-tab', el => {
   jumpToWorkspace(ws);
   PM51.syncIndexTabs(ws);
 });
-const pm51OriginalEstimatedHeight = estimatedWorkspaceHeight;
-estimatedWorkspaceHeight = function (workspace) {
-  const base = pm51OriginalEstimatedHeight(workspace);
-  if (workspace.type === 'settings' || !Array.isArray(workspace.sections)) return base;
-  const tab = PM51.tab(workspace.id, pm51DefaultTabs[workspace.id] || null);
-  const rows = workspace.sections.filter(s => s.inline && !s.advanced && !s.composed && (!s.tab || !tab || s.tab === tab)).reduce((n, s) => n + 64 + (s.settings || []).length * (hostIsNarrow() ? 84 : 47), 0);
-  return base + rows;
-};
+estimatedWorkspaceHeight = workspace => HEIGHTS.known(workspace)?.height ?? HEIGHTS.standIn();
 flashSearchHit = function (settingId) {
   const deadline = performance.now() + 1600;
   let lastTop = null, still = 0, centered = false;

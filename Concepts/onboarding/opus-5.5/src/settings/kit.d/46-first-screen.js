@@ -105,7 +105,7 @@ function o55fsShell(section, workspace, index) {
   return html
     .replace(/^(\s*<section class="settings-section o55-group)/, idle ? '$1 o55-sec-off' : '$1')
     .replace('style="contain-intrinsic-size:auto ', 'style="contain-intrinsic-size:')
-    .replace('<div class="setting-list">', `<div class="setting-list" ${O55FS_ATTR}="pending" style="min-height:${held ? held.list : 0}px">`);
+    .replace('<div class="setting-list">', `<div class="setting-list" ${O55FS_ATTR}="pending" style="min-height:${held ? held.list : HEIGHTS.standIn()}px">`);
 }
 
 /* ---------- filling ------------------------------------------------------------------------------------------------- */
@@ -120,10 +120,10 @@ function o55fsSpacer(rows) {
 }
 function o55fsSize(sec, held) {
   const p = o55fs.pending.get(sec.dataset.sectionId), r = p && p.rest;
-  sec.style.containIntrinsicSize = `${p ? '' : 'auto '}${held ? held.inner : 0}px`;
+  sec.style.containIntrinsicSize = `${p ? '' : 'auto '}${held ? held.inner : HEIGHTS.standIn()}px`;
   if (!p) return;
   const list = r ? r.list : sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
-  if (list && (!r || o55fsHasRows(r.nodes))) list.style.minHeight = `${held ? held.list : 0}px`;
+  if (list && (!r || o55fsHasRows(r.nodes))) list.style.minHeight = `${held ? held.list : HEIGHTS.standIn()}px`;
   if (r && r.head && held) r.head.spacer.style.height = held.rows[r.head.spacer.getAttribute(O55FS_HEAD)] - held.rows[0] + 'px';
 }
 function o55fsFill(id, take = null) {
@@ -408,7 +408,7 @@ root.addEventListener('keydown', e => {
 }, true);
 root.addEventListener('pointerdown', e => {
   const sc = root.querySelector('#settings-document');
-  if (o55fs.pending.size && sc && e.target === sc) o55fsFillAll();   /* its scroll bar */
+  if (sc && e.target === sc) o55fsFillThrough(null);   /* its scroll bar */
 }, true);
 /* FO-245: a section that content-visibility skipped is not painted in the frame a scroll brings it into view. Chrome
    decides that it is relevant only after that frame's layout, so a wheel that jumps past a screen showed the page's
@@ -650,6 +650,7 @@ window.addEventListener('keydown', e => {
   const sc = root.querySelector('#settings-document');
   if (!sc || !(o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()) return;
   if (o55fsEdgeOwner(e, sc, end) !== 'doc') return;
+  if (end) HEIGHTS.through(sc, Infinity);
   if (end ? sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 : sc.scrollTop <= 0) return;
   e.preventDefault();
   /* the note's take-over, as if the document had started toward that edge: the landing and its three-frame hold */
@@ -680,7 +681,7 @@ window.addEventListener('keydown', e => {
   if (!sc || (!queued && !o55fsCold(sc)) || !o55fsInteractive()) return;
   const dir = space && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key];
   if (o55fsKeyOwner(e, sc, dir, space ? O55FS_STEP_OWN.space : line ? O55FS_STEP_OWN.line : O55FS_STEP_OWN.page) !== 'doc') return;
-  const top = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight;
+  const top = sc.scrollTop + (queued ? 0 : HEIGHTS.through(sc, dir * sc.clientHeight)), max = sc.scrollHeight - sc.clientHeight;
   if (dir > 0 ? top >= max - 1 : top <= 0) return;
   e.preventDefault();
   if (queued) return;
@@ -707,6 +708,7 @@ function o55fsMountEdge(sc, end) {
   }
 }
 function o55fsEdgeLand(sc, end) {
+  if (end) HEIGHTS.through(sc, Infinity);
   o55fsMountEdge(sc, end);
   if (end) {
     sc.scrollTo({ top: sc.scrollHeight - sc.clientHeight, behavior: 'instant' });

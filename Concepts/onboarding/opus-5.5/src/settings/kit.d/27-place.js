@@ -201,19 +201,21 @@ PLACE.correct = function () {
 
 /* ---------- the end space -------------------------------------------------------------------------------------------- */
 const o55pBoxHeights = new WeakMap();
-function o55pLastSection(sc) {
+function o55pLastHeight(sc) {
   const blocks = sc.querySelectorAll('[data-workspace-block]'), block = blocks[blocks.length - 1];
   const body = block && block.querySelector('[data-continuous-workspace-body]');
   if (!body) return null;
-  if (body.dataset.workspaceMounted === 'false') return body;
-  const own = [...body.querySelectorAll('[data-section-id]')].filter(s => s.parentElement.closest('[data-section-id]') === null && (o55pBoxHeights.get(s) || 0) > 0);
-  return own[own.length - 1] || body;
+  const held = HEIGHTS.standing.get(body.dataset.continuousWorkspaceBody);
+  if (!held && (body.dataset.workspaceMounted === 'false' || o55fs.pending.size)) return null;
+  if (body.dataset.workspaceMounted === 'false') return held.last;
+  const last = [...body.querySelectorAll('[data-section-id]')].filter(s => s.parentElement.closest('[data-section-id]') === null).findLast(s => o55pBoxHeights.get(s) !== 0);
+  if (last && !o55pBoxHeights.has(last)) return held ? held.last : null;
+  return o55pBoxHeights.get(last || body);
 }
 PLACE.sizeEnd = function (sc, end) {
   sc = sc || o55pScroller(); end = end || (sc && sc.querySelector(':scope > .domain-document > .settings-end-space, .settings-end-space'));
   if (!sc || !end) return;
-  const ch = o55pBoxHeights.get(sc), last = o55pLastSection(sc);
-  const lastHeight = last && o55pBoxHeights.get(last);
+  const ch = o55pBoxHeights.get(sc), lastHeight = o55pLastHeight(sc);
   if (!ch || lastHeight == null) return;
   const want = Math.max(140, ch - Math.min(lastHeight, ch * .62) + 48);
   const set = parseFloat(end.style.height), cur = Number.isFinite(set) ? set : 0;

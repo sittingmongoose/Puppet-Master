@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { layoutTop, firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -1004,21 +1004,21 @@ const modeSpread = (img, rect) => {
 		matches(sel) { return (sel === S.TEXT && this.kinds.includes('text')) || (sel === S.OWN && this.kinds.includes('own')); }
 		closest(sel) { for (let n = this; n; n = n.parentElement) if (n.matches && n.matches(sel)) return n; return null; }
 	}
-	const make = ({ platform = 'MacIntel', cold = true, unlaid = false, interactive = true } = {}) => {
+	const make = ({ platform = 'MacIntel', cold = true, unlaid = false, interactive = true, through = () => 0 } = {}) => {
 		const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900, scrollTop: 0 });
 		sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
-		const body = new Element({}), documentElement = new Element({}), takes = [];
+		const body = new Element({}), documentElement = new Element({}), takes = [], asked = [];
 		/* the two scopes a press can reach, as the browser delivers it (INTEG4 fix 3): the window's capture listener sees
 		   every press, a root listener only the presses inside the document. R154 M1 happened because this stand-in handed
 		   an outside node to the root listener the real page never runs. */
 		const W = { keydown: null, pointerdown: null }, R = { keydown: null, pointerdown: null };
 		const root = { querySelector: (sel) => sel === '#settings-document' ? sc : null, addEventListener: (type, fn) => { R[type] = fn; } };
 		const win = { addEventListener: (type, fn) => { W[type] = fn; } };
-		S = new Function('root', 'window', 'document', 'navigator', 'getComputedStyle', 'Node', 'Element', 'o55fsCold', 'o55fsUnlaid', 'o55fsInteractive', 'o55fsEdgeScroll', src)(
-			root, win, { body, documentElement }, { platform }, (n) => n.style, Node, Element, () => cold, () => unlaid, () => interactive, (s) => takes.push({ s, edge: S.edge() }));
+		S = new Function('root', 'window', 'document', 'navigator', 'getComputedStyle', 'Node', 'Element', 'o55fsCold', 'o55fsUnlaid', 'o55fsInteractive', 'o55fsEdgeScroll', 'HEIGHTS', src)(
+			root, win, { body, documentElement }, { platform }, (n) => n.style, Node, Element, () => cold, () => unlaid, () => interactive, (s) => takes.push({ s, edge: S.edge() }), { through: (at, by) => { asked.push({ by, sc: at === sc, landed: takes.length }); return through(sc); } });
 		const key = (key, target, o = {}) => { const e = { key, target, isTrusted: true, isComposing: false, defaultPrevented: false, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, ...o, preventDefault() { e.defaultPrevented = true; } }; if (W.keydown) W.keydown(e); return e; };
 		const press = (target, o = {}) => { if (W.pointerdown) W.pointerdown({ target, isTrusted: true, ...o }); if (R.pointerdown && sc.contains(target)) R.pointerdown({ target, isTrusted: true, ...o }); };
-		return { sc, body, W, R, key, press, takes };
+		return { sc, body, W, R, key, press, takes, asked };
 	};
 	for (const platform of ['Win32', 'Linux x86_64']) {
 		const { sc, body, W, key, press, takes } = make({ platform });
@@ -1069,6 +1069,16 @@ const modeSpread = (img, rect) => {
 	assert.equal(inner({ overscrollBehaviorY: 'auto' }, 500).defaultPrevented, true, 'an uncontained one at its end hands End on to the document');
 	assert.equal(inner({ overscrollBehaviorY: 'auto' }, 0, 'Home').defaultPrevented, true, 'and one at its top hands Home on');
 	{ const { sc, key } = make(); sc.scrollTop = 19100; assert.equal(key('End', new Element({ parentElement: sc })).defaultPrevented, false, 'a document already at its end is left alone'); sc.scrollTop = 0; assert.equal(key('Home', new Element({ parentElement: sc })).defaultPrevented, false, 'and at its top'); }
+	{ const { sc, key, takes, asked } = make(), row = new Element({ parentElement: sc });
+		key('End', row); assert.deepEqual([asked, takes.length], [[{ by: Infinity, sc: true, landed: 0 }], 1], 'End asks once for the heights of everything below, before it lands');
+		sc.scrollTop = 5000; key('Home', row); assert.deepEqual([asked.length, takes.length], [1, 2], 'Home lands without asking: it reads no undrawn page\'s place'); }
+	{ const { sc, key, takes } = make({ through: (at) => { at.scrollHeight = 20000; } }), row = new Element({ parentElement: sc }); sc.scrollHeight = 900;
+		assert.equal(key('End', row).defaultPrevented, true, 'a document that only looks finished, because its undrawn pages have no height yet, still goes to its real end'); assert.equal(takes.length, 1); }
+	for (const [name, o, target, more] of [['a text field', {}, { kinds: ['text'] }, {}], ['a widget with its own End', {}, { kinds: ['own'] }, {}], ['a finished chapter', { cold: false }, {}, {}], ['Settings that takes no input', { interactive: false }, {}, {}], ['Shift+End', {}, {}, { shiftKey: true }], ['a key another handler took', {}, {}, { defaultPrevented: true }], ['a script\'s key', {}, {}, { isTrusted: false }]]) {
+		const { sc, key, asked } = make(o); key('End', new Element({ parentElement: sc, ...target }), more); assert.deepEqual(asked, [], `${name} asks for no heights`); }
+	{ const queue = [], m = make({ through: () => { if (m.asked.length === 1) queue.push('Home', 'End'); } }), row = new Element({ parentElement: m.sc }); m.sc.scrollTop = 500;
+		m.key('End', row); while (queue.length) m.key(queue.shift(), row);
+		assert.deepEqual(m.takes.map((x) => x.edge.end), [true, false, true], 'keys pressed while the owner is asked land after it, each once and in order'); }
 	console.log('PASS FO-251 End / Home take-over: every platform (Cmd+arrows on macOS, Ctrl off it), bubble on window after the note, every guard before the cancel, run on stand-ins (widgets, text fields, the roster, presses outside, Ctrl/Shift/Alt kept)');
 }
 
@@ -1743,7 +1753,7 @@ const modeSpread = (img, rect) => {
 		const fresh = () => { const f = new Box(), l = new Box(); l.append(...ROWS.map((_, i) => new Box(i))); f.append(l); f.querySelector = () => l; return f; };
 		const document = { createElement: (tag) => tag === 'template' ? { content: { firstElementChild: fresh() } } : new Box() };
 		const api = new Function('HEIGHTS', 'O55FS_ATTR', 'o55fs', 'root', 'cssEscape', 'document', 'o55fsKit', 'o55cKeep', 'o55ArmDisclosures', 'o55fsDone', src)(
-			{ section: () => held }, 'data-o55-fill', { pending, observer: null }, { querySelector: () => sec }, (id) => id, document, () => '', () => {}, () => {}, () => done.push(1));
+			{ section: () => held, standIn: () => 900 }, 'data-o55-fill', { pending, observer: null }, { querySelector: () => sec }, (id) => id, document, () => '', () => {}, () => {}, () => done.push(1));
 		const layout = () => { let y = 0; const places = new Map(); for (const k of list.kids) { if (k.row === null) { y += parseFloat(k.style.height); continue; } places.set(k.row, y); y += ROWS[k.row]; } return { height: Math.max(y, parseFloat(list.style.minHeight) || 0), places }; };
 		return { ...api, sec, list, pending, done, layout };
 	};
@@ -1762,7 +1772,7 @@ const modeSpread = (img, rect) => {
 		assert.deepEqual([m.layout().places.size, m.list.kids.length, m.list.style.minHeight, m.pending.size, m.done.length, m.sec.style.containIntrinsicSize], [60, 60, '', 0, 1, `auto ${held.inner}px`], `${name}: at the end all rows are in, without a spacer or a height of its own`);
 	}
 	{ const m = make(null); m.size(m.sec, null);
-		assert.deepEqual([m.list.style.minHeight, m.sec.style.containIntrinsicSize], ['0px', '0px'], 'a list nobody has measured claims no height');
+		assert.deepEqual([m.list.style.minHeight, m.sec.style.containIntrinsicSize], ['900px', '900px'], 'a list nobody has measured stands one view high, so nothing behind it is drawn into the view');
 		m.size(m.sec, held); assert.equal(m.layout().height, LIST, 'and gets its real one as soon as it is measured'); }
 	{ const log = [], through = new Function('HEIGHTS', 'o55fsFillTo', `${cut('function o55fsFillThrough(', '\n')}\nreturn o55fsFillThrough;`)({ ask: (id) => log.push(`ask ${id}`) }, (id) => log.push(`fill ${id}`));
 		through('far'); through(null);
@@ -1790,19 +1800,19 @@ const modeSpread = (img, rect) => {
 		const sc = { getBoundingClientRect: () => ({ top: 0, bottom: VIEW, height: VIEW, width: 800 }), querySelector: () => null,
 			querySelectorAll: () => here().workspaces.map((w) => ({ getBoundingClientRect: () => { const b = at(w.id); return { top: b.top - HEAD, bottom: b.top, height: HEAD, width: 800 }; } })) };
 		const root = { querySelector: (q) => { const id = (q.match(/body="([^"]+)"/) || [])[1]; return id && here().workspaces.some((w) => w.id === id) ? bodies.get(id) : null; } };
-		const PM51 = {}, o55fs = { get seq() { return M.seq; }, unsized: false, pending: new Set() };
+		const PM51 = {}, o55fs = { get seq() { return M.seq; }, unsized: false, pending: new Set() }, ends = [];
 		const render = (w) => { callbacks.set(`cb-${++M.serial}`, w.id); return `<p data-callback="cb-${M.serial}">${w.id} ${M.text[w.id] || ''}</p>`; };
 		const read = (w) => { log.push(w.id); return { height: M.real[w.id], last: 100, sections: new Map(w.sections.map((s) => [s.id, { height: M.real[w.id] / 2, list: M.real[w.id] / 2 - HEAD, rows: [0, 10], inner: 1, listTop: HEAD }])) }; };
-		const api = new Function('PM51', 'root', 'D', 'state', 'getDomain', 'cssEscape', 'document', 'renderContinuousWorkspaceBody', 'actionCallbacks', 'o55fs', 'o55fsSize', 'o55fsShowNow', 'o55fsShowFor', 'o55fsFirst', 'o55pZoom', 'PM_BUSY', 'requestAnimationFrame', 'MessageChannel', 'ResizeObserver', 'mountContinuousWorkspace', 'o55hMeasure', src)(
+		const api = new Function('PM51', 'root', 'D', 'state', 'getDomain', 'cssEscape', 'document', 'renderContinuousWorkspaceBody', 'actionCallbacks', 'o55fs', 'o55fsSize', 'o55fsShowNow', 'o55fsShowFor', 'o55fsFirst', 'o55pZoom', 'PM_BUSY', 'requestAnimationFrame', 'MessageChannel', 'ResizeObserver', 'mountContinuousWorkspace', 'o55hMeasure', 'PLACE', 'window', src)(
 			PM51, root, { domains }, M.state, here, (id) => id, { documentElement: { getAttributeNames: () => Object.keys(html), getAttribute: (n) => html[n] }, body: { getAttributeNames: () => [], getAttribute: () => null } },
 			render, callbacks, o55fs, (part, held) => { part.own = held.height; }, (part) => { part.shown++; part.skipped = false; }, (parts) => frames.push(() => frames.push(() => parts.forEach((part) => { part.remembered = part.own; part.skipped = true; }))), () => {}, () => 1, { idle: (fn) => { const job = { fn, cancel: () => idle.splice(idle.indexOf(job), 1) }; idle.push(job); return job; } },
 			(fn) => frames.push(fn), class { constructor() { this.port1 = {}; this.port2 = { postMessage: () => tasks.push(() => this.port1.onmessage()) }; } }, class { constructor(fn) { M.resize = (width, tall) => fn([{ contentRect: { width, height: tall } }]); } observe() {} },
-			(id) => { log.push(`mount ${id}`); const b = bodies.get(id); b.dataset.workspaceMounted = 'true'; b.style.minHeight = ''; b.drawn = M.real[id]; return b; }, read);
+			(id) => { log.push(`mount ${id}`); const b = bodies.get(id); b.dataset.workspaceMounted = 'true'; b.style.minHeight = ''; b.drawn = M.real[id]; return b; }, read, { sizeEnd: () => ends.push(log.length) }, { innerHeight: 1080 });
 		if (size) M.resize(1000, VIEW);
 		const open = (domain) => { M.seq++; M.state.domain = domain; M.state.workspace = here().workspaces[0].id; for (const b of bodies.values()) { b.dataset.workspaceMounted = 'false'; b.style.minHeight = ''; } api.mode('arrival'); const known = here().workspaces.map((w) => !!api.HEIGHTS.known(w)); api.mode(null); return known; };
 		const paint = () => { frames.splice(0).forEach((fn) => fn()); const before = [...log]; tasks.splice(0).forEach((fn) => fn()); return before; };
 		const rest = () => { let n = 0; while (idle.length && n++ < 50) idle.shift().fn(); return n; };
-		return { ...api, M, PM51, o55fs, log, idle, html, callbacks, sc, bodies, open, paint, rest, height, workspaces };
+		return { ...api, M, PM51, o55fs, log, idle, html, callbacks, sc, bodies, open, paint, rest, height, workspaces, ends };
 	};
 	{ const m = make();
 		assert.deepEqual(m.open('here'), [false, false, false, false, false], 'a chapter nobody has measured in this load has no known height');
@@ -1825,6 +1835,9 @@ const modeSpread = (img, rect) => {
 		m.paint(); assert.equal(waits.height, REAL.one / 2, 'a waiting list the browser laid out while its height was unknown has its real height as soon as that is known, though a skipped section keeps the height it was last laid out with');
 		m.paint(); assert.equal(waits.height, REAL.one / 2, 'in the next frame too'); m.paint(); assert.deepEqual([waits.height, waits.skipped], [REAL.one / 2, true], 'and once the browser skips it again');
 		assert.equal(drawn.shown, 0, 'a section that is already drawn is not laid out again'); }
+	{ const m = make(); m.open('here'); m.paint(); m.rest(); assert.deepEqual(m.ends, [1, 2, 3, 4, 5], 'each page that becomes known sizes the end space again, so it is right as soon as the last one is');
+		m.HEIGHTS.through(m.sc, 1e9); m.HEIGHTS.ask(null); assert.equal(m.ends.length, 5, 'a question that measures nothing leaves it alone');
+		m.open('there'); m.paint(); m.open('here'); assert.equal(m.HEIGHTS.entering, true, 'a known chapter is entered like any other'); m.paint(); assert.deepEqual([m.HEIGHTS.entering, m.ends.length], [false, 6], 'and is entered no longer once its first frame is painted'); }
 	{ const m = make(); m.open('here'); m.M.state.workspace = 'three'; m.paint(); m.rest();
 		assert.deepEqual(m.log, ['three', 'four', 'five', 'one', 'two'], 'opened further down, that page and those below it come first'); }
 	{ const m = make(); m.open('here'); m.paint(); m.open('there'); m.log.length = 0; m.rest(); assert.deepEqual(m.log, [], 'leaving a chapter ends what it still had to measure'); m.paint(); assert.deepEqual(m.log, ['far']); }
@@ -1844,6 +1857,7 @@ const modeSpread = (img, rect) => {
 	{ const m = make(); m.open('here'); m.mount('one'); assert.deepEqual(m.log, ['mount one'], 'a page drawn while the chapter opens is not measured first');
 		m.paint(); m.log.length = 0; m.mount('two'); assert.deepEqual(m.log, ['two', 'mount two'], 'a later page still unknown is measured before it is drawn, so the document is never too short');
 		m.rest(); m.log.length = 0; m.mount('three'); assert.deepEqual(m.log, ['mount three'], 'a known one is just drawn'); }
+	{ const m = make({ size: false }); assert.equal(m.HEIGHTS.standIn(), 1080, 'before Settings has ever had a size, what nobody has measured stands one window high'); m.M.resize(1000, VIEW); assert.equal(m.HEIGHTS.standIn(), VIEW, 'then one view high'); m.M.resize(0, 0); assert.equal(m.HEIGHTS.standIn(), VIEW, 'also for a chapter drawn while Settings is closed'); }
 	{ const m = make({ size: false }); m.open('here'); m.paint(); m.rest(); assert.deepEqual([m.log, m.HEIGHTS.through(m.sc, 3000)], [[], 0], 'Settings that isn\'t on screen measures nothing');
 		m.M.resize(1000, VIEW); m.paint(); m.rest(); assert.equal(m.log.length, 5, 'and owes it once it is'); }
 	{ const m = make(), box = (top, h) => ({ top, bottom: top + h, height: h, width: h ? 800 : 0 }), rows = m.rows([box(0, 0), box(300, 48), box(0, 0), box(348, 129), box(0, 0)], 300, (v) => v);
@@ -1860,6 +1874,11 @@ const modeSpread = (img, rect) => {
 	assert.deepEqual([ok({ where: 'end', samples: taller }).ok, ok({ samples: taller }).ok], [false, true], 'a page that grows as its lists finish fails once every page is measured, but not while pages below are still being measured');
 	assert.deepEqual([ok({ samples: [shot(0, 9000, { a: 0 })] }).ok, ok({ samples: [shot(3, 9000, { a: 0 }), shot(1, 9000, { a: 0 })] }).ok, ok({ samples: [] }).ok], [false, false, false], 'a page with nothing to finish, one that never finished and one never sampled prove nothing');
 	assert.deepEqual([ok({ late: true, samples: [shot(0, 9000, { a: 0 })] }).ok, ok({ late: true }).ok], [true, false], 'the neighbour, a complete page, passes only when it really was complete');
+	const drawn = (y, places = { a: 0 }) => ({ ...shot(y === 710 ? 2 : 0, 9000, places), inView: new Map([['b', y]]) });
+	assert.deepEqual([ok({ samples: [drawn(710), drawn(700)] }).ok, /b, as drawn in the view, at fill 1, -10 px/.test(ok({ samples: [drawn(710), drawn(700)] }).detail)], [false, true], 'a section that slides 10 px while it is in the view fails, though its place in the layout stays');
+	{ const styles = new Map(), node = (parentElement, transform) => { const n = { parentElement, getBoundingClientRect: () => ({ top: 510 }) }; styles.set(n, { transform }); return n; }, sc = node(null, 'none'), block = node(sc, 'slid'), row = node(block, 'none');
+		const top = new Function('getComputedStyle', 'DOMMatrixReadOnly', `return ${layoutTop}`)((n) => styles.get(n), class { constructor(css) { assert.equal(css, 'slid'); this.m42 = 10; } });
+		assert.deepEqual([top(row, sc), top(block, sc), top(node(sc, 'none'), sc)], [500, 500, 510], 'a slide still to come, of the row or of the section around it, is not a place in the layout'); }
 	console.log('PASS FO-265 finished lists: every section and row is compared after each fill, and the page\'s height once all of it is measured');
 }
 {
@@ -1929,4 +1948,55 @@ const modeSpread = (img, rect) => {
 	assert.equal(v({ late: true, waiting: 2, after: 4000 }).ok, false, 'and is not judged while lists wait');
 	assert.equal(v({ went: null }).ok, false, 'no row in view, no pass');
 	console.log('PASS FO-265 never opened: a first visit is held to another load\'s finished page, and a second visit, a finished page or another look proves nothing');
+}
+{
+	const read = (name) => readFileSync(new URL(`../../../onboarding/opus-5.5/src/settings/${name}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+	const code = read('kit.d/46-first-screen.js'), cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
+	const stepSrc = [cut('const O55FS_STEP_KEYS', ';\n'), 'const O55FS_MAC = false;', cut('const O55FS_EDGE_OWN', ';\n'), cut('const O55FS_PAGE_STEP', ';\n'), cut('const O55FS_STEP_OWN', '\n};\n'), cut('let o55fsStepBusy', ';\n'), cut("window.addEventListener('keydown', e => {\n  if (!e.isTrusted || e.isComposing || e.defaultPrevented || e.altKey", '\n});\n'), 'return { drawn: () => { o55fsStepBusy = false; } };'].join('\n');
+	const make = ({ through = () => 0, owner = 'doc', cold = true } = {}) => {
+		const m = { asked: [], jumps: [], sc: { scrollTop: 3000, scrollHeight: 20000, clientHeight: 900, scrollTo(o) { m.jumps.push(o.top); m.sc.scrollTop = o.top; } } };
+		let listener = null;
+		m.api = new Function('window', 'root', 'getComputedStyle', 'HEIGHTS', 'o55fsCold', 'o55fsInteractive', 'o55fsKeyOwner', 'o55fsMountNear', 'o55fsFillNear', 'o55fsShowNear', 'o55fsStepDrawn', stepSrc)(
+			{ addEventListener: (type, fn) => { listener = fn; } }, { querySelector: () => m.sc }, () => ({ scrollPaddingTop: '0px', scrollPaddingBottom: '0px' }), { through: (sc, by) => { m.asked.push(by); return through(m); } }, () => cold, () => true, () => owner, () => 0, () => 0, () => 0, () => {});
+		m.key = (key, o = {}) => { const e = { key, isTrusted: true, timeStamp: 1, ...o, preventDefault() { e.defaultPrevented = true; } }; listener(e); return e; };
+		return m;
+	};
+	{ const m = make(); m.key('PageDown'); assert.deepEqual([m.asked, m.jumps], [[900], [3787]], 'PageDown asks for the heights one view ahead, then moves by its own step');
+		m.api.drawn(); m.key('PageUp'); assert.deepEqual([m.asked, m.jumps], [[900, -900], [3787, 3000]], 'PageUp asks the other way'); }
+	{ const m = make({ through: () => 700 }); m.key('PageUp'); assert.deepEqual(m.jumps, [2913], 'pages above that turn out 700 px taller push the target down by 700 px, so the rows in view move by the key\'s own step'); }
+	{ const m = make({ through: () => 700 }); m.key('PageUp'); const held = m.key('PageUp', { repeat: true });
+		assert.deepEqual([held.defaultPrevented, m.asked.length, m.jumps.length], [true, 1, 1], 'a repeat that comes before the last step is drawn is dropped without asking, so nothing shifts under a page that stays'); }
+	for (const [name, o] of [['a widget\'s own key', { owner: 'other' }], ['a chapter with every page drawn', { cold: false }]]) { const m = make(o); assert.equal(m.key('PageDown').defaultPrevented, undefined); assert.deepEqual([m.asked, m.jumps], [[], []], `${name} asks for nothing and stays the browser's`); }
+	{ const queue = [], m = make({ through: (at) => { if (at.asked.length === 1) queue.push('PageDown', 'PageUp'); return 0; } });
+		m.key('PageDown'); while (queue.length) { m.api.drawn(); m.key(queue.shift()); }
+		assert.deepEqual(m.jumps, [3787, 4574, 3787], 'keys pressed while the owner is asked are applied after it, each once, from where the last one landed'); }
+	{ const asked = [], sc = {}; let press = null;
+		new Function('root', 'o55fs', 'o55fsFillThrough', cut("root.addEventListener('pointerdown', e => {\n  const sc = root.querySelector('#settings-document');\n", '}, true);'))({ querySelector: () => sc, addEventListener: (type, fn) => { press = fn; } }, { pending: { size: 0 } }, (id) => asked.push(id));
+		press({ target: {} }); assert.deepEqual(asked, [], 'a press on a row asks for nothing'); press({ target: sc }); assert.deepEqual(asked, [null], 'a press on the document\'s scroll bar asks for every height and fills every list first'); }
+
+	const place = read('kit.d/27-place.js'), own = place.slice(place.indexOf('const o55pBoxHeights'), place.indexOf('PLACE.sizeEndNow ='));
+	const LAST = 330, VIEW = 900, REST = 20000, ENDS = VIEW - LAST + 48;
+	const page = ({ mounted, held, waiting = 0, drawn = null }) => {
+		const section = { parentElement: { closest: () => null } }, body = { dataset: { continuousWorkspaceBody: 'last', workspaceMounted: String(mounted) }, querySelectorAll: () => drawn == null ? [] : [section] };
+		const end = { style: {} }, sc = { scrollTop: 0, clientHeight: VIEW, get scrollHeight() { return REST + (parseFloat(end.style.height) || 0); }, querySelectorAll: () => [{}, { querySelector: () => body }], querySelector: () => end };
+		const PLACE = {}, HEIGHTS = { standing: new Map(held == null ? [] : [['last', { last: held }]]) }, o55fs = { pending: { size: waiting } };
+		const boxes = new Function('PLACE', 'HEIGHTS', 'o55fs', 'o55pScroller', 'o55pWrite', `${own}\nreturn o55pBoxHeights;`)(PLACE, HEIGHTS, o55fs, () => sc, () => {});
+		boxes.set(sc, VIEW); boxes.set(body, 5000); if (drawn != null) boxes.set(section, drawn);
+		PLACE.sizeEnd(); return { end, PLACE, HEIGHTS, body, boxes, section, o55fs, height: () => end.style.height };
+	};
+	assert.equal(page({ mounted: false, held: LAST }).height(), `${ENDS}px`, 'the end space comes from the last section\'s real height before that page is drawn');
+	assert.equal(page({ mounted: true, held: LAST, drawn: LAST }).height(), `${ENDS}px`, 'and is the same once it is drawn');
+	assert.equal(page({ mounted: true, held: null, drawn: LAST }).height(), `${ENDS}px`, 'as on a page drawn in full that nobody measured');
+	{ const m = page({ mounted: false, held: null }); assert.equal(m.height(), undefined, 'a last page nobody has measured gives it no size, rather than one that is wrong');
+		m.HEIGHTS.standing.set('last', { last: LAST }); m.PLACE.sizeEnd(); assert.equal(m.height(), `${ENDS}px`, 'and it gets the real one when the page is known'); }
+	{ const m = page({ mounted: true, held: LAST, drawn: undefined }); m.body.querySelectorAll = () => [m.section]; m.PLACE.sizeEnd();
+		assert.equal(m.height(), `${ENDS}px`, 'a page drawn a moment ago, whose sections nobody has seen a size of yet, keeps it'); }
+	{ const m = page({ mounted: true, held: null, drawn: undefined }); m.end.style = {}; m.body.querySelectorAll = () => [m.section]; m.PLACE.sizeEnd(); assert.equal(m.height(), undefined, 'and gives none when that page was never measured, instead of the page\'s own height'); }
+	{ const m = page({ mounted: true, held: LAST, drawn: LAST }), hidden = { parentElement: { closest: () => null } }; m.boxes.set(hidden, 0); m.body.querySelectorAll = () => [m.section, hidden]; m.PLACE.sizeEnd(); assert.equal(m.height(), `${ENDS}px`, 'a last section that doesn\'t show is passed over'); }
+	{ const m = page({ mounted: true, held: null, waiting: 3, drawn: 56 }); assert.equal(m.height(), undefined, 'nor does a list that waits at an unknown height');
+		m.HEIGHTS.standing.set('last', { last: LAST }); m.boxes.set(m.section, LAST); m.PLACE.sizeEnd(); assert.equal(m.height(), `${ENDS}px`); }
+	const kit = read('kit.js');
+	assert.match(kit, /\nestimatedWorkspaceHeight = workspace => HEIGHTS\.known\(workspace\)\?\.height \?\? HEIGHTS\.standIn\(\);\n/, 'a page not drawn yet stands at the height the owner knows, and one view high while nobody knows it, so no later page\'s heading shows in the view and then jumps away');
+	assert.equal(/hostIsNarrow\(\) \?/.test(kit), false, 'no px a row is left there');
+	console.log('PASS FO-265 undrawn pages and the end space: both come from the one owner of heights, and PageDown, End and the scroll bar ask it first, after every guard, with input that comes meanwhile applied once and in order');
 }

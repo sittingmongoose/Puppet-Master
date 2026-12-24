@@ -2462,6 +2462,11 @@ export async function neverOpenedRoute(t, surface) {
 	}
 }
 export const LIST_FINISH = { tol: 1, wait: 15000, visits: [['general', null], ['code', 2.5], ['general', null], ['code', 'end'], ['code', 2.5, true]] };
+export function layoutTop(node, scroller) {
+	let slide = 0;
+	for (let n = node; n && n !== scroller; n = n.parentElement) { const { transform } = getComputedStyle(n); if (transform !== 'none') slide += new DOMMatrixReadOnly(transform).m42; }
+	return node.getBoundingClientRect().top - slide;
+}
 export function listFinishVerdict(list, label) {
 	return list.map((c) => {
 		const first = c.samples[0], last = c.samples[c.samples.length - 1], size = c.where === 'end' ? 'past the end' : `of ${c.where} views`;
@@ -2471,13 +2476,15 @@ export function listFinishVerdict(list, label) {
 			const was = c.samples[n];
 			if (c.where === 'end' || c.late) see(now.height - was.height, `the page's scroll height at fill ${n + 1}`);
 			for (const [id, y] of now.places) if (was.places.has(id)) see(y - was.places.get(id), `${id} at fill ${n + 1}`);
+			for (const [id, y] of now.inView || []) if (was.inView?.has(id)) see(y - was.inView.get(id), `${id}, as drawn in the view, at fill ${n + 1}`);
 		});
 		const why = !first ? 'no sample was taken after the wheel' : last.waiting ? `${last.waiting} lists still waited at the end` : c.late ? (first.waiting ? 'the page that should be complete still had lists to draw' : '') : !first.waiting ? 'nothing was left to draw after the wheel, so nothing was finished' : c.samples.length < 2 ? 'no list was finished' : '';
 		return { name: `${label}: FO-265 after a wheel ${size} into ${c.late ? 'a complete' : 'a fresh'} ${c.ch}, finishing its lists moves nothing`,
 			ok: !why && Math.abs(worst.px) <= LIST_FINISH.tol, detail: why || `${c.samples.length - 1} fills, ${last.places.size} sections and rows compared; furthest moved: ${worst.what}, ${Math.round(worst.px * 10) / 10} px` };
 	});
 }
-function listFinishRecorder() {
+function listFinishRecorder(layoutTopSource) {
+	const layoutTop = new Function(`return ${layoutTopSource}`)();
 	const root = document.getElementById('pm-settings-root'), sc = root.querySelector('#settings-document'), R = window.__pscFinish = { samples: [], waiting: -1, stop: false };
 	const task = new MessageChannel(); let key = '', armed = false;
 	window.addEventListener('wheel', (e) => { if (e.isTrusted) requestAnimationFrame(() => { armed = true; }); }, { capture: true, passive: true, once: true });
@@ -2489,9 +2496,9 @@ function listFinishRecorder() {
 			const now = `${R.waiting}/${sc.querySelectorAll('.setting-row').length}`;
 			if (now !== key) {
 				key = now;
-				const from = sc.getBoundingClientRect().top - sc.scrollTop, places = [];
-				for (const n of sc.querySelectorAll('[data-section-id], .setting-row[id]')) { if (!n.checkVisibility({ contentVisibilityAuto: true })) continue; const b = n.getBoundingClientRect(); if (b.height) places.push([n.id || n.dataset.sectionId, Math.round((b.top - from) * 10) / 10]); }
-				R.samples.push({ height: sc.scrollHeight, waiting: R.waiting, places });
+				const view = sc.getBoundingClientRect(), from = view.top - sc.scrollTop, places = [], inView = [];
+				for (const n of sc.querySelectorAll('[data-section-id], .setting-row[id]')) { if (!n.checkVisibility({ contentVisibilityAuto: true })) continue; const b = n.getBoundingClientRect(), id = n.id || n.dataset.sectionId; if (!b.height) continue; places.push([id, Math.round((layoutTop(n, sc) - from) * 10) / 10]); if (b.bottom > view.top && b.top < view.bottom) inView.push([id, Math.round((b.top - from) * 10) / 10]); }
+				R.samples.push({ height: sc.scrollHeight, waiting: R.waiting, places, inView });
 			}
 		}
 		requestAnimationFrame(() => task.port2.postMessage(0));
@@ -2511,14 +2518,14 @@ export async function listFinishRoute(t, surface) {
 		for (const [ch, where, late = false] of LIST_FINISH.visits) {
 			if (late) { await f.evaluate(wheelDistanceMap); await restAtTop(t, f); } else await openChapter(f, ch);
 			if (where === null) continue;
-			await f.evaluate(listFinishRecorder);
+			await f.evaluate(listFinishRecorder, String(layoutTop));
 			const box = await f.locator('#settings-document').boundingBox();
 			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
 			await t.page.mouse.wheel(0, Math.round(box.height * (where === 'end' ? 200 : where)));
 			await f.waitForFunction(() => window.__pscFinish.waiting === 0, null, { timeout: LIST_FINISH.wait }).catch(() => {});
 			await t.page.waitForTimeout(400);
 			const samples = await f.evaluate(() => { window.__pscFinish.stop = true; return window.__pscFinish.samples; });
-			list.push({ ch, where, late, samples: samples.map((s) => ({ ...s, places: new Map(s.places) })) });
+			list.push({ ch, where, late, samples: samples.map((s) => ({ ...s, places: new Map(s.places), inView: new Map(s.inView) })) });
 		}
 		t.log(`${look} ${surface} lists finished: ${JSON.stringify(list.map((c) => [c.ch, c.where, c.late ? 'complete' : 'fresh', c.samples.map((s) => [s.waiting, s.height])]))}`);
 		for (const row of listFinishVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);

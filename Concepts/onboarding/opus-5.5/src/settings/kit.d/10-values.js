@@ -372,7 +372,7 @@ renderSettingsSection = function (section, workspace, index) {
      that size was never a remembered one: every far section was 460 px, Code & Tools' Terminal look (49 rows, 3,494 px)
      landed inside Chrome's margin of the screen, and it and its neighbour were styled and laid out in the new chapter's
      first frame, then skipped again in the next (FO-196, lane U, 2026-11-14). */
-  const est = HEIGHTS.section(section, workspace)?.inner ?? 0;
+  const est = HEIGHTS.section(section, workspace)?.inner ?? HEIGHTS.standIn();
   return `<section class="settings-section o55-group${idle ? ' o55-sec-off' : ''}" id="section-${a(section.id)}" data-section-id="${a(section.id)}" style="contain-intrinsic-size:auto ${est}px">
       <header class="o55-group-head"><h3 class="o55-group-title">${h(section.label)}</h3>${section.description ? `<p class="o55-group-help">${h(section.description)}</p>` : ''}</header>
       ${owners}<div class="setting-list">${section.settings.map(s => renderSettingRow(s, section, workspace)).join('')}</div>

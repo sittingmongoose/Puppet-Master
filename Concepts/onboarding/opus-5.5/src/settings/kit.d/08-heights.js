@@ -1,4 +1,4 @@
-const HEIGHTS = PM51.heights = { pages: new Map(), standing: new Map(), measuring: false, entering: false, visit: -1, size: '', fonts: 0, job: null };
+const HEIGHTS = PM51.heights = { pages: new Map(), standing: new Map(), measuring: false, entering: false, visit: -1, size: '', view: 0, fonts: 0, job: null };
 PM51.rowOwners = {};
 
 const o55hBody = workspace => root.querySelector(`[data-continuous-workspace-body="${cssEscape(workspace.id)}"]`);
@@ -87,6 +87,7 @@ HEIGHTS.known = workspace => {
     HEIGHTS.standing = new Map(held.filter(([, page]) => page && page.look === look && page.content === content && page.rows === o55hOwned(page.owned)));
     if (HEIGHTS.job) HEIGHTS.job.cancel();
     HEIGHTS.job = null;
+    HEIGHTS.owe();
   }
   const page = HEIGHTS.standing.get(workspace.id);
   if (!page) HEIGHTS.owe();
@@ -97,6 +98,7 @@ HEIGHTS.section = (section, workspace) => {
   const page = HEIGHTS.known(workspace);
   return page && page.sections.get(section.id) || null;
 };
+HEIGHTS.standIn = () => HEIGHTS.view || window.innerHeight;
 HEIGHTS.typical = () => {
   const held = [...HEIGHTS.pages.values()].flatMap(page => [...page.sections.values()]).filter(section => section.list), sum = read => held.reduce((all, section) => all + read(section), 0);
   return held.length ? { row: sum(section => section.list) / sum(section => section.rows.length - 1), frame: sum(section => section.height - section.list) / held.length } : null;
@@ -120,6 +122,7 @@ HEIGHTS.place = learned => {
   }
   laidOutWhileUnknown.forEach(o55fsShowNow);
   o55fsShowFor(laidOutWhileUnknown);
+  if (learned.length) PLACE.sizeEnd();
 };
 HEIGHTS.owe = () => {
   if (HEIGHTS.job) return;
@@ -171,6 +174,7 @@ if (typeof ResizeObserver === 'function') new ResizeObserver(entries => {
   const box = entries[entries.length - 1].contentRect, size = box.width && box.height ? box.width + 'x' + box.height : '';
   if (size === HEIGHTS.size) return;
   HEIGHTS.size = size;
+  if (size) HEIGHTS.view = box.height;
   if (o55fs.unsized) o55fsFirst();
   if (o55hWaiting().length) HEIGHTS.owe();
 }).observe(root);
