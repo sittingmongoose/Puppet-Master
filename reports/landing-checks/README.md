@@ -71,7 +71,7 @@ read as a holder, in every mode (`--receipt`, `--batch-start`, `--batch-close` a
 `--rollback-check`), and `publish` asks the same question before it pushes `main`. A lock directory
 without `held/`, or a holder that is missing, empty or unreadable, is exit 3 naming the command
 that takes the lock, never a `PUBLISH_LEASE` that invites a push with no holder. Every route refuses a hold at entry
-when `holder.txt` is over 90 minutes old, because step 1 lets the next lander clear and retake it.
+when `holder.txt` is over 90 minutes old, because `lock take` lets the next lander take it over.
 `--batch-close` can still close a batch past the two-hour batch limit under a live hold. After entry,
 `verify` checks the hold again because the witness and the publication preflight take minutes.
 It reads the same three questions — `held/` exists, `holder.txt` reads, and its latest time is inside the 90
@@ -80,15 +80,15 @@ landing admission; `--rollback-check` reads them again immediately before it rep
 paths safe; and `publish` reads them again immediately before **each** push target. Each check
 compares the hold's identity with the one captured at entry or recorded in the lease. The identity
 includes the `held/` directory's device, inode and birth time where the filesystem supplies it, read
-with the host's own `stat` (a Mac's, never a GNU `--printf`), and the holder's lines. A holder that
+with the host's own `stat` (a Mac's, never a GNU `--printf`), and the holder's lines, among them the
+`hold:` line that `lock take` writes new for every hold. A holder that
 names its owner (`agent:` and/or `branch:`) is identified by its keyed lines alone: a renewal
 preserves the identity when it updates a clock field (`time:`, `utc:`, `updated:`, `renewed:`,
 `timestamp:`, or `heartbeat:`), the reseal holder's `phase:` milestone, or adds a batch landing or
 first-push time, and free text beside those lines never counts. A holder with no owner line has only
 its text to go on, so the whole text minus recognised clock values in common UTC formats such as
 ISO 8601 and `date -u` output identifies it. A released or taken-over hold is refused when its
-identity changes. On filesystems without birth time, an identical holder record and a reused
-directory inode can appear as the same hold. A missing, unreadable or expired hold exits 3.
+identity changes. A missing, unreadable or expired hold exits 3.
 Batch members
 and closing follow-ups also bind their lease to the hold present at entry. They use that
 hold's record to validate `batch-start:` and the `batch-landing:` rows before issuing the lease.
@@ -880,27 +880,33 @@ Anyone who writes a checker input in the shared checkout, including readiness re
 
 ## Landing by hand
 
-1. Take the landing lock before the landing fetch: run
-   `python3 -c 'import os; os.mkdir("/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-lock/held")'`,
-   never the shell's `mkdir`, which on Ubuntu 26.04 can tell two callers at once that both made the
-   directory. Success means you hold the lock; write `agent:`, `branch:` and a UTC time to
-   `held/holder.txt`, because the keyed `agent:` and `branch:` lines are what identify your hold.
-   If the command fails, read `holder.txt` and clear the directory only if its latest time is more than 90 minutes
-   old, otherwise wait five minutes and retry. While you hold it, rewrite the time in
-   `holder.txt` at least every 25 minutes, including before each long-job wait; the 90 minutes
-   count from the latest time written. Rewrite it atomically: write a temp file in `held/` and
-   rename it over `holder.txt` (`python3 -c` with `os.replace`), never with `>` or
-   `open(..., 'w')` on `holder.txt` itself, because a truncate-then-write leaves it empty for an
-   instant and `verify` and `batch-check` refuse a holder that is missing, empty or unreadable
-   ("the holder is being written or is broken; wait and rerun"). On the remote-host route the
+1. Take the landing lock before the landing fetch:
+   `python3 -B "$PM_LAND_SCRIPT" lock take --agent <name> --branch <branch>`. Exit 0 means you hold
+   it. Keep the `HOLD=` value it prints; your agent name and that value identify your hold in
+   every later step. If it refuses, it says who holds the lock and until when; wait five minutes
+   and retry. A hold whose latest time is more than 90 minutes old is taken over in one step, so
+   the lock is never free in between. Its batch lines come with it and its old `holder.txt` stays
+   beside the new one as `held/previous-<HOLD>.txt`. While you hold the lock, run
+   `lock renew --agent <name> --hold <HOLD>` at least every 25 minutes, including before each
+   long-job wait; the 90 minutes count from the latest renewal. `--line 'key: value'` adds or
+   changes a line of `holder.txt`, such as `branch:`, `phase:` or the batch lines; `--drop` removes a
+   wrong `batch-landing:` line. `--hand-to <agent>` makes another agent the holder and prints the
+   `HOLD=` to send them.
+   Each of these commands works inside `landing-lock/gate`, a folder that exists for a fraction of a
+   second, so only one of them changes the lock at a time. One that finds the gate closed waits up
+   to a minute. A gate older than five minutes was left by a command that was killed: the commands
+   then say so and Jared removes it after checking that the command no longer runs. Never make, edit
+   or remove `held/`, `holder.txt` or `gate/` by hand.
+   On the remote-host route the
    check itself runs BEFORE you take the lock; take it for `verify`, the fast-forward, the push,
    the Plans follow-up and the worktree removal. This is the one lock procedure for every
    lander, whichever route its checks take; there is no other guard, flock or token. Inspect the
    shared HEAD, fetched primary and any interrupted landing before proceeding. Before each
-   publication step, confirm `holder.txt` still names your agent and branch; if it does not,
+   publication step, run `lock renew`; if it says the hold is not yours any more,
    stop and hand off to the current holder.
-   Release the lock with `rm -r` of the `held` directory only after finishing, and only your
-   own holder.
+   Give the lock back with `lock release --agent <name> --hold <HOLD>` only after finishing. With an
+   open batch it first compares the batch with `main` on every push target, and refuses while the
+   batch still owes its follow-up, a landing is missing from its lines or one target is behind.
 2. In the topic worktree, fetch and rebase on `origin/main`, then push the rebased topic. For
    Plans edits, re-read cited passages against the current text. Regenerate `_shards` and
    `.plan_index` where required.
@@ -949,11 +955,11 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    After a completed fast-forward, a publication that fails is retried with the same arguments
    under the same hold: the original `PUBLISH_LEASE`, `$PM_LAND_COMMIT` and, for a Concepts-only
    landing, the same `--receipt`. The hold is part of the check: `verify` records who held the
-   lock when it printed the lease — the holder's own `agent:`, `branch:` and `commit:` lines and
-   the `held/` directory the hold was created as — in
+   lock when it printed the lease — the holder's own `agent:`, `branch:`, `hold:` and `commit:` lines
+   and the `held/` directory the hold was created as — in
    `/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-lease/<lease>-<commit>.json`, beside the
    lock and never inside it, and `publish` refuses a `held/` that names anyone else, was released
-   and retaken, or is a new directory, even when it is fresh. That record is not a second lock:
+   and retaken, was taken over, or is a new directory, even when it is fresh. That record is not a second lock:
    nothing is admitted by it, and a `publish` whose lease has no record refuses and says to run
    `verify` immediately before it. Never retry it with a fresh fetch and `verify`: once one target
    has accepted the commit, fetched `origin/main` is that commit, and a fresh `verify` of this
@@ -994,16 +1000,15 @@ Anyone who writes a checker input in the shared checkout, including readiness re
     branch that another worktree has checked out (such as one that attached at the same tip
     after the removal) and a tip `main` doesn't contain. If either step refuses, leave the branch
     and hand it off. Never use `git branch -D` or `git update-ref -d` here.
-    Confirm `holder.txt` still names you, then release the lock with `rm -r` of the `held`
-    directory.
+    Then release the lock with `lock release --agent <name> --hold <HOLD>`.
 
 ### Locked fast-forward, publish and rollback commands
 
 Set `PM_LAND_SCRIPT` to the absolute trusted script path and `PM_LAND_VERIFY_LOG` to a scratch
 path: `verify_checked` writes the `verify` output there on both routes, and `publish_checked` reads
 the `PUBLISH_LEASE` back from it. Hold the landing lock (step 1) and run these functions from the
-shared checkout. Renew `holder.txt` atomically (a temp file renamed over it) before each long
-wait, and confirm it still names you before each publication; if it does not, stop and hand off.
+shared checkout. Run `lock renew` before each long wait and before each publication; if it says the
+hold is not yours any more, stop and hand off.
 Apply the report and shard judgments in the numbered steps.
 
 ```sh
@@ -1181,8 +1186,9 @@ pushed reads as past the two hours at once; two `batch-first-push:` lines are a 
 first taken silently); a holder whose latest time is under 90 minutes old; and
 a baseline less than two hours short of rule 2's seven days when measured from `batch-start`
 ("within 2 h of its seven-day edge"), or past them ("past its seven-day edge"). It also says whether
-main is past the last row, whether any member touched `Plans/` (so a follow-up is owed), and whether
-a dead holder's batch landed something, which means it is closed, not cleared. `batch-check` and
+main is past the last row, whether any member touched `Plans/` (so a follow-up is owed), and that
+whoever takes over a dead holder's lock closes its batch. `lock status` prints the same and names a
+`gate/` that is closed. `batch-check` and
 `verify --batch-start` refuse a landing the same rows stop, with the same sentence, so what status
 shows as a `[stop]` never lands inside the batch. Both check the chain from the batch-start to
 current `main` before they number or judge a member: a landing on `main` that the holder does not

@@ -326,7 +326,7 @@ class LandingFixture(unittest.TestCase):
         script = Path(__file__).with_name("pm-land.py")
         result = subprocess.run(["python3", "-B", str(script), "--help"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
-        self.assertIn("{check,verify,batch-status,batch-check,publish,copy-inputs}", result.stdout)
+        self.assertIn("{check,verify,batch-status,lock,batch-check,publish,copy-inputs}", result.stdout)
         for removed in ("run", "inventory", "preflight", "fetch-main", "push-main", "_remote"):
             with self.subTest(command=removed):
                 result = subprocess.run(["python3", "-B", str(script), removed], capture_output=True, text=True)
@@ -1697,7 +1697,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
 
     def test_pm_instruction_visible_edition_and_page_seals(self):
         repo = Path(__file__).resolve().parents[1]
-        edition = "2026-12-23.1"
+        edition = "2026-12-24.1"
         for path in ("AGENTS.md", ".claude/CLAUDE.md", ".cursorrules"):
             raw = (repo / path).read_text(encoding="utf-8")
             lines = raw.splitlines()
@@ -1724,7 +1724,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         for guide, source in (("starter", "AGENTS.md"), ("landing", "scripts/pm-rules/landing.md")):
             expected = (repo / source).read_bytes().replace(b"\r\n", b"\n")
             if guide == "landing":
-                expected = expected[:20521]
+                expected = expected[:20624]
             data = subprocess.run([*command, guide], check=True, capture_output=True).stdout
             header, _, payload = data.partition(b"\n")
             pages = re.findall(rb"^START PM ([^\n]+?) \| ([0-9]+) bytes \| SHA-256 ([0-9a-f]{64})\n"
@@ -1746,16 +1746,16 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
             section = raw.split("### How to land on main\n", 1)[1].split("<!-- pm-instructions: ", 1)[0]
             body, ending = section.rsplit("PM ", 1)
             self.assertTrue(body.endswith("\n\n"))
-            self.assertEqual(ending, f"2026-12-23.1 {path} END\n")
+            self.assertEqual(ending, f"2026-12-24.1 {path} END\n")
             self.assertIn("“as the next bullet says” points to “On the shared-checkout route” on page 5", body)
             starters.append(body)
         self.assertEqual(starters[0], starters[1])
         self.assertEqual(starters[0].split("\n\n")[0], starters[2].split("\n\n")[0])
         document = (repo / "scripts/pm-rules/landing.md").read_bytes().replace(b"\r\n", b"\n")
-        landing, marker = document[:20521], document[20521:]
+        landing, marker = document[:20624], document[20624:]
         self.assertEqual(marker, b"<!-- pm-landing: end -->\n")
-        self.assertEqual(len(landing), 20521)
-        digest = "5c09b4e6ba66ec5c935280c7f09abe4303050870788cc6436bbc8a41965b3730"
+        self.assertEqual(len(landing), 20624)
+        digest = "04430dc8be23ff78c7e4bbb0fa37d59b6865fac639710f56261b46f8411f16f9"
         self.assertEqual(sha256(landing).hexdigest(), digest)
         for starter in starters:
             self.assertIn("python3 -B scripts/pm-rules.py landing", starter)
@@ -1769,7 +1769,9 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         sections = [landing.decode(), b"".join(pages).decode()]
         self.assertEqual(sections[0], sections[1])
         for phrase in ("check <branch> --on <host>", "PM_LAND_SCRIPT", "verify --receipt", "--no-overwrite-ignore",
-                       "default `nas1`", "verify` exiting 0 confirms only", "every 25 minutes", "import os; os.mkdir(",
+                       "default `nas1`", "verify` exiting 0 confirms only", "every 25 minutes",
+                       "lock take --agent <your agent name> --branch <branch>", "lock release --agent <name> --hold <HOLD>",
+                       "lock renew --agent <name> --hold <HOLD>", "--hand-to <next agent>", "refuses while the batch still owes",
                        "commit", "tree", "base", "ignored-input inventory", "report SHA-256", "exit",
                        "Land in batches", "check <branch> --on nas1 --base <batch-start>",
                        "verify --receipt <path> --commit <full SHA> --batch-start <batch-start>",
@@ -1777,8 +1779,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
                        "batch-landing: <branch> <main SHA it pushed> <the record.json its check printed>",
                        "batch-check", "batch-status", "PUBLISH_LEASE",
                        "four landings and two hours", "never refresh the snapshot or baseline in the middle of a batch",
-                       # Round 7: a renewal is atomic, and a holder caught mid-write refuses.
-                       "renaming it over `holder.txt`", "`os.replace`", "refuse a holder they cannot read",
+                       "never make, edit or remove `held/`, `holder.txt` or `gate/` by hand",
                        # Round 6: the single-landing route refuses inside an open batch, and the close has its own
                        # bound route; a handoff keeps the rows and the first push.
                        "A plain `verify --base <the current main>` is refused",
@@ -3340,7 +3341,7 @@ class BatchStatusTests(BatchFixture):
         self.assertEqual(code, 0, out)
         self.assertIn("[stop] first push: holder.txt names two batch-first-push lines", out)
 
-    def test_a_dead_holder_whose_batch_landed_is_closed_not_cleared(self):
+    def test_a_dead_holders_batch_goes_to_whoever_takes_the_lock_over(self):
         member = self.commit("member 1")
         self.set_main(member)
         self.holder(start=self.base, rows=[f"fix/a {member}"], time=land.iso(
@@ -3349,7 +3350,7 @@ class BatchStatusTests(BatchFixture):
         code, out = self.status()
         self.assertEqual(code, 0, out)
         self.assertIn("PROVEN DEAD", out)
-        self.assertIn("it landed something, so it is closed, not cleared:", out)
+        self.assertRegex(out, "(?s)take it over with `pm-land.py lock take`; the batch goes with it:.*close it under the lock")
 
     def test_a_baseline_near_the_seven_days_limit_at_the_batch_start_is_a_stop(self):
         """The check measures rule 2 from batch-start, so a batch opened within 2 h of the edge judges every member alone."""
@@ -7380,6 +7381,33 @@ class BatchVerifyTests(unittest.TestCase):
         self.assertEqual(witness.call_count, 0)
         self.assertFalse(land.lease_record_path(member1, head).exists())
 
+    def test_a_dead_batch_is_taken_over_closed_published_and_released(self):
+        member1, _head = self.history()
+        self.holder(text=f"agent: died\nbranch: fix/a\ntime: 2026-01-01T00:00:00Z\nbatch-start: {self.base}\n"
+                         f"batch-landing: {self.row('fix/a', member1)}\n")
+        for path in (self.lock / "held" / "holder.txt", self.lock / "held"):
+            os.utime(path, (0, 0))
+        close = self.follow_up(member1)
+
+        def run(*args, code=0):
+            output = io.StringIO()
+            with (patch.object(land, "LOCK_DIR", self.lock),
+                  patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 0, "", "")),
+                  redirect_stdout(output), redirect_stderr(output)):
+                self.assertEqual(land.main(list(args)), code, output.getvalue())
+            return output.getvalue()
+
+        verify = ("verify", "--batch-close", "--receipt", str(self.path))
+        self.assertIn("lock take", run(*verify, code=3))
+        token = re.search("HOLD=(.*)", run("lock", "take", "--agent", "next", "--branch", "fix/close")).group(1)
+        release = ("lock", "release", "--agent", "next", "--hold", token)
+        self.assertIn(f"PUBLISH_LEASE={member1}", run(*verify))
+        self.git(self.shared, "merge", "--ff-only", close)
+        run("publish", "--repo", str(self.shared), "--lease", member1, "--commit", close)
+        run(*release)
+        self.assertEqual(list(self.lock.iterdir()), [])
+        self.assertEqual(self.git(self.origin, "rev-parse", land.MAIN_REF).stdout.strip(), close)
+
     def test_batch_close_reports_the_final_reread_batch_start(self):
         """R9-N2: verify --batch-close preserves require_batch_close's returned start on re-reads."""
         member1, _head = self.history()
@@ -8473,6 +8501,389 @@ class PublishAllTargetsTests(unittest.TestCase):
         self.assertEqual(self.publish(self.base, self.head), 0)
         for bare in (self.origin, nas, rejected):
             self.assertEqual(self.tip(bare), self.head)
+
+
+KILL_AT_STEP = """
+import importlib.util, os, signal, sys
+spec = importlib.util.spec_from_file_location("land", sys.argv[1])
+land = importlib.util.module_from_spec(spec); sys.modules["land"] = land; spec.loader.exec_module(land)
+left = int(sys.argv[2])
+def step(event, args):
+    global left
+    if event in ("os.mkdir", "os.rename", "os.rmdir", "os.remove") or (event == "open" and args[1] == "w"):
+        if left == 0:
+            os.kill(os.getpid(), signal.SIGKILL)
+        left -= 1
+sys.addaudithook(step)
+sys.exit(land.main(sys.argv[3:]))
+"""
+
+
+class LockCommandTests(BatchFixture):
+    def setUp(self):
+        super().setUp()
+        self.lock.mkdir()
+        self.held = self.lock / "held"
+        self.gate = self.lock / "gate"
+
+    def run_lock(self, *args):
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            code = land.main(["lock", *args, "--shared", str(self.shared), "--lock-dir", str(self.lock)])
+        return code, output.getvalue()
+
+    def accept(self, *args):
+        code, output = self.run_lock(*args)
+        self.assertEqual(code, 0, output)
+        return output
+
+    def refuse(self, reason, *args):
+        code, output = self.run_lock(*args)
+        self.assertEqual(code, 3, output)
+        self.assertRegex(output, reason)
+
+    def take(self, agent="next", branch="fix/next"):
+        output = self.accept("take", "--agent", agent, "--branch", branch)
+        return re.search(r"^HOLD=(\w+)$", output, re.M).group(1), output
+
+    def old_hold(self, minutes=100, **options):
+        when = datetime.fromtimestamp(time.time() - minutes * 60, timezone.utc)
+        self.holder(agent="owner", time=land.iso(when), **options)
+        self.age_holder(minutes)
+        return self.text()
+
+    def text(self):
+        return (self.held / "holder.txt").read_text(encoding="utf-8")
+
+    def silence_for_100_minutes(self):
+        self.held.joinpath("holder.txt").write_text(re.sub("time: .*", "time: 2026-01-01T00:00:00Z", self.text()),
+                                                    encoding="utf-8")
+        self.age_holder(100)
+
+    def push_targets(self, *names):
+        for name in names:
+            target = self.root / f"{name}.git"
+            subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(target)], check=True)
+            self.git(self.shared, "remote", "add", name, str(target))
+            self.push(name, self.base)
+
+    def push(self, name, commit):
+        self.git(self.shared, "push", "-q", "--force", str(self.root / f"{name}.git"), f"{commit}:{land.MAIN_REF}")
+
+    def landed_batch(self, path):
+        self.push_targets("origin", "nas")
+        self.put(path, "member\n")
+        member = self.commit("member")
+        for name in ("origin", "nas"):
+            self.push(name, member)
+        row = f"fix/member {member} /receipts/record.json"
+        self.old_hold(start=self.base, rows=[row], first_push="2026-01-01T00:00:00Z")
+        return member, row
+
+    def test_a_free_lock_is_taken_once_with_a_complete_holder(self):
+        token, _ = self.take("first", "fix/first")
+        self.assertRegex(self.text(), rf"^agent: first\nbranch: fix/first\nhold: {token}\ntime: \S+Z\n$")
+        self.assertEqual([path.name for path in self.lock.iterdir()], ["held"])
+        self.refuse(r"held by first on fix/first, last written 0 min ago.*after \d{4}-", "take", "--agent", "second",
+                    "--branch", "fix/second")
+        self.assertIn(token, self.text())
+
+    def test_only_a_hold_past_its_90_minutes_is_taken_over_and_it_never_leaves_its_place(self):
+        before = self.old_hold(89)
+        self.refuse("held by owner", "take", "--agent", "next", "--branch", "fix/next")
+        self.assertEqual(self.text(), before)
+        before = self.old_hold(91)
+        place = self.held.stat().st_ino
+        token, output = self.take()
+        self.assertIn("taken over", output)
+        self.assertNotIn("open batch", output)
+        self.assertEqual(self.held.stat().st_ino, place)
+        self.assertIn("agent: next\n", self.text())
+        self.assertEqual((self.held / f"previous-{token}.txt").read_text(encoding="utf-8"), before)
+
+    def test_an_empty_hold_is_taken_over_only_after_90_minutes_of_its_own(self):
+        self.held.mkdir()
+        self.refuse("has not written holder.txt", "take", "--agent", "next", "--branch", "fix/next")
+        with self.assertRaisesRegex(land.Refusal, "can take it over after"):
+            land.holder_verdict(self.lock)
+        old = time.time() - 91 * 60
+        os.utime(self.held, (old, old))
+        with self.assertRaisesRegex(land.Refusal, "90 minutes are over"):
+            land.holder_verdict(self.lock)
+        token, _ = self.take()
+        self.assertIn(token, self.text())
+
+    def test_a_hold_whose_times_cannot_be_read_is_not_old(self):
+        self.old_hold()
+        with patch.object(land, "read_holder_text", return_value=None), \
+                patch.object(Path, "stat", side_effect=FileNotFoundError):
+            with self.assertRaisesRegex(land.Refusal, "has not written"):
+                land.expired_hold_text(self.lock)
+
+    def test_a_renewal_at_the_last_moment_keeps_the_hold(self):
+        for renew in (lambda: self.holder(agent="owner"), lambda: os.utime(self.held / "holder.txt")):
+            with self.subTest(renew=renew):
+                self.old_hold()
+                judge, seen = land.expired_hold_text, []
+
+                def judged(lock_dir):
+                    if seen:
+                        renew()
+                    seen.append(judge(lock_dir))
+                    return seen[-1]
+                with patch.object(land, "expired_hold_text", judged):
+                    self.refuse("held by owner", "take", "--agent", "next", "--branch", "fix/next")
+                self.assertIn("agent: owner", self.text())
+                self.assertFalse(self.gate.exists())
+
+    def test_a_hold_given_back_during_the_takeover_leaves_the_lock_free(self):
+        self.old_hold()
+        replace = os.replace
+
+        def given_back(source, target):
+            if Path(target) == self.held / "holder.txt":
+                land.shutil.rmtree(self.held)
+            replace(source, target)
+        with patch.object(land.os, "replace", given_back):
+            self.refuse("run this again", "take", "--agent", "next", "--branch", "fix/next")
+        self.assertEqual(list(self.lock.iterdir()), [])
+        self.take()
+
+    def test_a_late_owner_changes_nothing_in_the_next_hold(self):
+        first, _ = self.take("owner")
+        self.silence_for_100_minutes()
+        lease = land.hold_identity(self.lock, {**land.holder_verdict(self.lock),
+                                              "creation": land.hold_creation(self.lock)})
+        second, _ = self.take("owner")
+        held = self.text()
+        for act in ("renew", "release"):
+            self.refuse("not your hold any more", act, "--agent", "owner", "--hold", first)
+            self.refuse("not your hold any more", act, "--agent", "another", "--hold", second)
+        self.assertEqual(self.text(), held)
+        with self.assertRaisesRegex(land.Refusal, "only under the hold its lease came from"):
+            land.require_lease_hold(self.lock, land.require_held_lock(self.lock, "publish"), lease, "publish")
+        self.accept("renew", "--agent", "owner", "--hold", second)
+        self.accept("release", "--agent", "owner", "--hold", second)
+        self.assertEqual(list(self.lock.iterdir()), [])
+
+    def test_a_late_owner_is_refused_on_a_free_lock(self):
+        token, _ = self.take()
+        self.accept("release", "--agent", "next", "--hold", token)
+        for act in ("renew", "release"):
+            self.refuse("cannot be read", act, "--agent", "next", "--hold", token)
+        self.assertEqual(list(self.lock.iterdir()), [])
+
+    def test_a_renewal_starts_the_90_minutes_again_and_keeps_the_lease(self):
+        token, _ = self.take()
+        before = land.hold_identity(self.lock, land.require_held_lock(self.lock, "verify"))
+        self.silence_for_100_minutes()
+        self.accept("renew", "--agent", "next", "--hold", token)
+        holder = land.require_held_lock(self.lock, "publish")
+        self.assertLess(holder["age_seconds"], 60)
+        self.assertLess(land.age_seconds(holder["fields"]["time"]), 60)
+        self.assertEqual(land.hold_identity(self.lock, holder), before)
+
+    def test_a_renewal_writes_the_lines_of_a_batch(self):
+        token, _ = self.take()
+        mine = ("renew", "--agent", "next", "--hold", token)
+        row, second = (f"batch-landing: fix/{name} {self.base} /receipts/{name}.json" for name in ("a", "b"))
+        self.accept(*mine, "--line", f"batch-start: {'a' * 40}")
+        self.accept(*mine, "--line", f"batch-start: {self.base}", "--line", "phase: checks")
+        for _ in range(2):
+            self.accept(*mine, "--line", row, "--line", second, "--line", "batch-first-push: 2026-12-24T01:00:00Z")
+        fields = land.parse_holder(self.text())
+        self.assertEqual((fields["batch-start"], fields["phase"], len(fields["batch-landing"])), (self.base, "checks", 2))
+        self.accept(*mine, "--drop", second)
+        self.assertEqual(land.parse_holder(self.text())["batch-landing"], [row.partition(": ")[2]])
+        held = self.text()
+        self.refuse("so its batch-start stays", *mine, "--line", f"batch-start: {'b' * 40}")
+        for reason, option, line in (("full 40-character", "--line", "batch-start: main"),
+                                     ("not a time", "--line", "batch-first-push: today"),
+                                     ("batch-landing is not", "--line", "batch-landing: fix/a"),
+                                     ("takes `key: value`", "--line", "hold: mine"),
+                                     ("takes `key: value`", "--line", "agent: another"),
+                                     ("takes `key: value`", "--line", "phase:"),
+                                     ("one line", "--line", "phase: a\nagent: b"),
+                                     ("takes one whole", "--drop", f"batch-start: {self.base}"),
+                                     ("takes one whole", "--drop", second)):
+            with self.subTest(line=line):
+                self.refuse(reason, *mine, option, line)
+        self.assertEqual(self.text(), held)
+
+    def test_two_batch_starts_are_repaired_into_one(self):
+        self.holder(agent="owner", start="a" * 40)
+        self.held.joinpath("holder.txt").write_text(self.text() + f"batch-start: {'b' * 40}\n", encoding="utf-8")
+        self.silence_for_100_minutes()
+        token, output = self.take()
+        self.assertIn("b" * 40, output)
+        self.refuse("without one full batch-start", "release", "--agent", "next", "--hold", token)
+        self.accept("renew", "--agent", "next", "--hold", token, "--line", f"batch-start: {self.base}")
+        self.assertEqual(land.parse_holder(self.text())["batch-start"], self.base)
+        self.assertNotIn("batch-start-conflict", land.parse_holder(self.text()))
+
+    def test_a_hand_over_ends_the_old_hold_and_keeps_the_batch(self):
+        first, _ = self.take("first", "fix/first")
+        self.accept("renew", "--agent", "first", "--hold", first, "--line", f"batch-start: {self.base}")
+        output = self.accept("renew", "--agent", "first", "--hold", first, "--hand-to", "second", "--line",
+                             "branch: fix/second")
+        second = re.search(r"^HOLD=(\w+)$", output, re.M).group(1)
+        self.assertNotEqual(first, second)
+        self.assertRegex(self.text(), rf"^agent: second\nbranch: fix/second\nhold: {second}\nbatch-start: {self.base}\n")
+        self.refuse("held by second", "renew", "--agent", "first", "--hold", first)
+        self.accept("renew", "--agent", "second", "--hold", second)
+
+    def test_a_dead_batch_goes_to_the_next_holder_and_stays_until_it_is_closed(self):
+        member, row = self.landed_batch("Plans/A.md")
+        before = self.text()
+        token, output = self.take()
+        self.assertIn("takes over an open batch", output)
+        self.assertIn(row, output)
+        fields = land.require_held_lock(self.lock, "verify --batch-close")["fields"]
+        self.assertEqual((fields["batch-start"], fields["batch-landing"], fields["batch-first-push"]),
+                         (self.base, [row], "2026-01-01T00:00:00Z"))
+        self.assertEqual((self.held / f"previous-{token}.txt").read_text(encoding="utf-8"), before)
+        self.refuse("closing follow-up has not landed", "release", "--agent", "next", "--hold", token)
+        self.put(land.BASELINE_FILE, "{}\n")
+        self.put(land.CURRENT_RUN_POINTER, "{}\n")
+        close = self.commit("follow-up")
+        self.set_main(member)
+        with patch.object(land, "LOCK_DIR", self.lock):
+            self.assertEqual(land.require_batch_close(self.shared, member, close), self.base)
+        self.push("origin", close)
+        self.refuse("not the same on every push target", "release", "--agent", "next", "--hold", token)
+        self.push("nas", close)
+        self.accept("release", "--agent", "next", "--hold", token)
+        self.assertEqual(list(self.lock.iterdir()), [])
+
+    def test_a_batch_without_plans_needs_no_follow_up(self):
+        self.landed_batch("src/x.txt")
+        token, _ = self.take()
+        self.accept("release", "--agent", "next", "--hold", token)
+        self.assertFalse(self.held.exists())
+
+    def test_a_batch_is_judged_by_the_push_targets_and_not_by_the_last_fetch(self):
+        self.push_targets("origin", "nas")
+        self.put("src/x.txt", "member\n")
+        member = self.commit("member")
+        token, _ = self.take()
+        mine = ("--agent", "next", "--hold", token)
+        self.accept("renew", *mine, "--line", f"batch-start: {self.base}")
+        self.push("origin", member)
+        self.assertEqual(self.rev(land.ORIGIN_MAIN), self.base)
+        self.refuse("not the same on every push target", "release", *mine)
+        self.push("nas", member)
+        self.refuse("lists no landing", "release", *mine)
+        self.accept("renew", *mine, "--line", f"batch-landing: fix/a {member} /receipts/record.json")
+        self.accept("release", *mine)
+
+    def test_an_opened_batch_that_landed_nothing_is_released(self):
+        self.push_targets("origin", "nas")
+        token, _ = self.take()
+        self.accept("renew", "--agent", "next", "--hold", token, "--line", f"batch-start: {self.base}")
+        self.accept("release", "--agent", "next", "--hold", token)
+        self.assertFalse(self.held.exists())
+
+    def test_landing_lines_without_a_batch_start_are_never_released(self):
+        self.old_hold(rows=[f"fix/a {self.base} /receipts/record.json"])
+        token, _ = self.take()
+        self.refuse("without one full batch-start", "release", "--agent", "next", "--hold", token)
+        self.assertIn("batch-landing: fix/a", self.text())
+
+    def test_a_closed_gate_is_waited_for_and_an_old_one_is_named_for_jared(self):
+        self.gate.mkdir()
+        waits = []
+
+        def opened(seconds):
+            waits.append(seconds)
+            self.gate.rmdir()
+        with patch.object(land.time, "sleep", opened):
+            token, _ = self.take()
+        self.assertEqual(len(waits), 1)
+        self.gate.mkdir()
+        with patch.object(land, "GATE_WAIT_SECONDS", 0):
+            for act in (("take", "--agent", "a", "--branch", "b"), ("renew", "--agent", "next", "--hold", token),
+                        ("release", "--agent", "next", "--hold", token)):
+                self.refuse("another agent is changing the landing lock.*run this again", *act)
+        old = time.time() - 6 * 60
+        os.utime(self.gate, (old, old))
+        self.refuse("6 minutes old.*Jared", "take", "--agent", "a", "--branch", "b")
+        self.assertRegex(self.accept("status"), "(?s)gate: .*Jared.*lock: HELD by next")
+        self.gate.rmdir()
+        self.assertNotIn("gate", self.accept("status"))
+
+    def killed_steps(self, prepare, *command):
+        for step in range(40):
+            for path in list(self.lock.iterdir()):
+                land.shutil.rmtree(path)
+            token = prepare()
+            args = [part.replace("TOKEN", token or "") for part in command]
+            done = subprocess.run([sys.executable, "-B", "-c", KILL_AT_STEP, str(Path(land.__file__).resolve()), str(step),
+                                   "lock", *args, "--shared", str(self.shared), "--lock-dir", str(self.lock)],
+                                  capture_output=True, text=True)
+            if done.returncode == 0:
+                self.assertGreater(step, 3)
+                return
+            self.assertEqual(done.returncode, -signal.SIGKILL, done.stderr)
+            yield step
+            if self.gate.exists():
+                old = time.time() - 6 * 60
+                os.utime(self.gate, (old, old))
+                self.refuse("Jared", "take", "--agent", "a", "--branch", "b")
+        self.fail("the command never ended")
+
+    def test_a_take_killed_at_any_step_leaves_the_lock_free_or_held(self):
+        states = []
+        for step in self.killed_steps(lambda: None, "take", "--agent", "next", "--branch", "b"):
+            state = "free" if not self.held.exists() else "held" if (self.held / "holder.txt").exists() else "empty"
+            states.append(state)
+            if state == "held":
+                self.assertRegex(self.text(), r"^agent: next\n(.*\n)+time: \S+Z\n$")
+            if state == "empty":
+                land.shutil.rmtree(self.gate)
+                self.refuse("has not written", "take", "--agent", "a", "--branch", "b")
+        self.assertEqual(sorted(set(states), key=states.index), ["free", "empty", "held"])
+
+    def test_a_takeover_killed_at_any_step_is_never_free(self):
+        owners = []
+        for step in self.killed_steps(lambda: self.old_hold(start=self.base) and None,
+                                      "take", "--agent", "next", "--branch", "b"):
+            with self.assertRaises(FileExistsError):
+                os.mkdir(self.held)
+            fields = land.parse_holder(self.text())
+            self.assertEqual(fields["batch-start"], self.base)
+            owners.append(fields["agent"])
+        self.assertEqual(sorted(set(owners), key=owners.index), ["owner", "next"])
+
+    def test_a_renewal_killed_at_any_step_keeps_the_hold(self):
+        for step in self.killed_steps(lambda: self.take()[0], "renew", "--agent", "next", "--hold", "TOKEN"):
+            self.assertRegex(self.text(), r"^agent: next\n(.*\n)+time: \S+Z\n$")
+
+    def test_a_release_killed_at_any_step_is_whole_before_and_free_after(self):
+        states = []
+        for step in self.killed_steps(lambda: self.take()[0], "release", "--agent", "next", "--hold", "TOKEN"):
+            states.append(self.held.exists())
+            if states[-1]:
+                self.assertIn("agent: next", self.text())
+        self.assertEqual(sorted(set(states), key=states.index), [True, False])
+
+    def test_takers_and_a_renewing_owner_leave_one_holder(self):
+        script = str(Path(land.__file__).resolve())
+        for kind in ("free", "old", "renewed"):
+            with self.subTest(kind=kind):
+                for path in list(self.lock.iterdir()):
+                    land.shutil.rmtree(path)
+                commands = [["take", "--agent", f"taker-{number}", "--branch", "b"] for number in range(6)]
+                if kind != "free":
+                    token, _ = self.take("owner")
+                    self.silence_for_100_minutes()
+                if kind == "renewed":
+                    commands[3:] = [["renew", "--agent", "owner", "--hold", token]]
+                running = [subprocess.Popen([sys.executable, "-B", script, "lock", *command, "--lock-dir", str(self.lock)],
+                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE) for command in commands]
+                for process in running:
+                    process.communicate()
+                won = [command[2] for command, process in zip(commands, running) if process.returncode == 0]
+                self.assertEqual(won, [land.parse_holder(self.text())["agent"]])
 
 
 class LandingHoldIdentityTests(unittest.TestCase):

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import contextlib
 import datetime as datetime_module
 import fcntl
 import importlib.util
@@ -46,6 +47,9 @@ LOCK_DIR = EVIDENCE / "scratch/landing-lock"
 LEASE_DIR = EVIDENCE / "scratch/landing-lease"
 LEASE_SCHEMA = "pm.land.publish_lease.v1"
 HAND_RULE_SECONDS = 90 * 60
+LOCK_COMMAND = "pm-land.py lock"
+GATE_WAIT_SECONDS = 60
+GATE_LEFT_SECONDS = 5 * 60
 BATCH_MAX_LANDINGS = 4
 BATCH_MAX_SECONDS = 2 * 60 * 60
 # pm-landing-check.py, rule 2: the baseline counts as current while it is at most seven days older than the base.
@@ -4451,7 +4455,7 @@ def holder_rule_age(lock_dir: Path, text: Optional[str]) -> float:
         moment = parse_iso(found)
         if moment is not None and moment.timestamp() <= now + 300:
             latest = max(latest, moment.timestamp())
-    return now - latest
+    return now - latest if latest else 0.0
 
 
 def now_utc() -> datetime:
@@ -4498,7 +4502,7 @@ def holder_verdict(lock_dir: Path) -> dict[str, Any]:
     broken = holder_broken(text)
     if broken:
         raise Refusal(f"the landing lock is held at {lock_dir / 'held'}, but {broken}: the holder is being written "
-                      "or is broken; wait and rerun")
+                      f"or is broken; wait and rerun. {takeover_time(holder_rule_age(lock_dir, text))}")
     fields = parse_holder(text)
     age = holder_rule_age(lock_dir, text)
     expired = age > HAND_RULE_SECONDS
@@ -4521,16 +4525,12 @@ def require_held_lock(lock_dir: Path, route: str) -> dict[str, Any]:
     holder = holder_verdict(lock_dir)
     if not holder["held"]:
         raise Refusal(f"{route} runs only while the landing lock is held: {lock_dir / 'held' / 'holder.txt'} "
-                      "cannot be read, so this would run with no holder. Take the lock first (python3 -c "
-                      f"'import os; os.mkdir(\"{lock_dir / 'held'}\")', "
-                      "then write your agent name, branch and UTC time to holder.txt), as "
-                      "`batch-check` and `--batch-close` already require, and release it with `rm -r` after the "
-                      "push")
+                      "cannot be read, so this would run with no holder. Take the lock first with "
+                      f"`{LOCK_COMMAND} take`, as `batch-check` and `--batch-close` already require")
     if holder["dead"]:
         raise Refusal(f"{route} runs only while the landing lock is held: {holder['reason']} at "
-                      f"{lock_dir / 'held'}. Renew holder.txt atomically if you are the holder (a temp file in "
-                      "held/ renamed over it, never `>`); otherwise the rule lets you read it and clear `held/` "
-                      "when its latest time is over 90 minutes old, then take the lock and rerun")
+                      f"{lock_dir / 'held'}. If this hold is yours, renew it with `{LOCK_COMMAND} renew`; otherwise "
+                      f"take it over with `{LOCK_COMMAND} take`, and rerun")
     if not creation or hold_creation(lock_dir) != creation:
         raise Refusal(f"{route}: the landing lock directory changed or could not be read while reading holder.txt; "
                       "confirm who holds it and rerun")
@@ -4687,18 +4687,6 @@ def batch_rows(fields: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]
     return rows, malformed
 
 
-def batch_landed(shared: Path, fields: dict[str, Any]) -> bool:
-    """holder.txt names a batch-start and something landed in it: a row says so, or main has moved past it."""
-    start = fields.get("batch-start")
-    if not start:
-        return False
-    rows, _malformed = batch_rows(fields)
-    if rows:
-        return True
-    result = git(shared, "rev-parse", ORIGIN_MAIN + "^{commit}", check=False)
-    return result.returncode == 0 and result.stdout.strip() != start
-
-
 def commit_time(shared: Path, value: str) -> Optional[float]:
     out = git(shared, "show", "-s", "--format=%ct", f"{value}^{{commit}}", check=False).stdout.strip()
     return float(out) if out.isdigit() else None
@@ -4769,7 +4757,7 @@ def batch_limits(shared: Path, start: str, fields: dict[str, Any], rows: Sequenc
                                     + (" (past the two hours: the next landing is judged alone)" if past else "")})
     out.append({"name": "holder", "within": not holder["dead"],
                 "text": f"holder: {holder['reason']}"
-                        + (" (the holder is dead: the batch is closed or cleared before another landing)"
+                        + (" (the holder is dead: whoever takes the lock over closes the batch before another landing)"
                            if holder["dead"] else "")})
     age = baseline_age(shared, start)
     if age is None:
@@ -4811,7 +4799,7 @@ def batch_state(shared: Path, lock_dir: Path) -> dict[str, Any]:
         return state
     rows, malformed = batch_rows(fields)
     batch: dict[str, Any] = {"start": start, "rows": rows, "malformed": malformed, "on_main": False,
-                             "landed": batch_landed(shared, fields), "plans": None, "unlisted": []}
+                             "plans": None, "unlisted": []}
     if fields.get("batch-start-conflict"):
         batch["why"] = ("holder.txt names two batch-starts: " + fields["batch-start-conflict"]
                         + "; rewrite it with the one open batch's")
@@ -4882,13 +4870,259 @@ def batch_status(shared: Path, lock_dir: Path) -> int:
         say("  Plans/: a path changed since batch-start, so the batch owes one snapshot and baseline follow-up at close")
     else:
         say("  Plans/: no path changed since batch-start, so the batch needs no follow-up")
-    if holder["dead"] and batch["landed"]:
-        say("  it landed something, so it is closed, not cleared:")
+    if holder["dead"]:
+        say(f"  take it over with `{LOCK_COMMAND} take`; the batch goes with it:")
         for line in close_lines(batch["start"]):
             say("  " + line)
-    elif holder["dead"]:
-        say("  it landed nothing, so it may be cleared: the lock is free once the 90-minute rule says so")
     return 0
+
+
+HOLD_OWN_KEYS = HOLDER_CLOCK_KEYS | {"agent", "hold"}
+
+
+def line_key(line: str) -> str:
+    match = HOLDER_LINE.match(line)
+    return match.group(1).lower() if match else ""
+
+
+def batch_lines(text: Optional[str]) -> list[str]:
+    return [line for line in (text or "").splitlines() if line_key(line).startswith("batch-")]
+
+
+def takeover_time(age: float) -> str:
+    left = HAND_RULE_SECONDS - age
+    if left < 0:
+        return f"Its 90 minutes are over, so `{LOCK_COMMAND} take` takes it over"
+    until = iso(datetime.fromtimestamp(time.time() + left, timezone.utc))
+    return f"Unless it is renewed, `{LOCK_COMMAND} take` can take it over after {until}"
+
+
+def gate_age(gate: Path) -> float:
+    try:
+        return time.time() - gate.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def gate_text(gate: Path, age: float) -> str:
+    if age <= GATE_LEFT_SECONDS:
+        return f"another agent is changing the landing lock ({gate} exists); run this again"
+    try:
+        left_by = (gate / "holder.txt").read_text(encoding="utf-8", errors="replace").strip().replace("\n", ", ")
+    except OSError:
+        left_by = "nothing in it says who"
+    return (f"{gate} is {int(age // 60)} minutes old, so a command that was changing the landing lock stopped "
+            f"halfway ({left_by}). Nobody can take, renew or release the lock until it is gone: have Jared check "
+            "that the command no longer runs and remove that folder")
+
+
+@contextlib.contextmanager
+def lock_gate(lock_dir: Path):
+    gate = lock_dir / "gate"
+    deadline = time.monotonic() + GATE_WAIT_SECONDS
+    while True:
+        try:
+            os.mkdir(gate)
+            break
+        except FileExistsError:
+            age = gate_age(gate)
+            if age > GATE_LEFT_SECONDS or time.monotonic() >= deadline:
+                raise Refusal(gate_text(gate, age)) from None
+            time.sleep(0.25)
+    try:
+        yield gate
+    finally:
+        shutil.rmtree(gate)
+
+
+def one_line(label: str, value: str) -> str:
+    if not value.strip() or len(value.splitlines()) != 1:
+        raise Refusal(f"{label} must be one line of text: {value!r}")
+    return value.strip()
+
+
+def hold_lines(agent: str, branch: str) -> tuple[str, list[str]]:
+    token = uuid.uuid4().hex
+    return token, [f"agent: {one_line('the agent', agent)}", f"branch: {one_line('the branch', branch)}",
+                   f"hold: {token}"]
+
+
+def write_ready_holder(gate: Path, lines: Sequence[str]) -> Path:
+    ready = gate / "holder.txt"
+    ready.write_text("\n".join([*lines, f"time: {iso()}"]) + "\n", encoding="utf-8")
+    return ready
+
+
+def expired_hold_text(lock_dir: Path) -> Optional[str]:
+    text = read_holder_text(lock_dir)
+    age = holder_rule_age(lock_dir, text)
+    if age > HAND_RULE_SECONDS:
+        return text
+    fields = parse_holder(text or "")
+    who = (f"held by {fields.get('agent') or '(unnamed)'} on {fields.get('branch') or '(no branch)'}"
+           if text else "held by an agent that has not written holder.txt")
+    raise Refusal(f"the landing lock is {who}, last written {int(age // 60)} min ago. {takeover_time(age)}")
+
+
+def take_lock(lock_dir: Path, agent: str, branch: str) -> int:
+    token, lines = hold_lines(agent, branch)
+    held = lock_dir / "held"
+    previous = held / f"previous-{token}.txt"
+    with lock_gate(lock_dir) as gate:
+        ready = write_ready_holder(gate, lines)
+        try:
+            os.mkdir(held)
+            taken_over, before = False, None
+        except FileExistsError:
+            taken_over, before = True, expired_hold_text(lock_dir)
+            ready = write_ready_holder(gate, lines + batch_lines(before))
+            if before is not None:
+                (gate / previous.name).write_text(before, encoding="utf-8")
+            if expired_hold_text(lock_dir) != before:
+                raise Refusal("the old hold changed while it was being taken over; run this again") from None
+        try:
+            os.replace(ready, held / "holder.txt")
+            if before is not None:
+                os.replace(gate / previous.name, previous)
+        except FileNotFoundError:
+            raise Refusal(f"{held} was removed while it was being taken; run this again") from None
+    say("the landing lock is yours" + (", taken over from a hold whose 90 minutes were over" if taken_over else ""))
+    say(f"HOLD={token}")
+    if batch_lines(before):
+        say(f"This hold takes over an open batch. Close it before you land anything else (its old holder.txt is "
+            f"{previous}):")
+        for line in batch_lines(before):
+            say("  " + line)
+        say(f"`{LOCK_COMMAND} release` compares it with main on every push target and says what is still owed")
+    return 0
+
+
+def own_hold_text(lock_dir: Path, agent: str, token: str) -> str:
+    text = read_holder_text(lock_dir)
+    fields = parse_holder(text or "")
+    if text is None or fields.get("hold") != token or fields.get("agent") != agent:
+        now = (f"it is held by {fields.get('agent') or '(unnamed)'} on {fields.get('branch') or '(no branch)'}"
+               if text else f"{lock_dir / 'held' / 'holder.txt'} cannot be read")
+        raise Refusal(f"this is not your hold any more: you gave agent {agent} and hold {token}, and {now}. "
+                      "Nothing was changed; stop landing and hand off to the current holder")
+    return text
+
+
+def checked_line(line: str) -> str:
+    line = one_line("--line", line)
+    key, _, value = line.partition(":")
+    key, value = key.strip().lower(), value.strip()
+    if not value or line_key(line) != key or key in HOLD_OWN_KEYS:
+        raise Refusal(f"--line takes `key: value`, and not {', '.join(sorted(HOLD_OWN_KEYS))}: {line!r}")
+    if key == "batch-start" and not valid_full_sha(value):
+        raise Refusal(f"batch-start is not a full 40-character SHA: {value!r}")
+    if key == "batch-first-push" and parse_iso(value) is None:
+        raise Refusal(f"batch-first-push is not a time as YYYY-MM-DDTHH:MM:SSZ: {value!r}")
+    if key == "batch-landing" and batch_rows({key: [value]})[1]:
+        raise Refusal(f"batch-landing is not `<branch> <main SHA> <record.json>`: {value!r}")
+    return f"{key}: {value}"
+
+
+def changed_hold_lines(text: str, additions: Sequence[str], removals: Sequence[str]) -> list[str]:
+    fields = parse_holder(text)
+    lines = [line for line in text.splitlines() if line_key(line) not in HOLDER_CLOCK_KEYS]
+    for removal in removals:
+        if line_key(removal) != "batch-landing" or removal not in lines:
+            raise Refusal(f"--drop takes one whole `batch-landing:` line of this hold: {removal!r}")
+        lines.remove(removal)
+    for line in map(checked_line, additions):
+        key = line_key(line)
+        if (key == "batch-start" and valid_full_sha(fields.get(key)) and f"{key}-conflict" not in fields
+                and line != f"{key}: {fields[key]}" and (fields["batch-landing"] or fields.get("batch-first-push"))):
+            raise Refusal(f"this batch has landed since {fields[key]}, so its batch-start stays")
+        if key != "batch-landing":
+            lines = [old for old in lines if line_key(old) != key]
+        if line not in lines:
+            lines.append(line)
+    return lines
+
+
+def renew_lock(lock_dir: Path, agent: str, token: str, additions: Sequence[str], removals: Sequence[str],
+               hand_to: Optional[str]) -> int:
+    with lock_gate(lock_dir) as gate:
+        lines = changed_hold_lines(own_hold_text(lock_dir, agent, token), additions, removals)
+        if hand_to is not None:
+            branch = parse_holder("\n".join(lines)).get("branch", "")
+            token, own = hold_lines(hand_to, branch)
+            lines = own + [line for line in lines if line_key(line) not in {"agent", "branch", "hold"}]
+        os.replace(write_ready_holder(gate, lines), lock_dir / "held" / "holder.txt")
+    if hand_to is None:
+        say("renewed; the 90 minutes start again now")
+    else:
+        say(f"the landing lock is now {hand_to}'s; send them this line, yours is over:\nHOLD={token}")
+    return 0
+
+
+def published_main(shared: Path) -> str:
+    targets = push_targets(shared)
+    if not targets:
+        raise Refusal(f"no push targets are configured for {shared}")
+    tips = {url: pushed_main(shared, url) for _, url in targets}
+    main = next(iter(tips.values()))
+    if main is None or len(set(tips.values())) != 1:
+        raise Refusal("main is not the same on every push target, so a landing is only half published: "
+                      + ", ".join(f"{url} is at {tip or 'nothing'}" for url, tip in tips.items()))
+    if git(shared, "cat-file", "-e", main + "^{commit}", check=False).returncode:
+        git(shared, "fetch", "--no-tags", "--no-write-fetch-head", "--", targets[0][1], MAIN_REF)
+    return main
+
+
+def require_batch_closed(shared: Path, text: str) -> None:
+    fields = parse_holder(text)
+    start = fields.get("batch-start")
+    if fields.get("batch-start-conflict") or not valid_full_sha(start):
+        raise Refusal("this hold has batch lines without one full batch-start, so nothing can say what the batch "
+                      f"landed; repair it with `{LOCK_COMMAND} renew --line 'batch-start: <full SHA>'`")
+    main = published_main(shared)
+    rows, malformed = batch_rows(fields)
+    if main == start and not rows and not malformed:
+        return
+    if malformed:
+        raise Refusal("holder.txt has batch-landing rows this check cannot read: "
+                      + "; ".join(repr(row) for row in malformed))
+    unlisted, why = batch_chain(shared, start, rows, main)
+    if why:
+        raise Refusal(why + ". Repair the holder, then rerun")
+    if not rows:
+        raise Refusal(f"main moved from the batch-start {start} to {main}, and holder.txt lists no landing; add its "
+                      f"`batch-landing:` line with `{LOCK_COMMAND} renew --line`")
+    last = rows[-1]["sha"]
+    if unlisted:
+        require_closing_follow_up(shared, start, last, main)
+    elif any(name.startswith("Plans/") for name in changed_paths(shared, start, last)):
+        raise Refusal(f"the batch changed Plans/ since {start} and its closing follow-up has not landed; "
+                      + close_lines(start)[0])
+
+
+def release_lock(shared: Path, lock_dir: Path, agent: str, token: str) -> int:
+    judged = own_hold_text(lock_dir, agent, token)
+    if batch_lines(judged):
+        try:
+            require_batch_closed(shared, judged)
+        except Refusal as refusal:
+            raise Refusal(f"the landing lock stays yours, because its batch is still open: {refusal}") from None
+    released = lock_dir / f"released-{token}"
+    with lock_gate(lock_dir):
+        if batch_lines(own_hold_text(lock_dir, agent, token)) != batch_lines(judged):
+            raise Refusal("the batch changed while it was being judged; run this again")
+        os.rename(lock_dir / "held", released)
+    say("the landing lock is free")
+    shutil.rmtree(released, ignore_errors=True)
+    if released.exists():
+        say(f"{released} is what is left of your hold; nothing reads it, so remove it")
+    return 0
+
+
+def lock_status(shared: Path, lock_dir: Path) -> int:
+    gate = lock_dir / "gate"
+    if gate.exists():
+        say(f"gate: {gate_text(gate, gate_age(gate))}")
+    return batch_status(shared, lock_dir)
 
 
 def batch_check_lines(report: dict[str, Any]) -> list[str]:
@@ -5387,6 +5621,27 @@ def batch_close_outside(changed: Sequence[str]) -> list[str]:
                   if name != BASELINE_FILE and not name.startswith(CLOSE_PATHS))
 
 
+def require_closing_follow_up(shared: Path, start: str, pinned: str, head: str) -> None:
+    changed = changed_paths(shared, pinned, head)
+    if not changed:
+        raise Refusal("a batch's closing follow-up changes the plan-migration snapshot and "
+                      f"{BASELINE_FILE}; this commit changes nothing, so there is no follow-up to verify")
+    outside = batch_close_outside(changed)
+    if outside:
+        raise Refusal("a batch's closing follow-up changes only the plan-migration snapshot and "
+                      f"{BASELINE_FILE}; this commit also changes " + ", ".join(outside[:10])
+                      + ". Land that as its own landing outside the batch, or reduce this one to the snapshot and the "
+                        "baseline")
+    if BASELINE_FILE not in changed:
+        raise Refusal(f"a batch's closing follow-up must include {BASELINE_FILE}, the baseline its landings are judged "
+                      "against; this commit changes only the snapshot")
+    batch_plans = sorted(name for name in changed_paths(shared, start, pinned) if name.startswith("Plans/"))
+    if batch_plans and CURRENT_RUN_POINTER not in changed:
+        raise Refusal(f"a batch that changed Plans/ closes with snapshot-current: its landings changed "
+                      + ", ".join(batch_plans[:10]) + f", and this follow-up does not change {CURRENT_RUN_POINTER}. "
+                      "Run snapshot-current at the batch's final main, then record the baseline and check again")
+
+
 def require_batch_close(shared: Path, pinned: str, head: str,
                         holder: Optional[dict[str, Any]] = None) -> str:
     """The open batch's closing follow-up, bound to its last landing, or a refusal.
@@ -5415,35 +5670,14 @@ def require_batch_close(shared: Path, pinned: str, head: str,
         raise Refusal("holder.txt has batch-landing rows this check cannot read: " + "; ".join(repr(row) for row in malformed))
     if not rows:
         raise Refusal(f"the open batch lists no landing, and origin/main is its batch-start {start}: there is nothing to "
-                      "close, so clear the holder or release the lock instead")
+                      "close, so release the lock instead")
     unlisted, why = batch_chain(shared, start, rows, pinned)
     if why:
         raise Refusal(why + ". Repair the holder, then rerun")
     if rows[-1]["sha"] != pinned:
         raise Refusal(f"origin/main is {pinned}, but the batch's last landing is {rows[-1]['sha']}: a closing follow-up "
                       "is verified against the main its last landing pushed, so fetch and verify again")
-    changed = changed_paths(shared, pinned, head)
-    if not changed:
-        # A close with nothing to record is not the batch's one follow-up: it leaves the snapshot and the baseline
-        # exactly as the last landing left them (R8-N2).
-        raise Refusal("a batch's closing follow-up changes the plan-migration snapshot and "
-                      f"{BASELINE_FILE}; this commit changes nothing, so there is no follow-up to verify")
-    outside = batch_close_outside(changed)
-    if outside:
-        raise Refusal("a batch's closing follow-up changes only the plan-migration snapshot and "
-                      f"{BASELINE_FILE}; this commit also changes " + ", ".join(outside[:10])
-                      + ". Land that as its own landing outside the batch, or reduce this one to the snapshot and the "
-                        "baseline")
-    if BASELINE_FILE not in changed:
-        # The baseline is the batch's own record: a snapshot alone would leave the next lander judging this batch's
-        # landings by a baseline the close never wrote (R8-N2).
-        raise Refusal(f"a batch's closing follow-up must include {BASELINE_FILE}, the baseline its landings are judged "
-                      "against; this commit changes only the snapshot")
-    batch_plans = sorted(name for name in changed_paths(shared, start, pinned) if name.startswith("Plans/"))
-    if batch_plans and CURRENT_RUN_POINTER not in changed:
-        raise Refusal(f"a batch that changed Plans/ closes with snapshot-current: its landings changed "
-                      + ", ".join(batch_plans[:10]) + f", and this follow-up does not change {CURRENT_RUN_POINTER}. "
-                      "Run snapshot-current at the batch's final main, then record the baseline and check again")
+    require_closing_follow_up(shared, start, pinned, head)
     return start
 
 
@@ -5856,6 +6090,27 @@ def main(argv=None):
         status = commands.add_parser("batch-status", help="read the rule's batch record in holder.txt, writing nothing")
         status.add_argument("--shared", type=Path, default=SHARED)
         status.add_argument("--lock-dir", type=Path, default=LOCK_DIR)
+        lock = commands.add_parser("lock", help="take, renew, release or show the landing lock")
+        acts = lock.add_subparsers(dest="act", required=True)
+        for act, text in (("take", "take the free lock, or take over a hold whose 90 minutes are over; prints HOLD="),
+                          ("renew", "start the 90 minutes of your own hold again and change its lines"),
+                          ("release", "free your own hold once its batch, if it has one, is closed"),
+                          ("status", "show who holds the lock, its open batch and a command that stopped halfway")):
+            one = acts.add_parser(act, help=text, description=text)
+            one.add_argument("--shared", type=Path, default=SHARED)
+            one.add_argument("--lock-dir", type=Path, default=LOCK_DIR)
+            if act != "status":
+                one.add_argument("--agent", required=True)
+            if act == "take":
+                one.add_argument("--branch", required=True)
+            if act in ("renew", "release"):
+                one.add_argument("--hold", required=True, help="what `lock take` printed after HOLD=")
+            if act == "renew":
+                one.add_argument("--line", action="append", default=[], metavar="'KEY: VALUE'",
+                                 help="set this line of holder.txt; `batch-landing:` lines add up")
+                one.add_argument("--drop", action="append", default=[], metavar="'batch-landing: ...'",
+                                 help="remove a wrong `batch-landing:` line")
+                one.add_argument("--hand-to", metavar="AGENT", help="make this agent the holder; prints its HOLD=")
         member = commands.add_parser("batch-check", help="judge one batch member's report against the previous one's")
         member.add_argument("--receipt", type=Path, required=True,
                             help="the record.json pm-land.py check printed for this member: its commit, batch-start, "
@@ -5898,6 +6153,14 @@ def main(argv=None):
             if args.concepts_only:
                 options.update(concepts_only=True, compare_full=args.compare_full)
             return check_topic(root, args.branch, args.on, **options)
+        if args.command == "lock":
+            if args.act == "take":
+                return take_lock(args.lock_dir, args.agent, args.branch)
+            if args.act == "renew":
+                return renew_lock(args.lock_dir, args.agent, args.hold, args.line, args.drop, args.hand_to)
+            if args.act == "release":
+                return release_lock(args.shared, args.lock_dir, args.agent, args.hold)
+            return lock_status(args.shared, args.lock_dir)
         if args.command == "batch-status":
             return batch_status(args.shared, args.lock_dir)
         if args.command == "batch-check":
