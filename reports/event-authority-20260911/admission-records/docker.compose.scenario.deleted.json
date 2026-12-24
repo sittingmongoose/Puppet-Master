@@ -4,7 +4,7 @@
  "family_id": "event-family-docker-compose-scenario-deleted",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-572",
- "decision_section_sha256": "fd8caee0f8180d112dfb9beb65f934c1c751964997e28e31f821d8604add1f54",
+ "decision_section_sha256": "3e098b0df77cfe336eb510592014fbc6f5df13191fdbbd41af3366d427ca2d65",
  "registry_before": {
   "revision": "2026-11-15.52",
   "sha256": "c092c1646c3c9beaf76d60854fedbac2106610bf6340924e3cd658742c8c057a",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "ffbb66b39492dcd4a38b67536df747715f9714e9fdee25da402441ef059e5e01",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/docker.compose.scenario.deleted.json",
-  "sha256": "6e6295089a47c01a61391d8b6722367eba6ba65a44cd20df3099f11f69b978f2"
+  "sha256": "9b74941ba0e96348725d11f3fa3b454b0df726293ccc89a0d1fd25fff3ae0ed0"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

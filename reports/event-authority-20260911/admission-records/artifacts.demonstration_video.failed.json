@@ -4,7 +4,7 @@
  "family_id": "event-family-artifacts-demonstration-video-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-554",
- "decision_section_sha256": "d4048429cfb0fcdf5da0ce6e2f6e7220818dfc60c51e03b0854f9e69e617aa92",
+ "decision_section_sha256": "d439ac3a255333885c634380fea275f1c9b9f36c6ae9d1ef0e8d869c47ffc077",
  "registry_before": {
   "revision": "2026-11-15.34",
   "sha256": "910249c0c4b1dbdbebd201ef53dea6614b6731e64965f11d94ea999d1f12c3c4",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "53ee17551a15f468802f03718cf01463f75e81c200105a64b2018f20201e0af7",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/artifacts.demonstration_video.failed.json",
-  "sha256": "e0c9d0d975b62eaa38c1807c1cb75edf3b18a834a1daa77f986d8f95bc6c573e"
+  "sha256": "8327d797ee1086bd0bdc9af353e9b9ca1560cf1fde9d5f29857171d336990fb7"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

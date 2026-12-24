@@ -4,7 +4,7 @@
  "family_id": "event-family-subagent-escalated",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-2572",
- "decision_section_sha256": "9f959fbe06cc8fdbc84368e904bf1272b2399dc697b8ef7af0a65a0795eaca01",
+ "decision_section_sha256": "20aaf71c652df8e0ea7d6041e9b8fcd36dfae17955473aac2c71c0d758d400b6",
  "registry_before": {
   "revision": "2026-11-16.272",
   "sha256": "f97f63866032765530427ab897686425609d74c3369343fcaedca62b32871873",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "9171135a40b0554ada69ca7d0bfbfeb8da93472622ba192cd15b24ea01e2e1c8",
  "depth_assessment": {
   "path": "reports/event-authority-20261116/admission-merge-2/depth/subagent.escalated.json",
-  "sha256": "767198119a8853cb167f5c68a2cbb785d2b4fc62ab2fa4546d32d2421094ff3f"
+  "sha256": "90227b242de092f7aad8c185266025a7f1c2bacfed20288af4ff534a02e9df79"
  },
  "admission_landing": {
   "branch": "plans/ea-merge2-apply-20261116",

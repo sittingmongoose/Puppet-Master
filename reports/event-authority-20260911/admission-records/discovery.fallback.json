@@ -4,7 +4,7 @@
  "family_id": "event-family-discovery-fallback",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-567",
- "decision_section_sha256": "47b48901a480ba24f1e92022f220ac63520ce5088395576e31da0ec202570b99",
+ "decision_section_sha256": "3a67741192d4199a0d60e40acc05da3c33729b9bc18874e4259ae29d5f896cfa",
  "registry_before": {
   "revision": "2026-11-15.47",
   "sha256": "5905c3bfa0ef2dc2717c78a1c9fead37768b04207644799040819d6d682ab145",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "b7f54316852f27f3fa22fa78589296c1b42777bd2c3a365dda616bec9849f955",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/discovery.fallback.json",
-  "sha256": "d89bb15d387debcd005adb3b59e23eccbf8e655b5d8bea69cb89a095da9f8be2"
+  "sha256": "814ee5f888d088718c136099f1663d81d203e3ee07eda1a34ff481b41804c139"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

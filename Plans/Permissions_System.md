@@ -763,6 +763,8 @@ Granular per-tool rules use tables:
 "*.env" = "deny"
 "*.env.*" = "deny"
 "*.env.example" = "allow"
+"*.env.sample" = "allow"
+"*.env.template" = "allow"
 ```
 
 Special guard actions without options:
@@ -1023,7 +1025,7 @@ ContractRef: ContractName:Plans/Permissions_System.md, ContractName:Plans/Progre
 **AC-PM06:** Always binds the actual current owner request (Orchestrator blocked episode or PS-145 typed app request). Reuse requires an exact approval_scope_key or explicit person-created Project/Computer/Everywhere durable rule under PS-144. Never a blind session-wide allow, preselected scope or Everywhere path rule.
 
 <a id="AC-PM08"></a>
-**AC-PM08:** Default `.env` deny rules (§7.1) MUST deny reading `.env` and `.env.*` files while allowing `.env.example`.
+**AC-PM08:** Default `.env` deny rules (§7.1) MUST deny reading `.env` and `.env.*` files while allowing `.env.example`, `.env.sample` and `.env.template`, the files that FileSafe's list leaves out too (F2-096).
 
 <a id="AC-PM09"></a>
 **AC-PM09:** The GUI Permissions tab (§10) MUST display all tool permission keys from §5, support granular rule editing (§10.3), and persist changes to the selected scope's config file (§10.8).
@@ -4690,6 +4692,8 @@ preserved_exact_tokens:
 - "*.env"
 - "*.env.*"
 - "*.env.example"
+- "*.env.sample"
+- "*.env.template"
 - "[guards]"
 - "doom_loop"
 - "external_directory"
@@ -6080,7 +6084,7 @@ acceptance_criteria:
 - "The home-read exception and an allowlisted path grant no Project mutation, no PM private-data access, no secrets and no Everywhere path rule."
 - "An extract request to docs.example.com derives webextract:example.com. A research request categorized as docs derives webresearch:docs independently of any host."
 - "In an interactive run with the default doom_loop threshold and action, three consecutive identical invocations of the same tool trigger ask and do not execute before approval."
-- "For files inside an admitted root, the default read-rule matcher returns deny for .env and .env.production, and allow for a non-secret .env.example."
+- "For files inside an admitted root, the default read-rule matcher returns deny for .env, .env.local and .env.production, and allow for .env.example, .env.sample and .env.template, which hold no secret."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -6107,6 +6111,8 @@ preserved_exact_tokens:
 - .env
 - .env.*
 - .env.example
+- .env.sample
+- .env.template
 - webextract:{domain}
 - webresearch:{query_category}
 - webcrawl:{domain}
@@ -11648,7 +11654,7 @@ canonical_text: >-
   for the last. A start from nothing asks first for all four and has no protection.
   The protection is up to four protections that the profile carries: never read secret files, never run dangerous
   commands, ask before going outside the project, ask before installing anything. Careful carries all four,
-  Balanced the first three, Hands-off the first two. The first is deny for read on *.env, *.env.*, *.pem and ~/.ssh/**, with allow on *.env.example behind them. The second is deny for bash on rm -rf *, rm -fr *, git push --force*, git push -f*, mkfs* and dd *of=/dev/*. FileSafe's own list stays in force beside it with every profile. The third is ask for the guard external_directory. The fourth is ask for bash on *npm install*, *npm i *, *npm ci*, *pnpm add*, *yarn add*, *yarn install*, *pip install*, *pip3 install*, *cargo add*, *cargo install*, *apt *install*, *apt-get *install*, *brew install* and *winget install*. These rules stand behind the rules the four answers set, so the last matching rule keeps them. A protection only makes stricter, so adding one widens nothing. Where one of the four answers, or what applies without the protection, is stricter for the same call, that stays.
+  Balanced the first three, Hands-off the first two. The first is deny for read on *.env, *.env.*, *.pem and ~/.ssh/**, with allow on *.env.example, *.env.sample and *.env.template behind them. The second is deny for bash on rm -rf *, rm -fr *, git push --force*, git push -f*, mkfs* and dd *of=/dev/*. FileSafe's own list stays in force beside it with every profile. The third is ask for the guard external_directory. The fourth is ask for bash on *npm install*, *npm i *, *npm ci*, *pnpm add*, *yarn add*, *yarn install*, *pip install*, *pip3 install*, *cargo add*, *cargo install*, *apt *install*, *apt-get *install*, *brew install* and *winget install*. These rules stand behind the rules the four answers set, so the last matching rule keeps them. A protection only makes stricter, so adding one widens nothing. Where one of the four answers, or what applies without the protection, is stricter for the same call, that stays.
   The answers are saved as the profile's answer for each tool. Without asking is allow, ask me first is ask, never
   is deny. Changing files sets edit, which covers write, patch and multiedit. Running commands sets bash. Using the
   internet sets websearch, webfetch, webextract, webresearch, webcrawl and webmap. Saving, pushing and publishing
@@ -11694,7 +11700,7 @@ acceptance_criteria:
   - "A profile with websearch allow and webcrawl deny is opened and saved with a new name only: the internet shows Mixed and both tools are as before. Wrong: both are ask."
   - "An agent sends a save that sets bash from ask to allow in a profile of This project that is in use, also in YOLO: permission_required, and bash still asks. The same agent sets bash from ask to deny: it is saved. Wrong: the first goes through, or the second waits for a person."
   - "An agent sends a save of a profile of This project with the same rules in another order, so that git * allow now comes after git push * ask: permission_required, and git push still asks. The other way round it is saved. Wrong: the order changes without a person and git push runs."
-  - "New profile from Careful with saving, pushing and publishing set to without asking: git push runs without asking and git push --force is refused, .env and a .pem file cannot be read and .env.example can, a file outside the project asks, and npm install asks. With running commands set to without asking, sudo apt install jq, pip3 install x and cd web && npm ci still ask, and npm test runs. With running commands set to never, npm install is refused and does not ask, also in YOLO. Wrong: the profile lists four protections and one of these calls gets a freer answer."
+  - "New profile from Careful with saving, pushing and publishing set to without asking: git push runs without asking and git push --force is refused, .env and a .pem file cannot be read and .env.example, .env.sample and .env.template can, a file outside the project asks, and npm install asks. With running commands set to without asking, sudo apt install jq, pip3 install x and cd web && npm ci still ask, and npm test runs. With running commands set to never, npm install is refused and does not ask, also in YOLO. Wrong: the profile lists four protections and one of these calls gets a freer answer."
   - "A profile made for This project is not offered in another project, and one made Everywhere is. Wrong: both are offered everywhere."
   - "Two projects are open in two windows, and the form of the first saves a profile for This project: it is in the first project only. Wrong: the request names no project and the profile lands in the project that was opened last. A save Everywhere without a project goes through."
   - "Make a copy of Regular with the name Night work gives a new profile with the same answers. Wrong: Regular itself is changed or renamed."

@@ -4,7 +4,7 @@
  "family_id": "event-family-run-graph-integrity-failed",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-544",
- "decision_section_sha256": "31a5e5f38c7f3324299416fce08b3a59b1beb7790096f847ce48a5155c38d910",
+ "decision_section_sha256": "0447f25b6259a532a09e01aec0caa11eaa754152e7a603cd2c7595aa060a6e0e",
  "registry_before": {
   "revision": "2026-11-15.24",
   "sha256": "fab65aa953a6b93c338d0ab1626395a610f3c1f3f86147de0bb97804194d73b5",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "e8276aee317a6205fb4ee8001447833bcf98744f00746171338ec9b57824c777",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/run.graph_integrity_failed.json",
-  "sha256": "73820437a8b59cfa1deee170793fe972b21cd595eb512905ba6045e62e198cbe"
+  "sha256": "99353a1d78a4e3fdeacf91ed6ef08de2ebc091b6a3e221bd93e83b847c009aa2"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

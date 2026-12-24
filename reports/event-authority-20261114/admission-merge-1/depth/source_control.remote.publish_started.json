@@ -44,11 +44,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3263,
-       "line_end": 3263,
+       "line_start": 3297,
+       "line_end": 3297,
        "quote": "Newly authored owner contract for",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],
@@ -67,11 +67,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3277,
-       "line_end": 3277,
+       "line_start": 3311,
+       "line_end": 3311,
        "quote": "C2/C3 owner and producer:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],
@@ -90,11 +90,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3291,
-       "line_end": 3291,
+       "line_start": 3325,
+       "line_end": 3325,
        "quote": "C4/C5 payload and identity:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],
@@ -113,11 +113,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3291,
-       "line_end": 3291,
+       "line_start": 3325,
+       "line_end": 3325,
        "quote": "C4/C5 payload and identity:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],
@@ -136,11 +136,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3304,
-       "line_end": 3304,
+       "line_start": 3338,
+       "line_end": 3338,
        "quote": "C6 replay/idempotency:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],
@@ -159,31 +159,31 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3314,
-       "line_end": 3314,
+       "line_start": 3348,
+       "line_end": 3348,
        "quote": "C7 retention: the saved event history of this family is bound by DL-455",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       },
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3317,
-       "line_end": 3317,
+       "line_start": 3351,
+       "line_end": 3351,
        "quote": "The original source fact source_control_remote_publish_started_fact is kept exactly as long as the history entry that points to it",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1257",
-       "line_start": 66853,
-       "line_end": 66853,
+       "line_start": 66893,
+       "line_end": 66893,
        "quote": "Retention of the original source fact source_control_remote_publish_started_fact is the same as its saved event history (DL-510",
        "quote_check": "exact",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_scope": "unit SP-1257, Plans/storage-plan.md:66543-66657"
       },
       {
@@ -221,11 +221,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3325,
-       "line_end": 3325,
+       "line_start": 3359,
+       "line_end": 3359,
        "quote": "C8 custody:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],
@@ -244,11 +244,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3335,
-       "line_end": 3335,
+       "line_start": 3369,
+       "line_end": 3369,
        "quote": "C9 transitions:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],
@@ -267,11 +267,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3345,
-       "line_end": 3345,
+       "line_start": 3379,
+       "line_end": 3379,
        "quote": "C10 consumers/checkpoints:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],
@@ -290,11 +290,11 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3354,
-       "line_end": 3354,
+       "line_start": 3388,
+       "line_end": 3388,
        "quote": "C11 compatibility/withdrawal:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],
@@ -313,21 +313,21 @@
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3363,
-       "line_end": 3363,
+       "line_start": 3397,
+       "line_end": 3397,
        "quote": "C12 oracle plan:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       },
       {
        "path": "Plans/Source_Control_System.md",
        "unit": "SCS-1257",
-       "line_start": 3364,
-       "line_end": 3364,
+       "line_start": 3398,
+       "line_end": 3398,
        "quote": "Phase 2 (2026-11-13) executes them:",
        "quote_check": "exact",
-       "file_sha256": "118261a7686276ff341880cbe1c496c0a4f18255661177ec597516bcbbaa19ff",
+       "file_sha256": "f01fe063b18cef75f3e0d88084c6efec19e0a12367482a6ad993233b66744099",
        "quote_scope": "unit SCS-1257, Plans/Source_Control_System.md:3256-3408"
       }
      ],

@@ -56,12 +56,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-612",
-       "line_start": 36433,
-       "line_end": 36433,
+       "line_start": 36562,
+       "line_end": 36562,
        "quote": "Newly authored owner contract under DL-045 for tool.execution_started@1.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-612, Plans/Contracts_V0.md:35986-36026",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-612",
@@ -87,12 +87,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-592",
-       "line_start": 41340,
-       "line_end": 41340,
+       "line_start": 41371,
+       "line_end": 41371,
        "quote": "For tool.execution_started alone, the newly authored original-source custody",
        "quote_check": "exact",
        "quote_scope": "unit SP-592, Plans/storage-plan.md:41039-41241",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-592",
@@ -173,12 +173,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-612",
-       "line_start": 36439,
-       "line_end": 36439,
+       "line_start": 36568,
+       "line_end": 36568,
        "quote": "For tool.execution_started alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-612, Plans/Contracts_V0.md:35986-36026",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-612",
@@ -204,12 +204,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-592",
-       "line_start": 41391,
-       "line_end": 41391,
+       "line_start": 41422,
+       "line_end": 41422,
        "quote": "For tool.execution_started alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-592, Plans/storage-plan.md:41039-41241",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-592",
@@ -235,12 +235,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-612",
-       "line_start": 36438,
-       "line_end": 36438,
+       "line_start": 36567,
+       "line_end": 36567,
        "quote": "For tool.execution_started alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-612, Plans/Contracts_V0.md:35986-36026",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-612",
@@ -289,12 +289,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-612",
-       "line_start": 36439,
-       "line_end": 36439,
+       "line_start": 36568,
+       "line_end": 36568,
        "quote": "For tool.execution_started alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-612, Plans/Contracts_V0.md:35986-36026",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-612",
@@ -320,12 +320,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-592",
-       "line_start": 41460,
-       "line_end": 41468,
+       "line_start": 41491,
+       "line_end": 41499,
        "quote": "  Current selected assignment (2026-11-19): tool.execution_started@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2427. Its event history selects Application\n  = RP-RUNTIME-365D@1.0.0 (anchor_kind=run_completion, cardinality_scope=run), Project = RP-RUNTIME-365D@1.0.0 (anchor_kind=run_completion,\n  cardinality_scope=run); Plans/storage-plan.md#SP-592 owns the event policy''s existing anchors, counts, holds\n  and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime\n  is not transferred to them. Current append/publication still requires the exact selected schema/scope, original\n  custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-592, Plans/storage-plan.md:41043-41245",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-592",
@@ -364,12 +364,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-592",
-       "line_start": 41460,
-       "line_end": 41468,
+       "line_start": 41491,
+       "line_end": 41499,
        "quote": "  Current selected assignment (2026-11-19): tool.execution_started@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2427. Its event history selects Application\n  = RP-RUNTIME-365D@1.0.0 (anchor_kind=run_completion, cardinality_scope=run), Project = RP-RUNTIME-365D@1.0.0 (anchor_kind=run_completion,\n  cardinality_scope=run); Plans/storage-plan.md#SP-592 owns the event policy''s existing anchors, counts, holds\n  and deletion rules. Original sources and coherent backups retain their independent owner policies; the event lifetime\n  is not transferred to them. Current append/publication still requires the exact selected schema/scope, original\n  custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved\n  required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance\n  seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit SP-592, Plans/storage-plan.md:41043-41245",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "scripts/pm-dt-event-contracts.py",
         "unit": "python:function:retention_eligible",
@@ -409,12 +409,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "Application counts for queued runs and tool execution (DL-2597)",
-       "line_start": 18966,
-       "line_end": 18966,
+       "line_start": 18992,
+       "line_end": 18992,
        "quote": "Application EventRecords of `run.background_enqueued`, `tool.execution_started` and `tool.execution_completed` retain `RP-RUNTIME-365D@1.0.0`. Each family counts its Application records in its own SP-349 Server-wide counterpart bucket, with a cap of 5,000,000 per Puppet Master Server and Storage instance, in addition to the policy’s 1,000,000 per actual Run. A record from one family consumes only its family’s Server allowance. Project records keep the policy’s per-Run and per-Project limits. All records retain the 365-day expiry from actual Run completion, successor compaction and existing holds.",
        "quote_check": "exact",
        "quote_scope": "unit Application counts for queued runs and tool execution (DL-2597), Plans/storage-plan.md:18964-18967",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       }
      ],
      "carried_from": {
@@ -432,12 +432,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-592",
-       "line_start": 41363,
-       "line_end": 41365,
+       "line_start": 41394,
+       "line_end": 41396,
        "quote": "Source\n  stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent\n  backup closure.",
        "quote_check": "exact",
        "quote_scope": "unit SP-592, Plans/storage-plan.md:41039-41241",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-592",
@@ -463,12 +463,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-612",
-       "line_start": 36437,
-       "line_end": 36437,
+       "line_start": 36566,
+       "line_end": 36566,
        "quote": "For tool.execution_started alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-612, Plans/Contracts_V0.md:35986-36026",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-612",
@@ -494,12 +494,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-592",
-       "line_start": 41373,
-       "line_end": 41373,
+       "line_start": 41404,
+       "line_end": 41404,
        "quote": "For tool.execution_started alone, its SP-278/DL-076 checkpoint",
        "quote_check": "exact",
        "quote_scope": "unit SP-592, Plans/storage-plan.md:41039-41241",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-592",
@@ -543,12 +543,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-592",
-       "line_start": 41331,
-       "line_end": 41331,
+       "line_start": 41362,
+       "line_end": 41362,
        "quote": "Withdrawal first cuts off this family''s append admission",
        "quote_check": "exact",
        "quote_scope": "unit SP-592, Plans/storage-plan.md:41039-41241",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-592",
@@ -592,12 +592,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-612",
-       "line_start": 36439,
-       "line_end": 36439,
+       "line_start": 36568,
+       "line_end": 36568,
        "quote": "For tool.execution_started alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-612, Plans/Contracts_V0.md:35986-36026",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-612",
@@ -628,7 +628,7 @@
        "unit": "ATS-296",
        "quote_check": "exact",
        "quote_scope": "unit ATS-296, Plans/Automated_Testing_System.md:9303-9341",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8",
        "source_citation": {
         "line_end": 9272,
         "line_start": 9272,
@@ -658,14 +658,14 @@
        "json_pointer": "#/families/12"
       },
       {
-       "line_end": 41402,
-       "line_start": 41402,
+       "line_end": 41433,
+       "line_start": 41433,
        "path": "Plans/storage-plan.md",
        "quote": "For tool.execution_started, boolean authority/context flags are exact booleans",
        "unit": "SP-592",
        "quote_check": "exact",
        "quote_scope": "unit SP-592, Plans/storage-plan.md:41039-41241",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "line_end": 39080,
         "line_start": 39080,

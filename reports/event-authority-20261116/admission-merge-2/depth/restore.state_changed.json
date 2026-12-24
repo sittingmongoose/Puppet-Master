@@ -59,7 +59,7 @@
        "line_start": 1183,
        "line_end": 1183,
        "quote": "canonical_text: 'Newly authored owner contract for restore.state_changed@1.0.0, prepared without admission before the 2026-11-18 registration, authorized",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -104,7 +104,7 @@
        "line_start": 1214,
        "line_end": 1214,
        "quote": "Producer: the sole newly authored BackupCoordinator.restore_phase_commit@1.0.0 method of the existing domain owner.",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -135,7 +135,7 @@
        "line_start": 1198,
        "line_end": 1198,
        "quote": "Historical lookup authenticates retained provenance and does not reacquire expired live authority. Payload: Plans/event_payloads/w3e/restore_state_changed.schema.json,",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -189,7 +189,7 @@
        "line_start": 1230,
        "line_end": 1230,
        "quote": "Identity: owner_operation_id is family-operation@1: plus lowercase SHA-256 of exact UTF-8 bytes \"pm.w3e.owner_fact.v1\\0\"",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -220,7 +220,7 @@
        "line_start": 1247,
        "line_end": 1247,
        "quote": "Idempotency/replay: same selected identity and semantic digest returns the immutable original result and first",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -251,7 +251,7 @@
        "line_start": 1255,
        "line_end": 1255,
        "quote": "Retention: Project editions take retention_policy_ref=RP-OPERATIONAL-2555D@1.0.0 under the Storage Project first-save anchor adapter (each entry starts its clock at its own saved state change), sharing the existing 2,000,000-entry seven-year Project allowance; application editions take retention_policy_ref=RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0 in the one separate 2,000,000-entry applicat",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -266,12 +266,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1410",
-       "line_start": 52117,
-       "line_end": 52125,
+       "line_start": 52246,
+       "line_end": 52254,
        "quote": "  Current selected assignment (2026-11-19): restore.state_changed@1.0.0 is registered for application_or_project\n  in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2370. Its event history selects Application\n  = RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0 (anchor_kind=creation, cardinality_scope=instance), Project\n  = RP-OPERATIONAL-2555D@1.0.0 (anchor_kind=terminal_transition, cardinality_scope=project); Plans/storage-plan.md#SP-1410\n  owns the event policy''s existing anchors, counts, holds and deletion rules. Original sources and coherent backups\n  retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication\n  still requires the exact selected schema/scope, original custody, current permission, receipt and required producer\n  adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN.\n  No native adoption, new retention choice or governance seal follows.'",
        "quote_check": "exact",
        "quote_scope": "unit CV-1410, Plans/Contracts_V0.md:51356-51440",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-1410",
@@ -310,10 +310,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1410",
-       "line_start": 72570,
-       "line_end": 72570,
+       "line_start": 72610,
+       "line_end": 72610,
        "quote": "Current selected assignment (2026-11-19): restore.state_changed@1.0.0 is registered for application_or_project in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2370. Its event history selects Application = RP-OPERATIONAL-SECURITY-APPLICATION-2555D@1.0.0 (anchor_kind=creation, cardinality_scope=instance), Project = RP-OPERATIONAL-2555D@1.0.0 (anchor_kind=terminal_transition, cardinality_scope=project); exact original and checkpoint bindings retain their existing Storage assignments. Registry membership supplies no producer adoption or native-installation proof. Missing-registration refusal applies only if the exact current registration is absent.",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-1410, Plans/storage-plan.md:72217-72322",
        "source_citation": {
@@ -348,7 +348,7 @@
        "line_start": 1259,
        "line_end": 1259,
        "quote": "Redaction/custody: BackupCoordinator on the actual Server holds the original accepted intent, complete before/after",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -379,7 +379,7 @@
        "line_start": 1198,
        "line_end": 1198,
        "quote": "Historical lookup authenticates retained provenance and does not reacquire expired live authority. Payload: Plans/event_payloads/w3e/restore_state_changed.schema.json,",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -410,7 +410,7 @@
        "line_start": 1271,
        "line_end": 1271,
        "quote": "Consumer/checkpoint: newly authored projector.w3e.restore_state_changed.history@1.0.0 and reader.w3e.restore_state_changed.history@1.0.0",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -425,10 +425,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1410",
-       "line_start": 72502,
-       "line_end": 72502,
+       "line_start": 72542,
+       "line_end": 72542,
        "quote": "The exact checkpoint in derived redb checkpoints is w3e_restore_state_changed_checkpoint.v1:{hex(storage_instance_id)}:{scope_partition}:{hex(server_id)}",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-1410, Plans/storage-plan.md:72225-72330",
        "source_citation": {
@@ -459,7 +459,7 @@
        "line_start": 1284,
        "line_end": 1284,
        "quote": "Compatibility/withdrawal: no legacy writer or event alias is claimed for this newly authored family. Exact retained",
-       "file_sha256": "88db7003c65091c79f9262a5bf02134cb683ccc4284da8e944f8642c27923edd",
+       "file_sha256": "bd6632d95e9ec3d1e5d38983bba792327b94d67a893be2ca60b676b75a8c6845",
        "quote_check": "exact",
        "quote_scope": "unit BRS-1410, Plans/Backup_Restore_System.md:1176-1356",
        "source_citation": {
@@ -487,10 +487,10 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1410",
-       "line_start": 52107,
-       "line_end": 52111,
+       "line_start": 52236,
+       "line_end": 52240,
        "quote": "Phase 2 (2026-11-13) runs the executable synthetic oracles of\n  this family in scripts/pm_w3e_event_oracles.py; every refusal is one named single-predicate row of a generated\n  Method B guard table (scripts/pm_w3e_table_*.py) proved by the gated shared scripts/pm_guard_isolation.py through\n  scripts/pm-w3e-guard-proof.py, and rows no input can refuse first stay alone in their own table with a written\n  pr",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1410, Plans/Contracts_V0.md:51348-51432",
        "source_citation": {

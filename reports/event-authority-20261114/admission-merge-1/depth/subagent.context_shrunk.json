@@ -47,7 +47,7 @@
        "line_start": 6260,
        "line_end": 6260,
        "quote": "subagent.context_shrunk 1.0.0 — newly authored owner contract under DL-045.",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       }
@@ -70,7 +70,7 @@
        "line_start": 6272,
        "line_end": 6272,
        "quote": "Adopt SP-286 first-AppendReceipt custody and CV-339 full-value v2 successor by name, including SP-336/SP-347 current group-commit rules. Validate admission before append; absent membership, unresolved",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       }
@@ -103,7 +103,7 @@
        "line_start": 6274,
        "line_end": 6274,
        "quote": "Exact envelope joins for subagent.context_shrunk: actor_ref is the non-empty non-secret actor reference retained by the original accepted child-context shrink operation for payload.agent_id and the ex",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       }
@@ -126,7 +126,7 @@
        "line_start": 6274,
        "line_end": 6274,
        "quote": "Exact envelope joins for subagent.context_shrunk: actor_ref is the non-empty non-secret actor reference retained by the original accepted child-context shrink operation for payload.agent_id and the ex",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },
@@ -136,7 +136,7 @@
        "line_start": 6273,
        "line_end": 6273,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"subagent.context_shrunk\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and a",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },
@@ -146,7 +146,7 @@
        "line_start": 6273,
        "line_end": 6273,
        "quote": "application idempotency_key=application@1:{hex(server_id)}:{hex(owner_operation_id)} exactly under CV-366.",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       }
@@ -169,7 +169,7 @@
        "line_start": 6273,
        "line_end": 6273,
        "quote": "Identity digest is SHA-256 of UTF-8 compact JSON array [\"subagent.context_shrunk\", \"1.0.0\", storage_instance_id, payload.project_id, payload.operation_id], with ensure_ascii=false, no whitespace and a",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },
@@ -179,7 +179,7 @@
        "line_start": 6282,
        "line_end": 6282,
        "quote": "subagent.context_shrunk append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       }
@@ -202,7 +202,7 @@
        "line_start": 6278,
        "line_end": 6278,
        "quote": "Retention policy: RP-RUNTIME-365D. Runtime context events are Runtime/run/child attempt evidence under Storage Case L-3, 365 days, subject to existing holds and source anchors. For a PENDING marker no",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       }
@@ -225,7 +225,7 @@
        "line_start": 6276,
        "line_end": 6276,
        "quote": "Profile rationale for subagent.context_shrunk: source and effective-context bodies remain behind authorized refs; redaction_profile=secret_refs_only is an existing EventRecord value and does not grant",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },
@@ -235,7 +235,7 @@
        "line_start": 6277,
        "line_end": 6277,
        "quote": "Custody remains with effective-context runtime shrinking adapter and Storage's original seglog/payload owners. Store only bounded metadata and opaque authorized source refs; no transcript, diff body, ",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       }
@@ -258,7 +258,7 @@
        "line_start": 6270,
        "line_end": 6270,
        "quote": "Producer: effective-context runtime shrinking adapter. When the existing effective-context shrinker commits a shorter replacement, preserve source refs and rehydration handles. Automatic default scope",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       }
@@ -281,7 +281,7 @@
        "line_start": 6275,
        "line_end": 6275,
        "quote": "Operating consumer reader.context.shrunk@1.0.0 uses reader.storage.event_record_index@1.0.0 and projector.storage.event_record_index@1.0.0, explicitly adopting SP-278. It reads this exact event_type/r",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },
@@ -291,7 +291,7 @@
        "line_start": 6283,
        "line_end": 6283,
        "quote": "Checkpoint identity for subagent.context_shrunk: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },
@@ -324,7 +324,7 @@
        "line_start": 6279,
        "line_end": 6279,
        "quote": "Compatibility: only this exact 1.0.0 schema is a current writer candidate. Historical names/bytes remain unchanged; unknown future revisions halt the consumer before advance, never normalize by guesse",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       }
@@ -347,7 +347,7 @@
        "line_start": 6280,
        "line_end": 6280,
        "quote": "Exact-family oracle matrix for subagent.context_shrunk: Plans/small_owner_event_fixtures.json owns its full EventRecord, independent original owner operation/result, original eleven-field receipt and ",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },
@@ -367,7 +367,7 @@
        "line_start": 6282,
        "line_end": 6282,
        "quote": "subagent.context_shrunk append and current retry reject replay_policy=projector_replay_only as replay_only_not_appendable",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },
@@ -377,7 +377,7 @@
        "line_start": 6274,
        "line_end": 6274,
        "quote": "At most 16 KiB stays inline with payload_ref=null. Above 16 KiB, SP-337 owns the pack bytes/index:",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },
@@ -387,7 +387,7 @@
        "line_start": 6283,
        "line_end": 6283,
        "quote": "Checkpoint identity for subagent.context_shrunk: before atomic rebuild publication, validate the nine-field durable token",
-       "file_sha256": "9c01ea19168e8ad25b2ff7cfc2721e8864f9efb8d89166ac81a6425151e45764",
+       "file_sha256": "cc802cbacb3a27e1a387e01005179506f7916e397e33783cacf106825a8b348e",
        "quote_check": "exact",
        "quote_scope": "unit PP-152, Plans/Prompt_Pipeline.md:6260-6313"
       },

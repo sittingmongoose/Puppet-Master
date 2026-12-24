@@ -16880,7 +16880,7 @@ canonical_text: >-
   (Plans/Planning_Wizard.md#PWIZ-005). A choice about the product never stands there, because the acceptor sends it
   back to planning before a builder starts (Plans/Plan_To_Node_Compilation.md#PNC-043).
 gui_related: false
-gui_classification_reason: Defines reporting semantics across existing user-facing surfaces and adds no interface.
+gui_classification_reason: Defines what existing user-facing surfaces report. It adds no window of its own; in the summary of a feature some answers open on request.
 depends_on: [ATS-001, ATS-004, ATS-026, ATS-027, ATS-402, PWIZ-128, EP-1120, ATS-005]
 unblocks: []
 acceptance_criteria:

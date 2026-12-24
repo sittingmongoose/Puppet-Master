@@ -56,12 +56,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-615",
-       "line_start": 36859,
-       "line_end": 36859,
+       "line_start": 36988,
+       "line_end": 36988,
        "quote": "Newly authored owner contract under DL-045 for worktree.created@1.0.0 only",
        "quote_check": "exact",
        "quote_scope": "unit CV-615, Plans/Contracts_V0.md:36276-36319",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-615",
@@ -87,10 +87,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-595",
-       "line_start": 41825,
-       "line_end": 41825,
+       "line_start": 41856,
+       "line_end": 41856,
        "quote": "For worktree.created alone, the newly authored original-source custody",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-595, Plans/storage-plan.md:41564-41620",
        "source_citation": {
@@ -186,12 +186,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-615",
-       "line_start": 36865,
-       "line_end": 36865,
+       "line_start": 36994,
+       "line_end": 36994,
        "quote": "For worktree.created alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-615, Plans/Contracts_V0.md:36276-36319",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-615",
@@ -217,12 +217,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-595",
-       "line_start": 41827,
-       "line_end": 41827,
+       "line_start": 41858,
+       "line_end": 41858,
        "quote": "For worktree.created alone, source codec",
        "quote_check": "exact",
        "quote_scope": "unit SP-595, Plans/storage-plan.md:41564-41620",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-595",
@@ -248,12 +248,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-615",
-       "line_start": 36863,
-       "line_end": 36863,
+       "line_start": 36992,
+       "line_end": 36992,
        "quote": "For worktree.created alone, current writer and retry paths refuse",
        "quote_check": "exact",
        "quote_scope": "unit CV-615, Plans/Contracts_V0.md:36276-36319",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-615",
@@ -302,12 +302,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-615",
-       "line_start": 36865,
-       "line_end": 36865,
+       "line_start": 36994,
+       "line_end": 36994,
        "quote": "For worktree.created alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-615, Plans/Contracts_V0.md:36276-36319",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-615",
@@ -333,12 +333,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-595",
-       "line_start": 41848,
-       "line_end": 41848,
+       "line_start": 41879,
+       "line_end": 41879,
        "quote": "  Current selected assignment (2026-11-19): worktree.created@1.0.0 is registered for project_only in Plans/event_family_registry.json, as recorded by Plans/Decision_Log.md#DL-2433. Its event history selects RP-WORKTREE-TOMBSTONE-365D@1.0.0; Plans/storage-plan.md#SP-595 owns the event policy's existing anchors, counts, holds and deletion rules. Separate stored-value assignment: dt_worktree_created_source uses RP-RUNTIME-365D@1.0.0 under Plans/Decision_Log.md#DL-507; this assigns that stored value, not event history. Separate checkpoint assignment: dt_worktree_created_checkpoint uses RP-PROJECTION-3GEN@1.0.0 under its existing Plans/storage-plan.md#SP-595 contract; checkpoint retention grants no event/source deletion. Original sources and coherent backups retain their independent owner policies; the event lifetime is not transferred to them. Current append/publication still requires the exact selected schema/scope, original custody, current permission, receipt and required producer adoption. Actual missing registration or unresolved required custody refuses; native execution remains NOT_RUN. No native adoption, new retention choice or governance seal follows.",
        "quote_check": "exact",
        "quote_scope": "unit SP-595, Plans/storage-plan.md:41568-41624",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-595",
@@ -376,10 +376,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-595",
-       "line_start": 41825,
-       "line_end": 41825,
+       "line_start": 41856,
+       "line_end": 41856,
        "quote": "Source stages, original owner outcomes, referenced bodies and full-value receipt custody form one mandatory coherent backup closure.",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-595, Plans/storage-plan.md:41564-41620",
        "source_citation": {
@@ -420,12 +420,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-615",
-       "line_start": 36862,
-       "line_end": 36862,
+       "line_start": 36991,
+       "line_end": 36991,
        "quote": "For worktree.created alone, the explicit lifecycle transition is",
        "quote_check": "exact",
        "quote_scope": "unit CV-615, Plans/Contracts_V0.md:36276-36319",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-615",
@@ -451,12 +451,12 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-595",
-       "line_start": 41826,
-       "line_end": 41826,
+       "line_start": 41857,
+       "line_end": 41857,
        "quote": "For worktree.created alone, its SP-278/DL-076 checkpoint",
        "quote_check": "exact",
        "quote_scope": "unit SP-595, Plans/storage-plan.md:41564-41620",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "path": "Plans/storage-plan.md",
         "unit": "SP-595",
@@ -500,10 +500,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-595",
-       "line_start": 41824,
-       "line_end": 41824,
+       "line_start": 41855,
+       "line_end": 41855,
        "quote": "Withdrawal first cuts off this family's append admission",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-595, Plans/storage-plan.md:41564-41620",
        "source_citation": {
@@ -549,12 +549,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-615",
-       "line_start": 36865,
-       "line_end": 36865,
+       "line_start": 36994,
+       "line_end": 36994,
        "quote": "For worktree.created alone, the shared CV-1100, SP-1100, SP-1101 and CV-1101 owner units apply",
        "quote_check": "exact",
        "quote_scope": "unit CV-615, Plans/Contracts_V0.md:36276-36319",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "source_citation": {
         "path": "Plans/Contracts_V0.md",
         "unit": "CV-615",
@@ -585,7 +585,7 @@
        "unit": "ATS-297",
        "quote_check": "exact",
        "quote_scope": "unit ATS-297, Plans/Automated_Testing_System.md:9342-9380",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8",
        "source_citation": {
         "line_end": 9314,
         "line_start": 9314,
@@ -615,14 +615,14 @@
        "json_pointer": "#/families/15"
       },
       {
-       "line_end": 41828,
-       "line_start": 41828,
+       "line_end": 41859,
+       "line_start": 41859,
        "path": "Plans/storage-plan.md",
        "quote": "For worktree.created, boolean authority/context flags are exact booleans",
        "unit": "SP-595",
        "quote_check": "exact",
        "quote_scope": "unit SP-595, Plans/storage-plan.md:41564-41620",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "source_citation": {
         "line_end": 39510,
         "line_start": 39510,

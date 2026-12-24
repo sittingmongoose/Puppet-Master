@@ -44,12 +44,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 5870,
-       "line_end": 5870,
+       "line_start": 5871,
+       "line_end": 5871,
        "quote": "canonical_text: 'Newly authored owner contract under DL-045 for exactly debug.investigation.instrumentation_state_changed@1.0.0,",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -67,12 +67,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 5948,
-       "line_end": 5948,
+       "line_start": 5949,
+       "line_end": 5949,
        "quote": "Producer binding: owner.debug.investigation.instrumentation_state_changed@1.0.0 is the exact emitting",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -90,12 +90,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 5872,
-       "line_end": 5872,
+       "line_start": 5873,
+       "line_end": 5873,
        "quote": "semantic and ref-only owners. Closed payload: Plans/debug_investigation_event_payloads.schema.json#/$defs/instrumentation_state_changed.",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "Plans/debug_investigation_event_payloads.schema.json",
@@ -123,12 +123,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 5958,
-       "line_end": 5958,
+       "line_start": 5959,
+       "line_end": 5959,
        "quote": "Identity: idempotency_key is \"debug:\" + lowercase SHA-256 of RFC 8785 canonical JSON [\"debug.investigation.instrumentation_state_changed\",",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -146,12 +146,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 5962,
-       "line_end": 5962,
+       "line_start": 5963,
+       "line_end": 5963,
        "quote": "immutable semantic envelope and payload under Case L-5. Same identity and digest returns the original",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -169,22 +169,22 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 5999,
-       "line_end": 5999,
+       "line_start": 6000,
+       "line_end": 6000,
        "quote": "= RP-OPERATIONAL-2555D@1.0.0, explicitly assigned to all nine G02 names in current Storage Case L-3.",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "Plans/storage-plan.md",
        "unit": "Case L-3 G02",
-       "line_start": 18523,
-       "line_end": 18523,
+       "line_start": 18549,
+       "line_end": 18549,
        "quote": "- G02, debug investigations (9): `debug.investigation.started`, `debug.investigation.state_changed`, `debug.investigation.target_bound`, `debug.investigation.context_item_added`, `debug.investigation.",
        "quote_check": "exact",
        "quote_scope": "document",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917"
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2"
       }
      ],
      "carried_from": {
@@ -202,12 +202,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 5991,
-       "line_end": 5991,
+       "line_start": 5992,
+       "line_end": 5992,
        "quote": "Custody: Storage owns the immutable EventRecord and first receipt under coherent seglog/index/receipt",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -225,12 +225,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 5898,
-       "line_end": 5898,
+       "line_start": 5899,
+       "line_end": 5899,
        "quote": "DL-429 is the complete transition authority. Creation is planned/not_needed and emits no change event.",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -248,12 +248,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 5973,
-       "line_end": 5973,
+       "line_start": 5974,
+       "line_end": 5974,
        "quote": "Consumer binding: reader.debug.investigation.instrumentation_state_changed@1.0.0 is the direct transient",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -271,12 +271,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 6011,
-       "line_end": 6011,
+       "line_start": 6012,
+       "line_end": 6012,
        "quote": "Compatibility and withdrawal: writers emit only 1.0.0, no alias or sibling admission. Unknown versions",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       }
      ],
      "carried_from": {
@@ -294,12 +294,12 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-574",
-       "line_start": 6017,
-       "line_end": 6017,
+       "line_start": 6018,
+       "line_end": 6018,
        "quote": "history or sibling records. Positive/negative oracles are the instrumentation_state_changed cases in",
        "quote_check": "exact",
        "quote_scope": "unit CV-574, Plans/Contracts_V0.md:5863-6056",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "Plans/debug_investigation_event_fixtures.json",

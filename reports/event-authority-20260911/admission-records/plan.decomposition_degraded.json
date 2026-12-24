@@ -4,7 +4,7 @@
  "family_id": "event-family-plan-decomposition-degraded",
  "implementation_receipt_sha256": "dceb7f21436cbe126c23822e62caa1b6dedcb45fefae3005c1804576ca34d827",
  "decision_ref": "Plans/Decision_Log.md#DL-540",
- "decision_section_sha256": "ab8bc4a155f80e2bbb2e5898c3fe019458dec93b40d4a982a50fe7ebf9b87f07",
+ "decision_section_sha256": "d447b26a449cefa80468b6d50fd68e58b46c2c810a5297678fffcfe517cdd872",
  "registry_before": {
   "revision": "2026-11-15.20",
   "sha256": "c034a235615faab8a5f701cc2a2254adf1606a4e7305a01c54ab16c345d7688c",
@@ -18,7 +18,7 @@
  "registry_row_sha256": "4d6b221adf0c19db7e735e8ea976c5ba5df89211e108ad14c116b91ec9504b7d",
  "depth_assessment": {
   "path": "reports/event-authority-20261114/admission-merge-1/depth/plan.decomposition_degraded.json",
-  "sha256": "dbf7be21fd170f854406c0ad654b45b604ec46958589a0202680c0bd07d5627f"
+  "sha256": "7694801a919544374e7f66068a45079acec22c8143b9560b501afd9d7039dcb1"
  },
  "admission_landing": {
   "branch": "plans/ea-merge1-apply-20261115",

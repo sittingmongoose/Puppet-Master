@@ -77,10 +77,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1301",
-       "line_start": 68394,
-       "line_end": 68394,
+       "line_start": 68434,
+       "line_end": 68434,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1301, not",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-1301, Plans/storage-plan.md:68070-68224"
       }
@@ -100,32 +100,32 @@
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1301",
-       "line_start": 49417,
-       "line_end": 49417,
+       "line_start": 49546,
+       "line_end": 49546,
        "quote": "Pre-effect request schema: project request Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_demonstration_video_created_request",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380",
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4",
        "quote_check": "exact",
        "quote_scope": "unit CV-1301, Plans/Contracts_V0.md:48643-48736"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1301",
-       "line_start": 49385,
-       "line_end": 49389,
+       "line_start": 49514,
+       "line_end": 49518,
        "quote": "canonical_text: 'NEWLY AUTHORED exact payload for `artifacts.demonstration_video.created@1.0.0`: schema_id\n  `pm.event_payload.artifacts.demonstration_video.created.v1`, schema version 1.0.0; sole closed root at Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_demonstration_video_created.\n  Required properties are schema_id, schema_version, event_type, owner_operation_id, scope, source_record,\n  before_record, permission_snapshot_ref, demonstration_video_id, derivation_manifest_ref, source_raw_capture_ids.\n  All nested records are closed; extra keys refuse. Source record semantics and joins are owned by Plans/Test_Capture_and_Motion_Evidence.md#TCME-1301.",
        "quote_check": "exact",
        "quote_scope": "unit CV-1301, Plans/Contracts_V0.md:48643-48736",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "Plans/Contracts_V0.md",
        "unit": "CV-1301",
-       "line_start": 49409,
-       "line_end": 49414,
+       "line_start": 49538,
+       "line_end": 49543,
        "quote": "  Exact scope-edition selection: Project payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_demonstration_video_created\n  uses schema_id pm.event_payload.artifacts.demonstration_video.created.v1 and application payload Plans/w3c_test_capture_event_contracts.schema.json#/$defs/artifacts_demonstration_video_createdApplicationV1\n  uses schema_id pm.event_payload.artifacts.demonstration_video.created.application.v1. Each root enforces\n  its own scope_kind; select no mixed edition. Its operation/checkpoint application value roots have ApplicationV1\n  suffixes, logical IDs .application.v1, and distinct .application.v1: physical keys with app partition. Exact\n  prepared Storage rows list both editions; no Project resource is nulled or rewritten.",
        "quote_check": "exact",
        "quote_scope": "unit CV-1301, Plans/Contracts_V0.md:48643-48736",
-       "file_sha256": "3f29ce7ec2356002f1390dad4be04c5aa2b4bae6c26408edc01969b6d62cf380"
+       "file_sha256": "2e0e3cfe24c9c6789dab2af965bc0bcc6b4aaf4b977dc28ed843ab05e5399ab4"
       },
       {
        "path": "reports/event-authority-20261105/W3C-checks.json",
@@ -263,10 +263,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1301",
-       "line_start": 68394,
-       "line_end": 68394,
+       "line_start": 68434,
+       "line_end": 68434,
        "quote": "Original producer preimage custody: intent is the immutable pre-effect request described by TCME-1301, not",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-1301, Plans/storage-plan.md:68070-68224"
       }
@@ -296,10 +296,10 @@
       {
        "path": "Plans/storage-plan.md",
        "unit": "SP-1301",
-       "line_start": 68347,
-       "line_end": 68347,
+       "line_start": 68387,
+       "line_end": 68387,
        "quote": "with predecessor CAS only after all source proof is complete. Empty filtered history uses exactly projection={mode:",
-       "file_sha256": "2608c163084259da617ff084e1952adc41fe41f2b6f3758d5261e53690e56917",
+       "file_sha256": "75bd09cfe848a11753f6c29e18f5fbc0909ac1b630a008bda16aab60e31148a2",
        "quote_check": "exact",
        "quote_scope": "unit SP-1301, Plans/storage-plan.md:68070-68224"
       }
@@ -345,7 +345,7 @@
        "line_start": 14472,
        "line_end": 14472,
        "quote": "Phase 2 (2026-11-13, executable synthetic oracles). scripts/pm_w3c_event_oracles.py is the complete",
-       "file_sha256": "e77966b28576ae844e13607380af6b75bc8174006482390cf42f1862f958bcf1",
+       "file_sha256": "830e7e0171da55c1915900dab7ed0b06677c6b455c93f688f0efd4071e02c1e8",
        "quote_check": "exact",
        "quote_scope": "unit ATS-1221, Plans/Automated_Testing_System.md:14397-14508"
       }
