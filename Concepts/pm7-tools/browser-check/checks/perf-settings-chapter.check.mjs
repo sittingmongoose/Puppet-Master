@@ -2727,15 +2727,22 @@ export async function wheelPairRoute(t, surface) {
 	}
 }
 
-export const END_SPACE = { cases: [['code', false], ['general', false], ['code', true]], tol: 1, rest: 700 };
+export const END_SPACE = { cases: [['code', 'measured'], ['code', 'at once'], ['general', 'measured'], ['general', 'at once'], ['code', 'drawn']], tol: 1, ready: 'pm-settings-heights-ready', wait: 45000 };
 export function endSpaceVerdict(list, label) {
 	return list.map((c) => {
+		const measured = c.kind === 'measured', atOnce = c.kind === 'at once', heights = measured ? [...c.seen, c.landing] : [c.landing];
 		const why = c.landing == null || c.finished == null ? 'the page has no end space' : !(c.finished > 0) ? 'the finished page\'s end space has no height' : c.waitingAfter ? `${c.waitingAfter} lists or pages still waited in the page that should be finished`
-			: c.drawn && !c.lastDrawn ? 'the last page was not drawn at landing' : !c.drawn && !c.waiting ? 'nothing was left to draw at landing, so this load proves nothing' : '';
-		return { name: `${label}: FO-265 the end space of a ${c.ch} ${c.drawn ? 'whose last page is drawn' : 'at landing'} is as high as on the finished page`,
-			ok: !why && Math.abs(c.landing - c.finished) <= END_SPACE.tol,
-			detail: why || `${c.landing} px at landing, ${c.finished} px on the finished page (${Math.round((c.finished - c.landing) * 10) / 10} px difference); heights seen from the chapter's first frame: ${c.seen.join(', ')}; ${c.waiting} lists or pages to draw at landing, the last page ${c.lastDrawn ? 'drawn' : 'not drawn'}` };
+			: measured && !c.heard ? `the page never said its heights are ready (${c.landing} px at landing, ${c.finished} px on the finished page)` : measured && !c.waiting ? 'nothing was left to draw at landing, so this load proves nothing'
+				: atOnce && c.heard ? 'every height was already measured at the wheel, so this was not a chapter never measured' : atOnce && !c.wheelWaiting ? 'nothing was left to draw at the wheel, so this load proves nothing'
+					: c.kind === 'drawn' && !c.lastDrawn ? 'the last page was not drawn at landing' : '';
+		const what = measured ? `of a measured ${c.ch} is as high as on the finished page from its first frame on` : atOnce ? `after a long wheel past the end straight after ${c.ch} is pressed is as high as on the finished page` : `of a ${c.ch} whose last page is drawn is as high as on the finished page`;
+		return { name: `${label}: FO-265 the end space ${what}`,
+			ok: !why && heights.every((h) => h != null && Math.abs(h - c.finished) <= END_SPACE.tol),
+			detail: why || `${c.landing} px ${atOnce ? 'at rest after the wheel' : 'at landing'}, ${c.finished} px on the finished page (${Math.round((c.finished - c.landing) * 10) / 10} px difference); heights seen from the chapter's first frame: ${c.seen.join(', ')}; the last page ${c.lastDrawn ? 'drawn' : 'not drawn'}` };
 	});
+}
+function hearHeightsReady(name) {
+	window.addEventListener(name, () => { window.__pscPasses = (window.__pscPasses || 0) + 1; window.__pscReady = window.__pscReady || performance.timeOrigin + performance.now(); });
 }
 function endSpaceRecorder() {
 	const root = document.getElementById('pm-settings-root'), R = window.__pscEnd = { seen: [], stop: false, old: root.querySelector('#settings-document') };
@@ -2758,27 +2765,40 @@ export async function endSpaceRoute(t, surface) {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
 	await t.viewport(1920, 1080); await muteSound(t.page);
 	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, END_SPACE.ready);
 	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
 	for (const look of looks) {
 		const list = [];
-		for (const [ch, drawn] of END_SPACE.cases) {
+		let guarded = false;
+		for (const [ch, kind] of END_SPACE.cases) {
 			const other = ch === 'code' ? 'general' : 'code';
 			const f = await openTracedLoad(t, surface, look);
-			await setLookBySetting(t, f, look);
-			if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+			if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); if (!guarded) return; }
 			await openChapter(f, other);
+			if (kind === 'measured') await f.waitForFunction(() => !!window.__pscReady, null, { timeout: END_SPACE.wait }).catch(() => {});
 			await f.evaluate(endSpaceRecorder);
-			await openChapter(f, ch); await t.page.waitForTimeout(END_SPACE.rest);
-			if (drawn) {
-				const box = await overDocument(t, f);
-				await t.page.mouse.wheel(0, Math.round(box.height * 200)); await t.page.waitForTimeout(END_SPACE.rest);
-				await restAtTop(t, f); await t.page.waitForTimeout(END_SPACE.rest);
+			let wheel = null, heard = false;
+			if (kind === 'at once') {
+				const box = await f.locator('#settings-document').boundingBox();
+				await chapterLink(f, ch).click();
+				await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+				await t.page.mouse.wheel(0, Math.round(box.height * 200)); await atRest(t, f);
+				wheel = await lastInput(f, 'wheel');
+				heard = await f.evaluate((at) => !!window.__pscReady && window.__pscReady <= at, wheel?.wall ?? 0);
+			} else {
+				heard = await f.evaluate(() => !!window.__pscReady);
+				await openChapter(f, ch); await atRest(t, f);
+				if (kind === 'drawn') {
+					const box = await overDocument(t, f);
+					await t.page.mouse.wheel(0, Math.round(box.height * 200)); await atRest(t, f);
+					await restAtTop(t, f); await atRest(t, f);
+				}
 			}
 			const landing = await f.evaluate(endSpaceRead), seen = await f.evaluate(() => { window.__pscEnd.stop = true; return window.__pscEnd.seen; });
-			await f.evaluate(wheelDistanceMap); await restAtTop(t, f); await t.page.waitForTimeout(END_SPACE.rest);
+			await f.evaluate(wheelDistanceMap); await restAtTop(t, f); await atRest(t, f);
 			const finished = await f.evaluate(endSpaceRead);
-			list.push({ ch, drawn, landing: landing.height, finished: finished.height, waiting: landing.waiting, waitingAfter: finished.waiting, lastDrawn: landing.lastDrawn, seen });
-			await logTrace(t, f, `${look} ${surface} end space ${ch}${drawn ? ' drawn' : ''}`);
+			list.push({ ch, kind, heard, wheelWaiting: wheel?.waiting ?? 0, landing: landing.height, finished: finished.height, waiting: landing.waiting, waitingAfter: finished.waiting, lastDrawn: landing.lastDrawn, seen });
+			await logTrace(t, f, `${look} ${surface} end space ${ch} ${kind}`);
 		}
 		t.log(`${look} ${surface} end space: ${JSON.stringify(list)}`);
 		for (const row of endSpaceVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);

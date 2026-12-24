@@ -2143,13 +2143,20 @@ const modeSpread = (img, rect) => {
 	assert.equal(pair({ wheels: [{ waiting: 12 }, { waiting: 0 }] }).ok, false, 'a second wheel into a finished page proves nothing');
 	assert.equal(pair({ later: 1000, wheels: [{ waiting: 12 }, { waiting: 0 }] }).ok, true, 'a second wheel 1 s later may find everything drawn');
 
-	const space = (o) => endSpaceVerdict([{ ch: 'code', drawn: false, landing: 618, finished: 618, waiting: 12, waitingAfter: 0, lastDrawn: false, seen: [618], ...o }], 'basic-dark normal')[0];
+	const space = (o) => endSpaceVerdict([{ ch: 'code', kind: 'measured', heard: true, wheelWaiting: 0, landing: 618, finished: 618, waiting: 12, waitingAfter: 0, lastDrawn: false, seen: [618], ...o }], 'basic-dark normal')[0];
 	assert.equal(space({}).ok, true);
-	assert.equal(space({ landing: 390 }).ok, false, 'an end space that grows 228 px is red');
+	assert.equal(space({ landing: 390, seen: [390] }).ok, false, 'an end space that grows 228 px is red');
+	assert.equal(space({ seen: [0, 618] }).ok, false, 'a measured chapter has the right height from its first frame');
+	assert.equal(space({ heard: false }).ok, false, 'a page that never says its heights are ready has no measured chapter');
 	assert.equal(space({ landing: null }).ok, false);
 	assert.equal(space({ waiting: 0 }).ok, false);
 	assert.equal(space({ waitingAfter: 2 }).ok, false);
-	assert.equal(space({ drawn: true, lastDrawn: true }).ok, true);
-	assert.equal(space({ drawn: true, lastDrawn: false }).ok, false);
+	assert.equal(space({ kind: 'at once', heard: false, wheelWaiting: 12, seen: [0, 618] }).ok, true, 'a chapter never measured has to be right at rest after the wheel, not before it');
+	assert.equal(space({ kind: 'at once', heard: false, wheelWaiting: 12, landing: 0, seen: [0] }).ok, false);
+	assert.equal(space({ kind: 'at once', heard: true, wheelWaiting: 12 }).ok, false, 'measured before the wheel proves nothing about a chapter never measured');
+	assert.equal(space({ kind: 'at once', heard: false, wheelWaiting: 0 }).ok, false);
+	assert.equal(space({ kind: 'drawn', lastDrawn: true, seen: [0, 618] }).ok, true);
+	assert.equal(space({ kind: 'drawn', lastDrawn: false }).ok, false);
+
 	console.log('PASS FO-265 scroll rewrite: each new verdict fails on the fault and passes its neighbour');
 }
