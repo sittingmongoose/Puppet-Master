@@ -693,6 +693,25 @@ export function retiredWordsDrawn(words, hits, cells) {
 	return [...new Set(bad)];
 }
 
+const countCell = (entry, look, size) => JSON.stringify([entry.row, entry.lines, look, size]);
+
+export function enteredCounts(entries, reached, looks, sizes) {
+	const run = new Set(sizes.map(([w, h]) => `${w}x${h}`));
+	const whole = fullLineMatrix(looks, sizes);
+	const unreached = [];
+	let named = 0;
+	for (const entry of entries) {
+		for (const look of entry.looks) {
+			for (const size of entry.sizes) {
+				if (!whole && !(looks.includes(look) && run.has(size))) continue;
+				named++;
+				if (!reached.has(countCell(entry, look, size))) unreached.push(`${look} ${size}: "${entry.row.slice(0, 60)}" never draws ${entry.lines} lines`);
+			}
+		}
+	}
+	return { named, unreached };
+}
+
 export const tests = {};
 for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-159 Settings text is 11 px or more (${surface})`] = async (t) => {
@@ -920,7 +939,6 @@ for (const surface of ['normal', 'sandbox']) {
 		const exercisedRetired = new Set();
 		/* the listed entries the cells this run compares actually record, and how many cells record each */
 		const listedHeld = new Map();
-		const countsHeld = new Set();
 		const countsReached = new Set();
 		for (const look of looks) {
 			await setLookBySetting(t, f, look);
@@ -1079,10 +1097,7 @@ for (const surface of ['normal', 'sandbox']) {
 								if (Math.abs(b.bfs - 10.5) > 0.02 || cur.f < b.bfs + 0.4) { if (t.args.probe) t.log(`same: ${s.where} ${p} ${b.bfs}->${cur.f}`); continue; }
 								resized++; compared++;
 								const entered = lineCounts.get(JSON.stringify([`${look}|${w}x${h}`, s.where, p]));
-								if (entered) {
-									countsHeld.add(entered);
-									if (cur.n === entered.lines) countsReached.add(entered);
-								}
+								if (entered && cur.n === entered.lines) countsReached.add(countCell(entered, look, `${w}x${h}`));
 								if (cur.n > Math.max(b.blines, entered ? entered.lines : 0)) diffs.push({ id, where: s.where, p: expected, text: cur.t, look, size: `${w}x${h}`, base: b.blines, fix: cur.n, from: b.bfs, to: cur.f, width: b.bwidth, nowWidth: cur.w });
 								if (t.args.probe) t.log(`kept: ${s.where} ${p} ${b.bfs}->${cur.f} ${b.blines}->${cur.n}`);
 							}
@@ -1131,11 +1146,11 @@ for (const surface of ['normal', 'sandbox']) {
 		}
 		if (t.args.out) fs.writeFileSync(String(t.args.out), JSON.stringify({ surface, ratio, cellsRun, counters, diffs }, null, 1));
 		const bad = diffs.filter((d) => d.fix);
-		const countsHere = fullLineMatrix(looks, sizes) ? [...new Set(lineCounts.values())] : [...countsHeld];
-		const countsUnreached = countsHere.filter((e) => !countsReached.has(e));
-		if (lineCounts.size) await t.check(`${surface}: every entered line count in this run's cells is reached (${countsHere.length - countsUnreached.length}/${countsHere.length})`,
-			countsUnreached.length === 0,
-			countsUnreached.map((e) => `${e.row} ${e.lines} lines`).join(' | ') || `${new Set(lineCounts.values()).size} entered, ${countsHere.length} in these cells`);
+		const entries = [...new Set(lineCounts.values())];
+		const counts = enteredCounts(entries, countsReached, looks, sizes);
+		if (entries.length) await t.check(`${surface}: every entered line count is reached in every look and size its entry names (${counts.named - counts.unreached.length}/${counts.named} in this run's cells)`,
+			counts.unreached.length === 0,
+			counts.unreached.slice(0, 8).join(' | ') || `${entries.length} entries`);
 		await t.check(`${surface}: no element grew a line anywhere in the matrix (${bad.length} new lines)`, bad.length === 0, bad.slice(0, 8).map((d) => `${d.id} ${d.where} ${d.text.slice(0, 40)} ${d.base}->${d.fix}`).join(' | '));
 		await t.check(`${surface}: the line matrix ran its ${cellsRun} cells`, cellsRun === looks.length * sizes.length, `${cellsRun}/${looks.length * sizes.length}`);
 		await t.check(`${surface}: every cell had a main baseline (${cellsRun - cellsWithoutBaseline}/${cellsRun})`, cellsWithoutBaseline === 0, `${cellsWithoutBaseline} cells missing from ${baselinePath}`);
