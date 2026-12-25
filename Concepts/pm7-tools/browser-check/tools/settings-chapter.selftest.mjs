@@ -2202,23 +2202,20 @@ const modeSpread = (img, rect) => {
 	const read = (name) => readFileSync(new URL(`../../../onboarding/opus-5.5/src/settings/${name}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 	const code = read('kit.d/46-first-screen.js'), cut = (from, to) => { const a = code.indexOf(from); assert.ok(a >= 0, `found: ${from}`); const b = code.indexOf(to, a); assert.ok(b > a, `found the end of: ${from}`); return code.slice(a, b + to.length); };
 	const stepSrc = [cut('const O55FS_STEP_KEYS', ';\n'), 'const O55FS_MAC = false;', cut('const O55FS_EDGE_OWN', ';\n'), cut('const O55FS_PAGE_STEP', ';\n'), cut('const O55FS_STEP_OWN', '\n};\n'), cut('let o55fsStepBusy', ';\n'), cut("window.addEventListener('keydown', e => {\n  if (!e.isTrusted || e.isComposing || e.defaultPrevented || e.altKey", '\n});\n'), 'return { drawn: () => { o55fsStepBusy = false; } };'].join('\n');
-	const make = ({ through = () => 0, owner = 'doc', cold = true } = {}) => {
-		const m = { asked: [], jumps: [], sc: { scrollTop: 3000, scrollHeight: 20000, clientHeight: 900, scrollTo(o) { m.jumps.push(o.top); m.sc.scrollTop = o.top; } } };
+	const make = ({ owner = 'doc', cold = true } = {}) => {
+		const m = { asked: 0, jumps: [], sc: { scrollTop: 3000, scrollHeight: 20000, clientHeight: 900, scrollTo(o) { m.jumps.push(o.top); m.sc.scrollTop = o.top; } } };
 		let listener = null;
 		m.api = new Function('window', 'root', 'getComputedStyle', 'HEIGHTS', 'o55fsCold', 'o55fsInteractive', 'o55fsKeyOwner', 'o55fsMountNear', 'o55fsFillNear', 'o55fsShowNear', 'o55fsStepDrawn', stepSrc)(
-			{ addEventListener: (type, fn) => { listener = fn; } }, { querySelector: () => m.sc }, () => ({ scrollPaddingTop: '0px', scrollPaddingBottom: '0px' }), { through: (sc, by) => { m.asked.push(by); return through(m); } }, () => cold, () => true, () => owner, () => 0, () => 0, () => 0, () => {});
+			{ addEventListener: (type, fn) => { listener = fn; } }, { querySelector: () => m.sc }, () => ({ scrollPaddingTop: '0px', scrollPaddingBottom: '0px' }), { through: () => { m.asked++; return 700; } }, () => cold, () => true, () => owner, () => 0, () => 0, () => 0, () => {});
 		m.key = (key, o = {}) => { const e = { key, isTrusted: true, timeStamp: 1, ...o, preventDefault() { e.defaultPrevented = true; } }; listener(e); return e; };
 		return m;
 	};
-	{ const m = make(); m.key('PageDown'); assert.deepEqual([m.asked, m.jumps], [[900], [3787]], 'PageDown asks for the heights one view ahead, then moves by its own step');
-		m.api.drawn(); m.key('PageUp'); assert.deepEqual([m.asked, m.jumps], [[900, -900], [3787, 3000]], 'PageUp asks the other way'); }
-	{ const m = make({ through: () => 700 }); m.key('PageUp'); assert.deepEqual(m.jumps, [2913], 'pages above that turn out 700 px taller push the target down by 700 px, so the rows in view move by the key\'s own step'); }
-	{ const m = make({ through: () => 700 }); m.key('PageUp'); const held = m.key('PageUp', { repeat: true });
-		assert.deepEqual([held.defaultPrevented, m.asked.length, m.jumps.length], [true, 1, 1], 'a repeat that comes before the last step is drawn is dropped without asking, so nothing shifts under a page that stays'); }
-	for (const [name, o] of [['a widget\'s own key', { owner: 'other' }], ['a chapter with every page drawn', { cold: false }]]) { const m = make(o); assert.equal(m.key('PageDown').defaultPrevented, undefined); assert.deepEqual([m.asked, m.jumps], [[], []], `${name} asks for nothing and stays the browser's`); }
-	{ const queue = [], m = make({ through: (at) => { if (at.asked.length === 1) queue.push('PageDown', 'PageUp'); return 0; } });
-		m.key('PageDown'); while (queue.length) { m.api.drawn(); m.key(queue.shift()); }
-		assert.deepEqual(m.jumps, [3787, 4574, 3787], 'keys pressed while the owner is asked are applied after it, each once, from where the last one landed'); }
+	{ const m = make(); m.key('PageDown'); assert.deepEqual([m.asked, m.jumps], [0, [3787]], 'PageDown moves by its own step at once and measures nothing first');
+		m.key('PageUp'); assert.deepEqual([m.asked, m.jumps], [0, [3787, 3000]], 'and PageUp takes the same step back'); }
+	{ const m = make(); m.key('PageUp'); const held = m.key('PageUp', { repeat: true }); assert.deepEqual([held.defaultPrevented, m.jumps.length], [true, 1], 'a repeat that comes before the last step is drawn is dropped');
+		m.api.drawn(); m.key('PageUp', { repeat: true, timeStamp: 1e9 }); assert.deepEqual(m.jumps, [2213, 1426], 'the next one after it moves on from there'); }
+	{ const m = make(); m.sc.scrollTop = 18800; m.key('PageDown'); assert.equal(m.key('PageDown').defaultPrevented, undefined, 'at the end the key stays the browser\'s'); assert.deepEqual(m.jumps, [19100], 'which a step before it stops at'); }
+	for (const [name, o] of [['a widget\'s own key', { owner: 'other' }], ['a chapter with every page drawn', { cold: false }]]) { const m = make(o); assert.equal(m.key('PageDown').defaultPrevented, undefined); assert.deepEqual(m.jumps, [], `${name} stays the browser's`); }
 
 	const place = read('kit.d/27-place.js'), own = place.slice(place.indexOf('const o55pBoxHeights'), place.indexOf('PLACE.sizeEndNow =')), open = read('kit.d/46-first-screen.js').match(/\nconst o55fsOpen = .*/)[0];
 	const LAST = 330, VIEW = 900, REST = 20000, ENDS = VIEW - LAST + 48;
@@ -2267,5 +2264,5 @@ const modeSpread = (img, rect) => {
 	assert.match(read('kit.d/10-values.js'), /\n  const est = HEIGHTS\.section\(section, workspace\)\?\.inner \?\? HEIGHTS\.standIn\(\);\n  return `<section [^>]*style="contain-intrinsic-size:auto \$\{est\}px">/, 'a section is drawn at the height the owner knows, and one view high while nobody knows it');
 	assert.match(kit, /\nestimatedWorkspaceHeight = workspace => HEIGHTS\.known\(workspace\)\?\.height \?\? HEIGHTS\.standIn\(\);\n/, 'a page not drawn yet stands at the height the owner knows, and one view high while nobody knows it, so no later page\'s heading shows in the view and then jumps away');
 	assert.equal(/hostIsNarrow\(\) \?/.test(kit), false, 'no px a row is left there');
-	console.log('PASS FO-265 undrawn pages and the end space: both come from the one owner of heights, and PageDown and End ask it first, after every guard, with input that comes meanwhile applied once and in order');
+	console.log('PASS FO-265 undrawn pages and the end space: both come from the one owner of heights, and PageDown moves by its own step without asking it');
 }

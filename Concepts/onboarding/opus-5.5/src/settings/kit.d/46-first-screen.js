@@ -642,7 +642,7 @@ window.addEventListener('keydown', e => {
   if (!sc || (!queued && !o55fsCold(sc)) || !o55fsInteractive()) return;
   const dir = space && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key];
   if (o55fsKeyOwner(e, sc, dir, space ? O55FS_STEP_OWN.space : line ? O55FS_STEP_OWN.line : O55FS_STEP_OWN.page) !== 'doc') return;
-  const top = sc.scrollTop + (queued ? 0 : HEIGHTS.through(sc, dir * sc.clientHeight)), max = sc.scrollHeight - sc.clientHeight;
+  const top = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight;
   if (dir > 0 ? top >= max - 1 : top <= 0) return;
   e.preventDefault();
   if (queued) return;
