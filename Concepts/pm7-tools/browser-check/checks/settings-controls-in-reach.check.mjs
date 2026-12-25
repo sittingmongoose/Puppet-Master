@@ -27,7 +27,12 @@ async function setLook(t, f, look) {
 		await f.waitForFunction(() => !(window.PM_LOOK_COVERED && window.PM_LOOK_COVERED()) && !(window.PM_THEME_TRANSITION && window.PM_THEME_TRANSITION.busy && window.PM_THEME_TRANSITION.busy()), null, { timeout: 15000 }).catch(() => {});
 		await settle(t, 350);
 	}
-	await f.waitForFunction(([fam, m]) => document.documentElement.getAttribute('data-theme') === `${fam}-${m}`, [family, mode], { timeout: 15000 });
+	await f.waitForFunction(([fam, m]) => {
+		const root = document.documentElement;
+		const nier = root.getAttribute('data-o55-nier') === 'on';
+		const theme = root.getAttribute('data-theme') || '';
+		return fam === 'nier' ? nier && theme.endsWith(`-${m}`) : !nier && theme === `${fam}-${m}`;
+	}, [family, mode], { timeout: 15000 });
 }
 
 async function goPage(f, page) {
@@ -199,13 +204,15 @@ export const tests = {
 		await f.addStyleTag({ content: '#panel-settings * { content-visibility: visible !important; }' });
 		const pages = await listPages(f);
 		await t.check('every settings space was listed', pages.length >= 50, `${pages.length} pages`);
+		const wanted = t.args.pages ? String(t.args.pages).split(',') : null;
+		const chosen = pages.filter((page) => !wanted || wanted.includes(page.ws));
 		for (const look of looks) {
 			await setLook(t, f, look);
 			for (const [w, h] of sizes.length ? sizes : WIDTHS) {
 				await t.viewport(w, h);
 				await settle(t, 350);
 				const faults = [];
-				for (const page of pages) {
+				for (const page of chosen) {
 					await goPage(f, page);
 					for (const fault of await f.evaluate(OUT_OF_REACH, page.ws)) faults.push(`${page.ws || page.domain}:${page.tab} ${fault}`);
 				}
