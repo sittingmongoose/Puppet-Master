@@ -634,6 +634,18 @@ refreshSettingRow = function (id) {
   }
   if (inspecting && PM51.syncInspector) PM51.syncInspector();
 };
+const pm51RefreshPageRow = refreshSettingRow;
+refreshSettingRow = function (id) {
+  const out = pm51RefreshPageRow.apply(this, arguments);
+  const copies = portalRoot().querySelectorAll(`.drawer-wrap:not([data-closing]) [id="setting-${cssEscape(id)}"] > .setting-control`);
+  const found = copies.length ? findSettingGlobal(id) : null;
+  if (!found) return out;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = renderSettingRow(found.setting, found.section, found.workspace);
+  const fresh = tpl.content.querySelector('.setting-control');
+  if (fresh) copies.forEach(control => PM51.swapRow(control, fresh.cloneNode(true)));
+  return out;
+};
 
 /* A programmatic `select.value = …; dispatchEvent(change)` must keep the trigger label in step. */
 document.addEventListener('change', e => {

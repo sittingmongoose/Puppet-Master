@@ -193,11 +193,12 @@
       { label: 'Asks before', value: cap1(listSentence(sum.asks, 'nothing extra')) },
       { label: 'Never allows', value: cap1(listSentence(sum.never, 'nothing is fully blocked')) }
     ]) });
-    const netRow = PM51.value('web.fetch.air-gap-mode') === true ? ['Network', 'Blocked: working offline', 'Web & Research'] : ['Network', ab.network === 'deny' ? 'Blocked by the profile' : webSummary(), ab.network === 'deny' ? 'Profile answer' : 'Answers for each web ability'];
+    const held = abilitiesOf(current);
+    const netRow = PM51.value('web.fetch.air-gap-mode') === true ? ['Network', 'Blocked: working offline', 'Web & Research'] : ['Network', held.network === 'deny' ? 'Blocked by the profile' : webSummary(), held.network === 'deny' ? 'Profile answer' : 'Answers for each web ability'];
     const effective = `<table class="pm51-perm-table"><thead><tr><th>Resource</th><th>Right now</th><th>Because of</th></tr></thead><tbody>${[
-      ['Project files', ab.files === 'allow' ? 'Read and write inside the project' : ab.files === 'ask' ? 'Read freely; changes ask first' : 'Read only', `${current.name} profile`],
+      ['Project files', held.files === 'allow' ? 'Read and write inside the project' : held.files === 'ask' ? 'Read freely; changes ask first' : 'Read only', `${current.name} profile`],
       ['Protected paths', `${paths().length} boundaries applied`, 'Protected Files'],
-      ['Commands', PM51.value('safety.protection.bash-guard') === false || PM51.value('safety.protection.bash-guard') === 'off' ? 'Dangerous commands are not blocked' : ab.commands === 'deny' ? 'No commands' : 'Dangerous commands are blocked; others ' + (ab.commands === 'allow' ? 'run freely' : 'ask first'), 'Dangerous commands'],
+      ['Commands', PM51.value('safety.protection.bash-guard') === false || PM51.value('safety.protection.bash-guard') === 'off' ? 'Dangerous commands are not blocked' : held.commands === 'deny' ? 'No commands' : 'Dangerous commands are blocked; others ' + (held.commands === 'allow' ? 'run freely' : 'ask first'), 'Dangerous commands'],
       netRow,
       ['Version history', 'Force push blocked on protected branches', 'Project rule']
     ].map(r => `<tr><td>${h(r[0])}</td><td>${h(r[1])}</td><td>${h(r[2])}</td></tr>`).join('')}</tbody></table>`;
