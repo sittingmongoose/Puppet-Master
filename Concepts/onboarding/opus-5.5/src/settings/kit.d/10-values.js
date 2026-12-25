@@ -453,7 +453,7 @@ function o55ListEditor(found) {
     else if (op === 'remove') items.splice(i, 1);
     else if (op === 'up' && i > 0) items.splice(i - 1, 0, items.splice(i, 1)[0]);
     else if (op === 'down' && i < items.length - 1) items.splice(i + 1, 0, items.splice(i, 1)[0]);
-    draw(wrap); if (op === 'add') wrap.querySelector('[data-o55-le-new]').focus();
+    draw(wrap); if (op === 'add') (wrap.querySelector('[data-o55-le-new]') || wrap.querySelector('.o55-le-row:last-child button')).focus();
   });
   wrap.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-o55-le-new]')) { e.preventDefault(); wrap.querySelector('[data-o55-le="add"]').click(); } });
   return true;
