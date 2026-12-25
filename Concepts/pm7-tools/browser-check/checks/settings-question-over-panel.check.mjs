@@ -21,6 +21,10 @@ const HELPERS = () => {
 	q.kind = (el) => [el.dataset.action || (el.dataset.callback ? 'callback' : el.className), words(el)].join('|');
 	q.list = (scope) => [...scope.querySelectorAll('button, [data-action], [data-callback], [role="button"], [role="menuitem"]')].filter((el) => shown(el) && plain(el));
 	q.scopeOf = (where, ws) => (where === 'menu' ? q.menu() : where === 'drawer' ? q.drawer() : ws ? document.querySelector(`[data-continuous-workspace-body="${ws}"]`) : document.querySelector('#pm-settings-root'));
+	q.has = (where, ws, key) => {
+		const scope = q.scopeOf(where, ws);
+		return !!scope && q.list(scope).some((n) => q.key(n) === key);
+	};
 	q.click = (where, ws, key) => {
 		const scope = q.scopeOf(where, ws);
 		if (!scope) return false;
@@ -190,6 +194,8 @@ async function press(walk, step, page) {
 async function replay(walk, path) {
 	await goPage(walk, path.page);
 	for (const step of path.steps) {
+		await walk.f.waitForFunction((a) => window.__q.has(a.where, a.ws, a.key), { where: step.where, ws: path.page.ws, key: step.key }, { timeout: 15000 }).catch(() => {});
+		if (step.waitsFor) await walk.f.waitForFunction((selector) => !!window.__q.drawer()?.querySelector(selector), step.waitsFor, { timeout: 15000 }).catch(() => {});
 		if (step.type) await walk.f.evaluate(() => window.__q.type());
 		if (!(await press(walk, step, path.page))) return false;
 		await frames(walk.f, 40);
