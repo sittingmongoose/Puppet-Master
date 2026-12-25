@@ -12638,7 +12638,7 @@
       ],
       "ui_command_id": "cmd.backup.file.compare",
       "ui_element_id": "catalog.backup_file_compare",
-      "ui_location": "Backup snapshot browser; Files compare; Projects; Backup workspace; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM"
+      "ui_location": "Backup snapshot browser; Files compare; Projects; Backup workspace; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM; Settings > History > Timeline > two backups side by side > a file"
     },
     "catalog.backup_file_download": {
       "acceptance_checks": [
@@ -90474,7 +90474,7 @@
     },
     "catalog.history_compare_versions": {
       "ui_element_id": "catalog.history_compare_versions",
-      "ui_location": "Orchestrator > History > Documents > row > Compare versions",
+      "ui_location": "Orchestrator > History > Documents > row > Compare versions; Settings > History > Timeline > an item > Compare with an earlier version",
       "ui_command_id": "cmd.history.compare_versions",
       "handler_location": "handlers::history::compare_versions",
       "expected_event_types": [],

@@ -7329,6 +7329,31 @@
               "type": "null"
             }
           ]
+        },
+        "compare_with": {
+          "description": "The second backup for cmd.backup.file.compare (Plans/UI_Command_Catalog.md#UCC-256). Left out, the file is compared as it is now.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository_id",
+            "snapshot_id",
+            "capture_set_id",
+            "backup_destination_id"
+          ],
+          "properties": {
+            "repository_id": {
+              "$ref": "#/$defs/stable_id"
+            },
+            "snapshot_id": {
+              "$ref": "#/$defs/stable_id"
+            },
+            "capture_set_id": {
+              "$ref": "#/$defs/stable_id"
+            },
+            "backup_destination_id": {
+              "$ref": "#/$defs/stable_id"
+            }
+          }
         }
       },
       "allOf": [
@@ -7997,6 +8022,20 @@
               "target_project_ids": {
                 "minItems": 1,
                 "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "compare_with"
+            ]
+          },
+          "then": {
+            "properties": {
+              "command_id": {
+                "const": "cmd.backup.file.compare"
               }
             }
           }

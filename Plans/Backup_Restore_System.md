@@ -1498,7 +1498,7 @@ This owner adjudicates exactly 41 primary commands that require future native Ba
 | `cmd.backup.unlock` | `handlers::backup_restore::backup_unlock` | same owner request -> result | same owner error / human step-up; protected submission ref only |
 | `cmd.backup.file.download` | `handlers::backup_restore::backup_file_download` | same owner request -> result | same owner error / FileSafe; exact snapshot/path/initiating Client |
 | `cmd.backup.extract` | `handlers::backup_restore::backup_extract` | same owner request -> result | same owner error / FileSafe; exact snapshot/path/authorized Host target |
-| `cmd.backup.file.compare` | `handlers::backup_restore::backup_file_compare` | same owner request -> result | same owner error / permission; immutable snapshot/current-file identities |
+| `cmd.backup.file.compare` | `handlers::backup_restore::backup_file_compare` | same owner request -> result | same owner error / permission; immutable snapshot/current-file identities, or those of two snapshots when compare_with names the second (UCC-256) |
 | `cmd.backup.export` | `handlers::backup_restore::backup_export` | same owner request -> result | same owner error / FileSafe; disclosed non-restore artifact |
 | `cmd.backup.archive.retrieve` | `handlers::backup_restore::backup_archive_retrieve` | same owner request -> result | same owner error / consent; retrieval cost/wait and external effect |
 | `cmd.backup.recovery_key.export` | `handlers::backup_restore::recovery_key_export` | same owner request -> protected no-store delivery result ref | same owner error / human step-up; no ordinary secret serialization |
