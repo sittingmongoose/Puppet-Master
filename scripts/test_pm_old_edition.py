@@ -126,7 +126,7 @@ class OldEdition(unittest.TestCase):
 
     def test_a_certificate_that_names_no_edition_is_left_to_its_own_check(self):
         name = f"{audit.AUDIT_REL}/{audit.EDITION_RECEIPT}"
-        named = [json.dumps({"source_hashes": {name: value}}) for value in (None, "", 123, "not-a-sha")]
+        named = [json.dumps({"source_hashes": {name: value}}) for value in (None, "", 123, "not-a-sha", "0" * 65)]
         for text in ("{", "[]", "{}", '{"source_hashes": []}', '{"source_hashes": {}}', *named):
             with self.subTest(text):
                 self.certificate.write_text(text)
@@ -224,7 +224,7 @@ class OldEdition(unittest.TestCase):
         empty.mkdir()
         shutil.copytree(self.edition, new)
         spoils = {"nothing there": lambda: self.root.parent / "vanished", "an empty folder": lambda: empty, "a file": lambda: new / "README.md",
-                  "a receipt that cannot be read": lambda: ((new / audit.EDITION_RECEIPT).chmod(0), new)[1], "a folder that cannot be listed": lambda: (new.chmod(0o111), new)[1]}
+                  "a receipt without a word": lambda: ((empty / audit.EDITION_RECEIPT).touch(), empty)[1], "a receipt that cannot be read": lambda: ((new / audit.EDITION_RECEIPT).chmod(0), new)[1], "a folder that cannot be listed": lambda: (new.chmod(0o111), new)[1]}
         for what, spoil in spoils.items():
             for asked in (audit.ask_first, audit.snapshot_for, lambda root: audit.audit_input(root, f"{audit.AUDIT_REL}/README.md")):
                 with self.subTest(what), self.handed_in(spoil()), self.assertRaisesRegex(audit.OtherEdition, "is no folder with a VALIDATOR_RECEIPT.json that can be read"):
@@ -243,13 +243,20 @@ class OldEdition(unittest.TestCase):
             with self.assertRaisesRegex(audit.OtherEdition, "is no folder with a"):
                 audit.ask_first(self.root)
 
-    def test_a_relative_name_and_one_with_blanks_around_it_mean_the_folder(self):
+    def test_a_relative_name_is_refused_from_every_folder(self):
+        shutil.copytree(self.edition, self.root.parent / "new")
+        for folder, name in ((self.root.parent, "new"), (self.root.parent, "./new/"), (self.root, "new"), (self.root, audit.AUDIT_REL)):
+            with self.subTest(name, folder=folder.name), contextlib.chdir(folder), self.handed_in(name), self.assertRaisesRegex(audit.OtherEdition, "must hold an absolute name"):
+                audit.ask_first(self.root)
+
+    def test_a_full_name_with_blanks_around_it_or_through_a_link_means_the_folder(self):
         verify = program("pm-plans-verify.py")
-        new = self.root.parent / "new"
+        new, link = self.root.parent / "new", self.root.parent / "link"
         shutil.copytree(self.edition, new)
+        link.symlink_to(new)
         self.plant_an_old_one()
-        with contextlib.chdir(new.parent), mock.patch.object(verify, "ROOT", self.root):
-            for name in ("new", "./new/", f" {new}\n"):
+        with mock.patch.object(verify, "ROOT", self.root):
+            for name in (f"{new}/", f" {new}\n", link):
                 with self.subTest(name), self.handed_in(name):
                     self.assertEqual(audit.ask_first(self.root), new)
                     opened, failure = verify.exact_path(f"{audit.AUDIT_REL}/README.md")
@@ -262,6 +269,11 @@ class OldEdition(unittest.TestCase):
         for name in (audit.AUDIT_REL, f"{audit.AUDIT_REL}/README.md", f"./{audit.AUDIT_REL}/README.md", f"Plans//{audit.AUDIT_REL.removeprefix('Plans/')}/"):
             with self.subTest(name), self.assertRaisesRegex(audit.OtherEdition, "holds another certificate edition"):
                 audit.audit_input(self.root, name)
+        verify = program("pm-plans-verify.py")
+        with mock.patch.object(verify, "ROOT", self.root):
+            for name in (f"{audit.AUDIT_REL}/README.md", f"./{audit.AUDIT_REL}/README.md"):
+                with self.subTest(name), self.assertRaisesRegex(audit.OtherEdition, "holds another certificate edition"):
+                    verify.exact_path(name)
 
     def test_whoever_walks_never_finds_the_edition_and_whoever_names_it_asks_first(self):
         plans, inner, beside = self.root / "Plans", self.edition / "adjudication", Path(f"{self.edition}-old")
@@ -311,7 +323,7 @@ class OldEdition(unittest.TestCase):
         new = self.root.parent / "new"
         shutil.copytree(self.edition, new)
         self.plant_an_old_one()
-        for root, goes_on in ((self.root, True), (self.root.parent, False)):
+        for root, goes_on in ((self.root, True), (f"{self.root}/", True), (self.root.parent, False), ("", False)):
             with self.subTest(root), mock.patch.dict(os.environ, {audit.SNAPSHOT_ENV: str(new), audit.SNAPSHOT_REPO_ENV: str(root)}):
                 if goes_on:
                     audit.ask_first(self.root)

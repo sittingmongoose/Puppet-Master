@@ -174,7 +174,7 @@ try:
     from pm_readiness_audit import (
         AUDIT_REL as READINESS_AUDIT_REL,
         SNAPSHOT_CAPABILITY, SNAPSHOT_ENV, SNAPSHOT_ENV_NAMES, SNAPSHOT_REPO_ENV,
-        other_edition,
+        is_edition, other_edition,
     )
     from pm_shared_runs import (
         NOT_SHARED_LINE, RUN_COST_FIELDS, SHARED_RUNS_DIR_ENV, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb,
@@ -2946,8 +2946,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     if not supports_snapshot:
         print("pm-landing-check: historical target: serial with end-of-run check", file=sys.stderr)
         jobs = 1
-    else:
-        print("pm-landing-check: readiness pinned", file=sys.stderr)
     if jobs > 1 and not (supports_jobs and supports_budget):
         reason = "the current shared validator budget" if supports_jobs else "--jobs"
         print(f"pm-landing-check: the target verifier lacks {reason}; running serially.", file=sys.stderr)
@@ -2976,9 +2974,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         snapshot_inputs = readiness_audit_inputs(root, snapshot)
         require_same_readiness_audit_inputs(audit_inputs, snapshot_inputs, "changed while taking the snapshot")
         audit_inputs = snapshot_inputs
-        if snapshot.is_dir():
+        pinned = is_edition(snapshot)
+        if pinned:
             child_env[SNAPSHOT_ENV] = str(snapshot)
             child_env[SNAPSHOT_REPO_ENV] = str(root)
+        print(f"pm-landing-check: {'readiness pinned' if pinned else 'no certificate edition to pin'}", file=sys.stderr)
     require_live_edition("before dispatch")
     captures = raw_capture_inputs(root) if SHARED_RUNS_DIR_ENV in child_env else None
 

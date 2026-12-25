@@ -27,17 +27,23 @@ class OtherEdition(ValueError):
 
 def snapshot_for(root: Path, env: Mapping[str, str] = os.environ) -> Path | None:
     name = env.get(SNAPSHOT_ENV, "").strip()
-    if not name or str(root) != env.get(SNAPSHOT_REPO_ENV):
+    if not name or Path(root) != Path(env.get(SNAPSHOT_REPO_ENV) or os.devnull):
         return None
+    if not Path(name).is_absolute():
+        raise OtherEdition(f"{SNAPSHOT_ENV} must hold an absolute name, not {name}")
     return _handed_in(name, _state_of(Path(name, EDITION_RECEIPT)))
 
 
 @functools.lru_cache(maxsize=16)
 def _handed_in(name: str, state: tuple[int, ...] | None) -> Path:
     handed_in = Path(name).resolve()
-    if not os.access(handed_in, os.R_OK | os.X_OK) or not _receipt(handed_in)[0]:
+    if not is_edition(handed_in):
         raise OtherEdition(f"{SNAPSHOT_ENV} names {handed_in}, which is no folder with a {EDITION_RECEIPT} that can be read")
     return handed_in
+
+
+def is_edition(folder: Path) -> bool:
+    return os.access(folder, os.R_OK | os.X_OK) and bool(_receipt(folder)[0])
 
 
 def _receipt(folder: Path) -> tuple[bytes, str]:

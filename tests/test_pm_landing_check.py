@@ -5617,6 +5617,33 @@ class TargetBudgetNegotiation(LandingRun):
                 self.assertIn(reason, self.stderr)
 
 
+class AFolderWithoutAReceipt(LandingRun):
+    def test_only_an_edition_whose_receipt_can_be_read_is_handed_in(self):
+        scripts, edition = self.repo / "scripts", self.repo / M.READINESS_AUDIT_REL
+        scripts.mkdir()
+        edition.mkdir(parents=True)
+        (scripts / "pm-plan-migration.py").write_text("""print('{"status": "pass", "failures": []}')""", encoding="utf-8")
+        (scripts / "pm-plans-verify.py").write_text(
+            NEW_TARGET_VERIFIER.replace("[--report FILE]", f"[--report FILE] {M.SNAPSHOT_CAPABILITY}"), encoding="utf-8")
+        for name, held, handed_in in (("README.md", "no receipt", False), ("VALIDATOR_RECEIPT.json", "", False), ("VALIDATOR_RECEIPT.json", "{}", True)):
+            with self.subTest(name, held=held):
+                (edition / name).write_text(held, encoding="utf-8")
+                self.module = load_module()
+                self.module.SHARED_READINESS_AUDIT_ROOT = self.repo / "no-shared-audit"
+                self.module.SHARED_CHECKOUT = self.repo
+                self.module.current_run_dir = lambda root: "Plans/.plan_migration/run-017"
+                real_run_check, seen = self.module.run_check, []
+
+                def run_check(check, root, run_dir, timeout, jobs, env, supports_jobs):
+                    seen.append({key in env for key in M.SNAPSHOT_ENV_NAMES})
+                    return real_run_check(check, root, run_dir, timeout, jobs, env, supports_jobs)
+
+                with patch.object(self.module, "run_check", run_check):
+                    code, out = self.run_main("--jobs", "1", "--record-baseline", "--baseline", "baseline.json")
+                self.assertEqual((code, seen), (0, [{handed_in}] * len(M.CHECKS)), out + self.stderr)
+                self.assertIn("readiness pinned" if handed_in else "no certificate edition to pin", self.stderr)
+
+
 class TargetJobsNegotiation(unittest.TestCase):
     """Review A2: the checker runs a target checkout's own verifier, which may predate --jobs."""
 
