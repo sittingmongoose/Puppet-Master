@@ -41,6 +41,7 @@
   let attaching = false;
   const rules = () => { if (!attaching) { attaching = true; try { ensureAttach(); } finally { attaching = false; } } return state.permissionRules; };
   const paths = () => state.fileSafePaths;
+  const activePaths = () => paths().filter(f => f.status !== 'disabled');
   const refresh = () => { saveState(); PM51.refresh(ID, { swap: false }); };
   const inUse = p => p.status === 'default';
   const decisionTone = d => d === 'Allow' ? 'ready' : d === 'Ask' ? 'attention' : 'blocked';
@@ -184,7 +185,7 @@
         + `<div class="pm51-perm-actions o55-perm-attach">${PM51.btn({ label: 'Attach a rule from this project', small: true, icon: 'link', action: 'pm51-permissions-attach', data: { profile: p.id }, disabled: !proj.length, reason: 'This project has no rules of its own to attach.' })}</div>` });
     const also = PM51.section({ title: 'Also applies', body: PM51.rows([
       { label: 'This project’s rules', help: 'Checked after the profile’s own rules, whichever profile is in use.', value: plural(proj.length, 'rule'), action: { label: 'See rules', icon: 'arrowRight', action: 'pm51-permissions-tab', data: { tab: 'rules' } } },
-      { label: 'Protected files', help: 'Always checked first, whatever the profile says.', value: `${paths().filter(f => f.status !== 'disabled').length} protected`, action: { label: 'See files', icon: 'arrowRight', action: 'pm51-permissions-tab', data: { tab: 'protected' } } }
+      { label: 'Protected files', help: 'Always checked first, whatever the profile says.', value: `${activePaths().length} protected`, action: { label: 'See files', icon: 'arrowRight', action: 'pm51-permissions-tab', data: { tab: 'protected' } } }
     ]) });
     const body = PM51.section({ title: 'In short', body: PM51.rows([
       { label: 'Summary', value: p.description || 'Your own profile' },
@@ -197,7 +198,7 @@
     const netRow = PM51.value('web.fetch.air-gap-mode') === true ? ['Network', 'Blocked: working offline', 'Web & Research'] : ['Network', held.network === 'deny' ? 'Blocked by the profile' : webSummary(), held.network === 'deny' ? 'Profile answer' : 'Answers for each web ability'];
     const effective = `<table class="pm51-perm-table"><thead><tr><th>Resource</th><th>Right now</th><th>Because of</th></tr></thead><tbody>${[
       ['Project files', held.files === 'allow' ? 'Read and write inside the project' : held.files === 'ask' ? 'Read freely; changes ask first' : 'Read only', `${current.name} profile`],
-      ['Protected paths', `${paths().length} boundaries applied`, 'Protected Files'],
+      ['Protected paths', `${activePaths().length} boundaries applied`, 'Protected Files'],
       ['Commands', PM51.value('safety.protection.bash-guard') === false || PM51.value('safety.protection.bash-guard') === 'off' ? 'Dangerous commands are not blocked' : held.commands === 'deny' ? 'No commands' : 'Dangerous commands are blocked; others ' + (held.commands === 'allow' ? 'run freely' : 'ask first'), 'Dangerous commands'],
       netRow,
       ['Version history', 'Force push blocked on protected branches', 'Project rule']
@@ -205,7 +206,7 @@
     const advanced = PM51.advanced([
       PM51.section({ title: 'Effective access now', help: `With ${current.name} in use.`, body: effective }),
       PM51.section({ title: 'Why is this allowed?', help: 'Type an action to see which rule decides it.', body: `<div class="pm51-perm-why">${PM51.input(PM51.s().permWhy || '', { action: 'pm51-permissions-why-input', placeholder: 'e.g. Write project files', label: 'Action to explain' })}${PM51.btn({ label: 'Explain', small: true, icon: 'search', action: 'pm51-permissions-why' })}</div>` }),
-      PM51.section({ title: 'Technical details', body: PM51.kv([['Profiles', String(P.length)], ['Rules in profiles', String(rules().filter(r => r.profile).length)], ['Rules for this project', String(proj.length)], ['Protected paths', String(paths().length)], ['Order of evaluation', 'Protected Files, then the profile’s rules, then this project’s rules, then approvals, then limits'], ['Saved in', builtIn(p) ? 'Built in' : `permission-profiles/${p.id}.toml`]]) + `<div class="pm51-perm-actions" style="margin-top:10px">${PM51.btn({ label: 'Export audit report', small: true, icon: 'download', action: 'pm51-permissions-audit-export' })}</div>` })
+      PM51.section({ title: 'Technical details', body: PM51.kv([['Profiles', String(P.length)], ['Rules in profiles', String(rules().filter(r => r.profile).length)], ['Rules for this project', String(proj.length)], ['Protected paths', String(activePaths().length)], ['Order of evaluation', 'Protected Files, then the profile’s rules, then this project’s rules, then approvals, then limits'], ['Saved in', builtIn(p) ? 'Built in' : `permission-profiles/${p.id}.toml`]]) + `<div class="pm51-perm-actions" style="margin-top:10px">${PM51.btn({ label: 'Export audit report', small: true, icon: 'download', action: 'pm51-permissions-audit-export' })}</div>` })
     ].join(''));
     return line + PM51.home('safety.rules.permission-preset', PM51.listDetail({
       id: ID, rosterTitle: 'Profiles', count: P.length,
@@ -335,7 +336,7 @@
     return PM51.rows(ABILITIES.map(([k, label, help]) => ({ label, help, control: PM51.segmented(d.abilities[k], ANS, { action: 'pm51-permissions-w-ability', data: { key: k }, label }) })), { cls: 'o55-perm-wrows' });
   }
   function guardsStep(d) {
-    const F = paths().filter(f => f.status !== 'disabled');
+    const F = activePaths();
     return PM51.tiles(GUARDS.map(g => ({ title: g.title, text: g.text, icon: g.icon, selected: (d.guards || []).includes(g.id), data: { guard: g.id } })), { action: 'pm51-permissions-w-guard', multi: true })
       + PM51.panelSection('Protected folders for every profile', PM51.kv(F.map(f => [f.path, f.access])), 'Checked before any profile’s answers. Change them under Protected Files.', { icon: 'lock' })
       + `<div class="o55-setup-fields">${PM51.field('Keep another folder read-only (optional)', `<input class="text-control o55-pw-path o55-setup-mono" value="${a(d.extraPath || '')}" placeholder="\${projectRoot}/secrets" autocomplete="off" spellcheck="false"/>`, 'Added to Protected Files, so it holds for every profile.')}</div>`;
@@ -470,7 +471,7 @@
     PM51.panel({
       title: 'Why is this allowed?', subtitle: actionText ? `“${actionText}”` : 'No action typed', pill: rule ? PM51.pill(DECISION_WORDS[rule.decision] || rule.decision, decisionTone(rule.decision)) : PM51.pill('Asks first', 'attention'),
       body: PM51.panelSection('Decision path', PM51.steps([
-        { title: 'Protected Files', desc: `${paths().length} boundaries checked first`, done: true },
+        { title: 'Protected Files', desc: `${activePaths().length} boundaries checked first`, done: true },
         { title: fromProfile ? `${where}: ${fromProfile.action}` : `No rule in ${current ? current.name : 'the profile'}`, desc: fromProfile ? `${fromProfile.decision} · ${fromProfile.condition}` : 'The profile’s own rules are checked first', done: true },
         { title: fromProject ? `${where}: ${fromProject.action}` : fromProfile ? 'This project’s rules' : 'No rule for this project', desc: fromProject ? `${fromProject.decision} · ${fromProject.condition}` : fromProfile ? 'Not reached; the profile already decided' : `Anything without a rule: ${PM51.valueLabel('safety.rules.default-tool-permission', PM51.value('safety.rules.default-tool-permission'))}`, done: true },
         { title: 'Result', desc: rule ? `${rule.decision}${rule.decision === 'Ask' ? ' — you are asked before it happens' : rule.decision === 'Deny' ? ' — always blocked' : ' — happens without asking'}` : 'Ask — you are asked before it happens', status: rule ? rule.decision : 'Ask', tone: rule ? decisionTone(rule.decision) : 'attention' }
@@ -487,8 +488,7 @@
   PM51.on('permissions-profile-use', el => { const p = profiles().find(x => x.id === ds(el, 'id')); if (!p) return; profiles().forEach(x => { if (inUse(x)) x.status = 'available'; }); p.status = 'default'; if (commitSettingValue('safety.rules.permission-preset', presetOf(p))) saveState(); refresh(); PM51.toast(`${p.name} is in use`, `Safety level: ${PM51.valueLabel('safety.rules.permission-preset', presetOf(p))}. Its ${plural(rulesOf(p.id).length, 'rule')} now apply, before this project’s rules.`); });
   PM51.on('permissions-ability', el => {
     const p = profiles().find(x => x.id === ds(el, 'id')); if (!p || builtIn(p)) return;
-    p.abilities = Object.assign(abilitiesOf(p), { [ds(el, 'key')]: ds(el, 'value') }); saveState();
-    el.closest('.pm51-seg')?.querySelectorAll('button').forEach(b => { const on = b.dataset.value === ds(el, 'value'); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    p.abilities = Object.assign(abilitiesOf(p), { [ds(el, 'key')]: ds(el, 'value') }); refresh();
     PM51.toast('Saved', `${p.name} · ${(ABILITIES.find(x => x[0] === ds(el, 'key')) || [, ''])[1]}: ${ansWord(ds(el, 'value'))}.`);
   });
   PM51.on('permissions-attach', el => {
@@ -504,7 +504,7 @@
   PM51.on('permissions-diagnostics', () => PM51.check({ title: 'Permissions & Safety diagnostics', steps: [
     { title: 'One profile in use', desc: (profiles().find(inUse) || {}).name || 'None', tone: profiles().some(inUse) ? 'ready' : 'attention', status: profiles().some(inUse) ? 'Checked' : 'Needs attention' },
     { title: 'Every rule has an owner', desc: `${rules().filter(r => r.profile).length} in profiles · ${projectRules().length} for this project` },
-    { title: 'Protected paths resolve', desc: `${paths().length} paths` },
+    { title: 'Protected paths resolve', desc: `${activePaths().length} paths` },
     { title: 'Approval requests reach you', desc: PM51.valueLabel('safety.approvals.alert-channel', PM51.value('safety.approvals.alert-channel')) },
     { title: 'Limits within safe range', desc: `${PM51.value('ai.usage.max-tool-rounds')} steps per agent · ${PM51.valueText(PM51.setting('ai.usage.run-spend-budget'), PM51.value('ai.usage.run-spend-budget'))} per run` }
   ] }));
