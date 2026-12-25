@@ -299,6 +299,9 @@ def check(root=ROOT, corpus=None):
     theme = [r['id'] for r in rows.values() if r['layering']['atomic_group'] == 'theme_pair']
     if set(theme) != {'general.visual.theme', 'general.visual.theme-mode'}:
         errors.append('atomic theme pair')
+    window = [r['id'] for r in rows.values() if r['layering']['atomic_group'] == 'quiet_hours_window']
+    if set(window) != {'general.interaction.quiet-hours-start', 'general.interaction.quiet-hours-end'}:
+        errors.append('atomic quiet hours window')
     for key, manager in pack['manager_registry'].items():
         if manager['settings_is_runtime_owner'] is not False:
             errors.append(key + ': duplicate owner writer')
