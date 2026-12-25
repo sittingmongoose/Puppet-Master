@@ -76,11 +76,19 @@ async function reach(f, ws, selector) {
 const headState = (f) => f.locator(`${DRAWER} .pm51-hero-status`).textContent();
 const isOn = async (locator) => (await locator.getAttribute('aria-checked')) === 'true';
 
-async function sheetAndListFollow(t, ws, open, toggle) {
+async function showEveryItem(f, body) {
+	await press(f, `${body} .o55-toolbar .pm51-dd-trigger`);
+	await f.locator('.pm51-dd-list .pm51-popout-item').filter({ hasText: /^All$/ }).first().click();
+	await frames(f, 450);
+}
+
+async function sheetAndListFollow(t, ws, open, toggle, listEveryItem) {
 	const f = await openSpace(t, ws);
 	const body = `[data-continuous-workspace-body="${ws}"]`;
 	await reach(f, ws, `${body} [data-action="${open}"]`);
+	if (listEveryItem) await listEveryItem(f, body);
 	const ids = await f.evaluate(([b, a]) => [...document.querySelectorAll(`${b} [data-action="${a}"][data-id]`)].map((el) => el.dataset.id), [body, open]);
+	let followed = 0;
 	for (const id of ids) {
 		await press(f, `${body} [data-action="${open}"][data-id="${id}"]`);
 		const sheetSwitch = f.locator(`${DRAWER} [data-action="${toggle}"][data-id="${id}"]`);
@@ -99,15 +107,16 @@ async function sheetAndListFollow(t, ws, open, toggle) {
 		await sheetSwitch.click();
 		await frames(f, 450);
 		const after = await read();
-		await t.check(`${ws}: switched in its sheet, the list behind follows`, after.sheet !== before.sheet && after.list !== before.list, JSON.stringify({ before, after }));
-		await t.check(`${ws}: the sheet's head says what the switch now says`, after.head !== before.head && /^off$/i.test(after.head) === !after.sheet, JSON.stringify({ before, after }));
+		await t.check(`${ws} ${id}: switched in its sheet, the list behind follows`, after.sheet !== before.sheet && after.list !== before.list, JSON.stringify({ before, after }));
+		await t.check(`${ws} ${id}: the sheet's head says what the switch now says`, after.head !== before.head && /^off$/i.test(after.head) === !after.sheet, JSON.stringify({ before, after }));
 		await sheetSwitch.click();
 		await frames(f, 450);
 		const back = await read();
-		await t.check(`${ws}: switched back, all is as it was`, JSON.stringify(back) === JSON.stringify(before), JSON.stringify({ before, back }));
-		return f;
+		await t.check(`${ws} ${id}: switched back, all is as it was`, JSON.stringify(back) === JSON.stringify(before), JSON.stringify({ before, back }));
+		await press(f, `${DRAWER} .pm51-panel-close`);
+		followed++;
 	}
-	throw new Error(`no item with a sheet switch and a head that follows it in ${ws}`);
+	if (!followed) throw new Error(`no item with a sheet switch and a head that follows it in ${ws}`);
 }
 
 export const tests = {
@@ -177,7 +186,7 @@ export const tests = {
 		await t.check('switched back, the word is as it was', (await status()) === was, `${was} then ${await status()}`);
 	},
 	'a plugin switched off in its sheet': async (t) => {
-		await sheetAndListFollow(t, 'plugins', 'pm51-plugins-open', 'pm51-plugins-toggle');
+		await sheetAndListFollow(t, 'plugins', 'pm51-plugins-open', 'pm51-plugins-toggle', showEveryItem);
 	},
 	'a server switched off in its sheet': async (t) => {
 		await sheetAndListFollow(t, 'mcp', 'pm51-mcp-open', 'pm51-mcp-toggle');
