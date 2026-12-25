@@ -8289,9 +8289,14 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
     /* T47 PMHoverTagController owns all Settings pointer/focus tooltip presentation. */
     /* data-tooltip remains descriptor input for the shared T47 controller. */
     document.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||event.defaultPrevented)return;
+      const top=popupLayers().at(-1);if(!top)return;
+      hideTooltip();(top.escape||top.close)(true);event.preventDefault();event.stopImmediatePropagation();
+    },true);
+    document.addEventListener('keydown',event=>{
       const menu = event.key === 'Escape' && state.railOpen && root.closest('#panel-settings.active')
         ? visibleChapterMenu() : null;
-      if (!menu && !window.PM7_SETTINGS_TOME.ownsEvent(event.target) && !(event.key === 'Escape' && popupLayers().length)) return;
+      if (!menu && !window.PM7_SETTINGS_TOME.ownsEvent(event.target)) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         focusSettingsSearch();

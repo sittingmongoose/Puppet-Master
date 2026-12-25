@@ -219,6 +219,7 @@
 
   const POP_Z = 2147482050; /* below #o55np-reboot (2147483600), above the tour root (2147481500) and the title bar */
   let popApi = null;
+  popupReaders.push(() => popApi ? [{ el: popApi.root, close: popApi.close }] : []);
   const reducedMotion = () => document.documentElement.getAttribute('data-motion') === 'reduced'
     || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const focusable = root => [...root.querySelectorAll('button, [href], input, select, textarea, [tabindex]')].filter(el => {
@@ -268,7 +269,6 @@
     let session = { destroy() {} };
     function onKey(e) {
       if (dead || !root.isConnected) return;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
       if (e.key !== 'Tab') return;
       const items = focusable(dialog);
       if (!items.length) { e.preventDefault(); return; }
@@ -276,13 +276,13 @@
       if (e.shiftKey) { if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); } }
       else if (active === last || !dialog.contains(active)) { e.preventDefault(); first.focus(); }
     }
-    function close() {
+    function close(restore) {
       if (dead) return; dead = true;
       document.removeEventListener('keydown', onKey, true);
       session.destroy();
       root.remove();
       if (popApi && popApi.close === close) popApi = null;
-      restoreFocus(opts);
+      if (restore !== false) restoreFocus(opts);
     }
     root.addEventListener('click', e => {
       const hit = e.target && e.target.closest ? e.target.closest('[data-o55nc-pop="close"], [data-o55nc-pop="scrim"]') : null;
@@ -295,7 +295,7 @@
     if (!reducedMotion()) requestAnimationFrame(() => { if (root.isConnected) root.dataset.open = 'true'; });
     const x = root.querySelector('[data-o55nc-pop="close"]');
     if (x) { try { x.focus(); } catch (e) { /* the dialog is still the trap */ } }
-    popApi = { close };
+    popApi = { close, root };
     return popApi;
   }
   /* mount(host, { store, onClose, lead }): the editor inside a host (the onboarding window's panel) */

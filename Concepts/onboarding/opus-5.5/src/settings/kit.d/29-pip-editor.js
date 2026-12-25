@@ -283,6 +283,7 @@
      focus trapped, Escape and the scrim close it (ui.settings.pip_editor.close), focus goes back where the person was */
   const POP_Z = 2147482050; /* NieR's editor dialog's layer: below the reboot cover and above the tour and the title bar */
   let popApi = null;
+  popupReaders.push(() => popApi ? [{ el: popApi.root, close: popApi.close }] : []);
   const focusable = root => [...root.querySelectorAll('button, [href], input, select, textarea, [tabindex]')].filter(el => {
     if (el.disabled || el.getAttribute('aria-hidden') === 'true' || el.tabIndex < 0) return false;
     const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none';
@@ -317,7 +318,6 @@
     let dead = false, session = { destroy() {} };
     function onKey(e) {
       if (dead || !root.isConnected) return;
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
       if (e.key !== 'Tab') return;
       const items = focusable(dialog);
       if (!items.length) { e.preventDefault(); return; }
@@ -325,13 +325,13 @@
       if (e.shiftKey) { if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); } }
       else if (active === last || !dialog.contains(active)) { e.preventDefault(); first.focus(); }
     }
-    function close() {
+    function close(restore) {
       if (dead) return; dead = true;
       document.removeEventListener('keydown', onKey, true);
       session.destroy();
       root.remove();
       if (popApi && popApi.close === close) popApi = null;
-      restoreFocus(opts);
+      if (restore !== false) restoreFocus(opts);
     }
     root.addEventListener('click', e => {
       const hit = e.target && e.target.closest ? e.target.closest('[data-pipe-pop="close"], [data-pipe-pop="scrim"]') : null;
@@ -344,7 +344,7 @@
     if (!reducedMotion()) requestAnimationFrame(() => { if (root.isConnected) root.dataset.open = 'true'; });
     const x = root.querySelector('[data-pipe-pop="close"]');
     if (x) { try { x.focus(); } catch (e) { /* the dialog is still the trap */ } }
-    popApi = { close };
+    popApi = { close, root };
     return popApi;
   }
 
