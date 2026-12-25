@@ -2431,8 +2431,14 @@ async function openSettingsLoad(t, surface, look) {
 	await t.settle();
 	return f;
 }
+async function pressChapter(f, ch) {
+	const link = chapterLink(f, ch);
+	const reachable = await link.evaluate((n) => { const b = n.getBoundingClientRect(), at = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!at && n.contains(at); });
+	if (!reachable) await f.locator('#pm-settings-root [data-action="toggle-rail"]').first().click();
+	await link.click();
+}
 async function openChapter(f, ch) {
-	await chapterLink(f, ch).click();
+	await pressChapter(f, ch);
 	await f.waitForFunction((c) => { const o = window.__pscNever.opened; return o[o.length - 1] === c; }, ch, { timeout: 10000 });
 }
 export async function neverOpenedRoute(t, surface) {
@@ -2803,6 +2809,71 @@ export async function endSpaceRoute(t, surface) {
 		}
 		t.log(`${look} ${surface} end space: ${JSON.stringify(list)}`);
 		for (const row of endSpaceVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+function askedChapters(t, cases) {
+	const asked = t.args.chapters ? String(t.args.chapters).split(',') : Object.keys(cases);
+	const unknown = asked.filter((ch) => !Object.hasOwn(cases, ch));
+	if (unknown.length) throw new Error(`--set chapters names no case: ${unknown.join(', ')}`);
+	return asked.map((ch) => [ch, cases[ch]]);
+}
+
+async function neverOpenedAgainstFinished(t, surface, look, load, wanted, seen) {
+	const list = [];
+	for (const [ch, cases] of askedChapters(t, wanted)) {
+		const other = ch === 'code' ? 'general' : 'code';
+		const ref = await load();
+		await openChapter(ref, other); await openChapter(ref, ch);
+		const { map, box, full, wheelFor } = await finishedDistances(t, ref, cases), fullTheme = await ref.evaluate(() => document.documentElement.getAttribute('data-theme'));
+		await logTrace(t, ref, `${look} ${surface} ${ch} finished`);
+		for (const where of cases) {
+			const f = await load();
+			await openChapter(f, other);
+			await pressChapter(f, ch);
+			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+			await t.page.mouse.wheel(0, wheelFor(where)); await atRest(t, f);
+			const at = await f.evaluate(wheelDistanceWhere), wheel = await f.evaluate(() => window.__pscNever.at);
+			list.push({ ch, where, late: false, wheel: wheelFor(where), full: full[where], fullTheme, went: wheelTravel(map, at.rows, where, at.rest), ...wheel, ...(await f.evaluate(seen)) });
+			await logTrace(t, f, `${look} ${surface} ${ch} ${where}`);
+		}
+	}
+	return list;
+}
+export const NARROW = { widths: [720, 721, 1920], cases: { code: [2, 5.5, 'end'], general: [4] } };
+export function narrowVerdict(list, label) {
+	return list.map((c) => {
+		const [row] = neverOpenedVerdict([c], label), wide = c.asked === NARROW.widths[2];
+		const off = !wide && Math.abs(c.panel - c.asked) > 0.5 ? `the Settings page is ${c.panel} px wide, not ${c.asked}` : wide && !(c.panel > 900) ? `the Settings page is only ${c.panel} px wide` : '';
+		return { name: row.name.replace(': FO-265 ', `: FO-265 with a ${wide ? '1920 px window' : `${c.asked} px Settings page`}, `), ok: !off && row.ok, detail: off || `${row.detail}; Settings page ${c.panel} px wide` };
+	});
+}
+const settingsWidth = () => Math.round(document.getElementById('panel-settings').getBoundingClientRect().width * 100) / 100;
+export async function narrowRoute(t, surface, asked) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const probe = 800;
+	for (const look of looks) {
+		const list = [];
+		await t.viewport(probe, 1080);
+		const first = await openSettingsLoad(t, surface, look);
+		await setLookBySetting(t, first, look);
+		const measured = await first.evaluate(settingsWidth);
+		{
+			await t.viewport(asked === NARROW.widths[2] ? asked : Math.round(probe + asked - measured), 1080);
+			let guarded = false;
+			const load = async () => {
+				const f = await openTracedLoad(t, surface, look);
+				if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+				return f;
+			};
+			const ran = await neverOpenedAgainstFinished(t, surface, look, load, NARROW.cases, () => ({ panel: Math.round(document.getElementById('panel-settings').getBoundingClientRect().width * 100) / 100 }));
+			list.push(...ran.map((c) => ({ ...c, asked })));
+		}
+		t.log(`${look} ${surface} narrow: ${JSON.stringify(list.map((c) => [c.asked, c.panel, c.ch, c.where, c.wheel, c.full, c.went, c.waiting]))}`);
+		for (const row of narrowVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
 	}
 }
 
@@ -3500,9 +3571,10 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 finishing the lists of a chapter moves nothing (${surface})`] = (t) => listFinishRoute(t, surface);
 	tests[`FO-265 a long wheel right after a chapter is pressed never films an empty chapter area (${surface})`] = (t) => neverBlankRoute(t, surface);
 	tests[`FO-265 reports of skipped sections held back, no section in view is skipped after a long wheel right after General is pressed (${surface})`] = (t) => heldReportsRoute(t, surface);
-	tests[`FO-265 the hidden copies are gone and the heap is reported beside main (${surface})`] = (t) => memoryRoute(t, surface);
 	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
+	for (const width of NARROW.widths) tests[`FO-265 a ${width} px wide view: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => narrowRoute(t, surface, width);
+	tests[`FO-265 the hidden copies are gone and the heap is reported beside main (${surface})`] = (t) => memoryRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */

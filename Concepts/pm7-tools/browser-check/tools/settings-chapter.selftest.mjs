@@ -2162,6 +2162,15 @@ const modeSpread = (img, rect) => {
 	assert.equal(space({ kind: 'drawn', lastDrawn: true, seen: [0, 618] }).ok, true);
 	assert.equal(space({ kind: 'drawn', lastDrawn: false }).ok, false);
 
+	const { memoryVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const heap = [['before Settings', 20e6], ['after 13 jumps', 29e6]];
+	const held = (o) => memoryVerdict([{ head: { measured: true, changed: 10, made: 40, alive: 0, heap, ...o }, main: { alive: 0, heap } }], 'normal')[0];
+	assert.equal(held({}).ok, true);
+	assert.equal(held({ alive: 1 }).ok, false, 'a held copy is red');
+	assert.equal(held({ made: 0 }).ok, false);
+	assert.equal(held({ measured: false }).ok, false);
+	assert.equal(held({ changed: 2 }).ok, false);
+
 	const { heldReportsVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
 	const shown = { top: 2400, shown: 2, skipped: [] };
 	const reports = (o) => heldReportsVerdict([{ ch: 'general', visited: false, load: 1, by: 2400, wheel: { waiting: 3 }, told: 12, seen: [shown, shown, shown, shown], ...o }], 'basic-dark normal')[0];
@@ -2171,14 +2180,14 @@ const modeSpread = (img, rect) => {
 	assert.equal(reports({ seen: [shown, shown, shown] }).ok, false);
 	assert.equal(reports({ seen: [shown, shown, shown, { ...shown, top: 0 }] }).ok, false, 'a view the wheel did not move proves nothing');
 
-	const { memoryVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
-	const heap = [['before Settings', 20e6], ['after 13 jumps', 29e6]];
-	const held = (o) => memoryVerdict([{ head: { measured: true, changed: 10, made: 40, alive: 0, heap, ...o }, main: { alive: 0, heap } }], 'normal')[0];
-	assert.equal(held({}).ok, true);
-	assert.equal(held({ alive: 1 }).ok, false, 'a held copy is red');
-	assert.equal(held({ made: 0 }).ok, false);
-	assert.equal(held({ measured: false }).ok, false);
-	assert.equal(held({ changed: 2 }).ok, false);
+	const { narrowVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const never = { ch: 'code', where: 5.5, late: false, wheel: 5000, full: 5000, fullTheme: 'basic-dark', went: 5000, waiting: 9, after: 60, from: 0, theme: 'basic-dark', opened: ['general', 'code'] };
+	const narrow = (o) => narrowVerdict([{ ...never, asked: 720, panel: 720, ...o }], 'basic-dark normal')[0];
+	assert.equal(narrow({}).ok, true);
+	assert.equal(narrow({ panel: 722 }).ok, false, 'a page of another width proves nothing');
+	assert.equal(narrow({ asked: 1920, panel: 1025 }).ok, true);
+	assert.equal(narrow({ asked: 1920, panel: 720 }).ok, false);
+	assert.equal(narrow({ went: 4000 }).ok, false);
 
 	console.log('PASS FO-265 scroll rewrite: each new verdict fails on the fault and passes its neighbour');
 }
