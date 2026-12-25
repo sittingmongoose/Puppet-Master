@@ -994,9 +994,9 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    the batch's last `batch-landing` row), because a plain `verify` is refused while the batch is
    open. The commit must include the refreshed `reports/landing-checks/baseline.json` and may
    change only `Plans/.plan_migration/**` and that baseline; anything else is its own landing
-   outside the batch. When any landing in the batch changed a `Plans/` path, the commit must also
-   change `Plans/.plan_migration/current_run.json` (the close ran `snapshot-current`), or
-   `verify --batch-close` refuses it.
+   outside the batch. After it `main` must owe nothing, as "Who owes a closing follow-up" below
+   says, or `verify --batch-close` refuses it: a batch that changed `Plans/` therefore also changes
+   `Plans/.plan_migration/current_run.json` (the close ran `snapshot-current`).
 10. Confirm every push target `publish` read back contains the exact topic tip, then check the
     original worktree and
     branch before removal. Inspect porcelain, `git ls-files -v` and
@@ -1195,9 +1195,11 @@ pushed reads as past the two hours at once; two `batch-first-push:` lines are a 
 first taken silently); a holder whose latest time is under 90 minutes old; and
 a baseline less than two hours short of rule 2's seven days when measured from `batch-start`
 ("within 2 h of its seven-day edge"), or past them ("past its seven-day edge"). It also says whether
-main is past the last row, whether any member touched `Plans/` (so a follow-up is owed), and that
+main is past the last row, whether `main` owes a closing follow-up, and that
 whoever takes over a dead holder's lock closes its batch. `lock status` prints the same and names a
-`gate/` that is closed. `batch-check` and
+`gate/` that is closed. Both refuse when the lock folder is not there on this computer, because
+nothing then says whether the lock is free. Where the folder can only be read, `lock status` still
+says who holds the lock and notes that what it was shown may be up to a minute old. `batch-check` and
 `verify --batch-start` refuse a landing the same rows stop, with the same sentence, so what status
 shows as a `[stop]` never lands inside the batch. Both check the chain from the batch-start to
 current `main` before they number or judge a member: a landing on `main` that the holder does not
@@ -1209,12 +1211,27 @@ Nothing else lands while a batch is open: once its `batch-start` is behind `orig
 batch's closing follow-up with `--batch-close`. `--batch-close` requires `holder.txt` to still open
 the batch, `origin/main` to be its last `batch-landing` row, and the follow-up commit to include the
 refreshed `reports/landing-checks/baseline.json` and change nothing else but
-`Plans/.plan_migration/**` and that baseline. When `git diff --name-only <batch-start>..<origin/main>`
-names any `Plans/` path, the follow-up must also change `Plans/.plan_migration/current_run.json`:
-"a batch that changed Plans/ closes with snapshot-current", and a baseline-only close of such a batch
-is refused. A batch that changed no `Plans/` path needs no follow-up, and a baseline-only close of it
-is still accepted. It prints `PUBLISH_LEASE` like any other verification, so the follow-up is pushed
-on the same leased value.
+`Plans/.plan_migration/**` and that baseline. `main` must owe nothing after it: "a batch that changed
+Plans/ closes with snapshot-current", and a baseline-only close of such a batch is refused. A batch
+that changed no `Plans/` path needs no follow-up, and a baseline-only close of it is still accepted.
+It prints `PUBLISH_LEASE` like any other verification, so the follow-up is pushed on the same leased
+value.
+
+**Who owes a closing follow-up.** `main` does, never one batch, so every command that asks gets the
+same answer: `lock renew` for a `batch-start:`, `lock release`, a takeover, `lock status`,
+`batch-status` and `verify --batch-close`. For `Plans/.plan_migration/current_run.json` and for
+`reports/landing-checks/baseline.json` each, the tool finds the commit that first wrote the text
+`main` has now. `main` owes a follow-up while its `Plans/` differs from the `Plans/` of either commit.
+
+- A change that was taken back whole owes nothing. The snapshot and the baseline describe what
+  `Plans/` says, not how it came to say it.
+- A change in `Plans/.plan_migration/` counts like any other `Plans/` path. Only a follow-up writes
+  that folder, so a landing that changed it left something the snapshot and the baseline don't cover.
+- A commit that writes one of the two files and also changes a path outside `Plans/.plan_migration/**`
+  and that baseline covers only its parent. Taking a follow-up back brings the older text back, and
+  with it what that text covers.
+- The snapshot comes first and the baseline second, or both in one commit: a baseline recorded before
+  the snapshot was measured against the run the snapshot replaced.
 
 ### The strict batch rule
 

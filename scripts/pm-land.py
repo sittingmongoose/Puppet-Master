@@ -25,7 +25,7 @@ import stat
 import subprocess
 import sys
 import time
-from typing import Any, Collection, Optional, Sequence
+from typing import Any, Collection, NamedTuple, Optional, Sequence
 import uuid
 
 SHARED = Path("/mnt/Cursor/PuppetMaster")
@@ -52,6 +52,7 @@ LOCK_COMMAND = "pm-land.py lock"
 START_REPAIR = (f"`{LOCK_COMMAND} renew --line 'batch-start: <full SHA>'` sets it to main's commit before this batch's "
                 "first landing")
 ROW_REPAIR = f"`{LOCK_COMMAND} renew --line 'batch-landing: <branch> <main SHA it pushed> <record.json>'`"
+FIRST_PUSH_REPAIR = f"`{LOCK_COMMAND} renew --line 'batch-first-push: <the real one, as YYYY-MM-DDTHH:MM:SSZ>'`"
 GATE_WAIT_SECONDS = 60
 GATE_LEFT_SECONDS = 5 * 60
 BATCH_MAX_LANDINGS = 4
@@ -4424,6 +4425,9 @@ def held_state(lock_dir: Path) -> tuple[str, Optional[str]]:
         if not stat.S_ISDIR(os.lstat(held).st_mode):
             return "damaged", None
     except FileNotFoundError:
+        if not lock_dir.is_dir():
+            raise Refusal(f"{lock_dir} is not there on this computer, so nothing here says whether the landing lock is "
+                          "free or who holds it. Mount the Cursor share, or give the right --lock-dir") from None
         return "free", None
     try:
         return "hold", (held / "holder.txt").read_text(encoding="utf-8", errors="replace")
@@ -4443,13 +4447,6 @@ def read_holder_text(lock_dir: Path) -> Optional[str]:
 
 
 def holder_broken(text: Optional[str]) -> Optional[str]:
-    """Why holder.txt cannot be read as one, or None when it can.
-
-    A renewal replaces the file: a truncate-then-write leaves it empty for an instant, and a half-written or broken
-    file must never read as a holder that names no batch (fix round 7). A holder is readable when it has at least
-    one `key: value` line; an empty `batch-start:` or `batch-landing:` line is broken too, because the reader would
-    otherwise take an empty value for "no batch" (R8-N1).
-    """
     if text is None:
         return "holder.txt cannot be read"
     if not text.strip():
@@ -4458,8 +4455,8 @@ def holder_broken(text: Optional[str]) -> Optional[str]:
         return "holder.txt has no `key: value` line"
     for line in text.splitlines():
         match = HOLDER_LINE.match(line)
-        if match and match.group(1).lower() in ("batch-start", "batch-landing") and not match.group(2).strip():
-            return f"holder.txt has an empty `{match.group(1).lower()}:` line"
+        if match and match.group(1).lower() == "batch-start" and not match.group(2).strip():
+            return f"holder.txt has an empty `batch-start:` line ({START_REPAIR})"
     return None
 
 
@@ -4772,7 +4769,7 @@ def batch_limits(shared: Path, start: str, fields: dict[str, Any], rows: Sequenc
         # Two lines: taking the first silently would let a newer one pass a batch past its two hours (OPUS N3).
         out.append({"name": "first push", "within": False,
                     "text": f"first push: holder.txt names two batch-first-push lines ({conflict}): "
-                            f"`{LOCK_COMMAND} renew --line 'batch-first-push: <the real one>'` keeps one"})
+                            f"{FIRST_PUSH_REPAIR} keeps one"})
     else:
         from_row = False
         if not first_push and rows:
@@ -4788,7 +4785,8 @@ def batch_limits(shared: Path, start: str, fields: dict[str, Any], rows: Sequenc
             age = age_seconds(first_push)
             if age is None:
                 out.append({"name": "two hours", "within": False,
-                            "text": f"first push: {first_push} is not a time in the rule's format{where}"})
+                            "text": f"first push: {first_push} is not a time in the rule's format: "
+                                    f"{FIRST_PUSH_REPAIR} sets it"})
             else:
                 past = age > BATCH_MAX_SECONDS
                 out.append({"name": "two hours", "within": not past,
@@ -4839,7 +4837,7 @@ def batch_state(shared: Path, lock_dir: Path) -> dict[str, Any]:
         return state
     rows, malformed = batch_rows(fields)
     batch: dict[str, Any] = {"start": start, "rows": rows, "malformed": malformed, "on_main": False,
-                             "plans": None, "unlisted": []}
+                             "owed": None, "unlisted": []}
     if fields.get("batch-start-conflict"):
         batch["why"] = ("holder.txt names two batch-starts: " + fields["batch-start-conflict"]
                         + "; " + START_REPAIR)
@@ -4859,7 +4857,7 @@ def batch_state(shared: Path, lock_dir: Path) -> dict[str, Any]:
     if why:
         batch["why"] = why
     batch["limits"] = batch_limits(shared, start, fields, rows, holder)
-    batch["plans"] = any(name.startswith("Plans/") for name in changed_paths(shared, start, main))
+    batch["owed"] = owed_follow_up(shared, main)
     state["batch"] = batch
     return state
 
@@ -4906,10 +4904,10 @@ def batch_status(shared: Path, lock_dir: Path) -> int:
         say("  no landing yet: this member opens the batch")
     for limit in batch["limits"]:
         say(("  [ok] " if limit["within"] else "  [stop] ") + limit["text"])
-    if batch["plans"]:
-        say("  Plans/: a path changed since batch-start, so the batch owes one snapshot and baseline follow-up at close")
+    if batch["owed"]:
+        say(f"  Plans/: {batch['owed']}, so the batch owes one snapshot and baseline follow-up at close")
     else:
-        say("  Plans/: no path changed since batch-start, so the batch needs no follow-up")
+        say("  Plans/: as the last closing follow-up left it, so the batch needs no follow-up")
     if holder["dead"]:
         say(f"  take it over with `{LOCK_COMMAND} take`; the batch goes with it:")
         for line in close_lines(batch["start"]):
@@ -5076,7 +5074,7 @@ def take_lock(shared: Path, lock_dir: Path, agent: str, branch: str) -> int:
         for line in batch_lines(before):
             say("  " + line)
         try:
-            require_real_start(shared, parse_holder(before or ""))
+            require_batch_closed(shared, before or "")
         except Refusal as refusal:
             say(f"Before anything else: {refusal}")
         say(f"`{LOCK_COMMAND} release` compares it with main on every push target and says what is still owed")
@@ -5110,9 +5108,9 @@ def checked_line(line: str) -> str:
     return f"{key}: {value}"
 
 
-def landed_on(shared: Path, line: str, commit: str) -> bool:
+def landed_after(shared: Path, line: str, commit: str) -> bool:
     rows, _malformed = batch_rows(parse_holder(line))
-    return bool(rows) and on_main(shared, commit, rows[0]["sha"])
+    return bool(rows) and rows[0]["sha"] != commit and on_main(shared, commit, rows[0]["sha"])
 
 
 def changed_hold_lines(shared: Path, text: str, additions: Sequence[str], removals: Sequence[str]) -> list[str]:
@@ -5129,7 +5127,7 @@ def changed_hold_lines(shared: Path, text: str, additions: Sequence[str], remova
             lines = [old for old in lines if line_key(old) not in (key, f"{key}-conflict")]
         elif line not in lines:
             commit = batch_rows(parse_holder(line))[0][0]["sha"]
-            later = (place for place, old in enumerate(lines) if landed_on(shared, old, commit))
+            later = (place for place, old in enumerate(lines) if landed_after(shared, old, commit))
             lines.insert(next(later, len(lines)), line)
             continue
         if line not in lines:
@@ -5175,15 +5173,36 @@ def published_main(shared: Path) -> str:
     return main
 
 
-def landing_without_follow_up(shared: Path, main: str) -> Optional[str]:
-    unpaid: list[str] = []
+class OwedFollowUp(NamedTuple):
+    refreshed: str
+    covered: str
+    changed: list[str]
+
+    def __str__(self) -> str:
+        more = f" and {len(self.changed) - 10} more" if len(self.changed) > 10 else ""
+        return (f"{self.refreshed} was last refreshed for Plans/ as of {self.covered}, which has changed since: "
+                + ", ".join(self.changed[:10]) + more)
+
+
+def covered_by_refresh(shared: Path, commit: str, refreshed: str) -> str:
+    content = git(shared, "rev-parse", "--verify", "--quiet", f"{commit}:{refreshed}", check=False).stdout.strip()
+    writers = git(shared, "log", "--reverse", "--format=%H", f"--find-object={content}", commit, "--",
+                  refreshed).stdout.split() if content else []
+    if not writers:
+        return git(shared, "rev-list", "--max-parents=0", commit).stdout.split()[-1]
+    before = git(shared, "rev-parse", "--verify", "--quiet", f"{writers[0]}^", check=False).stdout.strip()
+    if before and batch_close_outside(changed_paths(shared, before, writers[0])):
+        return before
+    return writers[0]
+
+
+def owed_follow_up(shared: Path, commit: str) -> Optional[OwedFollowUp]:
     for refreshed in (CURRENT_RUN_POINTER, BASELINE_FILE):
-        last = git(shared, "rev-list", "-1", "--first-parent", main, "--", refreshed).stdout.strip()
-        if last:
-            later = git(shared, "rev-list", "--first-parent", f"{last}..{main}", "--", "Plans/",
-                        *(f":(exclude){path}" for path in CLOSE_PATHS)).stdout.split()
-            unpaid = max(unpaid, later, key=len)
-    return unpaid[-1] if unpaid else None
+        covered = covered_by_refresh(shared, commit, refreshed)
+        changed = sorted(name for name in changed_paths(shared, covered, commit) if name.startswith("Plans/"))
+        if changed:
+            return OwedFollowUp(refreshed, covered, changed)
+    return None
 
 
 def require_real_start(shared: Path, fields: dict[str, Any]) -> str:
@@ -5195,12 +5214,11 @@ def require_real_start(shared: Path, fields: dict[str, Any]) -> str:
     if not on_main(shared, start, main):
         raise Refusal(f"batch-start {start} is not on main on every push target, {main}: it was mistyped or never "
                       f"pushed; {START_REPAIR}")
-    unpaid = landing_without_follow_up(shared, start)
-    if unpaid:
-        before = git(shared, "rev-parse", f"{unpaid}^").stdout.strip()
-        raise Refusal(f"batch-start {start} is too late: main had landed {unpaid} by then and still owes its closing "
-                      f"follow-up, which this batch has to bring. `{LOCK_COMMAND} renew --line 'batch-start: {before}'` "
-                      "sets the start before that landing")
+    owed = owed_follow_up(shared, start)
+    if owed:
+        raise Refusal(f"batch-start {start} is too late: main owed a closing follow-up there, which this batch has to "
+                      f"bring ({owed}). `{LOCK_COMMAND} renew --line 'batch-start: {owed.covered}'` sets the start "
+                      "before that")
     for row in batch_rows(fields)[0]:
         if on_main(shared, row["sha"], start):
             raise Refusal(f"batch-start {start} already contains the listed landing {row['sha']}. "
@@ -5226,24 +5244,19 @@ def require_batch_closed(shared: Path, text: str) -> None:
     _unlisted, why = batch_chain(shared, start, rows, main, "main on every push target,")
     if why:
         raise Refusal(why + ". Repair the holder, then rerun")
-    if main == start:
-        return
+    owed = owed_follow_up(shared, main)
     landed = landed_before_close(shared, start, main)
     last = rows[-1]["sha"] if rows else start
     if not is_ancestor(shared, landed, last):
         missing = f"main has landed {landed} since {last}, and holder.txt does not list it"
         listing = f"`{LOCK_COMMAND} renew --line 'batch-landing: <branch> {landed} <record.json>'` adds it"
-        if landing_without_follow_up(shared, main):
+        if owed:
             raise Refusal(f"{missing}; {listing}")
         raise Refusal(f"{missing}. If this batch landed it, {listing}. If not, the batch-start is too early, and "
                       f"{START_REPAIR}")
-    if landed != main:
-        require_closing_follow_up(shared, start, landed, main)
-    elif any(name.startswith("Plans/") for name in changed_paths(shared, start, landed)):
-        raise Refusal(f"the batch changed Plans/ since {start} and main does not end with its closing follow-up; "
-                      + close_lines(start)[0]
-                      + ("" if landing_without_follow_up(shared, main) else
-                         f" If another batch landed those changes, the batch-start is too early, and {START_REPAIR}"))
+    if owed:
+        raise Refusal(f"main does not end with its closing follow-up: {owed}. Run snapshot-current, then record the "
+                      "baseline, and " + close_lines(start)[0])
 
 
 def release_lock(shared: Path, lock_dir: Path, agent: str, token: str) -> int:
@@ -5262,10 +5275,15 @@ def release_lock(shared: Path, lock_dir: Path, agent: str, token: str) -> int:
 
 
 def lock_status(shared: Path, lock_dir: Path) -> int:
-    if not lock_dir.is_dir():
-        return batch_status(shared, lock_dir)
     gate = lock_dir / "gate"
-    with own_folder_beside(lock_dir, uuid.uuid4().hex, "status", "status") as folder:
+    with contextlib.ExitStack() as own:
+        try:
+            now = own.enter_context(own_folder_beside(lock_dir, uuid.uuid4().hex, "status", "status")).stat().st_mtime
+        except OSError as kept_out:
+            now = time.time()
+            if lock_dir.is_dir():
+                say(f"note: this computer cannot write in {lock_dir} ({kept_out.strerror}), so it may be shown a state "
+                    "that is up to a minute old")
         try:
             closed = any(gate.iterdir())
         except FileNotFoundError:
@@ -5273,7 +5291,7 @@ def lock_status(shared: Path, lock_dir: Path) -> int:
         except NotADirectoryError:
             closed = True
         if closed:
-            say(f"gate: {gate_state(gate, folder.stat().st_mtime)[1]}")
+            say(f"gate: {gate_state(gate, now)[1]}")
         return batch_status(shared, lock_dir)
 
 
@@ -5729,7 +5747,7 @@ def batch_chain(shared: Path, start: str, rows: Sequence[dict[str, str]], main: 
             if not last["text"]:
                 return [], f"{broken}, the batch-start. " + late_start_or_wrong_row(row)
             if is_ancestor(shared, row["sha"], last["sha"]):
-                moved = landing_argument(last["text"])
+                moved = landing_argument(row["text"])
                 return [], f"{broken}. `{LOCK_COMMAND} renew --drop {moved} --line {moved}` puts the rows in order"
             return [], (f"{broken}, and one of the two was never main's own commit. `{LOCK_COMMAND} renew --drop "
                         f"{landing_argument(row['text'])}` or `--drop {landing_argument(last['text'])}` removes it")
@@ -5780,7 +5798,7 @@ def batch_close_outside(changed: Sequence[str]) -> list[str]:
                   if name != BASELINE_FILE and not name.startswith(CLOSE_PATHS))
 
 
-def require_closing_follow_up(shared: Path, start: str, pinned: str, head: str) -> None:
+def require_closing_follow_up(shared: Path, pinned: str, head: str) -> None:
     changed = changed_paths(shared, pinned, head)
     if not changed:
         raise Refusal("a batch's closing follow-up changes the plan-migration snapshot and "
@@ -5794,10 +5812,9 @@ def require_closing_follow_up(shared: Path, start: str, pinned: str, head: str) 
     if BASELINE_FILE not in changed:
         raise Refusal(f"a batch's closing follow-up must include {BASELINE_FILE}, the baseline its landings are judged "
                       "against; this commit changes only the snapshot")
-    batch_plans = sorted(name for name in changed_paths(shared, start, pinned) if name.startswith("Plans/"))
-    if batch_plans and CURRENT_RUN_POINTER not in changed:
-        raise Refusal(f"a batch that changed Plans/ closes with snapshot-current: its landings changed "
-                      + ", ".join(batch_plans[:10]) + f", and this follow-up does not change {CURRENT_RUN_POINTER}. "
+    owed = owed_follow_up(shared, head)
+    if owed:
+        raise Refusal(f"a batch that changed Plans/ closes with snapshot-current: after this follow-up {owed}. "
                       "Run snapshot-current at the batch's final main, then record the baseline and check again")
 
 
@@ -5836,7 +5853,7 @@ def require_batch_close(shared: Path, pinned: str, head: str,
     if rows[-1]["sha"] != pinned:
         raise Refusal(f"origin/main is {pinned}, but the batch's last landing is {rows[-1]['sha']}: a closing follow-up "
                       "is verified against the main its last landing pushed, so fetch and verify again")
-    require_closing_follow_up(shared, start, pinned, head)
+    require_closing_follow_up(shared, pinned, head)
     return start
 
 
@@ -5985,6 +6002,9 @@ def require_single_landing(pinned: str, holder: Optional[dict[str, Any]] = None)
     if fields.get("batch-start-conflict"):
         raise Refusal("holder.txt names two batch-starts: " + fields["batch-start-conflict"]
                       + "; " + START_REPAIR)
+    malformed = batch_rows(fields)[1]
+    if malformed:
+        raise Refusal(unread_rows(malformed))
     start = fields.get("batch-start")
     if not start and (fields.get("batch-landing") or fields.get("batch-first-push")
                       or fields.get("batch-first-push-conflict")):
