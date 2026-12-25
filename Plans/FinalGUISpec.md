@@ -2455,7 +2455,7 @@ Selection and failover explanations use a stable reason-code family: `manual_pin
 
 Requested/effective persona and `/model/variant/runtime` controls show project-owned multi-account policy, effective account selection, and provider-gap disclosure together: provider capability rows distinguish `honored`, `skipped`, and `clamped` states while preserving the `/effective` runtime value.
 
-Default Crew default-config is an Agent-Config feature-surface. The panel exposes enable/disable, the crew's Personas in order and which of them is the lead (`Plans/Models_System.md#MS-097`), with no per-member model/runtime defaults. Each invocation opens the Crew sheet, seeded from Everyday building (Review from Checking finished work; other rows from Everyday model), where model and depth can be changed for that invocation. Before launch, that confirmation resolves each member's model -> provider/runtime mapping and reconfirms it whenever mappings or `/defaults/restrictions` materially change; if Copilot is selected for any member, the visible confirmation normalizes the whole crew to Copilot and explains the crew-level provider constraint.
+Default Crew default-config is an Agent-Config feature-surface. The panel exposes enable/disable, the crew's Personas in order and which of them is the lead, if any (`Plans/Models_System.md#MS-097`), with no per-member model/runtime defaults. Each invocation opens the Crew sheet, seeded from Everyday building (Review from Checking finished work; other rows from Everyday model), where model and depth can be changed for that invocation. Before launch, that confirmation resolves each member's model -> provider/runtime mapping and reconfirms it whenever mappings or `/defaults/restrictions` materially change; if Copilot is selected for any member, the visible confirmation normalizes the whole crew to Copilot and explains the crew-level provider constraint.
 
 #### 7.4.8A Docker Manager Panel Spec
 
@@ -12001,7 +12001,7 @@ canonical_text: >-
   Agent-Config setup copy separates setup success from operational evidence, exposes stable selection and
   failover reason codes plus requested/effective runtime controls, and owns Default Crew default-config
   confirmation and provider constraint explanation. Default Crew now stores only its Personas in order, which of
-  them is the lead (MS-097), and enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
+  them is the lead, if any (MS-097), and enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
   each row, including existing Copilot whole-crew normalization.
 gui_related: true
 gui_classification_reason: >-
@@ -12017,7 +12017,7 @@ acceptance_criteria:
 - "Agent-Config setup copy reports setup success separately from operational evidence, so a finished setup does not read as a passing runtime check."
 - "provider-home paths, scheduler mechanics and overlay configuration internals stay out of setup copy and appear only where a concrete /debug or audit case needs the persisted evidence."
 - "A failover row shows one stable reason code (manual_pin, provider_default, preferred_account_retained, highest_priority_eligible, lowest_pressure_eligible, auth_surface_match or server_profile_default) beside the requested and effective runtime."
-- "Default Crew stores only its Personas in order, the lead among them and its enablement, with no per-member model or runtime defaults left in it."
+- "Default Crew stores only its Personas in order, the lead among them, if there is one, and its enablement, with no per-member model or runtime defaults left in it."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"
