@@ -1,7 +1,7 @@
 import { LOOKS } from '../browser-check.config.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
 
-const WIDTHS = [[740, 900], [800, 900], [860, 900]];
+const WIDTHS = [[740, 900], [800, 900], [860, 900], [1100, 900], [1280, 900]];
 const SANDBOX_FOCUS = /Permissions policy violation: focus-without-user-activation/;
 
 const settle = (t, ms = 180) => t.page.waitForTimeout(ms);
@@ -52,7 +52,10 @@ async function goPage(f, page) {
 			if (window.PM51.fillDisclosure) window.PM51.fillDisclosure(body);
 		}, page);
 	}
-	await frames(f, 250);
+	await frames(f, 60);
+	await f.evaluate(() => Promise.allSettled(document.getElementById('panel-settings').getAnimations({ subtree: true })
+		.filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished)));
+	await frames(f, 60);
 }
 
 async function listPages(f) {
@@ -74,6 +77,7 @@ async function listPages(f) {
 const OUT_OF_REACH = (ws) => {
 	const CONTROL = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="switch"], [role="button"], [role="tab"], [role="combobox"]';
 	const WORDS = '.setting-label, .setting-description, .pm51-row-label, .rf-policy-h';
+	const NAMES = '.setting-label, .pm51-row-label, .pm51-item-title, .pm51-acc-title';
 	const panel = document.getElementById('panel-settings');
 	const bounds = panel.getBoundingClientRect();
 	const shown = (el) => {
@@ -151,11 +155,41 @@ const OUT_OF_REACH = (ws) => {
 			return [...range.getClientRects()];
 		}), 'the words');
 	}
+	const textRects = (root, skip) => {
+		const rects = [];
+		const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			if (!node.textContent.trim() || (skip && skip.contains(node)) || !shown(node.parentElement)) continue;
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			rects.push(...range.getClientRects());
+		}
+		return rects;
+	};
+	const clippedBy = (el, rect) => {
+		for (let at = el; at && at !== panel; at = at.parentElement) {
+			const overflow = getComputedStyle(at).overflowX;
+			const box = at.getBoundingClientRect();
+			if ((overflow === 'hidden' || overflow === 'clip') && (rect.right > box.right + 1 || rect.left < box.left - 1)) return true;
+		}
+		return false;
+	};
+	const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+	for (const el of panel.querySelectorAll(NAMES)) {
+		if (!inView(el) || !el.textContent.trim() || !el.getClientRects().length || el.closest('[inert], [aria-hidden="true"]') || parked(el)) continue;
+		if (getComputedStyle(el).visibility === 'hidden') continue;
+		const words = textRects(el);
+		const label = `name "${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 40)}"`;
+		if (words.some((rect) => clippedBy(el, rect))) faults.add(`cut short: ${label}`);
+		const row = el.parentElement.parentElement || el.parentElement;
+		const others = textRects(row, el);
+		if (words.some((rect) => others.some((other) => meet(rect, other)))) faults.add(`drawn over other words: ${label}`);
+	}
 	return [...faults];
 };
 
 export const tests = {
-	'no control lies over another and none leaves the panel': async (t) => {
+	'no control lies over another, none leaves the panel and no name is cut short': async (t) => {
 		const looks = lookFilter(t.args, { fallback: LOOKS });
 		const sizes = String(t.args.widths || '').split(',').filter(Boolean).map((s) => s.split('x').map(Number));
 		await t.viewport(1440, 900);
