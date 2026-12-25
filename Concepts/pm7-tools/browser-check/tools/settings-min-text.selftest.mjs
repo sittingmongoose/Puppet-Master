@@ -36,39 +36,38 @@ test('the retired-entry judgment reads the matrix, not the knobs that were typed
 	assert.match(src, /const heldHere = fullLineMatrix\(looks, sizes\) \?/);
 });
 
-test('the places a retired word is drawn and the places entered are the same list', () => {
-	const cells = { c: { 'a › b': [['button|Never']], other: [['button|Never']] } };
-	const listed = (elsewhere) => new Map([[JSON.stringify(['a › b', 'button|Never']), { id: 'x.gone', elsewhere }]]);
-	const hit = (setting, where, tag = 'button') => ({ word: 'Never', setting, where, tag });
-	const place = (setting, state, tag = 'button') => ({ state, setting, tag });
-	const faults = (elsewhere, hits) => retiredWordsDrawn(retiredRecording(cells, new Set(), listed(elsewhere), new Map()), hits);
-	assert.deepEqual(faults(undefined, []), []);
-	assert.equal(faults(undefined, [hit('', 'other')]).length, 1, 'drawn and nothing entered');
-	const rightly = [place('', 'other'), place('y.other', 'other')];
-	const both = [hit('', 'other'), hit('y.other', 'other')];
-	assert.deepEqual(faults(rightly, both), []);
-	assert.equal(faults(rightly, [...both, hit('', 'a › b')]).length, 1, 'an unmarked place entered excuses no other unmarked place');
-	assert.equal(faults(rightly, [...both, hit('y.other', 'third')]).length, 1, 'the same setting in another state');
-	assert.equal(faults(rightly, [...both, hit('y.other', 'other', 'option')]).length, 1, 'another kind of element');
-	assert.equal(faults(rightly, [...both, hit('', 'other')]).length, 1, 'drawn twice, entered once');
-	assert.equal(faults(rightly, [hit('y.other', 'other')]).length, 1, 'entered and not drawn');
+test('a retired word is drawn only by an element that says it is something else', () => {
+	const cells = { c: { 'a › b': [['button|Never']], 'a › c': [['button|Never']] } };
+	const listed = new Map([['a › b', 'x.gone'], ['a › c', 'y.gone']].map(([state, id]) => [JSON.stringify([state, 'button|Never']), { id }]));
+	const words = retiredRecording(cells, new Set(), listed, new Map());
+	const faults = (says, ...settings) => retiredWordsDrawn(words, [{ word: 'Never', says, settings, where: 'other', tag: 'button' }]);
+	assert.deepEqual(retiredWordsDrawn(words, []), []);
+	assert.equal(faults('').length, 1, 'says nothing about what it is');
+	assert.deepEqual(faults('open-thing'), []);
+	assert.deepEqual(faults('z.other', 'z.other'), []);
+	assert.equal(faults('x.gone', 'x.gone').length, 1, 'the retired control');
+	assert.equal(faults('pick', 'z.other', 'y.gone').length, 1, 'the other row with the same words retires its control too');
 });
 
 test('every retired word at fault is named', () => {
 	const cells = { c: { 'm › t': ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Tidy up'].map((w) => [`span|${w}`]) } };
-	const words = retiredRecording(cells, new Set(['m › t']), new Map(), new Map());
-	const hits = [...words.keys()].flatMap((word) => Array.from({ length: 5 }, (_, i) => ({ word, setting: '', where: `s${i}`, tag: 'span' })));
+	const controls = new Map([['m › t', Object.fromEntries(cells.c['m › t'].map(([row]) => [row, 'x.gone']))]]);
+	const words = retiredRecording(cells, new Set(['m › t']), new Map(), controls);
+	const hits = [...words.keys()].flatMap((word) => Array.from({ length: 5 }, (_, i) => ({ word, says: '', settings: [], where: `s${i}`, tag: 'span' })));
 	const faults = retiredWordsDrawn(words, hits);
 	assert.equal(faults.length, 8);
 	assert.ok(faults.some((f) => f.startsWith('"Tidy up"')) && faults[0].includes('and 2 more'), faults.join(' | '));
 });
 
-const element = (tag, text, children = []) => {
+const element = (tag, text, children = [], attributes = {}) => {
 	const el = {
+		id: '',
+		classList: { contains: () => false },
+		parentElement: null,
 		tagName: tag.toUpperCase(),
 		childNodes: text ? [{ nodeType: 3, textContent: text }] : children,
 		textContent: text || children.map((c) => c.textContent).join(''),
-		getAttribute: () => null,
+		getAttribute: (name) => attributes[name] ?? null,
 		matches: () => false,
 		closest: () => null,
 		contains: (other) => other === el || children.some((c) => c.contains(other)),
@@ -88,9 +87,20 @@ test('retired words are read without regard to capitals or soft hyphens', async 
 	}
 });
 
+test('every name of an element counts, and each hit carries what the element says it is', async () => {
+	const panel = element('div', '', [element('button', 'Never', [], { title: 'Tidy up', 'data-setting-id': 'x.gone' }), element('button', 'Never', [], { 'data-action': 'pick' })]);
+	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
+	try {
+		const hits = await DRAWN_WORDS([['Never', 'Tidy up'], '']);
+		assert.deepEqual(hits.map((h) => `${h.word}|${h.says}|${h.settings.join(',')}`), ['Never|x.gone|x.gone', 'Tidy up|x.gone|x.gone', 'Never|pick|']);
+	} finally {
+		delete globalThis.document;
+	}
+});
+
 test('the rows of a retired state give their words too', () => {
 	const cells = { c: { 'm › t': [['span|Tidy up']] } };
-	const words = retiredRecording(cells, new Set(['m › t']), new Map(), new Map());
+	const words = retiredRecording(cells, new Set(['m › t']), new Map(), new Map([['m › t', { 'span|Tidy up': 'x.gone' }]]));
 	assert.deepEqual([...words.keys()], ['Tidy up']);
 });
 

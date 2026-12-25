@@ -308,9 +308,23 @@ export const DRAWN_WORDS = async ([words, openers]) => {
 	const norm = (s) => (s || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim().slice(0, 90).toLowerCase();
 	const want = new Map();
 	for (const word of words) want.set(norm(word), [...want.get(norm(word)) || [], word]);
-	const settingOf = (el) => {
-		const s = el && el.closest('[data-setting], [id^="setting-"]');
-		return s ? s.getAttribute('data-setting') || s.id.replace(/^setting-/, '') : '';
+	const CONTROL = 'button, a, input, select, label, summary, [role="button"], [role="menuitem"], [role="option"], [role="radio"], [role="switch"], [role="tab"], [role="combobox"], [data-action], .setting-row, [data-setting], [data-setting-id], [id^="setting-"]';
+	const settingOf = (el) => el.getAttribute('data-setting') || el.getAttribute('data-setting-id') || (el.id.startsWith('setting-') ? el.id.slice('setting-'.length) : '');
+	const settingsSaid = (el) => {
+		const ids = [];
+		for (let at = el; at; at = at.parentElement) {
+			const select = at.classList.contains('pm51-dd') && at.querySelector('select[data-setting]');
+			ids.push(...[settingOf(at), select ? select.getAttribute('data-setting') : ''].filter(Boolean));
+		}
+		return ids;
+	};
+	const saysWhatItIs = (el) => {
+		const control = el.closest(CONTROL);
+		for (let at = el; at; at = at === control ? null : at.parentElement) {
+			const said = settingOf(at) || at.getAttribute('data-action') || at.getAttribute('data-value');
+			if (said) return said;
+		}
+		return '';
 	};
 	const namesOf = (el) => [
 		norm([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')),
@@ -326,12 +340,12 @@ export const DRAWN_WORDS = async ([words, openers]) => {
 		for (const el of [root, ...root.querySelectorAll('*')]) {
 			if (seen.has(el) || el.matches('script, style, template')) continue;
 			seen.add(el);
-			const name = el.textContent.length > 600 ? undefined : namesOf(el).find((n) => want.has(n));
-			for (const word of want.get(name) || []) found.push({ el, word });
+			const names = el.textContent.length > 600 ? [] : [...new Set(namesOf(el))].filter((n) => want.has(n));
+			for (const word of names.flatMap((n) => want.get(n))) found.push({ el, word });
 		}
 		for (const { el, word } of found) {
 			if (found.some((x) => x.word === word && x.el !== el && el.contains(x.el))) continue;
-			hits.push({ word, setting: settingOf(el) || settingOf(trigger), tag: el.tagName.toLowerCase(), menu: !!trigger });
+			hits.push({ word, settings: [...settingsSaid(el), ...(trigger ? settingsSaid(trigger) : [])], says: saysWhatItIs(el), tag: el.tagName.toLowerCase() });
 		}
 	};
 	for (const root of document.querySelectorAll('#panel-settings, #pm-settings-portals, .pm51-popout, .drawer-wrap, .overlay')) scan(root, null);
@@ -672,21 +686,16 @@ const rowRuleKey = (where, row) => JSON.stringify([where, row]);
 
 const wordsOf = (row) => row.slice(row.indexOf('|') + 1);
 
-const placeAt = (state, setting, tag) => `${state} [${tag}${setting ? ` ${setting}` : ''}]`;
-
-const timesIn = (list, item) => list.filter((x) => x === item).length;
-
-export function retiredRecording(cells, retiredStates, listedRetired, elsewhereByState) {
+export function retiredRecording(cells, retiredStates, listedRetired, controlsByState) {
 	const words = new Map();
 	for (const states of Object.values(cells)) {
 		for (const [state, rows] of Object.entries(states)) {
 			for (const [row] of rows) {
 				const listed = listedRetired.get(rowRuleKey(state, row));
 				if (!listed && !retiredStates.has(state)) continue;
-				const entered = words.get(wordsOf(row)) || [];
-				const named = ((listed ? listed.elsewhere : elsewhereByState.get(state)?.[row]) || []).map((p) => placeAt(p.state, p.setting, p.tag));
-				for (const place of named) if (timesIn(named, place) > timesIn(entered, place)) entered.push(place);
-				words.set(wordsOf(row), entered);
+				const retired = words.get(wordsOf(row)) || new Set();
+				retired.add(listed ? listed.id : controlsByState.get(state)[row]);
+				words.set(wordsOf(row), retired);
 			}
 		}
 	}
@@ -695,16 +704,15 @@ export function retiredRecording(cells, retiredStates, listedRetired, elsewhereB
 
 export function retiredWordsDrawn(words, hits) {
 	const some = (places) => `${places.slice(0, 3).join(', ')}${places.length > 3 ? ` and ${places.length - 3} more` : ''}`;
-	return [...words].flatMap(([word, entered]) => {
-		const notDrawn = [...entered];
-		const notEntered = [];
+	return [...words].flatMap(([word, retired]) => {
+		const own = [];
+		const nameless = [];
 		for (const hit of hits.filter((h) => h.word === word)) {
-			const place = placeAt(hit.where, hit.setting, hit.tag);
-			const at = notDrawn.indexOf(place);
-			if (at < 0) notEntered.push(place);
-			else notDrawn.splice(at, 1);
+			const control = hit.settings.find((id) => retired.has(id));
+			if (control) own.push(`${hit.where} [${hit.tag} ${control}]`);
+			else if (!hit.says && !hit.settings.length) nameless.push(`${hit.where} [${hit.tag}]`);
 		}
-		const faults = [notEntered.length && `drawn, not entered: ${some(notEntered)}`, notDrawn.length && `entered, not drawn: ${some(notDrawn)}`].filter(Boolean);
+		const faults = [own.length && `drawn by the retired control: ${some(own)}`, nameless.length && `drawn by an element that does not say what it is: ${some(nameless)}`].filter(Boolean);
 		return faults.length ? [`"${word}" ${faults.join('; ')}`] : [];
 	});
 }
@@ -875,7 +883,6 @@ for (const surface of ['normal', 'sandbox']) {
 		const movedRows = new Map();
 		const retiredControls = new Set();
 		const stateControls = new Map();
-		const stateElsewhere = new Map();
 		let retiredWords = new Map();
 		/* one baseline entry exactly as the baseline stores it: the state the cell records, then the row key */
 		const listedRetired = new Map();
@@ -890,7 +897,6 @@ for (const surface of ['normal', 'sandbox']) {
 			for (const r of map.retired || []) {
 				retiredStates.add(r.state);
 				stateControls.set(r.state, r.controls || {});
-				stateElsewhere.set(r.state, r.elsewhere || {});
 				for (const setting of Object.values(r.controls || {})) retiredControls.add(setting);
 			}
 			for (const r of map.rowRenames || []) rowRenames.set(rowRuleKey(r.state, r.from), r.to);
@@ -935,7 +941,7 @@ for (const surface of ['normal', 'sandbox']) {
 			}
 		}
 		if (baseline) {
-			retiredWords = retiredRecording(recorded, retiredStates, listedRetired, stateElsewhere);
+			retiredWords = retiredRecording(recorded, retiredStates, listedRetired, stateControls);
 			t.log(`retired words from the recording: ${[...retiredWords.keys()].map((w) => `"${w}"`).join(', ') || 'none'}`);
 			t.log(`line baseline ${baselinePath}; key map ${mapPath || 'none'} (${renamed} state keys renamed, ${retiredStates.size} retired); supplement ${suppPath || 'none'} (${supplemented} states); retired list ${retPath || 'none'} (${listedRetired.size} entries)`);
 			await t.check(`${surface}: the key map and supplement apply cleanly`, mapErrors.length === 0, mapErrors.slice(0, 4).join(' | ') || `${renamed} renamed, ${supplemented} supplemented`);
