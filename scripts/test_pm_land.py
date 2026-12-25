@@ -283,6 +283,17 @@ class LandingFixture(unittest.TestCase):
         ruling.update(changes)
         land.write_json(self.folder / "ruling.json", ruling)
 
+    def receipt_of_another_landing(self, base, head):
+        folder = self.runs / f"landing-{head}"
+        folder.mkdir(exist_ok=True)
+        report = folder / "landing-check.json"
+        land.write_json(report, {**land.read_json(self.folder / "landing-check.json"), "commit": head, "base": base})
+        path = folder / "record.json"
+        land.write_json(path, {**land.read_json(self.path), "head": head, "base": base, "job": land.job_name(folder),
+                               "tree": land.revision(self.shared, head + "^{tree}"), "report": str(report),
+                               "report_sha256": land.file_hash(report)})
+        return path
+
     def issue_lease(self, lease=None, commit=None):
         lease = self.base if lease is None else lease
         commit = self.head if commit is None else commit
@@ -291,7 +302,9 @@ class LandingFixture(unittest.TestCase):
         except land.Refusal:
             pass
         else:
-            land.record_publish_lease(land.LOCK_DIR, lease, commit, land.hold_identity(land.LOCK_DIR, holder))
+            path = self.path if commit == self.head else LandingFixture.receipt_of_another_landing(self, lease, commit)
+            land.record_publish_lease(land.LOCK_DIR, lease, commit, land.hold_identity(land.LOCK_DIR, holder),
+                                      path, path.read_bytes())
         return lease, commit
 
     def publish(self, lease=None, commit=None, **kwargs):
@@ -1308,10 +1321,130 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
             self.verify(self.head, self.base)
         self.assertNotIn("PUBLISH_LEASE", output.getvalue())
         self.git(self.shared, "merge", "--ff-only", self.head)
-        with self.assertRaises(land.Refusal):
+        with self.assertRaisesRegex(land.Refusal, "no `verify` recorded publication"):
+            land.publish_main(self.shared, self.base, self.head)
+        self.issue_lease()
+        with self.assertRaisesRegex(land.Refusal, reason):
             land.publish_main(self.shared, self.base, self.head)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+        land.lease_record_path(self.base, self.head).unlink()
         return str(refused.exception)
+
+    def publish_after_merge(self):
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        with redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
+        return output.getvalue()
+
+    def test_publish_prints_and_keeps_the_ruling_that_let_the_landing_through(self):
+        self.make_blocked_record("row one", "row two")
+        self.rule(("row one", "row two"))
+        self.lease_after_verify()
+        ruling = self.folder / "ruling.json"
+        digest = land.file_hash(ruling)
+        self.assertNotIn("ruling", land.read_json(land.lease_record_path(self.base, self.head)))
+        said = self.publish_after_merge()
+        for text in ('"A to this question" (card, 2026-12-25)', digest, "row one: gone with the next edition", "row two: "):
+            self.assertIn(text, said)
+        ruling.unlink()
+        self.assertEqual(land.read_json(land.lease_record_path(self.base, self.head))["ruling"], {
+            "path": str(ruling), "sha256": digest, "ruled_by": "Jared", "words": "A to this question",
+            "words_from": "card, 2026-12-25",
+            "blocking_rows": [{"key": key, "reason": "gone with the next edition"} for key in ("row one", "row two")]})
+
+    def test_the_ruling_is_kept_before_the_first_push(self):
+        self.make_record(2)
+        self.rule()
+        self.lease_after_verify()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        with (patch.object(land, "push_targets", return_value=[(["gone"], str(self.root / "no-such.git"))]),
+              redirect_stdout(io.StringIO()), self.assertRaisesRegex(land.Refusal, "push exited")):
+            land.publish_main(self.shared, self.base, self.head)
+        self.assertEqual(land.read_json(land.lease_record_path(self.base, self.head))["ruling"]["words"], "A to this question")
+
+    def test_publish_reads_the_ruling_as_it_stands_then(self):
+        self.make_blocked_record("row one", "row two")
+        self.rule(("row one", "row two"))
+        self.lease_after_verify()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        ruling = self.folder / "ruling.json"
+        kept = ruling.read_bytes()
+        ruling.unlink()
+        with self.assertRaisesRegex(land.Refusal, "checker exit 2 blocks publication"):
+            land.publish_main(self.shared, self.base, self.head)
+        self.rule(("row one",))
+        with self.assertRaisesRegex(land.Refusal, "does not name row two"):
+            land.publish_main(self.shared, self.base, self.head)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+        ruling.write_bytes(kept)
+        self.publish_after_merge()
+
+    def test_publish_refuses_a_receipt_or_report_changed_after_verify(self):
+        self.lease_after_verify()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        for path, reason in ((self.path, "changed after `verify` issued the lease"),
+                             (self.folder / "landing-check.json", "path or SHA-256 changed")):
+            with self.subTest(path=path.name):
+                kept = path.read_bytes()
+                path.write_bytes(kept + b"\n")
+                with self.assertRaisesRegex(land.Refusal, reason):
+                    land.publish_main(self.shared, self.base, self.head)
+                path.write_bytes(kept)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+        self.publish_after_merge()
+
+    def test_publish_refuses_a_lease_whose_record_names_no_receipt_until_verify_runs_again(self):
+        self.lease_after_verify()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        path = land.lease_record_path(self.base, self.head)
+        issued = land.read_json(path)
+        for changes in ({"schema": "pm.land.publish_lease.v1"}, {"receipt": None}, {"receipt_sha256": None}):
+            with self.subTest(changes=changes):
+                land.write_json(path, {**issued, **changes})
+                with self.assertRaisesRegex(land.Refusal, "Run `verify` immediately before publishing"):
+                    land.publish_main(self.shared, self.base, self.head)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+        self.lease_after_verify()
+        self.publish_after_merge()
+
+    def test_publish_takes_only_the_receipt_its_lease_was_issued_for(self):
+        self.lease_after_verify()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        for receipt, reason in ((self.folder / "other.json", "is not the receipt this lease was issued for"),
+                                (self.path, "expects a Concepts-only receipt")):
+            with self.subTest(receipt=receipt.name), self.assertRaisesRegex(land.Refusal, reason):
+                land.publish_main(self.shared, self.base, self.head, receipt=receipt)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+
+    def test_every_refusal_says_the_way_out(self):
+        for code, shard, words in ((3, 0, ("could not run", ".stderr", "check it again")),
+                                   (0, 1, ("shards.json", "regenerate the shards", "check it again")),
+                                   (2, 0, ("ruling.json", "row one"))):
+            with self.subTest(code=code, shard=shard):
+                record = self.make_record(code, shard_exit_code=shard)
+                with self.assertRaises(land.Refusal) as refused:
+                    land.require_landable(self.folder, record)
+                for word in words:
+                    self.assertIn(word, str(refused.exception))
+
+    def test_a_check_that_left_no_readable_report_is_refused_as_could_not_run(self):
+        report = self.folder / "landing-check.json"
+        report.write_text("", encoding="utf-8")
+        for code in (0, 1, 2):
+            with self.subTest(code=code), self.assertRaisesRegex(
+                    land.Refusal, rf"exit {code} came without a readable report.*landing-check\.stderr and check again"):
+                land.validate_check_report(report, self.head, self.base, code)
+
+    def test_a_report_that_names_blocking_rows_does_not_pass_as_exit_zero_or_one(self):
+        self.make_record(2)
+        report = self.folder / "landing-check.json"
+        document = land.read_json(report)
+        for blocking, rows in ((0, ["row one"]), (1, [])):
+            land.write_json(report, {**document, "blocking": blocking, "blocking_rows": rows})
+            for code in (0, 1):
+                with self.subTest(code=code, rows=rows), self.assertRaisesRegex(land.Refusal, "disagrees with the reported"):
+                    land.validate_check_report(report, self.head, self.base, code)
 
     def test_verify_issues_the_lease_for_checker_exits_zero_and_one(self):
         for code in (0, 1):
@@ -1351,7 +1484,9 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
     def test_a_ruling_that_names_every_blocking_row_issues_the_lease(self):
         self.make_blocked_record("row one", "row two", "row two")
         self.rule(("row two", "row one", "row two"))
-        self.assertIn("covered by Jared's ruling on 3 blocking rows", self.lease_after_verify())
+        said = self.lease_after_verify()
+        self.assertIn("covered by Jared's ruling", said)
+        self.assertIn("3 blocking rows", said)
 
     def test_a_ruling_with_a_row_missing_or_a_row_too_many_is_refused(self):
         self.make_blocked_record("row one", "row two", "row two")
@@ -1823,7 +1958,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         for guide, source in (("starter", "AGENTS.md"), ("landing", "scripts/pm-rules/landing.md")):
             expected = (repo / source).read_bytes().replace(b"\r\n", b"\n")
             if guide == "landing":
-                expected = expected[:21179]
+                expected = expected[:21471]
             data = subprocess.run([*command, guide], check=True, capture_output=True).stdout
             header, _, payload = data.partition(b"\n")
             pages = re.findall(rb"^START PM ([^\n]+?) \| ([0-9]+) bytes \| SHA-256 ([0-9a-f]{64})\n"
@@ -1851,10 +1986,10 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         self.assertEqual(starters[0], starters[1])
         self.assertEqual(starters[0].split("\n\n")[0], starters[2].split("\n\n")[0])
         document = (repo / "scripts/pm-rules/landing.md").read_bytes().replace(b"\r\n", b"\n")
-        landing, marker = document[:21179], document[21179:]
+        landing, marker = document[:21471], document[21471:]
         self.assertEqual(marker, b"<!-- pm-landing: end -->\n")
-        self.assertEqual(len(landing), 21179)
-        digest = "d8dc463098b4e95bfa6275f3ecf4c28830ac4dc1d01d27bd086188026b5dd73a"
+        self.assertEqual(len(landing), 21471)
+        digest = "7956364b3e56cd571fba167088bd22bdb5d993a210b1bca1ef0789bd213c80ac"
         self.assertEqual(sha256(landing).hexdigest(), digest)
         for starter in starters:
             self.assertIn("python3 -B scripts/pm-rules.py landing", starter)
@@ -7313,6 +7448,55 @@ class BatchVerifyTests(unittest.TestCase):
         self.assertIn("closing follow-up of the batch at", output.getvalue())
         self.assertIn(f"PUBLISH_LEASE={member1}", output.getvalue())
 
+    def judged(self, closing):
+        with (patch.object(land, "LOCK_DIR", self.lock),
+              patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 0, "", "")),
+              redirect_stdout(io.StringIO())):
+            return land.verify_receipt(self.path, None, None, None if closing else self.base, closing)
+
+    def change_receipt(self, code, shard=0):
+        report = self.folder / "landing-check.json"
+        rows = ["row one"] if code == 2 else []
+        land.write_json(report, {**land.read_json(report), "blocking": len(rows), "blocking_rows": rows})
+        record = {**land.read_json(self.path), "exit_code": code, "shard_exit_code": shard,
+                  "report_sha256": land.file_hash(report)}
+        land.write_json(self.path, record)
+        land.receipt_witness(self.folder).write_text(land.file_hash(self.path) + "\n", encoding="ascii")
+
+    def test_no_batch_step_lets_a_blocked_receipt_through(self):
+        member1, member_head = self.history()
+        row = self.row("fix/a", member1)
+        for closing in (False, True):
+            self.holder(self.base, [row])
+            head = self.follow_up(member1) if closing else member_head
+            if not closing:
+                self.receipt(head)
+            for code, shard, reason in ((0, 1, "shard check exit 1 blocks publication"),
+                                        (2, 0, "checker exit 2"), (3, 0, "checker exit 3")):
+                with self.subTest(closing=closing, code=code, shard=shard):
+                    self.change_receipt(code, shard)
+                    with self.assertRaisesRegex(land.Refusal, reason):
+                        self.judged(closing)
+                    self.assertFalse(land.lease_record_path(member1, head).exists())
+            self.change_receipt(1)
+            self.assertEqual(self.judged(closing), 0)
+
+    def test_a_ruling_covers_a_closing_follow_up_but_no_member(self):
+        member1, member_head = self.history()
+        self.holder(self.base, [self.row("fix/a", member1)])
+        for closing in (False, True):
+            self.head, base = (self.follow_up(member1), member1) if closing else (member_head, self.base)
+            if not closing:
+                self.receipt(self.head)
+            self.change_receipt(2)
+            LandingFixture.rule(self, base=base)
+            with self.subTest(closing=closing):
+                if closing:
+                    self.assertEqual(self.judged(closing), 0)
+                else:
+                    with self.assertRaisesRegex(land.Refusal, "may only stay on exit 0 or 1"):
+                        self.judged(closing)
+
     def test_a_closing_follow_up_may_not_carry_another_landing(self):
         member1, _head = self.history()
         self.holder(self.base, [self.row("fix/a", member1)])
@@ -7872,6 +8056,7 @@ class ConceptsLandingTests(unittest.TestCase):
             calls.append("full")
             land.write_json(stdout, {"schema_id": "pm.landing_check.report.v1", "commit": self.head,
                                      "base": self.base, "blocking": int(full == 2),
+                                     "blocking_rows": ["row one"] if full == 2 else [],
                                      "subcheck_timeout_seconds": land.TIMEOUT})
             return full, 3
 
@@ -7922,6 +8107,18 @@ class ConceptsLandingTests(unittest.TestCase):
             self.assertEqual(self.publish(self.base, self.head, receipt=self.path), 0)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
 
+    def test_a_concepts_landing_published_without_its_receipt_option_is_judged_the_same(self):
+        self.topic("Concepts/page.html")
+        self.concept_receipt()
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 1, "", "no witness")), \
+                self.assertRaisesRegex(land.Refusal, "could not verify the receipt witness"):
+            self.publish(self.base, self.head)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+        with patch.object(land, "ssh", side_effect=self.local_verify):
+            self.assertEqual(self.publish(self.base, self.head), 0)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
+
     def test_light_failure_is_a_blocker_and_publish_stops(self):
         self.topic("Concepts/page.html")
         record = self.concept_receipt(lint=1)
@@ -7958,8 +8155,9 @@ class ConceptsLandingTests(unittest.TestCase):
             self.verify(self.head, self.base)
         self.assertNotIn("PUBLISH_LEASE", output.getvalue())
         self.git(self.shared, "merge", "--ff-only", self.branch)
-        with self.assertRaisesRegex(land.Refusal, reason):
-            self.publish(self.base, self.head, receipt=self.path)
+        for options in ({}, {"receipt": self.path}):
+            with self.assertRaisesRegex(land.Refusal, reason):
+                self.publish(self.base, self.head, **options)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
         self.git(self.shared, "reset", "--keep", self.base)
 
@@ -7967,13 +8165,14 @@ class ConceptsLandingTests(unittest.TestCase):
         self.topic("Concepts/page.html")
         for name in land.PAGE_CHECKS:
             with self.subTest(name=name):
-                self.assert_page_stop(2, f"checker exit 2 blocks publication; {name}: fail",
+                self.assert_page_stop(2, rf"checker exit 2 blocks publication; {name}: fail \(exit 1\)\. No ruling covers",
                                       pages={name: (1, self.RED)})
 
     def test_the_full_check_alone_judges_a_red_page_it_was_asked_about(self):
         self.topic("Concepts/page.html")
         red = {land.PAGE_CHECKS[1]: (1, self.RED)}
-        self.assert_page_stop(2, "checker exit 2 blocks publication$", full=2, pages=red)
+        self.assert_page_stop(2, "checker exit 2 blocks publication; the full check's blocking rows: row one. No ruling",
+                              full=2, pages=red)
         record = self.concept_receipt(full=1, pages=red)
         self.assertEqual((record["exit_code"], record["concepts_comparison"]["exit_code"]), (1, 2))
         self.assertEqual(self.verify(self.head, self.base), 0)
@@ -7984,7 +8183,11 @@ class ConceptsLandingTests(unittest.TestCase):
         cases += [(code, text, "could not run") for code, text in (
             (1, ""), (0, ""), (124, ""), (-9, self.GREEN), (0, self.RED), (1, self.GREEN), (2, self.RED),
             (0, '{"status": "pass"}'), (1, '{"status": "fail", "failures": []}'), (0, "[]"),
-            (0, '{"status": "pass", "failures": ["one"]}'))]
+            (0, '{"status": "pass", "failures": ["one"]}'),
+            *((1, json.dumps({"status": "fail", "failures": ["one", {"error": error}]})) for error in (
+                "subprocess_timeout", "subcheck_timeout", "validator_killed_by_signal", "validator_no_output",
+                "validator_output_not_json", "validator_failed_without_reported_failures",
+                "validator_output_contract_invalid", "subcheck_exception")))]
         for code, text, expected in cases:
             with self.subTest(code=code, text=text):
                 (self.folder / f"{name}.json").write_text(text, encoding="utf-8")
@@ -8019,11 +8222,27 @@ class ConceptsLandingTests(unittest.TestCase):
         with self.assertRaisesRegex(land.Refusal, "SHA-256|four page checks"):
             self.verify(self.head, self.base)
 
-    def test_page_checks_run_at_the_same_time_under_a_time_limit(self):
+    def test_a_page_report_changed_under_a_full_comparison_is_refused_where_the_check_ends(self):
+        self.topic("Concepts/page.html")
+        record = self.concept_receipt(full=0)
+        verified = lambda: land.verify_record(self.folder, record, "nas1", self.ref, self.head, self.tree, self.base)
+        verified()
+        report = self.folder / f"{land.PAGE_CHECKS[2]}.json"
+        for swapped, field in ((self.RED, "exit_code"), (self.GREEN + "\n", "page_checks")):
+            with self.subTest(swapped=swapped):
+                report.write_text(swapped, encoding="utf-8")
+                with self.assertRaisesRegex(land.Refusal, f"{field} disagrees with the receipt"):
+                    verified()
+
+    def test_a_red_path_check_is_named_with_the_way_out(self):
+        self.topic("Concepts/page.html")
+        self.assert_page_stop(2, r"checker exit 2 blocks publication; lint-path-refs: exit 1\. No ruling covers", lint=1)
+
+    def test_page_checks_run_at_the_same_time_as_run_gates_runs_them(self):
         together = threading.Barrier(len(land.PAGE_CHECKS), timeout=20)
 
         def capture(args, root, stdout, stderr):
-            self.assertEqual(args[:3], ("timeout", "--kill-after=10", str(land.PAGE_CHECK_SECONDS)))
+            self.assertEqual(args, ("python3", "-B", "scripts/pm-plans-verify.py", stdout.stem))
             together.wait()
             stdout.write_text(self.GREEN, encoding="utf-8")
             return 0, 1

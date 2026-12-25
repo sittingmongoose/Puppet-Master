@@ -56,7 +56,7 @@ Ledger requests include `Use the PM Bootstrap Planning Ledger`, `Start a PM ledg
 
 ### How to land on main
 
-Before any landing action, including taking a lock or publishing, read `author` and every page of `python3 -B scripts/pm-rules.py landing`. Verify all guides and adapters. Check the payload before the end marker in `scripts/pm-rules/landing.md`, six pages, 21,179 LF bytes, SHA-256 `d8dc463098b4e95bfa6275f3ecf4c28830ac4dc1d01d27bd086188026b5dd73a`. Stop on mismatch. Never push `main` without the lock. Preserve dirty files and hand off conflicts. On page 2, “as the next bullet says” points to “On the shared-checkout route” on page 5 after the batch rules.
+Before any landing action, including taking a lock or publishing, read `author` and every page of `python3 -B scripts/pm-rules.py landing`. Verify all guides and adapters. Check the payload before the end marker in `scripts/pm-rules/landing.md`, six pages, 21,471 LF bytes, SHA-256 `7956364b3e56cd571fba167088bd22bdb5d993a210b1bca1ef0789bd213c80ac`. Stop on mismatch. Never push `main` without the lock. Preserve dirty files and hand off conflicts. On page 2, “as the next bullet says” points to “On the shared-checkout route” on page 5 after the batch rules.
 
 On the shared route, run `scripts/pm-landing-check.py --base origin/main` after shard checks, before pushing. Remote checks precede locking. Verify twice under lock. Follow the recorded exit. Keep snapshots local. Finish follow-up and worktree removal under the lock.
 

@@ -86,7 +86,8 @@ A subcheck that pm-plans-verify.py killed at --subcheck-timeout-seconds (1800 by
 something outside stopped with a signal, has no result. Its row (a timeout or a kill) is an
 infrastructure result, printed on its own line with the subcheck, how long it ran and the limit; it is
 never a new failure, growth or a blocker. The run it happened in was not fully verified, so it lifts
-exit 0 to 1 and changes no other exit code. A baseline is never recorded from a run that has one.
+exit 0 to 1 and changes no other exit code; one of the four PM7 page checks without a result ends it with
+exit 3 instead. A baseline is never recorded from a run that has one.
 
 The readiness audit inputs are gitignored. Both modes select --readiness-audit-root (the shared
 currentness directory when present, otherwise this tree's), and expose it through a temporary
@@ -128,14 +129,17 @@ Exit codes:
   1  nothing it reports stops the landing: governance staleness on files the branch edited,
      pre-existing failures a current baseline recorded, as often, or failures that
      are new but name none of the branch's files (push, and report them); or a subcheck timed out or
-     was killed, so the run was not fully verified (rerun it on its own before pushing)
+     was killed, so the run was not fully verified (rerun it on its own before pushing); the four
+     PM7 page checks are excepted both times
   2  it reports something that does stop the landing: a failure on the branch's files that is
      neither staleness nor pre-existing (nor `unknown-pre-existing`, a row in a subcheck or a
-     summary row the baseline only sampled whose total covers this run), a bucket that grew whose error kind is not
+     summary row the baseline only sampled whose total covers this run), a new or grown finding of
+     a page check whatever it is called and names, a bucket that grew whose error kind is not
      staleness, or a rise in a subcheck whose failures are truncated, where the on-branch match
      cannot see what was added, other than the readiness growth counter; a subcheck keyed from its
      export is not truncated
-  3  the script could not run a check or could not read the baseline or the branch paths, or a
+  3  the script could not run a check or could not read the baseline, the branch paths or the current
+     plan-migration run, or a page check gave no clear answer, or a
      subcheck timed out or was killed while recording a baseline, or readiness audit inputs could
      not be compared
 """
@@ -336,11 +340,6 @@ DEFAULT_START_SETTLE_SECONDS = 10.0
 # the tree under-reported the landing and let --record-baseline write the kill down as a finding.
 INFRASTRUCTURE_ERRORS = {"subprocess_timeout", "subcheck_timeout", "validator_killed_by_signal"}
 KILLED_ERROR = "validator_killed_by_signal"
-NO_ANSWER_ERRORS = INFRASTRUCTURE_ERRORS | {
-    "validator_no_output", "validator_output_not_json", "validator_failed_without_reported_failures",
-    "validator_output_contract_invalid", "subcheck_exception"}
-PAGE_SUBCHECKS = frozenset(("run-gates", name) for name in (
-    "validate_pm7_build", "validate_pm7_canon", "validate_pm7_demo_canon", "validate_pm7_onboarding_rulings"))
 # The bound handed to the aggregate checks. lint-contractrefs alone takes about 199 s in the shared
 # checkout on the network mount, with 0 failures when run on its own at e44b9186fb; the old 180 s
 # bound killed it in both aggregates at the terminal.workgroup_moved landing of 2026-09-24.
@@ -927,7 +926,7 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
     unexplained = faults_no_edit_explains(error, raw, context.touched if context else frozenset())
     if unexplained is not None:
         said, stale = unexplained, not any(unexplained.values())
-    stale = stale and (check, subcheck) not in PAGE_SUBCHECKS
+    stale = stale and not is_page_check(check, subcheck)
     return {
         "key": f"{check}|{subcheck}|{error}|{path}|{fingerprint}",
         "check": check,
@@ -1526,26 +1525,51 @@ def readiness_counter_is_staleness(
     return stale_growth
 
 
-def of_page_check(item: dict[str, Any]) -> bool:
-    return (item["check"], item["subcheck"]) in PAGE_SUBCHECKS
+@cache
+def page_subchecks() -> dict[str, str]:
+    return {command.replace("-", "_"): command for command in _load_pm_land().PAGE_CHECKS}
 
 
-def page_checks_without_answer(items: list[dict[str, Any]]) -> list[str]:
-    return sorted({f"{item['subcheck']}: {item['error']}" for item in items
-                   if of_page_check(item) and item["error"] in NO_ANSWER_ERRORS})
+def is_page_check(check: str, subcheck: str) -> bool:
+    return check == "run-gates" and subcheck in page_subchecks()
+
+
+def offered_page_checks(root: Path) -> set[str]:
+    try:
+        source = (root / "scripts/pm-plans-verify.py").read_text(encoding="utf-8")
+    except OSError:
+        return set()
+    return {name for name, command in page_subchecks().items() if f'"{command}"' in source}
+
+
+def pages_without_answer(report: dict[str, Any], offered: Collection[str]) -> list[str]:
+    land = _load_pm_land()
+    told = report.get("checks") or {}
+    rows = {block.get("check"): block.get("failures") or [] for block in report.get("failures") or []
+            if isinstance(block, dict)}
+    unanswered = []
+    for name in page_subchecks():
+        if name not in told:
+            if name in offered:
+                unanswered.append(f"{name}: run-gates reported nothing about it")
+            continue
+        status, count, failures = told[name].get("status"), told[name].get("failures", 0), rows.get(name, [])
+        if land.page_answer(status, count, failures) == land.COULD_NOT_RUN:
+            errors = sorted({str(failure.get("error")) for failure in failures if isinstance(failure, dict)})
+            contradiction = f"status {status!r} with {plural(count, 'finding')}"
+            unanswered.append(f"{name}: {', '.join(errors) or contradiction}")
+    return unanswered
 
 
 def blocking_items(
     on_branch: list[dict[str, Any]],
     grown: list[dict[str, Any]],
     subcheck_growth: list[dict[str, Any]],
-    new_items: list[dict[str, Any]] | tuple[()] = (),
+    new_pages_elsewhere: list[dict[str, Any]] | tuple[()] = (),
 ) -> list[dict[str, Any]]:
-    named = [item for item in on_branch if not item["stale"] and not item.get("standing")]
-    named_keys = {item["key"] for item in named}
     return (
-        named
-        + [public(item) for item in new_items if of_page_check(item) and item["key"] not in named_keys]
+        [item for item in on_branch if not item["stale"] and not item.get("standing")]
+        + [public(item) for item in new_pages_elsewhere]
         + [row for row in grown if not row["stale"]]
         + [row for row in subcheck_growth if row["truncated"] and not row.get("stale")]
     )
@@ -1621,7 +1645,7 @@ def grown_bucket_row(bucket: str, count: int, baseline_count: int,
     the baseline recorded `nonstale_count`, any rise in non-stale rows blocks even if stale rows fell and kept
     the total bucket count level or lower.
     """
-    error = bucket.split("|")[2]
+    check, subcheck, error = bucket.split("|")[:3]
     nonstale_count = sum((closure or {}).values()) if error == "audit_closure_validator_error" else 0
     nonstale_grew = (error == "audit_closure_validator_error"
                      and nonstale_baseline_count is not None
@@ -1630,7 +1654,7 @@ def grown_bucket_row(bucket: str, count: int, baseline_count: int,
         return None
     by_rename = (error == "missing_ref" and renamed is not None
                  and count - renamed.get(bucket, 0) <= baseline_count)
-    stale = is_staleness_kind(error) or by_rename
+    stale = not is_page_check(check, subcheck) and (is_staleness_kind(error) or by_rename)
     if (not stale and not nonstale_grew and error == "audit_closure_validator_error" and fingerprints is not None
             and all(n == 1 and fingerprint in fingerprints for fingerprint, n in (closure or {}).items())):
         stale = True
@@ -2732,8 +2756,8 @@ def describe(item: dict[str, Any], tag: str, width: int = 150) -> str:
     return f"{head}  {fields}"
 
 
+@cache
 def _load_pm_land() -> Any:
-    """pm-land.py owns the list of ignored inputs it copies; the guard reads that one list."""
     spec = importlib.util.spec_from_file_location("pm_land_inputs", Path(__file__).resolve().with_name("pm-land.py"))
     if spec is None or spec.loader is None:
         raise ImportError("unable to load scripts/pm-land.py")
@@ -2940,7 +2964,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             early_pointer_message = snapshot_pointer_refusal(snapshot_pointer_problem, early_plan_migration_touched)
             if early_pointer_message:
                 print(early_pointer_message, file=sys.stderr if args.json else sys.stdout)
-                return 2
         print(f"pm-landing-check: cannot resolve the plan-migration run: {run_target_problem}", file=sys.stderr)
         return 3
 
@@ -2949,6 +2972,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     listed: dict[str, dict[str, int]] = {}
     costs: list[dict[str, Any]] = []
     statuses: dict[str, str] = {}
+    offered_pages = offered_page_checks(root)
+    unanswered: list[str] = []
     # Review L-07: whether both aggregates ran the same validator code at the same commit. Read
     # before any check, in both modes.
     before = tree_state(root)
@@ -3028,6 +3053,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     def consume(check: str, report: dict[str, Any]) -> None:
         nonlocal after
         statuses[check] = str(report.get("status", "unknown"))
+        if check == "run-gates":
+            unanswered.extend(pages_without_answer(report, offered_pages))
         check_items, check_counts = extract(check, report, root, rename_context, snapshot_run_dir)
         items.extend(check_items)
         counts[check] = check_counts
@@ -3061,7 +3088,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True
     ).stdout.strip()
 
-    unanswered = page_checks_without_answer(items)
     if unanswered:
         print("pm-landing-check: these page checks could not run, so nothing is known about the pages. This says "
               f"nothing about the branch: check again. {'; '.join(unanswered)}", file=sys.stderr)
@@ -3205,6 +3231,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         unknown_pre_existing_subchecks(compared, baseline_checks, run_counts, baseline_counts, off_record)
         if rule_two else {})
     new_items: list[dict[str, Any]] = []
+    new_pages_elsewhere: list[dict[str, Any]] = []
     on_branch: list[dict[str, Any]] = []
     pre_existing: list[dict[str, Any]] = []
     unknown_pre_existing: list[dict[str, Any]] = []
@@ -3259,10 +3286,12 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             hits = list(plan_migration_touched)
         # What the row is, for the line of a subcheck keyed from its export.
         item["_class"] = ("staleness" if item["stale"] else standing if standing
-                          else "blocking" if hits or (fresh and of_page_check(item))
+                          else "blocking" if hits or (fresh and is_page_check(item["check"], item["subcheck"]))
                           else "new" if fresh else "in a baseline bucket")
         if fresh and not standing:
             new_items.append(item)
+            if not hits and is_page_check(item["check"], item["subcheck"]):
+                new_pages_elsewhere.append(item)
         if standing == UNKNOWN_PRE_EXISTING:
             if hits or fresh:
                 unknown_pre_existing.append({**public(item), **counted, "branch_paths": hits})
@@ -3302,7 +3331,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         | {item["key"] for item in unknown_pre_existing}
     )
     reported = [item for item in items if item["key"] in reported_keys]
-    blocking = blocking_items(on_branch, grown, subcheck_growth, new_items)
+    blocking = blocking_items(on_branch, grown, subcheck_growth, new_pages_elsewhere)
     totals = subcheck_totals(counts, listed, did_not_finish)
 
     inventory_message = pm7_inventory_stale(touched, root)
@@ -3435,7 +3464,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         on_branch_keys = {item["key"] for item in on_branch}
         print(f"New since the baseline: {len(new_items)}")
         for item in new_items[:40]:
-            print(describe(item, item_tag(item, item["key"] in on_branch_keys or of_page_check(item))))
+            print(describe(item, item_tag(item, item["key"] in on_branch_keys
+                                          or is_page_check(item["check"], item["subcheck"]))))
         if len(new_items) > 40:
             print(f"  ... {len(new_items) - 40} more")
         if not records_findings:

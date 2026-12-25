@@ -45,7 +45,7 @@ EXIT_LABELS = {0: "clear", 1: "findings to read", 2: "landing blocked", 3: "chec
 # The rule's lock and batch state. holder.txt is the record: the batch lines are additive to it.
 LOCK_DIR = EVIDENCE / "scratch/landing-lock"
 LEASE_DIR = EVIDENCE / "scratch/landing-lease"
-LEASE_SCHEMA = "pm.land.publish_lease.v1"
+LEASE_SCHEMA = "pm.land.publish_lease.v2"
 HAND_RULE_SECONDS = 90 * 60
 BATCH_MAX_LANDINGS = 4
 BATCH_MAX_SECONDS = 2 * 60 * 60
@@ -54,11 +54,16 @@ BASELINE_FILE = "reports/landing-checks/baseline.json"
 BASELINE_LIMIT_SECONDS = 7 * 24 * 60 * 60
 BASELINE_MARGIN_SECONDS = 2 * 60 * 60  # a batch's base stays behind origin/main for up to its two hours
 CHECK = ("python3", "-B", "scripts/pm-landing-check.py")
-PATH_LINT = ("python3", "-B", "scripts/pm-plans-verify.py", "lint-path-refs")
+PLANS_VERIFY = ("python3", "-B", "scripts/pm-plans-verify.py")
+PATH_LINT = (*PLANS_VERIFY, "lint-path-refs")
 CONCEPTS_ONLY = "concepts-only"
 CONCEPTS_REPORT_SCHEMA = "pm.land.concepts_check.v2"
-PAGE_CHECKS = ("pm7-build-check", "pm7-canon-check", "pm7-demo-canon-check", "pm7-onboarding-rulings-check")
-PAGE_CHECK_SECONDS = 600
+PAGE_CHECKS = ("validate-pm7-build", "validate-pm7-canon", "validate-pm7-demo-canon", "validate-pm7-onboarding-rulings")
+PAGE_NO_ANSWER_ERRORS = frozenset((
+    "subprocess_timeout", "subcheck_timeout", "validator_killed_by_signal", "validator_no_output",
+    "validator_output_not_json", "validator_failed_without_reported_failures", "validator_output_contract_invalid",
+    "subcheck_exception"))
+COULD_NOT_RUN = "could not run"
 RULING_SCHEMA = "pm.landing_ruling.v1"
 RULER = "Jared"
 SHARD = ("python3", "-B", "scripts/pm-shard-plans.py", "--check", "--config",
@@ -733,7 +738,11 @@ def validate_check_report(path, head, base, code):
         raise Refusal(f"landing check exited unexpectedly: {code!r}")
     if code == 3:
         return None
-    report = read_json(path)
+    try:
+        report = read_json(path)
+    except ValueError as exc:
+        raise Refusal(f"landing check exit {code} came without a readable report, so the check could not run: read "
+                      f"{path.with_suffix('.stderr')} and check again ({exc})") from exc
     if not isinstance(report, dict):
         raise Refusal(f"landing check report is not a JSON object: {path}")
     for key, expected in {
@@ -742,7 +751,7 @@ def validate_check_report(path, head, base, code):
     }.items():
         if report.get(key) != expected:
             raise Refusal(f"landing check report {key} is {report.get(key)!r}; expected {expected!r}")
-    if code in (0, 1) and report.get("blocking", 0) != 0:
+    if code in (0, 1) and (report.get("blocking", 0) != 0 or report.get("blocking_rows")):
         raise Refusal(f"landing check exit {code} disagrees with the reported blockers")
     return report
 
@@ -1026,7 +1035,8 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
         result = git(root, "--no-replace-objects", "cat-file", "-t", value, check=False)
         if result.returncode or result.stdout.strip() != "commit":
             raise Refusal(f"{label} is not a commit in {root}: {value!r}")
-    expected_hold = require_lease_record(lease, commit)["identity"]
+    issued = require_lease_record(lease, commit)
+    expected_hold = issued["identity"]
     require_lease_hold(LOCK_DIR, held, expected_hold, "publish")
     if not is_ancestor(root, lease, commit):
         raise Refusal(f"publication lease {lease} is not an ancestor of landed commit {commit}: rebase on "
@@ -1043,8 +1053,9 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
         probe += "-"
     for _, url in targets:
         require_literal_push_target(root, probe, url)
-    if receipt is not None:
-        verify_concepts_publication(root, lease, commit, receipt)
+    ruling = require_publishable(root, lease, commit, issued, receipt)
+    if ruling is not None:
+        write_json(lease_record_path(lease, commit), {**issued, "ruling": ruling})
     destinations = [(f"remote {', '.join(names)} ({url})", url) for names, url in targets]
     say("Push targets:\n" + "\n".join(f"  {label}" for label, _ in destinations))
     push_errors: dict[str, str] = {}
@@ -1314,7 +1325,14 @@ def prepare_remote(folder, ref, head, tree, base, main=None, *, concepts_only=Fa
 
 
 def page_command(name):
-    return ("timeout", "--kill-after=10", str(PAGE_CHECK_SECONDS), "python3", "-B", f"scripts/{name}.py")
+    return (*PLANS_VERIFY, name)
+
+
+def page_answer(status, count, failures):
+    unanswered = any(isinstance(failure, dict) and failure.get("error") in PAGE_NO_ANSWER_ERRORS for failure in failures)
+    if not unanswered and (status, count > 0) in (("pass", False), ("fail", True)):
+        return status
+    return COULD_NOT_RUN
 
 
 def page_result(folder, name, code):
@@ -1323,11 +1341,11 @@ def page_result(folder, name, code):
         document = json.loads(report.read_bytes())
     except ValueError:
         document = None
-    status, failures = (document.get("status"), document.get("failures")) if isinstance(document, dict) else (None, None)
-    passed = code == 0 and status == "pass" and failures == []
-    failed = code == 1 and status == "fail" and isinstance(failures, list) and bool(failures)
-    return {"exit_code": code, "result": "pass" if passed else "fail" if failed else "could not run",
-            "report_sha256": file_hash(report)}
+    failures = document.get("failures") if isinstance(document, dict) else None
+    result = page_answer(document.get("status"), len(failures), failures) if isinstance(failures, list) else COULD_NOT_RUN
+    if code != {"pass": 0, "fail": 1}.get(result):
+        result = COULD_NOT_RUN
+    return {"exit_code": code, "result": result, "report_sha256": file_hash(report)}
 
 
 def run_page_checks(folder, root):
@@ -1342,7 +1360,7 @@ def run_page_checks(folder, root):
 
 def concepts_exit(shard, lint, pages):
     results = {page["result"] for page in pages.values()}
-    if shard not in (0, 1) or lint not in (0, 1) or "could not run" in results:
+    if shard not in (0, 1) or lint not in (0, 1) or COULD_NOT_RUN in results:
         return 3
     return 2 if shard or lint or "fail" in results else 0
 
@@ -1381,7 +1399,7 @@ def validate_concepts_report(folder, result, head, main, shard):
         if report.get(key) != expected:
             raise Refusal(f"Concepts-only report {key} disagrees with the receipt or lint output: {path}")
     if type(result.get("exit_code")) is not int or result["exit_code"] != code:
-        raise Refusal("Concepts-only receipt exit disagrees with the shard check and path-reference lint")
+        raise Refusal("Concepts-only receipt exit disagrees with the results of its checks")
 
 
 def ruled_rows(ruling):
@@ -1401,8 +1419,7 @@ def named_keys(keys):
 
 def require_ruling(folder, record):
     path = folder / "ruling.json"
-    report = read_json(folder / "landing-check.json")
-    rows = report.get("blocking_rows")
+    rows = read_json(folder / "landing-check.json").get("blocking_rows")
     if not isinstance(rows, list) or not rows or not all(isinstance(row, str) for row in rows):
         raise Refusal("receipt checker exit 2 blocks publication, and its report does not name the blocking rows, "
                       "so no ruling can cover them: check the branch again")
@@ -1411,8 +1428,9 @@ def require_ruling(folder, record):
               f"The report's {len(rows)} blocking rows: {named_keys(blocking)}")
     if not path.is_file():
         raise Refusal(f"receipt checker exit 2 blocks publication. {needed}")
+    raw = path.read_bytes()
     try:
-        ruling = json.loads(path.read_bytes())
+        ruling = json.loads(raw)
         if not isinstance(ruling, dict):
             raise Refusal("it is not a JSON object")
         for key, expected in {"schema_id": RULING_SCHEMA, "commit": record["head"], "base": record["base"],
@@ -1430,21 +1448,40 @@ def require_ruling(folder, record):
             raise Refusal(f"it names rows that do not block: {named_keys(ruled - blocking)}")
     except (ValueError, Refusal) as exc:
         raise Refusal(f"receipt checker exit 2 blocks publication, and the ruling does not cover it: {exc}. {needed}") from exc
-    say(f"Checker exit 2 is covered by {RULER}'s ruling on {len(rows)} blocking rows: {path}")
+    applied = {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest(),
+               **{key: ruling[key] for key in ("ruled_by", "words", "words_from", "blocking_rows")}}
+    say("\n".join([f"Checker exit 2 is covered by {RULER}'s ruling: \"{applied['words']}\" ({applied['words_from']})",
+                   f"  {path}, SHA-256 {applied['sha256']}, {len(rows)} blocking rows:",
+                   *(f"  {row['key']}: {row['reason']}" for row in applied["blocking_rows"])]))
+    return applied
+
+
+def stopping_concepts_checks(folder, record):
+    if not light_only(record):
+        rows = read_json(folder / "landing-check.json").get("blocking_rows") if record["exit_code"] == 2 else None
+        return [f"the full check's blocking rows: {named_keys(Counter(rows))}"] if rows else []
+    report = read_json(folder / "concepts-check.json")
+    lint = report["path_ref_exit_code"]
+    return [*([f"lint-path-refs: exit {lint}"] if lint else []),
+            *(f"{name}: {page['result']} (exit {page['exit_code']})" for name, page in report["page_checks"].items()
+              if page["result"] != "pass")]
 
 
 def require_landable(folder, record):
-    if record["shard_exit_code"] != 0:
-        raise Refusal(f"receipt shard check exit {record['shard_exit_code']} blocks publication")
-    if record["exit_code"] in (0, 1):
-        return
-    if record["exit_code"] == 2 and record.get("kind") != CONCEPTS_ONLY:
-        require_ruling(folder, record)
-        return
-    pages = read_json(folder / "concepts-check.json")["page_checks"] if light_only(record) else {}
-    stopped = "".join(f"; {name}: {page['result']} (exit {page['exit_code']})" for name, page in pages.items()
-                      if page["result"] != "pass")
-    raise Refusal(f"receipt checker exit {record['exit_code']} blocks publication{stopped}")
+    code, shard = record["exit_code"], record["shard_exit_code"]
+    if shard != 0:
+        raise Refusal(f"receipt shard check exit {shard} blocks publication, and no ruling covers it: read "
+                      f"{folder / 'shards.json'}, regenerate the shards on the branch and check it again")
+    if code in (0, 1):
+        return None
+    concepts = record.get("kind") == CONCEPTS_ONLY
+    if code == 2 and not concepts:
+        return require_ruling(folder, record)
+    stopped = "".join(f"; {reason}" for reason in (stopping_concepts_checks(folder, record) if concepts else ()))
+    way_out = (f"No ruling covers a Concepts-only landing: read the reports in {folder}, repair the branch and check it again"
+               if code == 2 else
+               f"The check could not run, which says nothing about the branch: read the .stderr files in {folder} and check it again")
+    raise Refusal(f"receipt checker exit {code} blocks publication{stopped}. {way_out}")
 
 
 def light_only(record):
@@ -4736,9 +4773,11 @@ def lease_record_path(lease: str, commit: str) -> Path:
     return LEASE_DIR / f"{lease}-{commit}.json"
 
 
-def record_publish_lease(lock_dir: Path, lease: str, commit: str, identity: dict[str, Any]) -> dict[str, Any]:
+def record_publish_lease(lock_dir: Path, lease: str, commit: str, identity: dict[str, Any],
+                         receipt: Path, raw: bytes) -> dict[str, Any]:
     doc = {"schema": LEASE_SCHEMA, "lease": lease, "commit": commit, "issued_utc": iso(),
-           "lock_dir": str(lock_dir), "identity": identity}
+           "lock_dir": str(lock_dir), "identity": identity,
+           "receipt": str(receipt), "receipt_sha256": hashlib.sha256(raw).hexdigest()}
     LEASE_DIR.mkdir(parents=True, exist_ok=True)
     write_json(lease_record_path(lease, commit), doc)
     return doc
@@ -4756,6 +4795,8 @@ def read_publish_lease(lease: str, commit: str) -> Optional[dict[str, Any]]:
     identity = doc.get("identity")
     if not isinstance(identity, dict) or not isinstance(identity.get("digest"), str):
         return None
+    if not isinstance(doc.get("receipt"), str) or not isinstance(doc.get("receipt_sha256"), str):
+        return None
     return doc
 
 
@@ -4766,7 +4807,8 @@ def require_lease_record(lease: str, commit: str) -> dict[str, Any]:
                       "hold that issued the lease, and that record is what it compares this hold with. Run "
                       "`verify` immediately before publishing (it prints PUBLISH_LEASE and records the holder "
                       f"there) and pass the lease it printed, or, for a retry, the command `publish` printed; "
-                      f"{lease_record_path(lease, commit)} does not hold that record")
+                      f"{lease_record_path(lease, commit)} does not hold that record, or an older pm-land.py wrote "
+                      "it without the receipt that publish asks again")
     return doc
 
 
@@ -5303,7 +5345,7 @@ def require_concepts_batch(shared, start, head, predecessor, record, rows):
     require_concepts_scope(shared, record, predecessor, head)
     validate_concepts_report(Path(record["report"]).parent, record, head, predecessor, record["shard_exit_code"])
     if record["exit_code"] != 0:
-        raise Refusal(f"the Concepts-only checker exited {record['exit_code']}; the batch member must pass both checks")
+        raise Refusal(f"the Concepts-only checker exited {record['exit_code']}; the batch member must pass every one of its checks")
     if rows:
         prior = rows[-1]
         prior_record = batch_receipt(Path(prior["receipt"]))
@@ -5379,7 +5421,7 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
         except Refusal as exc:
             say(f"This landing cannot stay in the batch: {exc}")
             return 1
-        say("Both Concepts-only checks passed. This landing may stay in the batch.")
+        say("The Concepts-only checks passed. This landing may stay in the batch.")
         return 0
     report_text = receipt_report(record, "receipt")
     report = batch_report(report_text)
@@ -5549,13 +5591,9 @@ def require_batch_close(shared: Path, pinned: str, head: str,
     return start
 
 
-def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], batch: bool, *,
-                         exports: bool = False) -> None:
-    """The bytes verification read are still the bytes on disk: the receipt, and in batch mode its report and rows."""
+def require_record_bytes(path: Path, raw: bytes, record: dict[str, Any], *, exports: bool = False) -> None:
     if path.read_bytes() != raw:
         raise Refusal(f"receipt changed during verification: {path}")
-    if not batch:
-        return
     if record.get("kind") == CONCEPTS_ONLY:
         result = record if light_only(record) else record["concepts_comparison"]
         validate_concepts_report(path.parent, result, record["head"], record["concepts_base"],
@@ -5728,21 +5766,33 @@ def require_verified_batch_member(shared, start, pinned, head, record, holder=No
                            receipt_folder=receipt_folder, emit=emit)
 
 
-def verify_concepts_publication(root, lease, head, receipt):
-    # The lease is also the input scope. Keep it usable if one push target already published this commit.
-    path, folder, raw, record = read_landing_receipt(receipt)
-    if record.get("kind") != CONCEPTS_ONLY:
+def require_publishable(root, lease, commit, issued, receipt):
+    recorded = Path(issued["receipt"])
+    if receipt is not None and Path(receipt).absolute() != recorded:
+        raise Refusal(f"--receipt {receipt} is not the receipt this lease was issued for: {recorded}")
+    path, folder, raw, record = read_landing_receipt(recorded)
+    if hashlib.sha256(raw).hexdigest() != issued["receipt_sha256"]:
+        raise Refusal(f"receipt {path} changed after `verify` issued the lease: run `verify` again before publishing")
+    concepts = record.get("kind") == CONCEPTS_ONLY
+    if receipt is not None and not concepts:
         raise Refusal("publish --receipt expects a Concepts-only receipt")
-    require_concepts_scope(root, record, lease, head)
+    require_concepts_scope(root, record, lease, commit)
     base = sha(record["base"], "checked base")
     if not is_ancestor(root, base, lease):
-        raise Refusal("Concepts-only receipt base must be on the publication lease")
-    tree = revision(root, head + "^{tree}")
-    verify_record(folder, record, record["host"], record["topic"], head, tree, base)
-    require_landable(folder, record)
+        raise Refusal(f"receipt base {base} must be on the publication lease {lease}")
+    verify_record(folder, record, record["host"], record["topic"], commit, revision(root, commit + "^{tree}"), base)
+    ruling = require_landable(folder, record)
+    if concepts:
+        verify_concepts_publication(root, lease, commit, path, folder, raw, record)
+    return ruling
+
+
+def verify_concepts_publication(root, lease, head, path, folder, raw, record):
+    # The lease is also the input scope. Keep it usable if one push target already published this commit.
+    base = record["base"]
     verify_witness(folder, record["host"], raw)
     publication_preflight(root, base, head, record["ignored_inputs"])
-    require_record_bytes(path, raw, record, True)
+    require_record_bytes(path, raw, record)
     ref = record["topic"]
     tips = origin_refs(root, MAIN_REF, ref)
     if tips[ref] != head:
@@ -5823,8 +5873,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
     if tips[ref] != head:
         raise Refusal(f"published topic {ref} changed from checked commit {head} to {tips[ref]}")
     publication_preflight(SHARED, checked_base, head, record["ignored_inputs"])
-    require_record_bytes(path, raw, record, batch_start is not None or record.get("kind") == CONCEPTS_ONLY,
-                         exports=batch_start is not None)
+    require_record_bytes(path, raw, record, exports=batch_start is not None)
     moved = full_main(SHARED)
     if moved != pinned:
         raise Refusal(f"origin/main moved from {pinned} to {moved} during verification")
@@ -5841,7 +5890,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         require_single_landing(pinned, holder)
         against = f"{checked_base} on {host}"
     require_same_hold_at(LOCK_DIR, route, "the lease is issued", entry_hold)
-    record_publish_lease(LOCK_DIR, pinned, head, entry_hold)
+    record_publish_lease(LOCK_DIR, pinned, head, entry_hold, path, raw)
     say(f"Verified {head} against {against}. Landing checker exit {record['exit_code']}.")
     say(f"PUBLISH_LEASE={pinned}")
     if record.get("kind") == CONCEPTS_ONLY:

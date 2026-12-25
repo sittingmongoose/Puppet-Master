@@ -62,9 +62,10 @@ survives its removal. If the checkout was preserved, verification inspects it ag
 checkout is for landing only. Verification names and refuses any tracked change or hidden index
 flag anywhere in the checkout. It also checks the full ignored inventory by path and SHA-256 and
 ignored collisions at newly tracked paths. The closure registry's decision inputs are read with the validator's LF-only lines; a receipt written before that correction can omit an input first discovered inside a literal U+2028 or similar separator. That receipt is outside the compatibility boundary and is refused with a diagnostic naming the LF-only binding and requiring a new check; the input is never waived. File metadata changes during the
-inventory trigger one re-scan. Verification exits 0 when the receipt matches and reports the
-original checker exit. A mismatch is named and returns nonzero. The checker exit still governs
-the landing judgment.
+inventory trigger one re-scan. Verification exits 0 when the receipt matches and its result may
+land, and reports the original checker exit. It names and refuses a mismatch, a red shard check,
+checker exit 3, and checker exit 2 without a ruling ("A ruling on a blocked check" below). Exit 1 is
+still judged by the rules below. `publish` asks the same again before it pushes.
 
 `verify` refuses to run at all unless the landing lock is held: `held/holder.txt` must exist and
 read as a holder, in every mode (`--receipt`, `--batch-start`, `--batch-close` and
@@ -103,10 +104,12 @@ A change that touches only `Concepts/` can be checked without the three reposito
 a fast-forward of the fetched `origin/main` and every changed path, both sides of a cross-directory
 move included, to be under `Concepts/`; it refuses on either before it waits for a host, then runs
 only the shard check, `pm-plans-verify.py lint-path-refs` and the four page checks in the remote
-checkout: `pm7-build-check.py`, `pm7-canon-check.py`, `pm7-demo-canon-check.py` and
-`pm7-onboarding-rulings-check.py`, all four at the same time. A page check passed with exit 0 and
-`"status": "pass"`, and is red with exit 1 and its `failures` listed; no answer, a kill, ten minutes
-without an end or an exit that contradicts the report means it could not run. The receipt
+checkout: `pm-plans-verify.py validate-pm7-build`, `validate-pm7-canon`, `validate-pm7-demo-canon` and
+`validate-pm7-onboarding-rulings`, all four at the same time and as `run-gates` runs them. One rule,
+`page_answer` in `pm-land.py`, reads the answer here and in the full check: it passed with
+`"status": "pass"` and no failures, and is red with `"status": "fail"` and its failures. Anything
+else means it could not run: no answer, a kill, ten minutes without an end or an answer that
+contradicts itself. The receipt
 carries `kind: concepts-only` and `concepts_base` (the `origin/main` it was measured against), exits
 0 when all passed, 2 when one failed and 3 when one could not run, and its `report` is the
 light report (`concepts-check.json`): it records no landing-check report and no row report.
@@ -118,9 +121,8 @@ paths printed. The short form has no baseline to compare with, so any red page s
 receipt bytes, the witness, the ignored inventory and the published topic) and prints the receipt
 argument beside `PUBLISH_LEASE`. Publication is `publish --lease <sha> --commit <sha> --receipt
 <record.json>`: it re-applies the light re-checks (scope, input inventory, witness, published topic
-and batch admission) immediately before the push. Without `--receipt`, `publish` pushes on the lease
-alone and re-runs none of them, and it cannot tell a light landing from a full one, so the argument
-is the lander's duty.
+and batch admission) immediately before the push. It finds the receipt in the lease record, so it
+does the same without `--receipt`, and refuses an argument that names another receipt.
 
 **Rollout: the mode is not a rule yet.** The text goes into `.claude/CLAUDE.md` only after five real
 Concepts-only landings, each checked with `--concepts-only --compare-full`, show the full check
@@ -129,12 +131,13 @@ a landing uses `--compare-full` and its full check's exit, and the light check a
 nothing: it never runs `run-gates`, `audit-governance` or the plan-migration check, which is exactly
 what the comparison measures.
 
-The full landing check stops, with exit 2, on every new finding of `validate_pm7_build`,
-`validate_pm7_canon`, `validate_pm7_demo_canon` and `validate_pm7_onboarding_rulings`, also when it
-names no file of the branch: these four read only the checked tree and rarely name the file that broke
-them. A finding the baseline already holds stops nothing. One that reached `main` after the baseline
+The full landing check stops, with exit 2, on every new or grown finding of `validate_pm7_build`,
+`validate_pm7_canon`, `validate_pm7_demo_canon` and `validate_pm7_onboarding_rulings`, whatever it is
+called and also when it names no file of the branch: these four read only the checked tree and rarely
+name the file that broke them. Their findings are never governance staleness. A finding the baseline already holds stops nothing. One that reached `main` after the baseline
 counts as new until the baseline is recorded again. If one of the four could not run (no answer, no
-JSON, killed or timed out), the check ends with exit 3 and no baseline is recorded: check again.
+JSON, killed, timed out, an answer that contradicts itself, or nothing about it in the report of
+`run-gates`), the check ends with exit 3 and no baseline is recorded: check again.
 
 The November 21, 2026 trials checked the unchanged commits listed below.
 
@@ -162,13 +165,13 @@ landing, meaning governance staleness on files the branch edited, pre-existing o
 against a current baseline" and "Pre-existing and improved failures" below), failures
 that are new but name none of the branch's files, or a subcheck that did not finish (it timed out, or
 a validator was killed by a signal - an OOM kill or a watchdog), so that the run was
-not fully verified; 2 something it reports does stop the landing, meaning a failure on the branch's
-files that is neither staleness, pre-existing, nor `unknown-pre-existing`, non-stale bucket growth, or a rise in a subcheck
+not fully verified, the four page checks excepted both times; 2 something it reports does stop the landing, meaning a failure on the branch's
+files that is neither staleness, pre-existing, nor `unknown-pre-existing`, a new or grown finding of a page check, non-stale bucket growth, a rise in a subcheck
 whose failures are truncated, other than the readiness growth
-counter; 3 the check could not run, readiness audit input identity could not be established or matched,
+counter, PM7 pages not rebuilt from a changed settings inventory, or a follow-up whose snapshot pointer does not name one run; 3 the check could not run, a page check could not run, the current plan-migration run could not be read, readiness audit input identity could not be established or matched,
 or a subcheck timed out or a validator was killed while recording a
-baseline. A subcheck
-that did not finish in a landing run lifts an exit 0 to 1 and changes no other exit code. A subcheck
+baseline. Exit 2 always comes with a report that names every row that stops the landing (`blocking_rows` in `--json`). A subcheck
+other than a page check that did not finish in a landing run lifts an exit 0 to 1 and changes no other exit code. A subcheck
 keyed from its export is not truncated; one whose export falls back is, and the summary says why.
 
 **It refuses a sparse worktree**, with exit 3, in both modes. The three checks read the whole
@@ -745,7 +748,7 @@ new failure, as growth of its subcheck's total, or as a blocker. The run it happ
 fully verified, so the timeout lifts an exit 0 to 1: exit 1 means reported, nothing stops the
 landing, which is exactly that (review L-08, as the brief owner answered it). It changes no other
 exit code: a 1 stays 1 and a 2 stays 2, and exit 0 is left for a complete run with nothing to
-report. The timed-out subcheck is left out of every comparison, so what the baseline recorded for it
+report. The four page checks are the exception: one that timed out ends the check with exit 3. The timed-out subcheck is left out of every comparison, so what the baseline recorded for it
 is not reported as gone either, and the summary ends by naming the subchecks that did not finish,
 with how long each ran and the limit: rerun each on its own to see what it reports. A timeout hides
 everything the subcheck would have reported, including failures on the branch's own files, and the
@@ -915,8 +918,8 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    through only with a ruling ("A ruling on a blocked check" below).
    For exit 1, compare changed pre-existing rows with the baseline and rerun any timed-out
    subchecks on their own in a full checkout at the checked SHA with the same inputs. Resolve
-   what the report names using the baseline and staleness rules above. Apply the shard-check
-   rule to the remote shard result too.
+   what the report names using the baseline and staleness rules above. A red remote shard check
+   always stops: the remote copy holds no other thread's work, so repair the shards on the branch.
 4. In the shared checkout, set `PM_LAND_RECEIPT` to the receipt and `PM_LAND_COMMIT` and
    `PM_LAND_BASE` to its full `head` and `base` SHAs. Fetch and run `verify` under the lock.
    Inside a batch, pass `--batch-start <batch-start>` instead of `--base`: the batch-start is the
@@ -955,14 +958,16 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    push is a fast-forward; the checkout's `main` is the landed commit by then, never the lease.
    After a completed fast-forward, a publication that fails is retried with the same arguments
    under the same hold: the original `PUBLISH_LEASE`, `$PM_LAND_COMMIT` and, for a Concepts-only
-   landing, the same `--receipt`. The hold is part of the check: `verify` records who held the
+   landing, the same `--receipt`. `publish` first reads the receipt that `verify` accepted, its
+   reports and its ruling again and refuses what may not land as they stand then, on every
+   retry too. The hold is part of the check: `verify` records who held the
    lock when it printed the lease — the holder's own `agent:`, `branch:` and `commit:` lines and
-   the `held/` directory the hold was created as — in
+   the `held/` directory the hold was created as — and the receipt with its SHA-256 in
    `/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-lease/<lease>-<commit>.json`, beside the
    lock and never inside it, and `publish` refuses a `held/` that names anyone else, was released
    and retaken, or is a new directory, even when it is fresh. That record is not a second lock:
-   nothing is admitted by it, and a `publish` whose lease has no record refuses and says to run
-   `verify` immediately before it. Never retry it with a fresh fetch and `verify`: once one target
+   nothing is admitted by it, and a `publish` whose lease has no record, or one from an older
+   `pm-land.py` that names no receipt, refuses and says to run `verify` immediately before it. Never retry it with a fresh fetch and `verify`: once one target
    has accepted the commit, fetched `origin/main` is that commit, and a fresh `verify` of this
    receipt refuses because it differs from the receipt's base. Never retry it with a stronger
    push: a target that already took the commit reports up to date on the rerun, and `publish`
@@ -1007,8 +1012,8 @@ Anyone who writes a checker input in the shared checkout, including readiness re
 ### A ruling on a blocked check
 
 `verify` prints no lease for a receipt with checker exit 3 or a red shard check, whatever lies beside
-it. For checker exit 2 it prints one only when `ruling.json` in the receipt's folder is right in every
-point:
+it, and `publish` pushes none. For checker exit 2 both go on only when `ruling.json` in the receipt's
+folder is right in every point as they read it:
 
 - `schema_id` is `pm.landing_ruling.v1`; `commit` and `base` are the receipt's `head` and `base`.
 - `receipt_sha256` is the checksum of `record.json` and `report_sha256` the one the receipt records, so
@@ -1019,8 +1024,10 @@ point:
   `blocking_rows`, each as often as the report lists it. One missing, one too many or one without a
   reason is refused.
 
-A refusal prints the names. A Concepts-only landing and a batch member can't be ruled on: they need
-exit 0 or 1. A report made before the checker wrote `blocking_rows` can't be ruled on either; check the
+A refusal prints the names. `publish` prints the words, their source, the rows with their reasons and
+the checksum of `ruling.json`, and writes them into the lease record before its first push, so what let
+a blocked change through can be read later. A Concepts-only landing and a batch member can't be ruled
+on: they need exit 0 or 1. With `--compare-full` the refusal names the full check's blocking rows. A report made before the checker wrote `blocking_rows` can't be ruled on either; check the
 branch again.
 
 ### Locked fast-forward, publish and rollback commands
