@@ -4,7 +4,7 @@ Source: `Plans/Contracts_V0.md`
 
 Source lines: L24462-L24703
 
-Source SHA256: `e9ba8c00ea980896184fc07b32ce1b7bad269c1fe60997f93ad59dabc9a96038`
+Source SHA256: `b31c7d121ad73728d17b699ae7fd67920d388f6637ef4937e6797fe7a8c42a55`
 
 ---
 
@@ -33,7 +33,7 @@ canonical_text: >-
   server_ref, topic_ref, credential_ref, priority, tags, click_action_policy, and rate_limit_profile; Pushover records
   app_token_ref, user_key_ref, device, priority, sound, and retry/expire policy; Telegram records bot_token_ref,
   chat_id_ref, message_thread_id, parse_mode, disable_notification, and rate_limit_profile. Delivery receipts record
-  provider kind, destination id, event id, event category, status class, HTTP status, provider request/message id when
+  provider kind, destination id, event id, event category, status class, which is also held for one that waits for the end of quiet hours (SSYS-081), HTTP status, provider request/message id when
   available, retry count, next retry time, redaction profile, request digest, response digest, idempotency key, and secret
   refs only. Generic webhook success predicates are bounded to default 2xx plus at most five atoms from
   status_class_is, status_code_equals, header_exists, header_equals_literal, json_pointer_exists, and

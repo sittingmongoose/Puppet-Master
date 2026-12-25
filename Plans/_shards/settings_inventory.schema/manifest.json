@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-11-12T13:55:25Z",
+  "generated_at_utc": "2026-12-25T07:33:28Z",
   "index_path": "Plans/_shards/settings_inventory.schema/00-index.md",
-  "index_sha256": "f050f579602fd30c47151491b769eefe609dc39df2f39dcfc36b97d93ed5ccfa",
+  "index_sha256": "9d57d284507e849bd85d9dc6eb1f78a29acc70c2bcf000e3438f463fe2f11ad7",
   "manifest_path": "Plans/_shards/settings_inventory.schema/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Lines 1-200",
       "path": "Plans/_shards/settings_inventory.schema/001-lines-1-200.md",
-      "sha256": "bd255761ebfafb2ec0a19a52c6db79fb4cade3083930ce578e960a5e4a093074",
+      "sha256": "3262a17a93c73e478665584d69423616aad807f30011768e4bd9c17fc12f90fc",
       "shard_id": "001",
       "source_line_end": 200,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Lines 201-221",
       "path": "Plans/_shards/settings_inventory.schema/002-lines-201-221.md",
-      "sha256": "c8ed4415c961881988f9ee94a00d3127d1927d2ec44d95f6b79d598f6c1f4013",
+      "sha256": "3981c6b9781ee4cb5c939a3a3b3bc3cc3060f53906e3bde8a0a403d9b0a23d86",
       "shard_id": "002",
       "source_line_end": 221,
       "source_line_start": 201,
@@ -26,7 +26,7 @@
     {
       "heading": "Lines 222-421",
       "path": "Plans/_shards/settings_inventory.schema/003-lines-222-421.md",
-      "sha256": "815fa91fe7218d74465270e54e0ac93573b6c105466e5379f460515736a3d855",
+      "sha256": "59b7babd005f1d1448d5fa7107152bdaf1b6f6cb737f569c03da1d5c5a8fcfd3",
       "shard_id": "003",
       "source_line_end": 421,
       "source_line_start": 222,
@@ -35,7 +35,7 @@
     {
       "heading": "Lines 422-569",
       "path": "Plans/_shards/settings_inventory.schema/004-lines-422-569.md",
-      "sha256": "d7fc12c1aa0ed3cd6c833c073c80a478d681655ea108dbdcb6852024b4d84516",
+      "sha256": "fdec2a94e4ba3fafa7421749d98e21837696c5d888f7b25d7dcf6cdd6ea3ce64",
       "shard_id": "004",
       "source_line_end": 569,
       "source_line_start": 422,
@@ -44,7 +44,7 @@
     {
       "heading": "Lines 570-579",
       "path": "Plans/_shards/settings_inventory.schema/005-lines-570-579.md",
-      "sha256": "191043ab6907e56985a9846eb9ce4ea1757d3373c1434e29fe1e2fbec2ab09bd",
+      "sha256": "059f42f20120bddf4b6da42b617e9157f97a21f223aec502d5bf746b310cc83c",
       "shard_id": "005",
       "source_line_end": 579,
       "source_line_start": 570,
@@ -53,25 +53,25 @@
     {
       "heading": "Lines 580-779",
       "path": "Plans/_shards/settings_inventory.schema/006-lines-580-779.md",
-      "sha256": "91f588b852efc0242939cc66040409828ae78db0b547eb1813676f7b75023621",
+      "sha256": "8eeeb8ecf9cf950a192bec27f28f6e9c58160677067e40eb0aaa92cdde6be28e",
       "shard_id": "006",
       "source_line_end": 779,
       "source_line_start": 580,
       "split_rule": "line-count-200"
     },
     {
-      "heading": "Lines 780-806",
-      "path": "Plans/_shards/settings_inventory.schema/007-lines-780-806.md",
-      "sha256": "3a622c14554129c98a69da35efda57b23384561f5fa9ba2ce95b635b17e8a11b",
+      "heading": "Lines 780-807",
+      "path": "Plans/_shards/settings_inventory.schema/007-lines-780-807.md",
+      "sha256": "104b68727d7382eb52465d8b13db0d930b4db6e2c7e71e9c6eb1d80dd2d43aab",
       "shard_id": "007",
-      "source_line_end": 806,
+      "source_line_end": 807,
       "source_line_start": 780,
       "split_rule": "line-count-200"
     }
   ],
   "source": {
-    "line_count": 806,
+    "line_count": 807,
     "path": "Plans/settings_inventory.schema.json",
-    "sha256": "ea859245befa399a88a2bdad1e7b0817babc01e74029373eaaf2857ff67d3173"
+    "sha256": "d2ca290a6c278afbdeea7cb1b4d7a70f6aded147ac025ce5030b7922c3848971"
   }
 }

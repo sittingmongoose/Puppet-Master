@@ -4,7 +4,7 @@ Source: `Plans/Plugins_System.md`
 
 Source lines: L630-L652
 
-Source SHA256: `8e5847ed47922288810b373777a73179f28f56489527c20509cdbd22f5cd988f`
+Source SHA256: `034e462864e1afd5295a3d3760b4026e58ef27bcd42f83e910fbd6c8a812f8e3`
 
 ---
 

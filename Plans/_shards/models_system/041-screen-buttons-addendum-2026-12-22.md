@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L10895-L10973
+Source lines: L10897-L10993
 
-Source SHA256: `52127a1c9b8b7a01e25464a4037653af8154592db788f6a214417117bcc35a79`
+Source SHA256: `25cab78cb65e583869b5da3583480ac9c0192c6f083e081133d1d9b8e509f920`
 
 ---
 
@@ -35,8 +35,26 @@ canonical_text: >-
   Offline, the draft is saved and Check service says that the service was not reached. The key is kept as a
   reference and is not asked for again.
   Without permission to change services the button is greyed out with that reason.
-  Not yet: the draft record does not take the kind provider_service (SIR-077). SP-3208 is the step that changes
-  it. Until it is done, Add a service is greyed out with handler_unavailable and says: Not available yet. No form
+  Local model server is in the list already. It needs an address and no key, so Enter address goes the same way, with
+  the kind provider_service, and Save address saves the draft. The form asks which program answers there, Ollama, LM Studio
+  or another OpenAI-compatible one, and that choice is the adapter family. It suggests the address the program usually
+  has, and Check service says so when another program answers.
+  With a key the draft is saved first. Then cmd.credential_source.add takes the key, and
+  cmd.integration.connection.update brings its reference and the profile_ref of its account into the draft. Continue on a
+  draft opens the form with what is saved and goes on at the first step that is missing. Remove asks once and sends
+  cmd.integration.connection.remove. It takes the draft away, and the key when nothing else uses it.
+  Edit address on a saved service sends
+  cmd.integration.connection.update with expected_connection_generation, the state that the person saw. The rule for
+  https and the local network counts for the new address too, before anything is sent to it. The new address is
+  tried first and is written only when the chosen program answers there. Until then, and when it does not answer, the
+  service goes on with the old one, and the form keeps what was typed. Every other listed service is set up with its key or its
+  sign-in and needs no such draft.
+  An AI service belongs to the whole app. It is added in the same way when no project is open, with project_id null. A
+  service without a key is turned on without a profile_ref.
+  Not yet: the draft record does not take the kind provider_service, and neither it nor the request nor the result takes a
+  missing project or a missing profile (SIR-077).
+  SP-3208 is the step that changes
+  it. Until it is done, Add a service and Enter address are greyed out with handler_unavailable and say: Not available yet. No form
   opens, and no draft and no key is saved.
 gui_related: true
 gui_classification_reason: Describes what a person sees and what their press does.
@@ -44,7 +62,7 @@ split_recommended: false
 depends_on: [SIR-035, SIR-077, SSYS-015]
 unblocks: []
 acceptance_criteria:
-  - "Before SP-3208 is done: Add a service is greyed out and says Not available yet, and no draft and no key exist. A service that Puppet Master lists is set up as before. Wrong: the form opens and what was typed is lost, or a draft with the kind forge is saved."
+  - "Before SP-3208 is done: Add a service, and Enter address at Local model server, are greyed out and say Not available yet, and no draft and no key exist. A listed service with a key or a sign-in is set up as before. Wrong: the form opens and what was typed is lost, or a draft with the kind forge is saved."
   - "After SP-3208 is done: a service with a good address and key goes draft, check, on. Its models are in the picker after the check. Wrong: they are there before it."
   - "The service names a model without a word on pictures: the picker says unknown. Wrong: it says that the model reads pictures."
   - "The key is wrong: the service stays Not set up and says that the key was refused. Wrong: the service was not reached."

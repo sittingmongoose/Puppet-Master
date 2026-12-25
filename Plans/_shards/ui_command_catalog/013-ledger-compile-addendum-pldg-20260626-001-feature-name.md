@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L7554-L8044
 
-Source SHA256: `e9cfb6e884288f20d1d5d26b9b00913f0d0914a95a9a7bddcca9646d335c2e79`
+Source SHA256: `c43db35973dae33fc106555da3490eaeb8f198e9d1b4706a27a0beb0df14b3bc`
 
 ---
 
@@ -23,7 +23,7 @@ canonical_text: History command wrappers cover focus Orchestrator History, switc
   row, open artifacts/evidence, compare versions, duplicate as draft, reopen wizard, send forward, selected-row
   export, multi-select bundle export, filtered-view export, resume/retry where valid, clone as new run, inspect
   ledger/raw records, include archived, and rebuild projection. Each command carries identity-native payload refs,
-  current-project scope, currentness/authority state, stale-projection gating, and non-mutating immutable-history
+  current-project scope (from Settings, History the project of the entry, and none for an entry that belongs to no project, SSYS-080), currentness/authority state, stale-projection gating, and non-mutating immutable-history
   semantics.
   Amended 2026-11-05 under DL-333 (resolution 9b), the History command family is concrete in the History command rows; resume and retry of a historical run use the runtime recovery commands through allowed_action_ids.
 gui_related: true

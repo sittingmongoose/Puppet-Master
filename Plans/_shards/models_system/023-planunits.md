@@ -2,9 +2,9 @@
 
 Source: `Plans/Models_System.md`
 
-Source lines: L1448-L7772
+Source lines: L1448-L7774
 
-Source SHA256: `52127a1c9b8b7a01e25464a4037653af8154592db788f6a214417117bcc35a79`
+Source SHA256: `25cab78cb65e583869b5da3583480ac9c0192c6f083e081133d1d9b8e509f920`
 
 ---
 
@@ -5611,8 +5611,9 @@ canonical_text: >-
   Default Crew Settings stores enablement and the crew, without per-member model/runtime defaults.
   A saved crew is an ordered list of Personas, one of them the lead, who coordinates the others and reports back.
   The first one is the lead until the person picks another, and again when the lead is taken out of the list. The Crew sheet opens with
-  the lead as the coordinator of that start (CWR-037). A saved Crew has no model route either, neither for a member nor for the whole Crew:
-  models are chosen in the Crew sheet when it starts. Every invocation opens the Crew sheet; new Crew rows start from Everyday
+  the lead as the coordinator of that start (CWR-037). The person can also pick Nobody. Then no member leads, each member
+  works alone on its part, and the assistant of the chat hands out the parts and collects the results. A saved Crew has no model route either, neither for a member nor for the whole Crew:
+  models are chosen in the Crew sheet when it starts. A crew is saved and deleted with cmd.crew.change (MS-223). Every invocation opens the Crew sheet; new Crew rows start from Everyday
   building, new Review rows from Checking finished work, other new rows from Everyday model. Each
   resolves the named row through §2; no Persona contributes a model. The sheet may override model/depth
   for that invocation, freezes requested/effective identity, and preserves whole-crew Copilot
@@ -5629,8 +5630,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "Default Crew Settings stores enablement, an ordered list of Personas and which one of them is the lead, with no per-member model or runtime default."
+- "Default Crew Settings stores enablement, an ordered list of Personas and which one of them is the lead, or that nobody is, with no per-member model or runtime default."
 - "A crew of Planner, Builder and Tester has Tester picked as lead: it starts with Tester coordinating. Wrong: Planner coordinates because it stands first."
+- "A crew is saved with Nobody as lead: after a restart it still has no lead, and it starts with the assistant of the chat as Coordinator. Wrong: its first Persona leads, or the crew cannot be saved."
 - "A crew was saved before there was a lead: it starts with its first Persona coordinating, and nobody is asked. Wrong: it starts without a lead, or the list has to be saved again first."
 - "Release crew is saved with Planner, Builder and Tester, with Planner as lead. Its page has no field for a model or a route. Start opens the sheet with the usual models filled in, and a model changed there holds for this start only. Wrong: a field Model route on the saved crew."
 - "Every crew invocation opens the Crew sheet, with new Crew rows starting from Everyday building and new Review rows from Checking finished work."

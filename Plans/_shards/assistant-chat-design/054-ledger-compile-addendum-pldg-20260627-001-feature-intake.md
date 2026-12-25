@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L24393-L24604
 
-Source SHA256: `bfe0cf9a9c455a72ed3da8dcb738eea0c78d46c0ff153ff5ccfcdefde10e1cdc`
+Source SHA256: `29200a42f2a8a54e4e9e3467e72b9747352aaff3593a246d5f06805c227bb3cd`
 
 ---
 

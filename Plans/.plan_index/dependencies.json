@@ -2308,6 +2308,8 @@
     "F3-533",
     "F3-539",
     "ACD-484",
+    "F-163",
+    "FS-076",
     "GI-037",
     "GI-041",
     "GI-039",
@@ -6425,6 +6427,7 @@
     "CS-058",
     "F3-162",
     "F3-217",
+    "MS-223",
     "SMPFS-311",
     "SMPFS-312",
     "SMPFS-313",
@@ -6531,6 +6534,7 @@
     "PSMERA-016",
     "OSI-382",
     "OSI-151",
+    "UCC-256",
     "DL-063",
     "FGI-013",
     "FGI-018",
@@ -6692,6 +6696,7 @@
     "CRAU-043",
     "PLUG-065",
     "PS-106",
+    "PS-173",
     "PS-109",
     "PS-110",
     "C-041",
@@ -6722,6 +6727,7 @@
     "GRS-026",
     "OP-021",
     "SIR-005",
+    "PS-172",
     "SP-286",
     "SP-335",
     "SP-342",
@@ -8122,6 +8128,7 @@
     "CRAU-057",
     "CRAU-094",
     "CRAU-098",
+    "CRAU-142",
     "CRAU-101",
     "ATS-019",
     "F3-410",
@@ -8584,6 +8591,7 @@
     "POA-048",
     "RAP-053",
     "RAP-150",
+    "RAP-154",
     "RAP-001",
     "ACD-130",
     "SMPFS-182",
@@ -8607,6 +8615,8 @@
     "UF-104",
     "CV-289",
     "RAP-029",
+    "RAP-151",
+    "RAP-153",
     "RTIM-017",
     "RTIM-020",
     "RTIM-026",
@@ -8657,6 +8667,7 @@
     "UF-105",
     "UF-100",
     "OP-024",
+    "RAP-152",
     "DL-156",
     "SQR-016",
     "SQR-018",
@@ -9014,6 +9025,7 @@
     "BRS-031",
     "SRV-009",
     "BRS-013",
+    "BRS-034",
     "F3-225",
     "SP-252",
     "CS-072",
@@ -9107,12 +9119,15 @@
     "F3-669",
     "N2-244",
     "SSYS-020",
+    "SSYS-081",
+    "SSYS-082",
     "CS-069",
     "BRS-019",
     "BRS-1401",
     "ATS-2205",
     "SP-1400",
     "N2-245",
+    "N2-246",
     "SSYS-022",
     "SSYS-023",
     "SSYS-061",
@@ -9153,6 +9168,8 @@
     "P-123",
     "P-124",
     "P-125",
+    "PS-171",
+    "PS-174",
     "SS-060",
     "CS-073",
     "UCC-149",
@@ -9167,6 +9184,7 @@
     "ATS-3900",
     "ATS-3920",
     "ATS-018",
+    "MI-066",
     "SS-061",
     "CS-074",
     "CS-075",
@@ -9183,6 +9201,9 @@
     "SIR-037",
     "CRAU-141",
     "MS-221",
+    "MI-067",
+    "MI-068",
+    "SS-062",
     "UCC-152",
     "UCC-153",
     "UCC-154",
@@ -9202,6 +9223,7 @@
     "UCC-162",
     "UIW-016",
     "WM-051",
+    "N2-247",
     "SSYS-024",
     "WM-101",
     "EP-120",
@@ -9214,6 +9236,7 @@
     "UCC-157",
     "UIW-025",
     "UIW-017",
+    "PLUG-139",
     "SSYS-017",
     "EP-121",
     "EP-123",
@@ -9504,12 +9527,14 @@
     "F3-670",
     "SSYS-078",
     "ATS-1112",
+    "SCS-108",
     "ATS-436",
     "F3-639",
     "BSD-031",
     "BSD-1360",
     "BSD-1364",
     "ATS-437",
+    "SRV-019",
     "SSYS-042",
     "SSYS-044",
     "UCC-214",
@@ -9517,8 +9542,10 @@
     "PG-062",
     "BSD-030",
     "BSD-1357",
+    "SRV-020",
     "SSYS-050",
     "ATS-036",
+    "SSYS-080",
     "UF-107",
     "WM-100",
     "EP-3103",
@@ -9526,6 +9553,7 @@
     "BSD-032",
     "BSD-033",
     "UCC-169",
+    "SRV-021",
     "SSYS-055",
     "ATS-038",
     "DL-270",
@@ -9695,6 +9723,9 @@
     "ACD-146",
     "DL-2614",
     "GRS-3101",
+    "UCC-255",
+    "UCC-257",
+    "UCC-258",
     "WM-126",
     "ATS-078",
     "ATS-079",
@@ -9706,6 +9737,7 @@
     "SSYS-034",
     "ACD-500",
     "ATS-3100",
+    "UCC-254",
     "DL-272",
     "ATS-047",
     "ACD-039",
@@ -9741,6 +9773,7 @@
     "ORI-007",
     "ORI-008",
     "ORI-009",
+    "MS-222",
     "ACD-053",
     "ACD-048",
     "CS-051",
@@ -9752,6 +9785,7 @@
     "UCC-176",
     "UCC-188",
     "F3-659",
+    "UCC-253",
     "ACD-054",
     "ACD-049",
     "ACD-051",
@@ -9766,6 +9800,7 @@
     "UIW-031",
     "WM-074",
     "WM-075",
+    "WM-127",
     "ACD-050",
     "ACD-052",
     "RTIM-018",
@@ -22477,6 +22512,11 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "BRS-034",
+      "to": "BRS-012"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "BRS-1400",
       "to": "BRS-004"
     },
@@ -26344,6 +26384,16 @@
       "edge_type": "depends_on",
       "from": "CRAU-141",
       "to": "SIR-077"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-142",
+      "to": "CRAU-095"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "CRAU-142",
+      "to": "CRAU-099"
     },
     {
       "edge_type": "depends_on",
@@ -65642,6 +65692,26 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "F-163",
+      "to": "F-018"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "F-163",
+      "to": "F-026"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "F-163",
+      "to": "F-027"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "F-163",
+      "to": "F3-651"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "F2-008",
       "to": "DL-181"
     },
@@ -73367,6 +73437,16 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "FS-076",
+      "to": "FS-004"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "FS-076",
+      "to": "FS-007"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "G-010",
       "to": "DL-181"
     },
@@ -79707,6 +79787,36 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "MI-066",
+      "to": "MI-013"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MI-066",
+      "to": "MI-065"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MI-067",
+      "to": "MI-013"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MI-067",
+      "to": "MI-066"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MI-068",
+      "to": "MI-065"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MI-068",
+      "to": "MI-066"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "MS-001",
       "to": "MS-099"
     },
@@ -80624,6 +80734,31 @@
       "edge_type": "depends_on",
       "from": "MS-221",
       "to": "SSYS-015"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MS-222",
+      "to": "MS-121"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MS-222",
+      "to": "UCC-213"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MS-223",
+      "to": "CWR-037"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MS-223",
+      "to": "MS-097"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "MS-223",
+      "to": "SP-3208"
     },
     {
       "edge_type": "depends_on",
@@ -81789,6 +81924,41 @@
       "edge_type": "depends_on",
       "from": "N2-245",
       "to": "RSC-014"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "N2-246",
+      "to": "N2-155"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "N2-246",
+      "to": "N2-244"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "N2-247",
+      "to": "N2-152"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "N2-247",
+      "to": "N2-154"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "N2-247",
+      "to": "N2-156"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "N2-247",
+      "to": "N2-244"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "N2-247",
+      "to": "N2-245"
     },
     {
       "edge_type": "depends_on",
@@ -91212,6 +91382,21 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "PLUG-139",
+      "to": "PLUG-067"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PLUG-139",
+      "to": "SP-3208"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PLUG-139",
+      "to": "SSYS-024"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "PNC-001",
       "to": "PDS-003"
     },
@@ -97317,6 +97502,71 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "PS-171",
+      "to": "PS-144"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-171",
+      "to": "PS-169"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-172",
+      "to": "PS-043"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-172",
+      "to": "PS-144"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-172",
+      "to": "SP-339"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-173",
+      "to": "PS-032"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-173",
+      "to": "PS-105"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-173",
+      "to": "PS-144"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-173",
+      "to": "SSYS-059"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-174",
+      "to": "PS-024"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-174",
+      "to": "PS-144"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-174",
+      "to": "PS-169"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "PS-174",
+      "to": "PS-170"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "PSB-001",
       "to": "SIR-002"
     },
@@ -101339,6 +101589,81 @@
       "edge_type": "depends_on",
       "from": "RAP-150",
       "to": "SP-288"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-151",
+      "to": "RAP-014"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-151",
+      "to": "RAP-150"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-152",
+      "to": "RAP-010"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-152",
+      "to": "RAP-052"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-152",
+      "to": "RAP-150"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-152",
+      "to": "RAP-153"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-152",
+      "to": "SP-3208"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-153",
+      "to": "RAP-010"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-153",
+      "to": "RAP-052"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-153",
+      "to": "RAP-150"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-153",
+      "to": "SP-3208"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-154",
+      "to": "RAP-010"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-154",
+      "to": "RAP-052"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-154",
+      "to": "SP-3208"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "RAP-154",
+      "to": "SP-337"
     },
     {
       "edge_type": "depends_on",
@@ -107294,6 +107619,16 @@
       "edge_type": "depends_on",
       "from": "SCS-107",
       "to": "W-096"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SCS-108",
+      "to": "F3-624"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SCS-108",
+      "to": "SCS-010"
     },
     {
       "edge_type": "depends_on",
@@ -133147,6 +133482,51 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "SRV-019",
+      "to": "SRV-018"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SRV-019",
+      "to": "SSYS-040"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SRV-020",
+      "to": "SRV-018"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SRV-020",
+      "to": "SRV-019"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SRV-020",
+      "to": "SSYS-061"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SRV-021",
+      "to": "SRV-018"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SRV-021",
+      "to": "SRV-019"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SRV-021",
+      "to": "SRV-020"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SRV-021",
+      "to": "SSYS-061"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "SRV-1411",
       "to": "CV-317"
     },
@@ -134707,6 +135087,21 @@
     },
     {
       "edge_type": "depends_on",
+      "from": "SS-062",
+      "to": "SS-035"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SS-062",
+      "to": "SS-060"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SS-062",
+      "to": "SS-061"
+    },
+    {
+      "edge_type": "depends_on",
       "from": "SSYS-001",
       "to": "PDS-003"
     },
@@ -136159,6 +136554,71 @@
       "edge_type": "depends_on",
       "from": "SSYS-079",
       "to": "SSYS-060"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-080",
+      "to": "SSYS-024"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-080",
+      "to": "SSYS-044"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-080",
+      "to": "SSYS-059"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-080",
+      "to": "SSYS-061"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-081",
+      "to": "CV-298"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-081",
+      "to": "SP-3208"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-081",
+      "to": "SSYS-015"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-081",
+      "to": "UCC-103"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-082",
+      "to": "SP-169"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-082",
+      "to": "SP-170"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-082",
+      "to": "SP-3208"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-082",
+      "to": "SRV-001"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "SSYS-082",
+      "to": "SSYS-015"
     },
     {
       "edge_type": "depends_on",
@@ -143709,6 +144169,161 @@
       "edge_type": "depends_on",
       "from": "UCC-252",
       "to": "SS-060"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "CRAU-142"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "MI-065"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "MI-066"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "MI-067"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "MI-068"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "MS-222"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "MS-223"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "PS-171"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "PS-172"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "PS-174"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "RAP-151"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "RAP-153"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "SRV-019"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "SRV-020"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "SRV-021"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "SS-062"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "UCC-252"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-253",
+      "to": "UCC-257"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-254",
+      "to": "SP-3208"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-254",
+      "to": "UCC-100"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-254",
+      "to": "UCC-252"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-254",
+      "to": "UCC-257"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-255",
+      "to": "RAP-152"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-255",
+      "to": "UCC-252"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-256",
+      "to": "OP-027"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-256",
+      "to": "UCC-100"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-257",
+      "to": "OP-027"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-257",
+      "to": "UCC-100"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-257",
+      "to": "UCC-252"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-258",
+      "to": "RAP-154"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "UCC-258",
+      "to": "UCC-252"
     },
     {
       "edge_type": "depends_on",
@@ -152269,6 +152884,16 @@
       "edge_type": "depends_on",
       "from": "WM-126",
       "to": "UF-129"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "WM-127",
+      "to": "UCC-253"
+    },
+    {
+      "edge_type": "depends_on",
+      "from": "WM-127",
+      "to": "WM-126"
     },
     {
       "edge_type": "depends_on",
@@ -170391,7 +171016,7 @@
       "to": "F3-395"
     }
   ],
-  "generated_at_utc": "2026-12-25T02:27:11Z",
+  "generated_at_utc": "2026-12-25T07:34:51Z",
   "nodes": [
     {
       "context_scope": "residual_plan_standardization",
@@ -188686,6 +189311,23 @@
       "unit_type": "integration_contract"
     },
     {
+      "context_scope": "recovery_kit_test_window",
+      "gui_related": true,
+      "owner_doc": "Plans/Backup_Restore_System.md",
+      "plan_unit_id": "BRS-034",
+      "reasoning_tier": "standard",
+      "risk_class": "kit_is_shown_as_tested_without_a_test",
+      "source_location": {
+        "heading": "BRS-034 - The Window Test Recovery Kit",
+        "heading_level": 3,
+        "heading_line": 2832,
+        "line": 2834,
+        "path": "Plans/Backup_Restore_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "brs-1400_w3e_phase1",
       "gui_related": false,
       "owner_doc": "Plans/Backup_Restore_System.md",
@@ -193461,6 +194103,23 @@
       },
       "status": "accepted",
       "unit_type": "integration_contract"
+    },
+    {
+      "context_scope": "docker_engine_start",
+      "gui_related": true,
+      "owner_doc": "Plans/Containers_Registry_and_Unraid.md",
+      "plan_unit_id": "CRAU-142",
+      "reasoning_tier": "standard",
+      "risk_class": "started_engine_is_reported_as_reachable",
+      "source_location": {
+        "heading": "CRAU-142 - Start Docker And Try Again",
+        "heading_level": 3,
+        "heading_line": 10617,
+        "line": 10619,
+        "path": "Plans/Containers_Registry_and_Unraid.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
     },
     {
       "context_scope": "event_authority_w3h_phase1",
@@ -212240,8 +212899,8 @@
       "source_location": {
         "heading": "CWR-038 - Crew Auto Settings Row, One-Command Commit And Kind Entry Points",
         "heading_level": 3,
-        "heading_line": 3102,
-        "line": 3104,
+        "heading_line": 3104,
+        "line": 3106,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212257,8 +212916,8 @@
       "source_location": {
         "heading": "CWR-039 - Team Presets Per Kind",
         "heading_level": 3,
-        "heading_line": 3196,
-        "line": 3198,
+        "heading_line": 3198,
+        "line": 3200,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212274,8 +212933,8 @@
       "source_location": {
         "heading": "CWR-040 - Live Helper Text In The Lanes",
         "heading_level": 3,
-        "heading_line": 3266,
-        "line": 3268,
+        "heading_line": 3268,
+        "line": 3270,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212291,8 +212950,8 @@
       "source_location": {
         "heading": "CWR-041 - Wonderer Runs Alongside And The Agents Decide Its Leads",
         "heading_level": 3,
-        "heading_line": 3343,
-        "line": 3345,
+        "heading_line": 3345,
+        "line": 3347,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212308,8 +212967,8 @@
       "source_location": {
         "heading": "CWR-042 - Grill Me Is A Switch That Grills The User",
         "heading_level": 3,
-        "heading_line": 3445,
-        "line": 3447,
+        "heading_line": 3447,
+        "line": 3449,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212325,8 +212984,8 @@
       "source_location": {
         "heading": "CWR-043 - How Wonderer And Grill Me Show In Cards, Run Views And Sheets",
         "heading_level": 3,
-        "heading_line": 3526,
-        "line": 3528,
+        "heading_line": 3528,
+        "line": 3530,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212342,8 +213001,8 @@
       "source_location": {
         "heading": "CWR-044 - Chat Room Rounds Run By Themselves, With Pause Between Rounds",
         "heading_level": 3,
-        "heading_line": 3601,
-        "line": 3603,
+        "heading_line": 3603,
+        "line": 3605,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212359,8 +213018,8 @@
       "source_location": {
         "heading": "CWR-045 - Application Collaboration And Immutable Crew Conversion",
         "heading_level": 3,
-        "heading_line": 3711,
-        "line": 3713,
+        "heading_line": 3713,
+        "line": 3715,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212376,8 +213035,8 @@
       "source_location": {
         "heading": "CWR-105 - Shared rules of the collaborative workflow event families",
         "heading_level": 3,
-        "heading_line": 3803,
-        "line": 3818,
+        "heading_line": 3805,
+        "line": 3820,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212393,8 +213052,8 @@
       "source_location": {
         "heading": "CWR-106 - The collaboration.created event contract",
         "heading_level": 3,
-        "heading_line": 3898,
-        "line": 3914,
+        "heading_line": 3900,
+        "line": 3916,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212410,8 +213069,8 @@
       "source_location": {
         "heading": "CWR-107 - The collaboration.started event contract",
         "heading_level": 3,
-        "heading_line": 3996,
-        "line": 4012,
+        "heading_line": 3998,
+        "line": 4014,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212427,8 +213086,8 @@
       "source_location": {
         "heading": "CWR-108 - The collaboration.paused event contract",
         "heading_level": 3,
-        "heading_line": 4090,
-        "line": 4106,
+        "heading_line": 4092,
+        "line": 4108,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212444,8 +213103,8 @@
       "source_location": {
         "heading": "CWR-109 - The collaboration.resumed event contract",
         "heading_level": 3,
-        "heading_line": 4183,
-        "line": 4199,
+        "heading_line": 4185,
+        "line": 4201,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212461,8 +213120,8 @@
       "source_location": {
         "heading": "CWR-110 - The collaboration.cancelled event contract",
         "heading_level": 3,
-        "heading_line": 4273,
-        "line": 4289,
+        "heading_line": 4275,
+        "line": 4291,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212478,8 +213137,8 @@
       "source_location": {
         "heading": "CWR-111 - The collaboration.completed event contract",
         "heading_level": 3,
-        "heading_line": 4366,
-        "line": 4382,
+        "heading_line": 4368,
+        "line": 4384,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212495,8 +213154,8 @@
       "source_location": {
         "heading": "CWR-112 - The collaboration.failed event contract",
         "heading_level": 3,
-        "heading_line": 4458,
-        "line": 4474,
+        "heading_line": 4460,
+        "line": 4476,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212512,8 +213171,8 @@
       "source_location": {
         "heading": "CWR-113 - The collaboration.participant_started event contract",
         "heading_level": 3,
-        "heading_line": 4549,
-        "line": 4565,
+        "heading_line": 4551,
+        "line": 4567,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212529,8 +213188,8 @@
       "source_location": {
         "heading": "CWR-114 - The collaboration.participant_completed event contract",
         "heading_level": 3,
-        "heading_line": 4641,
-        "line": 4657,
+        "heading_line": 4643,
+        "line": 4659,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212546,8 +213205,8 @@
       "source_location": {
         "heading": "CWR-115 - The collaboration.message_added event contract",
         "heading_level": 3,
-        "heading_line": 4735,
-        "line": 4751,
+        "heading_line": 4737,
+        "line": 4753,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212563,8 +213222,8 @@
       "source_location": {
         "heading": "CWR-116 - The collaboration.artifact_added event contract",
         "heading_level": 3,
-        "heading_line": 4829,
-        "line": 4845,
+        "heading_line": 4831,
+        "line": 4847,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212580,8 +213239,8 @@
       "source_location": {
         "heading": "CWR-117 - The collaboration.configuration_changed event contract",
         "heading_level": 3,
-        "heading_line": 4919,
-        "line": 4935,
+        "heading_line": 4921,
+        "line": 4937,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212597,8 +213256,8 @@
       "source_location": {
         "heading": "CWR-118 - The brainstorm.proposal_added event contract",
         "heading_level": 3,
-        "heading_line": 5013,
-        "line": 5029,
+        "heading_line": 5015,
+        "line": 5031,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212614,8 +213273,8 @@
       "source_location": {
         "heading": "CWR-119 - The brainstorm.vote_added event contract",
         "heading_level": 3,
-        "heading_line": 5108,
-        "line": 5124,
+        "heading_line": 5110,
+        "line": 5126,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212631,8 +213290,8 @@
       "source_location": {
         "heading": "CWR-120 - The brainstorm.plan_synthesized event contract",
         "heading_level": 3,
-        "heading_line": 5196,
-        "line": 5212,
+        "heading_line": 5198,
+        "line": 5214,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212648,8 +213307,8 @@
       "source_location": {
         "heading": "CWR-121 - The review.finding_added event contract",
         "heading_level": 3,
-        "heading_line": 5286,
-        "line": 5302,
+        "heading_line": 5288,
+        "line": 5304,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212665,8 +213324,8 @@
       "source_location": {
         "heading": "CWR-122 - The review.finding_dispositioned event contract",
         "heading_level": 3,
-        "heading_line": 5378,
-        "line": 5394,
+        "heading_line": 5380,
+        "line": 5396,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -212682,8 +213341,8 @@
       "source_location": {
         "heading": "CWR-123 - The review.artifact_finalized event contract",
         "heading_level": 3,
-        "heading_line": 5468,
-        "line": 5484,
+        "heading_line": 5470,
+        "line": 5486,
         "path": "Plans/Collaborative_Workflows.md"
       },
       "status": "accepted",
@@ -238088,6 +238747,23 @@
       "unit_type": "requirement"
     },
     {
+      "context_scope": "editor_automatic_save",
+      "gui_related": true,
+      "owner_doc": "Plans/FileManager.md",
+      "plan_unit_id": "F-163",
+      "reasoning_tier": "standard",
+      "risk_class": "automatic_save_overwrites_the_work_of_an_agent",
+      "source_location": {
+        "heading": "F-163 - Save Files Automatically",
+        "heading_level": 3,
+        "heading_line": 7750,
+        "line": 7752,
+        "path": "Plans/FileManager.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "residual_plan_standardization",
       "gui_related": false,
       "owner_doc": "Plans/FileSafe.md",
@@ -252972,8 +253648,8 @@
       "source_location": {
         "heading": "F3-700 - alert.acknowledged event boundary",
         "heading_level": 3,
-        "heading_line": 52853,
-        "line": 52855,
+        "heading_line": 52867,
+        "line": 52869,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -252989,8 +253665,8 @@
       "source_location": {
         "heading": "F3-701 - alert.dismissed event boundary",
         "heading_level": 3,
-        "heading_line": 52894,
-        "line": 52896,
+        "heading_line": 52908,
+        "line": 52910,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253006,8 +253682,8 @@
       "source_location": {
         "heading": "F3-702 - alert.rule_muted event boundary",
         "heading_level": 3,
-        "heading_line": 52935,
-        "line": 52937,
+        "heading_line": 52949,
+        "line": 52951,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253023,8 +253699,8 @@
       "source_location": {
         "heading": "F3-703 - alert.snoozed event boundary",
         "heading_level": 3,
-        "heading_line": 52976,
-        "line": 52978,
+        "heading_line": 52990,
+        "line": 52992,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253040,8 +253716,8 @@
       "source_location": {
         "heading": "F3-704 - panel.redocked chat-only current action boundary",
         "heading_level": 3,
-        "heading_line": 53017,
-        "line": 53019,
+        "heading_line": 53031,
+        "line": 53033,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253057,8 +253733,8 @@
       "source_location": {
         "heading": "F3-705 - panel.undocked chat-only current action boundary",
         "heading_level": 3,
-        "heading_line": 53066,
-        "line": 53068,
+        "heading_line": 53080,
+        "line": 53082,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253074,8 +253750,8 @@
       "source_location": {
         "heading": "F3-706 - bundle.note_created Card 5 exact-family contract",
         "heading_level": 3,
-        "heading_line": 53115,
-        "line": 53117,
+        "heading_line": 53129,
+        "line": 53131,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253091,8 +253767,8 @@
       "source_location": {
         "heading": "F3-707 - bundle.note_status_changed Card 5 exact-family contract",
         "heading_level": 3,
-        "heading_line": 53375,
-        "line": 53377,
+        "heading_line": 53389,
+        "line": 53391,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253108,8 +253784,8 @@
       "source_location": {
         "heading": "F3-708 - bundle.annotation_state_changed Card 5 exact-family contract",
         "heading_level": 3,
-        "heading_line": 53636,
-        "line": 53638,
+        "heading_line": 53650,
+        "line": 53652,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253125,8 +253801,8 @@
       "source_location": {
         "heading": "F3-709 - concern.assigned Card 5 exact-family contract",
         "heading_level": 3,
-        "heading_line": 53888,
-        "line": 53890,
+        "heading_line": 53902,
+        "line": 53904,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253142,8 +253818,8 @@
       "source_location": {
         "heading": "F3-710 - concern.evidence_linked Card 5 exact-family contract",
         "heading_level": 3,
-        "heading_line": 54158,
-        "line": 54160,
+        "heading_line": 54172,
+        "line": 54174,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253159,8 +253835,8 @@
       "source_location": {
         "heading": "F3-711 - concern.promoted Card 5 exact-family contract",
         "heading_level": 3,
-        "heading_line": 54419,
-        "line": 54421,
+        "heading_line": 54433,
+        "line": 54435,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253176,8 +253852,8 @@
       "source_location": {
         "heading": "F3-712 - concern.reopened Card 5 exact-family contract",
         "heading_level": 3,
-        "heading_line": 54683,
-        "line": 54685,
+        "heading_line": 54697,
+        "line": 54699,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253193,8 +253869,8 @@
       "source_location": {
         "heading": "F3-713 - concern.resolved Card 5 exact-family contract",
         "heading_level": 3,
-        "heading_line": 54944,
-        "line": 54946,
+        "heading_line": 54958,
+        "line": 54960,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253210,8 +253886,8 @@
       "source_location": {
         "heading": "F3-714 - concern.updated Card 5 exact-family contract",
         "heading_level": 3,
-        "heading_line": 55216,
-        "line": 55218,
+        "heading_line": 55230,
+        "line": 55232,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253261,8 +253937,8 @@
       "source_location": {
         "heading": "F3-718 - Teacher Guided GUI Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 52422,
-        "line": 52424,
+        "heading_line": 52436,
+        "line": 52438,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253278,8 +253954,8 @@
       "source_location": {
         "heading": "F3-739 - One Copy Action For Ids And Addresses",
         "heading_level": 3,
-        "heading_line": 55491,
-        "line": 55493,
+        "heading_line": 55505,
+        "line": 55507,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -253295,8 +253971,8 @@
       "source_location": {
         "heading": "F3-740 - Cancel A Search Index Build",
         "heading_level": 3,
-        "heading_line": 55560,
-        "line": 55562,
+        "heading_line": 55574,
+        "line": 55576,
         "path": "Plans/FinalGUISpec.md"
       },
       "status": "accepted",
@@ -254791,8 +255467,8 @@
       "source_location": {
         "heading": "FS-001 - Formatters System Source-Preserving Bridge Retired",
         "heading_level": 3,
-        "heading_line": 1055,
-        "line": 1057,
+        "heading_line": 1060,
+        "line": 1062,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254808,8 +255484,8 @@
       "source_location": {
         "heading": "FS-002 - Formatter Scope, SSOT, And Support Boundaries",
         "heading_level": 3,
-        "heading_line": 285,
-        "line": 287,
+        "heading_line": 290,
+        "line": 292,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254825,8 +255501,8 @@
       "source_location": {
         "heading": "FS-003 - Formatter Definitions And Trigger Event",
         "heading_level": 3,
-        "heading_line": 344,
-        "line": 346,
+        "heading_line": 349,
+        "line": 351,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254842,8 +255518,8 @@
       "source_location": {
         "heading": "FS-004 - HTE Formatter Lifecycle And DAE Exclusion",
         "heading_level": 3,
-        "heading_line": 401,
-        "line": 403,
+        "heading_line": 406,
+        "line": 408,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254859,8 +255535,8 @@
       "source_location": {
         "heading": "FS-005 - Formatter Evidence Events",
         "heading_level": 3,
-        "heading_line": 463,
-        "line": 465,
+        "heading_line": 468,
+        "line": 470,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254876,8 +255552,8 @@
       "source_location": {
         "heading": "FS-006 - Formatter Error Preservation",
         "heading_level": 3,
-        "heading_line": 518,
-        "line": 520,
+        "heading_line": 523,
+        "line": 525,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254893,8 +255569,8 @@
       "source_location": {
         "heading": "FS-007 - Built-In Formatter Detection Catalog",
         "heading_level": 3,
-        "heading_line": 574,
-        "line": 576,
+        "heading_line": 579,
+        "line": 581,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254910,8 +255586,8 @@
       "source_location": {
         "heading": "FS-008 - Formatter Config Switch, Schema, And File Placeholder",
         "heading_level": 3,
-        "heading_line": 640,
-        "line": 642,
+        "heading_line": 645,
+        "line": 647,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254927,8 +255603,8 @@
       "source_location": {
         "heading": "FS-009 - Custom Formatter Definitions",
         "heading_level": 3,
-        "heading_line": 701,
-        "line": 703,
+        "heading_line": 706,
+        "line": 708,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254944,8 +255620,8 @@
       "source_location": {
         "heading": "FS-010 - Formatter Config Persistence And Scope Overrides",
         "heading_level": 3,
-        "heading_line": 748,
-        "line": 750,
+        "heading_line": 753,
+        "line": 755,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254961,8 +255637,8 @@
       "source_location": {
         "heading": "FS-011 - Formatters Settings Tab Controls",
         "heading_level": 3,
-        "heading_line": 796,
-        "line": 798,
+        "heading_line": 801,
+        "line": 803,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254978,8 +255654,8 @@
       "source_location": {
         "heading": "FS-012 - Formatter Interaction Mode Copy",
         "heading_level": 3,
-        "heading_line": 854,
-        "line": 856,
+        "heading_line": 859,
+        "line": 861,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -254995,8 +255671,8 @@
       "source_location": {
         "heading": "FS-013 - OpenCode Formatter Baseline",
         "heading_level": 3,
-        "heading_line": 903,
-        "line": 905,
+        "heading_line": 908,
+        "line": 910,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -255012,8 +255688,8 @@
       "source_location": {
         "heading": "FS-014 - Puppet Master Runtime And Evidence Deltas",
         "heading_level": 3,
-        "heading_line": 953,
-        "line": 955,
+        "heading_line": 958,
+        "line": 960,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -255029,8 +255705,8 @@
       "source_location": {
         "heading": "FS-015 - Puppet Master Formatter GUI Delta",
         "heading_level": 3,
-        "heading_line": 1009,
-        "line": 1011,
+        "heading_line": 1014,
+        "line": 1016,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
@@ -255046,12 +255722,29 @@
       "source_location": {
         "heading": "FS-075 - Event Authority format.applied 1.0.0 — newly authored owner contract under DL-045.",
         "heading_level": 3,
-        "heading_line": 1130,
-        "line": 1132,
+        "heading_line": 1135,
+        "line": 1137,
         "path": "Plans/Formatters_System.md"
       },
       "status": "accepted",
       "unit_type": "event_contract"
+    },
+    {
+      "context_scope": "formatter_own_files",
+      "gui_related": true,
+      "owner_doc": "Plans/Formatters_System.md",
+      "plan_unit_id": "FS-076",
+      "reasoning_tier": "standard",
+      "risk_class": "typed_text_lost_or_moved_by_a_formatter",
+      "source_location": {
+        "heading": "FS-076 - Tidy The Person's Own Files",
+        "heading_level": 3,
+        "heading_line": 1191,
+        "line": 1193,
+        "path": "Plans/Formatters_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
     },
     {
       "context_scope": "residual_plan_standardization",
@@ -267855,6 +268548,57 @@
       "unit_type": "command_contract"
     },
     {
+      "context_scope": "mcp_sign_out",
+      "gui_related": true,
+      "owner_doc": "Plans/MCP_Integration.md",
+      "plan_unit_id": "MI-066",
+      "reasoning_tier": "standard",
+      "risk_class": "sign_out_leaves_a_usable_token",
+      "source_location": {
+        "heading": "MI-066 - Sign Out Of An MCP Server",
+        "heading_level": 3,
+        "heading_line": 3171,
+        "line": 3173,
+        "path": "Plans/MCP_Integration.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "mcp_sign_in_refresh",
+      "gui_related": true,
+      "owner_doc": "Plans/MCP_Integration.md",
+      "plan_unit_id": "MI-067",
+      "reasoning_tier": "standard",
+      "risk_class": "refresh_loses_a_valid_token",
+      "source_location": {
+        "heading": "MI-067 - Refresh The Sign-In Of A Server",
+        "heading_level": 3,
+        "heading_line": 3237,
+        "line": 3239,
+        "path": "Plans/MCP_Integration.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "mcp_server_remove",
+      "gui_related": true,
+      "owner_doc": "Plans/MCP_Integration.md",
+      "plan_unit_id": "MI-068",
+      "reasoning_tier": "standard",
+      "risk_class": "remove_takes_a_shared_key_or_leaves_a_process",
+      "source_location": {
+        "heading": "MI-068 - Remove An MCP Server",
+        "heading_level": 3,
+        "heading_line": 3305,
+        "line": 3307,
+        "path": "Plans/MCP_Integration.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
       "context_scope": "residual_plan_standardization",
       "gui_related": false,
       "owner_doc": "Plans/Models_System.md",
@@ -267864,8 +268608,8 @@
       "source_location": {
         "heading": "MS-001 - Models System Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 7701,
-        "line": 7703,
+        "heading_line": 7703,
+        "line": 7705,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269513,8 +270257,8 @@
       "source_location": {
         "heading": "MS-098 - Provider Model Policy Inputs And Audit Scope",
         "heading_level": 3,
-        "heading_line": 7114,
-        "line": 7116,
+        "heading_line": 7116,
+        "line": 7118,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269530,8 +270274,8 @@
       "source_location": {
         "heading": "MS-099 - Provider Model Selection Precedence Chain",
         "heading_level": 3,
-        "heading_line": 7187,
-        "line": 7189,
+        "heading_line": 7189,
+        "line": 7191,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269547,8 +270291,8 @@
       "source_location": {
         "heading": "MS-100 - Settings Resolution Policy Modes",
         "heading_level": 3,
-        "heading_line": 7262,
-        "line": 7264,
+        "heading_line": 7264,
+        "line": 7266,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269564,8 +270308,8 @@
       "source_location": {
         "heading": "MS-101 - Provider Capability And Multi Account Selection Gate",
         "heading_level": 3,
-        "heading_line": 7324,
-        "line": 7326,
+        "heading_line": 7326,
+        "line": 7328,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269581,8 +270325,8 @@
       "source_location": {
         "heading": "MS-102 - Cost Budget Fallback Concern",
         "heading_level": 3,
-        "heading_line": 7389,
-        "line": 7391,
+        "heading_line": 7391,
+        "line": 7393,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269598,8 +270342,8 @@
       "source_location": {
         "heading": "MS-103 - Clamp Substitution Reason Code Taxonomy",
         "heading_level": 3,
-        "heading_line": 7450,
-        "line": 7452,
+        "heading_line": 7452,
+        "line": 7454,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269615,8 +270359,8 @@
       "source_location": {
         "heading": "MS-104 - Clamp Substitution Semantics And Partial Evidence Disclosure",
         "heading_level": 3,
-        "heading_line": 7508,
-        "line": 7510,
+        "heading_line": 7510,
+        "line": 7512,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269632,8 +270376,8 @@
       "source_location": {
         "heading": "MS-105 - Selection Reason Payload Contract",
         "heading_level": 3,
-        "heading_line": 7564,
-        "line": 7566,
+        "heading_line": 7566,
+        "line": 7568,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269649,8 +270393,8 @@
       "source_location": {
         "heading": "MS-106 - Selection Reason Audit Trail Traceability",
         "heading_level": 3,
-        "heading_line": 7648,
-        "line": 7650,
+        "heading_line": 7650,
+        "line": 7652,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269666,8 +270410,8 @@
       "source_location": {
         "heading": "MS-107 - Provider Model Precedence Owner Pointer Compile Addendum",
         "heading_level": 3,
-        "heading_line": 7788,
-        "line": 7790,
+        "heading_line": 7790,
+        "line": 7792,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269683,8 +270427,8 @@
       "source_location": {
         "heading": "MS-108 - Goal Runtime Model Role Resolution Consumer",
         "heading_level": 3,
-        "heading_line": 7825,
-        "line": 7827,
+        "heading_line": 7827,
+        "line": 7829,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269700,8 +270444,8 @@
       "source_location": {
         "heading": "MS-109 - Orchestrator Capability Lane Binding Policy",
         "heading_level": 3,
-        "heading_line": 7889,
-        "line": 7891,
+        "heading_line": 7891,
+        "line": 7893,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269717,8 +270461,8 @@
       "source_location": {
         "heading": "MS-110 - Condensed Plans-To-Code Model Settings",
         "heading_level": 3,
-        "heading_line": 7994,
-        "line": 7996,
+        "heading_line": 7996,
+        "line": 7998,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269734,8 +270478,8 @@
       "source_location": {
         "heading": "MS-111 - Plans-To-Code Model Resolution Receipt",
         "heading_level": 3,
-        "heading_line": 8125,
-        "line": 8127,
+        "heading_line": 8127,
+        "line": 8129,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269751,8 +270495,8 @@
       "source_location": {
         "heading": "MS-112 - Planning Product Role Routing Consumers",
         "heading_level": 3,
-        "heading_line": 8190,
-        "line": 8192,
+        "heading_line": 8192,
+        "line": 8194,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269819,8 +270563,8 @@
       "source_location": {
         "heading": "MS-116 - Vision Bridge Requested Effective Route Resolution",
         "heading_level": 3,
-        "heading_line": 8253,
-        "line": 8255,
+        "heading_line": 8255,
+        "line": 8257,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269836,8 +270580,8 @@
       "source_location": {
         "heading": "MS-117 - Teach Teacher Low End Model Setting",
         "heading_level": 3,
-        "heading_line": 8349,
-        "line": 8351,
+        "heading_line": 8351,
+        "line": 8353,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269853,8 +270597,8 @@
       "source_location": {
         "heading": "MS-118 - Free Models Wrapper Catalog And Route Readiness Identity",
         "heading_level": 3,
-        "heading_line": 8508,
-        "line": 8510,
+        "heading_line": 8510,
+        "line": 8512,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269870,8 +270614,8 @@
       "source_location": {
         "heading": "MS-119 - Free Models Auto Apply Source Resolver And Runtime Adapter Boundary",
         "heading_level": 3,
-        "heading_line": 8596,
-        "line": 8598,
+        "heading_line": 8598,
+        "line": 8600,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269887,8 +270631,8 @@
       "source_location": {
         "heading": "MS-120 - Free Models Top-10 Precedence And Deterministic Fallback Eligibility",
         "heading_level": 3,
-        "heading_line": 8686,
-        "line": 8688,
+        "heading_line": 8688,
+        "line": 8690,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269904,8 +270648,8 @@
       "source_location": {
         "heading": "MS-121 - Free Models Availability Reason Model And Setup Eligibility",
         "heading_level": 3,
-        "heading_line": 8928,
-        "line": 8930,
+        "heading_line": 8930,
+        "line": 8932,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269921,8 +270665,8 @@
       "source_location": {
         "heading": "MS-122 - First-Run Paid Provider And Free Models Sequencing",
         "heading_level": 3,
-        "heading_line": 8788,
-        "line": 8790,
+        "heading_line": 8790,
+        "line": 8792,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269938,8 +270682,8 @@
       "source_location": {
         "heading": "MS-123 - P0-PROVIDER-METADATA-REPLAY",
         "heading_level": 3,
-        "heading_line": 9022,
-        "line": 9024,
+        "heading_line": 9024,
+        "line": 9026,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269955,8 +270699,8 @@
       "source_location": {
         "heading": "MS-124 - P0-PROVIDER-CAPABILITY-EPOCH",
         "heading_level": 3,
-        "heading_line": 9107,
-        "line": 9109,
+        "heading_line": 9109,
+        "line": 9111,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269972,8 +270716,8 @@
       "source_location": {
         "heading": "MS-125 - P0-REASONING-REPLAY-MATRIX",
         "heading_level": 3,
-        "heading_line": 9188,
-        "line": 9190,
+        "heading_line": 9190,
+        "line": 9192,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -269989,8 +270733,8 @@
       "source_location": {
         "heading": "MS-126 - P0-EFFORT-POLICY-SETTLEMENT",
         "heading_level": 3,
-        "heading_line": 9267,
-        "line": 9269,
+        "heading_line": 9269,
+        "line": 9271,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270006,8 +270750,8 @@
       "source_location": {
         "heading": "MS-127 - P0-PROVIDER-CAPABILITY-EPOCH-2",
         "heading_level": 3,
-        "heading_line": 9354,
-        "line": 9356,
+        "heading_line": 9356,
+        "line": 9358,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270023,8 +270767,8 @@
       "source_location": {
         "heading": "MS-128 - P1-MODEL-SELECTION-ROUTER",
         "heading_level": 3,
-        "heading_line": 9440,
-        "line": 9442,
+        "heading_line": 9442,
+        "line": 9444,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270040,8 +270784,8 @@
       "source_location": {
         "heading": "MS-129 - P2-MODEL-CATALOG-CONFIDENCE-UI",
         "heading_level": 3,
-        "heading_line": 9521,
-        "line": 9523,
+        "heading_line": 9523,
+        "line": 9525,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270057,8 +270801,8 @@
       "source_location": {
         "heading": "MS-130 - P0-ENTITLEMENT-QUOTA-SETTLEMENT",
         "heading_level": 3,
-        "heading_line": 9609,
-        "line": 9611,
+        "heading_line": 9611,
+        "line": 9613,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270074,8 +270818,8 @@
       "source_location": {
         "heading": "MS-131 - provider_policy",
         "heading_level": 3,
-        "heading_line": 9688,
-        "line": 9690,
+        "heading_line": 9690,
+        "line": 9692,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270091,8 +270835,8 @@
       "source_location": {
         "heading": "MS-132 - provider_metadata_replay",
         "heading_level": 3,
-        "heading_line": 9758,
-        "line": 9760,
+        "heading_line": 9760,
+        "line": 9762,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270108,8 +270852,8 @@
       "source_location": {
         "heading": "MS-133 - provider_error_observability",
         "heading_level": 3,
-        "heading_line": 9826,
-        "line": 9828,
+        "heading_line": 9828,
+        "line": 9830,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270125,8 +270869,8 @@
       "source_location": {
         "heading": "MS-134 - Platform Specs Retirement And Capability Snapshot Authority",
         "heading_level": 3,
-        "heading_line": 9894,
-        "line": 9896,
+        "heading_line": 9896,
+        "line": 9898,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270142,8 +270886,8 @@
       "source_location": {
         "heading": "MS-135 - Provider Capability, Fallback, Lifecycle, And Error Schema Closure",
         "heading_level": 3,
-        "heading_line": 9963,
-        "line": 9965,
+        "heading_line": 9965,
+        "line": 9967,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270159,8 +270903,8 @@
       "source_location": {
         "heading": "MS-136 - Model Capability Usage Signal Display Contract",
         "heading_level": 3,
-        "heading_line": 10391,
-        "line": 10393,
+        "heading_line": 10393,
+        "line": 10395,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270176,8 +270920,8 @@
       "source_location": {
         "heading": "MS-137 - Requested Effective Route And Capability Evidence Layers",
         "heading_level": 3,
-        "heading_line": 10462,
-        "line": 10464,
+        "heading_line": 10464,
+        "line": 10466,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270193,8 +270937,8 @@
       "source_location": {
         "heading": "Continuity Capability Snapshot Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 10511,
-        "line": 10515,
+        "heading_line": 10513,
+        "line": 10517,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270210,8 +270954,8 @@
       "source_location": {
         "heading": "MS-139 - Original complete Models activation resolution custody",
         "heading_level": 3,
-        "heading_line": 10548,
-        "line": 10574,
+        "heading_line": 10550,
+        "line": 10576,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270227,8 +270971,8 @@
       "source_location": {
         "heading": "MS-199 - Event Authority model.catalog_refreshed 1.0.0 — newly authored owner contract under DL-045.",
         "heading_level": 3,
-        "heading_line": 10632,
-        "line": 10634,
+        "heading_line": 10634,
+        "line": 10636,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270244,8 +270988,8 @@
       "source_location": {
         "heading": "MS-200 - Auditor blocking findings carry evidence",
         "heading_level": 3,
-        "heading_line": 10838,
-        "line": 10840,
+        "heading_line": 10840,
+        "line": 10842,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
@@ -270261,12 +271005,46 @@
       "source_location": {
         "heading": "MS-221 - Add An AI Service Of Your Own",
         "heading_level": 3,
-        "heading_line": 10897,
-        "line": 10899,
+        "heading_line": 10899,
+        "line": 10901,
         "path": "Plans/Models_System.md"
       },
       "status": "accepted",
       "unit_type": "integration_contract"
+    },
+    {
+      "context_scope": "free_route_enable",
+      "gui_related": true,
+      "owner_doc": "Plans/Models_System.md",
+      "plan_unit_id": "MS-222",
+      "reasoning_tier": "standard",
+      "risk_class": "free_route_used_before_it_is_ready",
+      "source_location": {
+        "heading": "MS-222 - Turn A Free Route On",
+        "heading_level": 3,
+        "heading_line": 10997,
+        "line": 10999,
+        "path": "Plans/Models_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "saved_crew_change",
+      "gui_related": true,
+      "owner_doc": "Plans/Models_System.md",
+      "plan_unit_id": "MS-223",
+      "reasoning_tier": "standard",
+      "risk_class": "crew_saved_without_a_lead_or_with_models",
+      "source_location": {
+        "heading": "MS-223 - Save And Delete A Crew",
+        "heading_level": 3,
+        "heading_line": 11063,
+        "line": 11065,
+        "path": "Plans/Models_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
     },
     {
       "context_scope": "residual_plan_standardization",
@@ -270601,8 +271379,8 @@
       "source_location": {
         "heading": "N2-001 - GUI Testing Tools Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 8531,
-        "line": 8533,
+        "heading_line": 8550,
+        "line": 8552,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270618,8 +271396,8 @@
       "source_location": {
         "heading": "N2-002 - Plan-Only GUI Testing Scope",
         "heading_level": 3,
-        "heading_line": 1316,
-        "line": 1318,
+        "heading_line": 1335,
+        "line": 1337,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270635,8 +271413,8 @@
       "source_location": {
         "heading": "N2-003 - Rewrite Tool Registry And Event Alignment",
         "heading_level": 3,
-        "heading_line": 1360,
-        "line": 1362,
+        "heading_line": 1379,
+        "line": 1381,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270652,8 +271430,8 @@
       "source_location": {
         "heading": "N2-004 - Slint Delivery And Provider Auth Alignment",
         "heading_level": 3,
-        "heading_line": 1407,
-        "line": 1409,
+        "heading_line": 1426,
+        "line": 1428,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270669,8 +271447,8 @@
       "source_location": {
         "heading": "N2-005 - Route/View-State Target Identity Boundary",
         "heading_level": 3,
-        "heading_line": 1462,
-        "line": 1464,
+        "heading_line": 1481,
+        "line": 1483,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270686,8 +271464,8 @@
       "source_location": {
         "heading": "N2-006 - Open-Resolution And Automation Defaults",
         "heading_level": 3,
-        "heading_line": 1507,
-        "line": 1509,
+        "heading_line": 1526,
+        "line": 1528,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270703,8 +271481,8 @@
       "source_location": {
         "heading": "N2-007 - DRY Method Compliance Anchor",
         "heading_level": 3,
-        "heading_line": 1560,
-        "line": 1562,
+        "heading_line": 1579,
+        "line": 1581,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270720,8 +271498,8 @@
       "source_location": {
         "heading": "N2-008 - Platform And Subagent Registry DRY",
         "heading_level": 3,
-        "heading_line": 1603,
-        "line": 1605,
+        "heading_line": 1622,
+        "line": 1624,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270737,8 +271515,8 @@
       "source_location": {
         "heading": "N2-009 - GuiToolCatalog SSOT",
         "heading_level": 3,
-        "heading_line": 1649,
-        "line": 1651,
+        "heading_line": 1668,
+        "line": 1670,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270754,8 +271532,8 @@
       "source_location": {
         "heading": "N2-010 - Reusable Tagging And Widget Reuse",
         "heading_level": 3,
-        "heading_line": 1693,
-        "line": 1695,
+        "heading_line": 1712,
+        "line": 1714,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270771,8 +271549,8 @@
       "source_location": {
         "heading": "N2-011 - Non-Web GUI Testing Summary",
         "heading_level": 3,
-        "heading_line": 1741,
-        "line": 1743,
+        "heading_line": 1760,
+        "line": 1762,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270788,8 +271566,8 @@
       "source_location": {
         "heading": "N2-012 - Interview Discovery Choice Flow",
         "heading_level": 3,
-        "heading_line": 1793,
-        "line": 1795,
+        "heading_line": 1812,
+        "line": 1814,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270805,8 +271583,8 @@
       "source_location": {
         "heading": "N2-013 - Success Criteria And No Regression",
         "heading_level": 3,
-        "heading_line": 1838,
-        "line": 1840,
+        "heading_line": 1857,
+        "line": 1859,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270822,8 +271600,8 @@
       "source_location": {
         "heading": "N2-014 - Interview And Orchestrator Integration",
         "heading_level": 3,
-        "heading_line": 1884,
-        "line": 1886,
+        "heading_line": 1903,
+        "line": 1905,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270839,8 +271617,8 @@
       "source_location": {
         "heading": "N2-015 - Worktree Config Cleanup Boundary",
         "heading_level": 3,
-        "heading_line": 1930,
-        "line": 1932,
+        "heading_line": 1949,
+        "line": 1951,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270856,8 +271634,8 @@
       "source_location": {
         "heading": "N2-016 - Non-Web GUI Testing Gap",
         "heading_level": 3,
-        "heading_line": 1978,
-        "line": 1980,
+        "heading_line": 1997,
+        "line": 1999,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270873,8 +271651,8 @@
       "source_location": {
         "heading": "N2-017 - Discovery And Choice Goals",
         "heading_level": 3,
-        "heading_line": 2023,
-        "line": 2025,
+        "heading_line": 2042,
+        "line": 2044,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270890,8 +271668,8 @@
       "source_location": {
         "heading": "N2-018 - Custom Headless Evidence Goal",
         "heading_level": 3,
-        "heading_line": 2069,
-        "line": 2071,
+        "heading_line": 2088,
+        "line": 2090,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270907,8 +271685,8 @@
       "source_location": {
         "heading": "N2-019 - Testing And DRY Integration Goal",
         "heading_level": 3,
-        "heading_line": 2113,
-        "line": 2115,
+        "heading_line": 2132,
+        "line": 2134,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270924,8 +271702,8 @@
       "source_location": {
         "heading": "N2-020 - Design Flow",
         "heading_level": 3,
-        "heading_line": 2160,
-        "line": 2162,
+        "heading_line": 2179,
+        "line": 2181,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270941,8 +271719,8 @@
       "source_location": {
         "heading": "N2-021 - Interview Persistence And Completion Outputs",
         "heading_level": 3,
-        "heading_line": 2206,
-        "line": 2208,
+        "heading_line": 2225,
+        "line": 2227,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270958,8 +271736,8 @@
       "source_location": {
         "heading": "N2-022 - Catalog Location And Base Data",
         "heading_level": 3,
-        "heading_line": 2251,
-        "line": 2253,
+        "heading_line": 2270,
+        "line": 2272,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270975,8 +271753,8 @@
       "source_location": {
         "heading": "N2-023 - Runtime-Mutable Overlay",
         "heading_level": 3,
-        "heading_line": 2294,
-        "line": 2296,
+        "heading_line": 2313,
+        "line": 2315,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -270992,8 +271770,8 @@
       "source_location": {
         "heading": "N2-024 - Catalog Schema And Seed Entries",
         "heading_level": 3,
-        "heading_line": 2343,
-        "line": 2345,
+        "heading_line": 2362,
+        "line": 2364,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271009,8 +271787,8 @@
       "source_location": {
         "heading": "N2-025 - Catalog Extensibility Helpers",
         "heading_level": 3,
-        "heading_line": 2392,
-        "line": 2394,
+        "heading_line": 2411,
+        "line": 2413,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271026,8 +271804,8 @@
       "source_location": {
         "heading": "N2-026 - Research Input-Only Constraint",
         "heading_level": 3,
-        "heading_line": 2436,
-        "line": 2438,
+        "heading_line": 2455,
+        "line": 2457,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271043,8 +271821,8 @@
       "source_location": {
         "heading": "N2-027 - MCP All-Provider Boundary",
         "heading_level": 3,
-        "heading_line": 2482,
-        "line": 2484,
+        "heading_line": 2501,
+        "line": 2503,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271060,8 +271838,8 @@
       "source_location": {
         "heading": "N2-028 - MCP Setup And Verification",
         "heading_level": 3,
-        "heading_line": 2530,
-        "line": 2532,
+        "heading_line": 2549,
+        "line": 2551,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271077,8 +271855,8 @@
       "source_location": {
         "heading": "N2-029 - MCP Catalog Metadata And UI Disclosure",
         "heading_level": 3,
-        "heading_line": 2576,
-        "line": 2578,
+        "heading_line": 2595,
+        "line": 2597,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271094,8 +271872,8 @@
       "source_location": {
         "heading": "N2-030 - GUI Framework Detection State",
         "heading_level": 3,
-        "heading_line": 2623,
-        "line": 2625,
+        "heading_line": 2642,
+        "line": 2644,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271111,8 +271889,8 @@
       "source_location": {
         "heading": "N2-031 - Testing-Phase Options",
         "heading_level": 3,
-        "heading_line": 2667,
-        "line": 2669,
+        "heading_line": 2686,
+        "line": 2688,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271128,8 +271906,8 @@
       "source_location": {
         "heading": "N2-032 - Choice Persistence And Doctor Projection",
         "heading_level": 3,
-        "heading_line": 2716,
-        "line": 2718,
+        "heading_line": 2735,
+        "line": 2737,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271145,8 +271923,8 @@
       "source_location": {
         "heading": "N2-033 - Tool Selection UI Reuse",
         "heading_level": 3,
-        "heading_line": 2760,
-        "line": 2762,
+        "heading_line": 2779,
+        "line": 2781,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271162,8 +271940,8 @@
       "source_location": {
         "heading": "N2-034 - MCP Consumer Boundary",
         "heading_level": 3,
-        "heading_line": 2810,
-        "line": 2812,
+        "heading_line": 2829,
+        "line": 2831,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271179,8 +271957,8 @@
       "source_location": {
         "heading": "N2-035 - GUI Settings Provider Availability Mirror",
         "heading_level": 3,
-        "heading_line": 2856,
-        "line": 2858,
+        "heading_line": 2875,
+        "line": 2877,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271196,8 +271974,8 @@
       "source_location": {
         "heading": "N2-036 - Firecrawl Defaults And Status Vocabulary",
         "heading_level": 3,
-        "heading_line": 2903,
-        "line": 2905,
+        "heading_line": 2922,
+        "line": 2924,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271213,8 +271991,8 @@
       "source_location": {
         "heading": "N2-037 - Cited-Search Compatibility Boundary",
         "heading_level": 3,
-        "heading_line": 2961,
-        "line": 2963,
+        "heading_line": 2980,
+        "line": 2982,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271230,8 +272008,8 @@
       "source_location": {
         "heading": "N2-038 - Web-Tool Search Behavior And Site Reader",
         "heading_level": 3,
-        "heading_line": 3009,
-        "line": 3011,
+        "heading_line": 3028,
+        "line": 3030,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271247,8 +272025,8 @@
       "source_location": {
         "heading": "N2-039 - Research Session Variant Pointer",
         "heading_level": 3,
-        "heading_line": 3058,
-        "line": 3060,
+        "heading_line": 3077,
+        "line": 3079,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271264,8 +272042,8 @@
       "source_location": {
         "heading": "N2-040 - Headless Execution And Action Catalog",
         "heading_level": 3,
-        "heading_line": 3101,
-        "line": 3103,
+        "heading_line": 3120,
+        "line": 3122,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271281,8 +272059,8 @@
       "source_location": {
         "heading": "N2-041 - Full Evidence Output",
         "heading_level": 3,
-        "heading_line": 3148,
-        "line": 3150,
+        "heading_line": 3167,
+        "line": 3169,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271298,8 +272076,8 @@
       "source_location": {
         "heading": "N2-042 - Plan Outputs For Existing Custom Both",
         "heading_level": 3,
-        "heading_line": 3200,
-        "line": 3202,
+        "heading_line": 3219,
+        "line": 3221,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271315,8 +272093,8 @@
       "source_location": {
         "heading": "N2-043 - Puppet Master Automation Reference",
         "heading_level": 3,
-        "heading_line": 3246,
-        "line": 3248,
+        "heading_line": 3265,
+        "line": 3267,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271332,8 +272110,8 @@
       "source_location": {
         "heading": "N2-044 - Test Strategy Tool Evidence Outputs",
         "heading_level": 3,
-        "heading_line": 3291,
-        "line": 3293,
+        "heading_line": 3310,
+        "line": 3312,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271349,8 +272127,8 @@
       "source_location": {
         "heading": "N2-045 - Test Types And DRY Generator",
         "heading_level": 3,
-        "heading_line": 3336,
-        "line": 3338,
+        "heading_line": 3355,
+        "line": 3357,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271366,8 +272144,8 @@
       "source_location": {
         "heading": "N2-046 - PRD Execution Plan Tasks And Acceptance Criteria",
         "heading_level": 3,
-        "heading_line": 3381,
-        "line": 3383,
+        "heading_line": 3400,
+        "line": 3402,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271383,8 +272161,8 @@
       "source_location": {
         "heading": "N2-047 - Prompt Context Injection",
         "heading_level": 3,
-        "heading_line": 3427,
-        "line": 3429,
+        "heading_line": 3446,
+        "line": 3448,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271400,8 +272178,8 @@
       "source_location": {
         "heading": "N2-048 - In-Window Implementation Checklist Mirror",
         "heading_level": 3,
-        "heading_line": 3471,
-        "line": 3473,
+        "heading_line": 3490,
+        "line": 3492,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271417,8 +272195,8 @@
       "source_location": {
         "heading": "N2-049 - Residual Implementation Checklist Quality Gates",
         "heading_level": 3,
-        "heading_line": 3527,
-        "line": 3529,
+        "heading_line": 3546,
+        "line": 3548,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271434,8 +272212,8 @@
       "source_location": {
         "heading": "N2-050 - Catalog Maintenance And Unknown Framework Fallback",
         "heading_level": 3,
-        "heading_line": 3573,
-        "line": 3575,
+        "heading_line": 3592,
+        "line": 3594,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271451,8 +272229,8 @@
       "source_location": {
         "heading": "N2-051 - Full-Featured Custom Headless Tool Scope",
         "heading_level": 3,
-        "heading_line": 3616,
-        "line": 3618,
+        "heading_line": 3635,
+        "line": 3637,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271468,8 +272246,8 @@
       "source_location": {
         "heading": "N2-052 - Interview Widget Reuse",
         "heading_level": 3,
-        "heading_line": 3666,
-        "line": 3668,
+        "heading_line": 3685,
+        "line": 3687,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271485,8 +272263,8 @@
       "source_location": {
         "heading": "N2-053 - Tool Data And Test Strategy DRY Gates",
         "heading_level": 3,
-        "heading_line": 3709,
-        "line": 3711,
+        "heading_line": 3728,
+        "line": 3730,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271502,8 +272280,8 @@
       "source_location": {
         "heading": "N2-054 - Interview Testing Phase Consistency",
         "heading_level": 3,
-        "heading_line": 3756,
-        "line": 3758,
+        "heading_line": 3775,
+        "line": 3777,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271519,8 +272297,8 @@
       "source_location": {
         "heading": "N2-055 - Orchestrator Test Strategy Merge Consistency",
         "heading_level": 3,
-        "heading_line": 3800,
-        "line": 3802,
+        "heading_line": 3819,
+        "line": 3821,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271536,8 +272314,8 @@
       "source_location": {
         "heading": "N2-056 - GUI Framework Detection Gap",
         "heading_level": 3,
-        "heading_line": 3844,
-        "line": 3846,
+        "heading_line": 3863,
+        "line": 3865,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271553,8 +272331,8 @@
       "source_location": {
         "heading": "N2-057 - PRD Tool Task Injection Path",
         "heading_level": 3,
-        "heading_line": 3889,
-        "line": 3891,
+        "heading_line": 3908,
+        "line": 3910,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271570,8 +272348,8 @@
       "source_location": {
         "heading": "N2-058 - Interview State And Config Persistence",
         "heading_level": 3,
-        "heading_line": 3934,
-        "line": 3936,
+        "heading_line": 3953,
+        "line": 3955,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271587,8 +272365,8 @@
       "source_location": {
         "heading": "N2-059 - Additive Test Strategy Schema Compatibility",
         "heading_level": 3,
-        "heading_line": 3982,
-        "line": 3984,
+        "heading_line": 4001,
+        "line": 4003,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271604,8 +272382,8 @@
       "source_location": {
         "heading": "N2-060 - Custom Headless Verification Command Convention",
         "heading_level": 3,
-        "heading_line": 4030,
-        "line": 4032,
+        "heading_line": 4049,
+        "line": 4051,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271621,8 +272399,8 @@
       "source_location": {
         "heading": "N2-061 - Runtime-Mutable GuiToolCatalog Overlay",
         "heading_level": 3,
-        "heading_line": 4075,
-        "line": 4077,
+        "heading_line": 4094,
+        "line": 4096,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271638,8 +272416,8 @@
       "source_location": {
         "heading": "N2-062 - Catalog Module Ownership Boundary",
         "heading_level": 3,
-        "heading_line": 4120,
-        "line": 4122,
+        "heading_line": 4139,
+        "line": 4141,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271655,8 +272433,8 @@
       "source_location": {
         "heading": "N2-063 - GUI Automation Evidence Path State Files",
         "heading_level": 3,
-        "heading_line": 4166,
-        "line": 4168,
+        "heading_line": 4185,
+        "line": 4187,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271672,8 +272450,8 @@
       "source_location": {
         "heading": "N2-064 - Conditional Custom Headless Doctor Check",
         "heading_level": 3,
-        "heading_line": 4213,
-        "line": 4215,
+        "heading_line": 4232,
+        "line": 4234,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271689,8 +272467,8 @@
       "source_location": {
         "heading": "N2-065 - Consistent Interview Config Field Names",
         "heading_level": 3,
-        "heading_line": 4257,
-        "line": 4259,
+        "heading_line": 4276,
+        "line": 4278,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271706,8 +272484,8 @@
       "source_location": {
         "heading": "N2-066 - Custom Headless Detection Contract",
         "heading_level": 3,
-        "heading_line": 4302,
-        "line": 4304,
+        "heading_line": 4321,
+        "line": 4323,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271723,8 +272501,8 @@
       "source_location": {
         "heading": "N2-067 - Test Strategy Artifact Schema Ownership",
         "heading_level": 3,
-        "heading_line": 4348,
-        "line": 4350,
+        "heading_line": 4367,
+        "line": 4369,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271740,8 +272518,8 @@
       "source_location": {
         "heading": "N2-068 - MCP Adapter Injection CWD Boundary",
         "heading_level": 3,
-        "heading_line": 4395,
-        "line": 4397,
+        "heading_line": 4414,
+        "line": 4416,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271757,8 +272535,8 @@
       "source_location": {
         "heading": "N2-069 - Ordinary API Key Custody in the OS Credential Store and BRS-003 Backup Exception",
         "heading_level": 3,
-        "heading_line": 4444,
-        "line": 4446,
+        "heading_line": 4463,
+        "line": 4465,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271774,8 +272552,8 @@
       "source_location": {
         "heading": "N2-070 - Iced Catalog Detection Hints",
         "heading_level": 3,
-        "heading_line": 4496,
-        "line": 4498,
+        "heading_line": 4515,
+        "line": 4517,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271791,8 +272569,8 @@
       "source_location": {
         "heading": "N2-071 - Browser Program And Framework Tool Strategy Wiring",
         "heading_level": 3,
-        "heading_line": 4542,
-        "line": 4544,
+        "heading_line": 4561,
+        "line": 4563,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271808,8 +272586,8 @@
       "source_location": {
         "heading": "N2-072 - Headless Tool Binary Convention Documentation",
         "heading_level": 3,
-        "heading_line": 4589,
-        "line": 4591,
+        "heading_line": 4608,
+        "line": 4610,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271825,8 +272603,8 @@
       "source_location": {
         "heading": "N2-073 - Doctor Platform Version Report",
         "heading_level": 3,
-        "heading_line": 4633,
-        "line": 4635,
+        "heading_line": 4652,
+        "line": 4654,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271842,8 +272620,8 @@
       "source_location": {
         "heading": "N2-074 - Existing Test Strategy Backward Compatibility",
         "heading_level": 3,
-        "heading_line": 4677,
-        "line": 4679,
+        "heading_line": 4696,
+        "line": 4698,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271859,8 +272637,8 @@
       "source_location": {
         "heading": "N2-075 - MCP Doctor Reachability Check",
         "heading_level": 3,
-        "heading_line": 4723,
-        "line": 4725,
+        "heading_line": 4742,
+        "line": 4744,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271876,8 +272654,8 @@
       "source_location": {
         "heading": "N2-076 - Catalog Version And Overlay Metadata",
         "heading_level": 3,
-        "heading_line": 4767,
-        "line": 4769,
+        "heading_line": 4786,
+        "line": 4788,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271893,8 +272671,8 @@
       "source_location": {
         "heading": "N2-077 - Tool Discovery Crew Communication Boundary",
         "heading_level": 3,
-        "heading_line": 4811,
-        "line": 4813,
+        "heading_line": 4830,
+        "line": 4832,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271910,8 +272688,8 @@
       "source_location": {
         "heading": "N2-078 - Tool Discovery Lifecycle Canon",
         "heading_level": 3,
-        "heading_line": 4861,
-        "line": 4863,
+        "heading_line": 4880,
+        "line": 4882,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271927,8 +272705,8 @@
       "source_location": {
         "heading": "N2-079 - GUI Automation Evidence Run Layout",
         "heading_level": 3,
-        "heading_line": 4914,
-        "line": 4916,
+        "heading_line": 4933,
+        "line": 4935,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271944,8 +272722,8 @@
       "source_location": {
         "heading": "N2-080 - Manifest Metadata And Chat Cards",
         "heading_level": 3,
-        "heading_line": 4963,
-        "line": 4965,
+        "heading_line": 4982,
+        "line": 4984,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271961,8 +272739,8 @@
       "source_location": {
         "heading": "N2-081 - Timeline Linkage And Manifest Schema Boundary",
         "heading_level": 3,
-        "heading_line": 5008,
-        "line": 5010,
+        "heading_line": 5027,
+        "line": 5029,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271978,8 +272756,8 @@
       "source_location": {
         "heading": "N2-082 - Chat Evidence Media Render Order",
         "heading_level": 3,
-        "heading_line": 5054,
-        "line": 5056,
+        "heading_line": 5073,
+        "line": 5075,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -271995,8 +272773,8 @@
       "source_location": {
         "heading": "N2-083 - Chat Rendering Rules And MCP Typed Content",
         "heading_level": 3,
-        "heading_line": 5098,
-        "line": 5100,
+        "heading_line": 5117,
+        "line": 5119,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272012,8 +272790,8 @@
       "source_location": {
         "heading": "N2-084 - GUI Scenario Evidence Capture Lifecycle",
         "heading_level": 3,
-        "heading_line": 5142,
-        "line": 5144,
+        "heading_line": 5161,
+        "line": 5163,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272029,8 +272807,8 @@
       "source_location": {
         "heading": "N2-085 - Generic Test Capture Attachment Interop",
         "heading_level": 3,
-        "heading_line": 5191,
-        "line": 5193,
+        "heading_line": 5210,
+        "line": 5212,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272046,8 +272824,8 @@
       "source_location": {
         "heading": "N2-086 - Evidence Media Doctor Checks",
         "heading_level": 3,
-        "heading_line": 5237,
-        "line": 5239,
+        "heading_line": 5256,
+        "line": 5258,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272063,8 +272841,8 @@
       "source_location": {
         "heading": "N2-087 - Evidence Media Failure Severity",
         "heading_level": 3,
-        "heading_line": 5280,
-        "line": 5282,
+        "heading_line": 5299,
+        "line": 5301,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272080,8 +272858,8 @@
       "source_location": {
         "heading": "N2-088 - Live Visualization Execution Scope",
         "heading_level": 3,
-        "heading_line": 5323,
-        "line": 5325,
+        "heading_line": 5342,
+        "line": 5344,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272097,8 +272875,8 @@
       "source_location": {
         "heading": "N2-089 - Live Visualization Unified Orchestrator Flow",
         "heading_level": 3,
-        "heading_line": 5368,
-        "line": 5370,
+        "heading_line": 5387,
+        "line": 5389,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272114,8 +272892,8 @@
       "source_location": {
         "heading": "N2-090 - Visible Web Browser Product Boundary",
         "heading_level": 3,
-        "heading_line": 5419,
-        "line": 5421,
+        "heading_line": 5438,
+        "line": 5440,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272131,8 +272909,8 @@
       "source_location": {
         "heading": "N2-091 - Native And Mobile Visible Providers",
         "heading_level": 3,
-        "heading_line": 5474,
-        "line": 5476,
+        "heading_line": 5493,
+        "line": 5495,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272148,8 +272926,8 @@
       "source_location": {
         "heading": "N2-092 - Live Visualization Doctor Categories And Common Checks",
         "heading_level": 3,
-        "heading_line": 5521,
-        "line": 5523,
+        "heading_line": 5540,
+        "line": 5542,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272165,8 +272943,8 @@
       "source_location": {
         "heading": "N2-093 - PM Browser Runtime Preflight And Packaging Boundary",
         "heading_level": 3,
-        "heading_line": 5566,
-        "line": 5568,
+        "heading_line": 5585,
+        "line": 5587,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272182,8 +272960,8 @@
       "source_location": {
         "heading": "N2-094 - Native And Mobile Preflight Dependencies",
         "heading_level": 3,
-        "heading_line": 5615,
-        "line": 5617,
+        "heading_line": 5634,
+        "line": 5636,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272199,8 +272977,8 @@
       "source_location": {
         "heading": "N2-095 - Preflight Failure Payload And Runtime Capability Mapping",
         "heading_level": 3,
-        "heading_line": 5664,
-        "line": 5666,
+        "heading_line": 5683,
+        "line": 5685,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272216,8 +272994,8 @@
       "source_location": {
         "heading": "N2-096 - Visual Mode Fallback Policy",
         "heading_level": 3,
-        "heading_line": 5712,
-        "line": 5714,
+        "heading_line": 5731,
+        "line": 5733,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272233,8 +273011,8 @@
       "source_location": {
         "heading": "N2-097 - Browser-Capable Visible Run Contract",
         "heading_level": 3,
-        "heading_line": 5757,
-        "line": 5759,
+        "heading_line": 5776,
+        "line": 5778,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272250,8 +273028,8 @@
       "source_location": {
         "heading": "N2-098 - Visual Mode Run Metadata",
         "heading_level": 3,
-        "heading_line": 5811,
-        "line": 5813,
+        "heading_line": 5830,
+        "line": 5832,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272267,8 +273045,8 @@
       "source_location": {
         "heading": "N2-099 - Live Visualization Config Fields",
         "heading_level": 3,
-        "heading_line": 5861,
-        "line": 5863,
+        "heading_line": 5880,
+        "line": 5882,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272284,8 +273062,8 @@
       "source_location": {
         "heading": "N2-100 - GuiToolCatalog Capability Flags",
         "heading_level": 3,
-        "heading_line": 5908,
-        "line": 5910,
+        "heading_line": 5927,
+        "line": 5929,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272301,8 +273079,8 @@
       "source_location": {
         "heading": "N2-101 - Additive Visual Test Strategy Schema",
         "heading_level": 3,
-        "heading_line": 5959,
-        "line": 5961,
+        "heading_line": 5978,
+        "line": 5980,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272318,8 +273096,8 @@
       "source_location": {
         "heading": "N2-102 - Live Visualization Seglog Events",
         "heading_level": 3,
-        "heading_line": 6009,
-        "line": 6011,
+        "heading_line": 6028,
+        "line": 6030,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272335,8 +273113,8 @@
       "source_location": {
         "heading": "N2-103 - Live Visualization Doctor Checks",
         "heading_level": 3,
-        "heading_line": 6061,
-        "line": 6063,
+        "heading_line": 6080,
+        "line": 6082,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272352,8 +273130,8 @@
       "source_location": {
         "heading": "N2-104 - Chat Renderer Live Run Contract",
         "heading_level": 3,
-        "heading_line": 6105,
-        "line": 6107,
+        "heading_line": 6124,
+        "line": 6126,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272369,8 +273147,8 @@
       "source_location": {
         "heading": "N2-105 - Mobile Testing Stack Defaults Scope",
         "heading_level": 3,
-        "heading_line": 6152,
-        "line": 6154,
+        "heading_line": 6171,
+        "line": 6173,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272386,8 +273164,8 @@
       "source_location": {
         "heading": "N2-106 - Mobile Testing Comparison Matrix",
         "heading_level": 3,
-        "heading_line": 6198,
-        "line": 6200,
+        "heading_line": 6217,
+        "line": 6219,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272403,8 +273181,8 @@
       "source_location": {
         "heading": "N2-107 - Mobile Stack Default And Fallback Paths",
         "heading_level": 3,
-        "heading_line": 6254,
-        "line": 6256,
+        "heading_line": 6273,
+        "line": 6275,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272420,8 +273198,8 @@
       "source_location": {
         "heading": "N2-108 - Swift IOS Generated Plan Snippets",
         "heading_level": 3,
-        "heading_line": 6306,
-        "line": 6308,
+        "heading_line": 6325,
+        "line": 6327,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272437,8 +273215,8 @@
       "source_location": {
         "heading": "N2-109 - Kotlin Android Generated Plan Snippets",
         "heading_level": 3,
-        "heading_line": 6352,
-        "line": 6354,
+        "heading_line": 6371,
+        "line": 6373,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272454,8 +273232,8 @@
       "source_location": {
         "heading": "N2-110 - Expo React Native Generated Plan Commands",
         "heading_level": 3,
-        "heading_line": 6398,
-        "line": 6400,
+        "heading_line": 6417,
+        "line": 6419,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272471,8 +273249,8 @@
       "source_location": {
         "heading": "N2-111 - Detox Artifact Config Baseline",
         "heading_level": 3,
-        "heading_line": 6445,
-        "line": 6447,
+        "heading_line": 6464,
+        "line": 6466,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272488,8 +273266,8 @@
       "source_location": {
         "heading": "N2-112 - Fallback E2E Snippets",
         "heading_level": 3,
-        "heading_line": 6492,
-        "line": 6494,
+        "heading_line": 6511,
+        "line": 6513,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272505,8 +273283,8 @@
       "source_location": {
         "heading": "N2-113 - Preview Build Docker Actions Scope",
         "heading_level": 3,
-        "heading_line": 6537,
-        "line": 6539,
+        "heading_line": 6556,
+        "line": 6558,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272522,8 +273300,8 @@
       "source_location": {
         "heading": "N2-114 - Preview UX And Session Behavior",
         "heading_level": 3,
-        "heading_line": 6582,
-        "line": 6584,
+        "heading_line": 6601,
+        "line": 6603,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272539,8 +273317,8 @@
       "source_location": {
         "heading": "N2-115 - Preview UI Command IDs",
         "heading_level": 3,
-        "heading_line": 6636,
-        "line": 6638,
+        "heading_line": 6655,
+        "line": 6657,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272556,8 +273334,8 @@
       "source_location": {
         "heading": "N2-116 - Build Controls And Artifact UI",
         "heading_level": 3,
-        "heading_line": 6681,
-        "line": 6683,
+        "heading_line": 6700,
+        "line": 6702,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272573,8 +273351,8 @@
       "source_location": {
         "heading": "N2-117 - Build Result Payload Minima",
         "heading_level": 3,
-        "heading_line": 6731,
-        "line": 6733,
+        "heading_line": 6750,
+        "line": 6752,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272590,8 +273368,8 @@
       "source_location": {
         "heading": "N2-118 - Build Output Examples And Commands",
         "heading_level": 3,
-        "heading_line": 6782,
-        "line": 6784,
+        "heading_line": 6801,
+        "line": 6803,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272607,8 +273385,8 @@
       "source_location": {
         "heading": "N2-119 - Docker Manager Runtime Auth Surface",
         "heading_level": 3,
-        "heading_line": 6828,
-        "line": 6830,
+        "heading_line": 6847,
+        "line": 6849,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272624,8 +273402,8 @@
       "source_location": {
         "heading": "N2-120 - Docker Doctor Preflight And Deprecated Alias",
         "heading_level": 3,
-        "heading_line": 6888,
-        "line": 6890,
+        "heading_line": 6907,
+        "line": 6909,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272641,8 +273419,8 @@
       "source_location": {
         "heading": "N2-121 - Docker Result Payload Minima",
         "heading_level": 3,
-        "heading_line": 6940,
-        "line": 6942,
+        "heading_line": 6959,
+        "line": 6961,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272658,8 +273436,8 @@
       "source_location": {
         "heading": "N2-122 - GitHub Actions Settings Controls",
         "heading_level": 3,
-        "heading_line": 6985,
-        "line": 6987,
+        "heading_line": 7004,
+        "line": 7006,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272675,8 +273453,8 @@
       "source_location": {
         "heading": "N2-123 - GitHub Actions Surface Readiness Alignment",
         "heading_level": 3,
-        "heading_line": 7031,
-        "line": 7033,
+        "heading_line": 7050,
+        "line": 7052,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272692,8 +273470,8 @@
       "source_location": {
         "heading": "N2-124 - GitHub Workflow Source Truth And Receipts",
         "heading_level": 3,
-        "heading_line": 7081,
-        "line": 7083,
+        "heading_line": 7100,
+        "line": 7102,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272709,8 +273487,8 @@
       "source_location": {
         "heading": "N2-125 - Iced To Slint Automation Migration Boundary",
         "heading_level": 3,
-        "heading_line": 7144,
-        "line": 7146,
+        "heading_line": 7163,
+        "line": 7165,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272726,8 +273504,8 @@
       "source_location": {
         "heading": "N2-126 - Core Preview Build Docker Actions Doctor Matrix",
         "heading_level": 3,
-        "heading_line": 7194,
-        "line": 7196,
+        "heading_line": 7213,
+        "line": 7215,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272743,8 +273521,8 @@
       "source_location": {
         "heading": "N2-127 - Browser And Custom GUI Doctor Matrix",
         "heading_level": 3,
-        "heading_line": 7248,
-        "line": 7250,
+        "heading_line": 7267,
+        "line": 7269,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272760,8 +273538,8 @@
       "source_location": {
         "heading": "N2-128 - MCP And Cited Websearch Doctor Matrix",
         "heading_level": 3,
-        "heading_line": 7299,
-        "line": 7301,
+        "heading_line": 7318,
+        "line": 7320,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272777,8 +273555,8 @@
       "source_location": {
         "heading": "N2-129 - Debug Target Classification And Routing",
         "heading_level": 3,
-        "heading_line": 7347,
-        "line": 7349,
+        "heading_line": 7366,
+        "line": 7368,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272794,8 +273572,8 @@
       "source_location": {
         "heading": "N2-130 - Grounded PM Debug Core And Web Repro Path",
         "heading_level": 3,
-        "heading_line": 7400,
-        "line": 7402,
+        "heading_line": 7419,
+        "line": 7421,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272811,8 +273589,8 @@
       "source_location": {
         "heading": "N2-131 - Debug Adapters Auth Session And Evidence Attach Constraints",
         "heading_level": 3,
-        "heading_line": 7457,
-        "line": 7459,
+        "heading_line": 7476,
+        "line": 7478,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272828,8 +273606,8 @@
       "source_location": {
         "heading": "N2-132 - Enterprise Host Trust Preflight",
         "heading_level": 3,
-        "heading_line": 7514,
-        "line": 7516,
+        "heading_line": 7533,
+        "line": 7535,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272845,8 +273623,8 @@
       "source_location": {
         "heading": "N2-133 - Debug Instrumentation Scope Taxonomy",
         "heading_level": 3,
-        "heading_line": 7569,
-        "line": 7571,
+        "heading_line": 7588,
+        "line": 7590,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272862,8 +273640,8 @@
       "source_location": {
         "heading": "N2-134 - Debug Discovery Outputs",
         "heading_level": 3,
-        "heading_line": 7627,
-        "line": 7629,
+        "heading_line": 7646,
+        "line": 7648,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272879,8 +273657,8 @@
       "source_location": {
         "heading": "N2-135 - Debug Selection And Cleanup Escalation Order",
         "heading_level": 3,
-        "heading_line": 7678,
-        "line": 7680,
+        "heading_line": 7697,
+        "line": 7699,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272896,8 +273674,8 @@
       "source_location": {
         "heading": "N2-136 - Debug Mode Doctor Checks",
         "heading_level": 3,
-        "heading_line": 7736,
-        "line": 7738,
+        "heading_line": 7755,
+        "line": 7757,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272913,8 +273691,8 @@
       "source_location": {
         "heading": "N2-137 - Docker Unraid Side-Effect Gate Matrix",
         "heading_level": 3,
-        "heading_line": 7782,
-        "line": 7784,
+        "heading_line": 7801,
+        "line": 7803,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272930,8 +273708,8 @@
       "source_location": {
         "heading": "N2-138 - After-Build Push And Blocked Outcome Semantics",
         "heading_level": 3,
-        "heading_line": 7840,
-        "line": 7842,
+        "heading_line": 7859,
+        "line": 7861,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272947,8 +273725,8 @@
       "source_location": {
         "heading": "N2-139 - DockerHub Auth Mode Resolution",
         "heading_level": 3,
-        "heading_line": 7891,
-        "line": 7893,
+        "heading_line": 7910,
+        "line": 7912,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272964,8 +273742,8 @@
       "source_location": {
         "heading": "N2-140 - Effective Capability Repository Creation Guard",
         "heading_level": 3,
-        "heading_line": 7942,
-        "line": 7944,
+        "heading_line": 7961,
+        "line": 7963,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272981,8 +273759,8 @@
       "source_location": {
         "heading": "N2-141 - DockerHub Auth Alias Retirement",
         "heading_level": 3,
-        "heading_line": 7999,
-        "line": 8001,
+        "heading_line": 8018,
+        "line": 8020,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -272998,8 +273776,8 @@
       "source_location": {
         "heading": "N2-142 - Docker Action-Scope Preflight Rules",
         "heading_level": 3,
-        "heading_line": 8045,
-        "line": 8047,
+        "heading_line": 8064,
+        "line": 8066,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273015,8 +273793,8 @@
       "source_location": {
         "heading": "N2-143 - DockerHub Unraid Doctor Table Rows",
         "heading_level": 3,
-        "heading_line": 8099,
-        "line": 8101,
+        "heading_line": 8118,
+        "line": 8120,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273032,8 +273810,8 @@
       "source_location": {
         "heading": "N2-144 - Docker Auth Result Payload Minimum",
         "heading_level": 3,
-        "heading_line": 8152,
-        "line": 8154,
+        "heading_line": 8171,
+        "line": 8173,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273049,8 +273827,8 @@
       "source_location": {
         "heading": "N2-145 - Docker Publish Result Payload Minimum",
         "heading_level": 3,
-        "heading_line": 8203,
-        "line": 8205,
+        "heading_line": 8222,
+        "line": 8224,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273066,8 +273844,8 @@
       "source_location": {
         "heading": "N2-146 - Unraid Template Result Payload And Enums",
         "heading_level": 3,
-        "heading_line": 8254,
-        "line": 8256,
+        "heading_line": 8273,
+        "line": 8275,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273083,8 +273861,8 @@
       "source_location": {
         "heading": "N2-147 - Docker CLI Buildx API Responsibility Split",
         "heading_level": 3,
-        "heading_line": 8322,
-        "line": 8324,
+        "heading_line": 8341,
+        "line": 8343,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273100,8 +273878,8 @@
       "source_location": {
         "heading": "N2-148 - Expanded DockerHub Auth Creation Flow",
         "heading_level": 3,
-        "heading_line": 8372,
-        "line": 8374,
+        "heading_line": 8391,
+        "line": 8393,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273117,8 +273895,8 @@
       "source_location": {
         "heading": "N2-149 - Buildx Preview Push And Unraid Follow-On Flow",
         "heading_level": 3,
-        "heading_line": 8429,
-        "line": 8431,
+        "heading_line": 8448,
+        "line": 8450,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273134,8 +273912,8 @@
       "source_location": {
         "heading": "N2-150 - Docker Unraid Evidence ContractRef Overlay",
         "heading_level": 3,
-        "heading_line": 8483,
-        "line": 8485,
+        "heading_line": 8502,
+        "line": 8504,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273151,8 +273929,8 @@
       "source_location": {
         "heading": "N2-151 - Doctor Registry Router And Probe Discipline",
         "heading_level": 3,
-        "heading_line": 8896,
-        "line": 8898,
+        "heading_line": 8915,
+        "line": 8917,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273168,8 +273946,8 @@
       "source_location": {
         "heading": "N2-152 - Doctor descriptor registry and bounded router",
         "heading_level": 3,
-        "heading_line": 8983,
-        "line": 8985,
+        "heading_line": 9002,
+        "line": 9004,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273185,8 +273963,8 @@
       "source_location": {
         "heading": "N2-153 - Doctor finding projection and remediation return",
         "heading_level": 3,
-        "heading_line": 9010,
-        "line": 9012,
+        "heading_line": 9029,
+        "line": 9031,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273202,8 +273980,8 @@
       "source_location": {
         "heading": "N2-154 - Plugins System Doctor Descriptor Set",
         "heading_level": 3,
-        "heading_line": 9039,
-        "line": 9041,
+        "heading_line": 9058,
+        "line": 9060,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273219,8 +273997,8 @@
       "source_location": {
         "heading": "N2-155 - Doctor Report Command, Local Actions, And Explicit Rejections",
         "heading_level": 3,
-        "heading_line": 9106,
-        "line": 9108,
+        "heading_line": 9125,
+        "line": 9127,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273236,8 +274014,8 @@
       "source_location": {
         "heading": "N2-156 - Backup and PM connector descriptor families",
         "heading_level": 3,
-        "heading_line": 9147,
-        "line": 9149,
+        "heading_line": 9166,
+        "line": 9168,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273253,8 +274031,8 @@
       "source_location": {
         "heading": "N2-157 - Platform Original Evaluation Decision Authority",
         "heading_level": 3,
-        "heading_line": 9254,
-        "line": 9256,
+        "heading_line": 9273,
+        "line": 9275,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273270,8 +274048,8 @@
       "source_location": {
         "heading": "N2-217 — doctor.custom_headless.checked 1.0.0 — newly authored owner contract, prepared without admission.",
         "heading_level": 3,
-        "heading_line": 9320,
-        "line": 9322,
+        "heading_line": 9339,
+        "line": 9341,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273287,8 +274065,8 @@
       "source_location": {
         "heading": "N2-219 — live.session.started 1.0.0 — newly authored owner contract, prepared without admission.",
         "heading_level": 3,
-        "heading_line": 9554,
-        "line": 9556,
+        "heading_line": 9573,
+        "line": 9575,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273304,8 +274082,8 @@
       "source_location": {
         "heading": "N2-220 — live.step.updated 1.0.0 — newly authored owner contract, prepared without admission.",
         "heading_level": 3,
-        "heading_line": 9741,
-        "line": 9743,
+        "heading_line": 9760,
+        "line": 9762,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273321,8 +274099,8 @@
       "source_location": {
         "heading": "N2-221 — live.artifact.created 1.0.0 — newly authored owner contract, prepared without admission.",
         "heading_level": 3,
-        "heading_line": 9927,
-        "line": 9929,
+        "heading_line": 9946,
+        "line": 9948,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273338,8 +274116,8 @@
       "source_location": {
         "heading": "N2-222 — live.session.completed 1.0.0 — newly authored owner contract, prepared without admission.",
         "heading_level": 3,
-        "heading_line": 10115,
-        "line": 10117,
+        "heading_line": 10134,
+        "line": 10136,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273355,8 +274133,8 @@
       "source_location": {
         "heading": "N2-223 — live.session.degraded 1.0.0 — newly authored owner contract, prepared without admission.",
         "heading_level": 3,
-        "heading_line": 10302,
-        "line": 10304,
+        "heading_line": 10321,
+        "line": 10323,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273372,8 +274150,8 @@
       "source_location": {
         "heading": "N2-244 - Check Buttons On A Settings Page",
         "heading_level": 3,
-        "heading_line": 10496,
-        "line": 10498,
+        "heading_line": 10515,
+        "line": 10517,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -273389,8 +274167,42 @@
       "source_location": {
         "heading": "N2-245 - Five Checks For Settings Pages",
         "heading_level": 3,
-        "heading_line": 10563,
-        "line": 10565,
+        "heading_line": 10582,
+        "line": 10584,
+        "path": "Plans/newtools.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "settings_page_report",
+      "gui_related": true,
+      "owner_doc": "Plans/newtools.md",
+      "plan_unit_id": "N2-246",
+      "reasoning_tier": "standard",
+      "risk_class": "report_shows_a_key",
+      "source_location": {
+        "heading": "N2-246 - A Report Of One Settings Page",
+        "heading_level": 3,
+        "heading_line": 10659,
+        "line": 10661,
+        "path": "Plans/newtools.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "settings_page_doctor_table",
+      "gui_related": true,
+      "owner_doc": "Plans/newtools.md",
+      "plan_unit_id": "N2-247",
+      "reasoning_tier": "standard",
+      "risk_class": "check_changes_something_or_passes_without_proof",
+      "source_location": {
+        "heading": "N2-247 - The Checks Behind The Settings Pages",
+        "heading_level": 3,
+        "heading_line": 10720,
+        "line": 10722,
         "path": "Plans/newtools.md"
       },
       "status": "accepted",
@@ -275633,8 +276445,8 @@
       "source_location": {
         "heading": "OP-029 - Orchestrator Usage Drill-Through Contract",
         "heading_level": 3,
-        "heading_line": 2371,
-        "line": 2373,
+        "heading_line": 2372,
+        "line": 2374,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275650,8 +276462,8 @@
       "source_location": {
         "heading": "OP-030 - Problems-Only Graph Filter",
         "heading_level": 3,
-        "heading_line": 2432,
-        "line": 2434,
+        "heading_line": 2433,
+        "line": 2435,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275667,8 +276479,8 @@
       "source_location": {
         "heading": "OP-031 - Ledger Export JSON Action",
         "heading_level": 3,
-        "heading_line": 2485,
-        "line": 2487,
+        "heading_line": 2486,
+        "line": 2488,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275684,8 +276496,8 @@
       "source_location": {
         "heading": "OP-032 - Plan Compile Replay Projection",
         "heading_level": 3,
-        "heading_line": 2536,
-        "line": 2538,
+        "heading_line": 2537,
+        "line": 2539,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275701,8 +276513,8 @@
       "source_location": {
         "heading": "OP-033 - Safe-Point Retry Confirmation Modal",
         "heading_level": 3,
-        "heading_line": 2589,
-        "line": 2591,
+        "heading_line": 2590,
+        "line": 2592,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275718,8 +276530,8 @@
       "source_location": {
         "heading": "OP-034 - Run-Control Command Trio Semantics",
         "heading_level": 3,
-        "heading_line": 2664,
-        "line": 2666,
+        "heading_line": 2665,
+        "line": 2667,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275735,8 +276547,8 @@
       "source_location": {
         "heading": "Worker Notebook Detail Access Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2722,
-        "line": 2726,
+        "heading_line": 2723,
+        "line": 2727,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275752,8 +276564,8 @@
       "source_location": {
         "heading": "OP-036 - Run-start History and Ledger reader",
         "heading_level": 3,
-        "heading_line": 2767,
-        "line": 2769,
+        "heading_line": 2768,
+        "line": 2770,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275769,8 +276581,8 @@
       "source_location": {
         "heading": "OP-037 - Explicit All Active, Current Project, Selected Plan Scopes",
         "heading_level": 3,
-        "heading_line": 2858,
-        "line": 2860,
+        "heading_line": 2859,
+        "line": 2861,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275786,8 +276598,8 @@
       "source_location": {
         "heading": "OP-038 - Application Work Projection Without Orchestrator Activation",
         "heading_level": 3,
-        "heading_line": 2927,
-        "line": 2929,
+        "heading_line": 2928,
+        "line": 2930,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275803,8 +276615,8 @@
       "source_location": {
         "heading": "OP-049 - History Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 2992,
-        "line": 2994,
+        "heading_line": 2993,
+        "line": 2995,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275820,8 +276632,8 @@
       "source_location": {
         "heading": "OP-050 - Weak Integration And States In The Seams Tab",
         "heading_level": 3,
-        "heading_line": 3611,
-        "line": 3613,
+        "heading_line": 3613,
+        "line": 3615,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -275837,8 +276649,8 @@
       "source_location": {
         "heading": "OP-051 - What Came From This Run",
         "heading_level": 3,
-        "heading_line": 3700,
-        "line": 3702,
+        "heading_line": 3702,
+        "line": 3704,
         "path": "Plans/Orchestrator_Page.md"
       },
       "status": "accepted",
@@ -288680,6 +289492,23 @@
       "unit_type": "contract"
     },
     {
+      "context_scope": "plugin_folder_moved",
+      "gui_related": true,
+      "owner_doc": "Plans/Plugins_System.md",
+      "plan_unit_id": "PLUG-139",
+      "reasoning_tier": "standard",
+      "risk_class": "another_plugin_takes_over_the_rights",
+      "source_location": {
+        "heading": "PLUG-139 - Pick The Folder Of A Plugin Again",
+        "heading_level": 3,
+        "heading_line": 5091,
+        "line": 5093,
+        "path": "Plans/Plugins_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "plan_to_execution",
       "gui_related": false,
       "owner_doc": "Plans/Plan_To_Node_Compilation.md",
@@ -294758,8 +295587,8 @@
       "source_location": {
         "heading": "PS-1120 - Verification exception approver and final authority",
         "heading_level": 3,
-        "heading_line": 11441,
-        "line": 11443,
+        "heading_line": 11444,
+        "line": 11446,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -294792,8 +295621,8 @@
       "source_location": {
         "heading": "PS-1130 - Goal update approval target and current authority",
         "heading_level": 3,
-        "heading_line": 11487,
-        "line": 11489,
+        "heading_line": 11490,
+        "line": 11492,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -295336,8 +296165,8 @@
       "source_location": {
         "heading": "PS-145 - Application Permission Evidence, Roots And Cross-Project Requests",
         "heading_level": 3,
-        "heading_line": 10819,
-        "line": 10821,
+        "heading_line": 10822,
+        "line": 10824,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -295353,8 +296182,8 @@
       "source_location": {
         "heading": "PS-1450 - Autonomy Ceiling Receipt Event Adoption",
         "heading_level": 3,
-        "heading_line": 11547,
-        "line": 11549,
+        "heading_line": 11550,
+        "line": 11552,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -295370,8 +296199,8 @@
       "source_location": {
         "heading": "PS-146 - YOLO Publication And Y1 Leased Force-Push",
         "heading_level": 3,
-        "heading_line": 11124,
-        "line": 11126,
+        "heading_line": 11127,
+        "line": 11129,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -295387,8 +296216,8 @@
       "source_location": {
         "heading": "PS-147 - Plan-Bound Hands-Off Orchestrator Build Grant",
         "heading_level": 3,
-        "heading_line": 11229,
-        "line": 11231,
+        "heading_line": 11232,
+        "line": 11234,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -295404,8 +296233,8 @@
       "source_location": {
         "heading": "PS-148 - Single Automation Admission And Authority Intersection",
         "heading_level": 3,
-        "heading_line": 11336,
-        "line": 11338,
+        "heading_line": 11339,
+        "line": 11341,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -295421,8 +296250,8 @@
       "source_location": {
         "heading": "PS-169 - Permission Profiles Of Your Own",
         "heading_level": 3,
-        "heading_line": 11636,
-        "line": 11638,
+        "heading_line": 11639,
+        "line": 11641,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
@@ -295438,12 +296267,80 @@
       "source_location": {
         "heading": "PS-170 - What The Permissions Check Reports",
         "heading_level": 3,
-        "heading_line": 11757,
-        "line": 11759,
+        "heading_line": 11760,
+        "line": 11762,
         "path": "Plans/Permissions_System.md"
       },
       "status": "accepted",
       "unit_type": "requirement"
+    },
+    {
+      "context_scope": "permission_explain",
+      "gui_related": true,
+      "owner_doc": "Plans/Permissions_System.md",
+      "plan_unit_id": "PS-171",
+      "reasoning_tier": "standard",
+      "risk_class": "explanation_differs_from_the_real_decision",
+      "source_location": {
+        "heading": "PS-171 - Why Is This Allowed",
+        "heading_level": 3,
+        "heading_line": 11822,
+        "line": 11824,
+        "path": "Plans/Permissions_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "permission_audit_export",
+      "gui_related": true,
+      "owner_doc": "Plans/Permissions_System.md",
+      "plan_unit_id": "PS-172",
+      "reasoning_tier": "standard",
+      "risk_class": "report_shows_a_secret_or_hides_a_gap",
+      "source_location": {
+        "heading": "PS-172 - Export The Audit Report",
+        "heading_level": 3,
+        "heading_line": 11897,
+        "line": 11899,
+        "path": "Plans/Permissions_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "helper_screenshots",
+      "gui_related": true,
+      "owner_doc": "Plans/Permissions_System.md",
+      "plan_unit_id": "PS-173",
+      "reasoning_tier": "standard",
+      "risk_class": "screenshot_reaches_a_helper_without_a_yes",
+      "source_location": {
+        "heading": "PS-173 - Screenshots For Helpers",
+        "heading_level": 3,
+        "heading_line": 12040,
+        "line": 12042,
+        "path": "Plans/Permissions_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "permission_rules_file",
+      "gui_related": true,
+      "owner_doc": "Plans/Permissions_System.md",
+      "plan_unit_id": "PS-174",
+      "reasoning_tier": "standard",
+      "risk_class": "imported_rule_loosens_without_a_yes",
+      "source_location": {
+        "heading": "PS-174 - Export And Import Rules",
+        "heading_level": 3,
+        "heading_line": 11962,
+        "line": 11964,
+        "path": "Plans/Permissions_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
     },
     {
       "context_scope": "project_sync_owner_boundary",
@@ -296356,8 +297253,8 @@
       "source_location": {
         "heading": "PWIZ-022 - Product Onboarding motion, accessibility, and migration",
         "heading_level": 3,
-        "heading_line": 2334,
-        "line": 2336,
+        "heading_line": 2335,
+        "line": 2337,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296373,8 +297270,8 @@
       "source_location": {
         "heading": "PWIZ-023 - Guided Tour newbie-first real-application practice",
         "heading_level": 3,
-        "heading_line": 2529,
-        "line": 2531,
+        "heading_line": 2530,
+        "line": 2532,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296390,8 +297287,8 @@
       "source_location": {
         "heading": "PWIZ-024 - Visible project routes, independent placement, and live reviewed setup draft",
         "heading_level": 3,
-        "heading_line": 2645,
-        "line": 2647,
+        "heading_line": 2646,
+        "line": 2648,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296407,8 +297304,8 @@
       "source_location": {
         "heading": "PWIZ-025 - Bootstrap recovery, connector phases, and forge parity",
         "heading_level": 3,
-        "heading_line": 2958,
-        "line": 2960,
+        "heading_line": 2959,
+        "line": 2961,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296424,8 +297321,8 @@
       "source_location": {
         "heading": "Notebook Topic Research Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 3375,
-        "line": 3379,
+        "heading_line": 3376,
+        "line": 3380,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296441,8 +297338,8 @@
       "source_location": {
         "heading": "PWIZ-027 - Research Decision Dispositions Into Topics And Amendments",
         "heading_level": 3,
-        "heading_line": 3421,
-        "line": 3423,
+        "heading_line": 3422,
+        "line": 3424,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296458,8 +297355,8 @@
       "source_location": {
         "heading": "PWIZ-028 - Bounded Acceptance Of A Sealed Plan",
         "heading_level": 3,
-        "heading_line": 3549,
-        "line": 3551,
+        "heading_line": 3550,
+        "line": 3552,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296475,8 +297372,8 @@
       "source_location": {
         "heading": "PWIZ-029 - Files reached through another Puppet Master",
         "heading_level": 3,
-        "heading_line": 3683,
-        "line": 3685,
+        "heading_line": 3684,
+        "line": 3686,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296492,8 +297389,8 @@
       "source_location": {
         "heading": "PWIZ-035 - The Tour's Workspace Chapter Teaches Panels",
         "heading_level": 3,
-        "heading_line": 3788,
-        "line": 3790,
+        "heading_line": 3789,
+        "line": 3791,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296509,8 +297406,8 @@
       "source_location": {
         "heading": "PWIZ-036 - The Chat Port Keeps The Accepted Tour Until Its Redo",
         "heading_level": 3,
-        "heading_line": 3957,
-        "line": 3959,
+        "heading_line": 3958,
+        "line": 3960,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296526,8 +297423,8 @@
       "source_location": {
         "heading": "PWIZ-037 - Shared New Project re-entry presentation",
         "heading_level": 3,
-        "heading_line": 4025,
-        "line": 4027,
+        "heading_line": 4026,
+        "line": 4028,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296543,8 +297440,8 @@
       "source_location": {
         "heading": "PWIZ-038 - Wizard Status And Blocked Lifecycle",
         "heading_level": 3,
-        "heading_line": 4160,
-        "line": 4162,
+        "heading_line": 4161,
+        "line": 4163,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296560,8 +297457,8 @@
       "source_location": {
         "heading": "PWIZ-097 - Deferred Intake wizard.opened Observation",
         "heading_level": 3,
-        "heading_line": 4948,
-        "line": 4950,
+        "heading_line": 4949,
+        "line": 4951,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296577,8 +297474,8 @@
       "source_location": {
         "heading": "PWIZ-098 - Deferred Intake wizard.deferred_payload.loaded Observation",
         "heading_level": 3,
-        "heading_line": 5002,
-        "line": 5004,
+        "heading_line": 5003,
+        "line": 5005,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296594,8 +297491,8 @@
       "source_location": {
         "heading": "PWIZ-109 - Planning Wizard Command Payload Definitions",
         "heading_level": 3,
-        "heading_line": 4249,
-        "line": 4251,
+        "heading_line": 4250,
+        "line": 4252,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296611,8 +297508,8 @@
       "source_location": {
         "heading": "PWIZ-110 - Spec Completeness Check While Planning",
         "heading_level": 3,
-        "heading_line": 5061,
-        "line": 5063,
+        "heading_line": 5062,
+        "line": 5064,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296628,8 +297525,8 @@
       "source_location": {
         "heading": "PWIZ-111 - Referee Check For Risky Contracts While Planning",
         "heading_level": 3,
-        "heading_line": 5156,
-        "line": 5158,
+        "heading_line": 5157,
+        "line": 5159,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296645,8 +297542,8 @@
       "source_location": {
         "heading": "PWIZ-112 - Acceptance Criteria Deferred To WorkNode Creation",
         "heading_level": 3,
-        "heading_line": 5288,
-        "line": 5294,
+        "heading_line": 5289,
+        "line": 5295,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296662,8 +297559,8 @@
       "source_location": {
         "heading": "PWIZ-113 - The User's Words, The Restated Goal, And Acceptance Items Through The Real Surface",
         "heading_level": 3,
-        "heading_line": 5386,
-        "line": 5388,
+        "heading_line": 5387,
+        "line": 5389,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296679,8 +297576,8 @@
       "source_location": {
         "heading": "PWIZ-114 - One Journey Across The Units Of Work Of A Feature",
         "heading_level": 3,
-        "heading_line": 5485,
-        "line": 5487,
+        "heading_line": 5486,
+        "line": 5488,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296696,8 +297593,8 @@
       "source_location": {
         "heading": "PWIZ-115 - Technical Questions Stay Off The User's Cards, And A Small Trial Settles A Plan-Shaping Unknown",
         "heading_level": 3,
-        "heading_line": 5547,
-        "line": 5549,
+        "heading_line": 5548,
+        "line": 5550,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296713,8 +297610,8 @@
       "source_location": {
         "heading": "PWIZ-116 - Exploratory Output Never Becomes An Accepted Requirement By Itself",
         "heading_level": 3,
-        "heading_line": 5620,
-        "line": 5622,
+        "heading_line": 5621,
+        "line": 5623,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296730,8 +297627,8 @@
       "source_location": {
         "heading": "PWIZ-117 - Screen Checks Wait For The Capability Probe, And Unreachable Stays Unreachable",
         "heading_level": 3,
-        "heading_line": 5671,
-        "line": 5673,
+        "heading_line": 5672,
+        "line": 5674,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296747,8 +297644,8 @@
       "source_location": {
         "heading": "PWIZ-118 - Feature Folders And Walls, Only Where The Layout Applies",
         "heading_level": 3,
-        "heading_line": 5763,
-        "line": 5765,
+        "heading_line": 5764,
+        "line": 5766,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296764,8 +297661,8 @@
       "source_location": {
         "heading": "PWIZ-119 - The Frozen Plan Lists Every Required Silencing Switch, And Every Builder Change Is Audited Against It",
         "heading_level": 3,
-        "heading_line": 5846,
-        "line": 5848,
+        "heading_line": 5847,
+        "line": 5849,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296781,8 +297678,8 @@
       "source_location": {
         "heading": "PWIZ-120 - Test Depth Follows The Risk Sort And The Item's Claim, Never A Default",
         "heading_level": 3,
-        "heading_line": 5923,
-        "line": 5925,
+        "heading_line": 5924,
+        "line": 5926,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296798,8 +297695,8 @@
       "source_location": {
         "heading": "PWIZ-121 - No Comments And No Unasked Documents By Default, And Plans Kept In Puppet Master Storage",
         "heading_level": 3,
-        "heading_line": 6004,
-        "line": 6006,
+        "heading_line": 6005,
+        "line": 6007,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296815,8 +297712,8 @@
       "source_location": {
         "heading": "PWIZ-122 - Heavy Practices Stay Off By Default",
         "heading_level": 3,
-        "heading_line": 6101,
-        "line": 6103,
+        "heading_line": 6102,
+        "line": 6104,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296832,8 +297729,8 @@
       "source_location": {
         "heading": "PWIZ-123 - The Plan Says How The Project Will Be Checked, In Six Testing Stages",
         "heading_level": 3,
-        "heading_line": 6146,
-        "line": 6148,
+        "heading_line": 6147,
+        "line": 6149,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296849,8 +297746,8 @@
       "source_location": {
         "heading": "PWIZ-124 - One Check Per Item, Accepted Before The Build: Fail First, Build, Pass, Then The Second Look",
         "heading_level": 3,
-        "heading_line": 6217,
-        "line": 6219,
+        "heading_line": 6218,
+        "line": 6220,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296866,8 +297763,8 @@
       "source_location": {
         "heading": "PWIZ-125 - Someone Else Replays The Journey Before The Feature Is Done",
         "heading_level": 3,
-        "heading_line": 6329,
-        "line": 6331,
+        "heading_line": 6330,
+        "line": 6332,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296883,8 +297780,8 @@
       "source_location": {
         "heading": "PWIZ-126 - A Blocking Finding Carries Its Evidence",
         "heading_level": 3,
-        "heading_line": 6383,
-        "line": 6385,
+        "heading_line": 6384,
+        "line": 6386,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296900,8 +297797,8 @@
       "source_location": {
         "heading": "PWIZ-127 - A Repeated Mistake Climbs To A Stronger Guard",
         "heading_level": 3,
-        "heading_line": 6441,
-        "line": 6443,
+        "heading_line": 6442,
+        "line": 6444,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296917,8 +297814,8 @@
       "source_location": {
         "heading": "PWIZ-128 - Honest Results",
         "heading_level": 3,
-        "heading_line": 6488,
-        "line": 6490,
+        "heading_line": 6489,
+        "line": 6491,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296934,8 +297831,8 @@
       "source_location": {
         "heading": "PWIZ-129 - Review Limits And The Order Of A Feature Review",
         "heading_level": 3,
-        "heading_line": 6558,
-        "line": 6560,
+        "heading_line": 6559,
+        "line": 6561,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296951,8 +297848,8 @@
       "source_location": {
         "heading": "PWIZ-130 - Reuse Held By Two Checks: The Must-Call List And No Second Copy",
         "heading_level": 3,
-        "heading_line": 6775,
-        "line": 6777,
+        "heading_line": 6776,
+        "line": 6778,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296968,8 +297865,8 @@
       "source_location": {
         "heading": "PWIZ-131 - Nothing Asked For Is Dropped Without The User's Own Words",
         "heading_level": 3,
-        "heading_line": 6876,
-        "line": 6878,
+        "heading_line": 6877,
+        "line": 6879,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -296985,8 +297882,8 @@
       "source_location": {
         "heading": "PWIZ-132 - After Two Failed Rounds On One Kind Of Mistake, The Next Round Questions The Premise",
         "heading_level": 3,
-        "heading_line": 6935,
-        "line": 6937,
+        "heading_line": 6936,
+        "line": 6938,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -297002,8 +297899,8 @@
       "source_location": {
         "heading": "PWIZ-133 - Typed Decision Cards",
         "heading_level": 3,
-        "heading_line": 6995,
-        "line": 6997,
+        "heading_line": 6996,
+        "line": 6998,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -297019,8 +297916,8 @@
       "source_location": {
         "heading": "PWIZ-134 - The Plan Sets Up The Basic Checks First And Records Which Further Practices Apply",
         "heading_level": 3,
-        "heading_line": 7149,
-        "line": 7151,
+        "heading_line": 7150,
+        "line": 7152,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -297036,8 +297933,8 @@
       "source_location": {
         "heading": "PWIZ-155 - Open The Planning Wizard Page",
         "heading_level": 3,
-        "heading_line": 7212,
-        "line": 7214,
+        "heading_line": 7213,
+        "line": 7215,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -297053,8 +297950,8 @@
       "source_location": {
         "heading": "PWIZ-156 - Strands Side By Side And A File Of Its Own For Shared Code",
         "heading_level": 3,
-        "heading_line": 7270,
-        "line": 7276,
+        "heading_line": 7271,
+        "line": 7277,
         "path": "Plans/Planning_Wizard.md"
       },
       "status": "accepted",
@@ -298419,6 +299316,74 @@
       },
       "status": "accepted",
       "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "artifact_save_copy",
+      "gui_related": true,
+      "owner_doc": "Plans/Runtime_Artifacts_Panel.md",
+      "plan_unit_id": "RAP-151",
+      "reasoning_tier": "standard",
+      "risk_class": "saved_copy_differs_from_the_artifact",
+      "source_location": {
+        "heading": "RAP-151 - Download An Artifact",
+        "heading_level": 3,
+        "heading_line": 4611,
+        "line": 4613,
+        "path": "Plans/Runtime_Artifacts_Panel.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "artifact_delete",
+      "gui_related": true,
+      "owner_doc": "Plans/Runtime_Artifacts_Panel.md",
+      "plan_unit_id": "RAP-152",
+      "reasoning_tier": "standard",
+      "risk_class": "proof_disappears_without_a_word",
+      "source_location": {
+        "heading": "RAP-152 - Delete An Artifact And Bring It Back",
+        "heading_level": 3,
+        "heading_line": 4741,
+        "line": 4743,
+        "path": "Plans/Runtime_Artifacts_Panel.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "artifact_keep_for",
+      "gui_related": true,
+      "owner_doc": "Plans/Runtime_Artifacts_Panel.md",
+      "plan_unit_id": "RAP-153",
+      "reasoning_tier": "standard",
+      "risk_class": "artifact_removed_earlier_than_shown",
+      "source_location": {
+        "heading": "RAP-153 - Keep One Artifact For Another Time",
+        "heading_level": 3,
+        "heading_line": 4666,
+        "line": 4668,
+        "path": "Plans/Runtime_Artifacts_Panel.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "artifact_storage_location",
+      "gui_related": true,
+      "owner_doc": "Plans/Runtime_Artifacts_Panel.md",
+      "plan_unit_id": "RAP-154",
+      "reasoning_tier": "standard",
+      "risk_class": "artifact_lost_with_an_unplugged_disk",
+      "source_location": {
+        "heading": "RAP-154 - Keep New Artifacts In Another Folder",
+        "heading_level": 3,
+        "heading_line": 4846,
+        "line": 4848,
+        "path": "Plans/Runtime_Artifacts_Panel.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
     },
     {
       "context_scope": "remote_access_owner_routing",
@@ -301991,6 +302956,23 @@
       "unit_type": "requirement"
     },
     {
+      "context_scope": "source_history_graph",
+      "gui_related": true,
+      "owner_doc": "Plans/Source_Control_System.md",
+      "plan_unit_id": "SCS-108",
+      "reasoning_tier": "standard",
+      "risk_class": "button_opens_another_history",
+      "source_location": {
+        "heading": "SCS-108 - Open Full Graph",
+        "heading_level": 3,
+        "heading_line": 5294,
+        "line": 5296,
+        "path": "Plans/Source_Control_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
       "context_scope": "w3b_source_control_event_authority",
       "gui_related": false,
       "owner_doc": "Plans/Source_Control_System.md",
@@ -302901,8 +303883,8 @@
       "source_location": {
         "heading": "Working Notebook Transition Runtime Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2035,
-        "line": 2043,
+        "heading_line": 2036,
+        "line": 2044,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -302918,8 +303900,8 @@
       "source_location": {
         "heading": "Working Notebook Transition Runtime Addendum (2026-09-05)",
         "heading_level": 2,
-        "heading_line": 2035,
-        "line": 2078,
+        "heading_line": 2036,
+        "line": 2079,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -302935,8 +303917,8 @@
       "source_location": {
         "heading": "SIR-038 - Compaction Completion Replay Binding",
         "heading_level": 3,
-        "heading_line": 2128,
-        "line": 2130,
+        "heading_line": 2129,
+        "line": 2131,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -302952,8 +303934,8 @@
       "source_location": {
         "heading": "SIR-039 - Adaptive Physical-Core And Multi-Resource Admission",
         "heading_level": 3,
-        "heading_line": 2196,
-        "line": 2198,
+        "heading_line": 2197,
+        "line": 2199,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -302969,8 +303951,8 @@
       "source_location": {
         "heading": "SIR-040 - Staged Native Startup And Selected-Surface Hydration",
         "heading_level": 3,
-        "heading_line": 2227,
-        "line": 2229,
+        "heading_line": 2228,
+        "line": 2230,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -302986,8 +303968,8 @@
       "source_location": {
         "heading": "SIR-041 - Hot Warm Cold Residency And Bounded Representations",
         "heading_level": 3,
-        "heading_line": 2258,
-        "line": 2260,
+        "heading_line": 2259,
+        "line": 2261,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303003,8 +303985,8 @@
       "source_location": {
         "heading": "SIR-042 - Full Thread Typed Result Binding And Central Response Projection",
         "heading_level": 3,
-        "heading_line": 2294,
-        "line": 2296,
+        "heading_line": 2295,
+        "line": 2297,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303020,8 +304002,8 @@
       "source_location": {
         "heading": "SIR-043 - Profile-First Optimization And Portable Kernels",
         "heading_level": 3,
-        "heading_line": 2166,
-        "line": 2168,
+        "heading_line": 2167,
+        "line": 2169,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303037,8 +304019,8 @@
       "source_location": {
         "heading": "SIR-044 - Original create-command outcome delegated custody",
         "heading_level": 3,
-        "heading_line": 2330,
-        "line": 2332,
+        "heading_line": 2331,
+        "line": 2333,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303054,8 +304036,8 @@
       "source_location": {
         "heading": "SIR-045 — Original delete-command delegated custody",
         "heading_level": 3,
-        "heading_line": 2512,
-        "line": 2514,
+        "heading_line": 2513,
+        "line": 2515,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303071,8 +304053,8 @@
       "source_location": {
         "heading": "Original Home command outcome custody",
         "heading_level": 3,
-        "heading_line": 2408,
-        "line": 2425,
+        "heading_line": 2409,
+        "line": 2426,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303088,8 +304070,8 @@
       "source_location": {
         "heading": "SIR-047 - Original Legal Hold Pending And Terminal Delegated Custody",
         "heading_level": 3,
-        "heading_line": 2600,
-        "line": 2602,
+        "heading_line": 2601,
+        "line": 2603,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303105,8 +304087,8 @@
       "source_location": {
         "heading": "SIR-048 - Original Goal start pending and terminal source custody",
         "heading_level": 2,
-        "heading_line": 2683,
-        "line": 2685,
+        "heading_line": 2684,
+        "line": 2686,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303122,8 +304104,8 @@
       "source_location": {
         "heading": "SIR-049 - Original Goal Update Capture And Immutable Terminal Join",
         "heading_level": 3,
-        "heading_line": 2762,
-        "line": 2763,
+        "heading_line": 2763,
+        "line": 2764,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303139,8 +304121,8 @@
       "source_location": {
         "heading": "SIR-050 - Original Cancel acknowledgement terminal and replay",
         "heading_level": 3,
-        "heading_line": 2843,
-        "line": 2845,
+        "heading_line": 2844,
+        "line": 2846,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303156,8 +304138,8 @@
       "source_location": {
         "heading": "SIR-051 - Original bound Plan acknowledgement, terminal and retained replay custody",
         "heading_level": 3,
-        "heading_line": 2913,
-        "line": 2935,
+        "heading_line": 2914,
+        "line": 2936,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303173,8 +304155,8 @@
       "source_location": {
         "heading": "SIR-052 - Original Workflow cancellation acceptance, terminal and retained replay",
         "heading_level": 3,
-        "heading_line": 2989,
-        "line": 3011,
+        "heading_line": 2990,
+        "line": 3012,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303190,8 +304172,8 @@
       "source_location": {
         "heading": "SIR-053 - Explicit private Workflow cancellation inspector selection",
         "heading_level": 3,
-        "heading_line": 3084,
-        "line": 3094,
+        "heading_line": 3085,
+        "line": 3095,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303207,8 +304189,8 @@
       "source_location": {
         "heading": "SIR-054 - Process Facts And Server Resource Projection",
         "heading_level": 3,
-        "heading_line": 3168,
-        "line": 3170,
+        "heading_line": 3169,
+        "line": 3171,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303224,8 +304206,8 @@
       "source_location": {
         "heading": "SIR-055 - Application Execution Custody Attribution And Fairness",
         "heading_level": 3,
-        "heading_line": 3270,
-        "line": 3272,
+        "heading_line": 3271,
+        "line": 3273,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303241,8 +304223,8 @@
       "source_location": {
         "heading": "SIR-056 - Where Work Runs: Auto, Pins And Safe Reassignment",
         "heading_level": 3,
-        "heading_line": 3385,
-        "line": 3387,
+        "heading_line": 3386,
+        "line": 3388,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303258,8 +304240,8 @@
       "source_location": {
         "heading": "SIR-077 - Connection Drafts For AI Services And Registries",
         "heading_level": 3,
-        "heading_line": 3619,
-        "line": 3621,
+        "heading_line": 3620,
+        "line": 3622,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303275,8 +304257,8 @@
       "source_location": {
         "heading": "SIR-1120 - Original approved exception invocation and immutable result",
         "heading_level": 3,
-        "heading_line": 3339,
-        "line": 3341,
+        "heading_line": 3340,
+        "line": 3342,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303292,8 +304274,8 @@
       "source_location": {
         "heading": "SIR-1130 - Goal update approval source and result joins",
         "heading_level": 3,
-        "heading_line": 3506,
-        "line": 3508,
+        "heading_line": 3507,
+        "line": 3509,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -303309,8 +304291,8 @@
       "source_location": {
         "heading": "SIR-1131 - Goal cancellation migration of original pending command custody",
         "heading_level": 3,
-        "heading_line": 3561,
-        "line": 3563,
+        "heading_line": 3562,
+        "line": 3564,
         "path": "Plans/Shared_Integration_Runtime.md"
       },
       "status": "accepted",
@@ -316907,7 +317889,7 @@
       "reasoning_tier": "high",
       "risk_class": "button_waits_for_a_record_nobody_changes",
       "source_location": {
-        "heading": "SP-3208 - Two Stored Records That Are Still Too Narrow (Open)",
+        "heading": "SP-3208 - Stored Records That Are Still Too Narrow Or Missing (Open)",
         "heading_level": 3,
         "heading_line": 80665,
         "line": 80667,
@@ -321371,6 +322353,57 @@
       "unit_type": "security_contract"
     },
     {
+      "context_scope": "ssh_key_create",
+      "gui_related": true,
+      "owner_doc": "Plans/Server_System.md",
+      "plan_unit_id": "SRV-019",
+      "reasoning_tier": "standard",
+      "risk_class": "private_key_leaves_its_computer",
+      "source_location": {
+        "heading": "SRV-019 - Make A New SSH Key",
+        "heading_level": 3,
+        "heading_line": 3091,
+        "line": 3093,
+        "path": "Plans/Server_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "ssh_key_discovery",
+      "gui_related": true,
+      "owner_doc": "Plans/Server_System.md",
+      "plan_unit_id": "SRV-020",
+      "reasoning_tier": "standard",
+      "risk_class": "private_key_is_read_while_searching",
+      "source_location": {
+        "heading": "SRV-020 - Find SSH Keys That Exist",
+        "heading_level": 3,
+        "heading_line": 3159,
+        "line": 3161,
+        "path": "Plans/Server_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "ssh_key_list_entry",
+      "gui_related": true,
+      "owner_doc": "Plans/Server_System.md",
+      "plan_unit_id": "SRV-021",
+      "reasoning_tier": "standard",
+      "risk_class": "removed_key_still_named_where_it_was_used",
+      "source_location": {
+        "heading": "SRV-021 - Rename And Remove An SSH Key",
+        "heading_level": 3,
+        "heading_line": 3240,
+        "line": 3242,
+        "path": "Plans/Server_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
       "context_scope": "srv-1411_w3e_phase1",
       "gui_related": false,
       "owner_doc": "Plans/Server_System.md",
@@ -321533,8 +322566,8 @@
       "source_location": {
         "heading": "SS-001 - Skills System Retired Source-Preserving Bridge",
         "heading_level": 3,
-        "heading_line": 2463,
-        "line": 2465,
+        "heading_line": 2465,
+        "line": 2467,
         "path": "Plans/Skills_System.md"
       },
       "status": "retired",
@@ -321550,8 +322583,8 @@
       "source_location": {
         "heading": "SS-002 - Skills SSOT Authority And DRY References",
         "heading_level": 3,
-        "heading_line": 445,
-        "line": 447,
+        "heading_line": 447,
+        "line": 449,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321567,8 +322600,8 @@
       "source_location": {
         "heading": "SS-003 - Skill Definition And Skill ID Schema",
         "heading_level": 3,
-        "heading_line": 512,
-        "line": 514,
+        "heading_line": 514,
+        "line": 516,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321584,8 +322617,8 @@
       "source_location": {
         "heading": "SS-004 - SKILL.md Layout And Frontmatter Contract",
         "heading_level": 3,
-        "heading_line": 568,
-        "line": 570,
+        "heading_line": 570,
+        "line": 572,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321601,8 +322634,8 @@
       "source_location": {
         "heading": "SS-005 - SKILL.md Body Preservation",
         "heading_level": 3,
-        "heading_line": 630,
-        "line": 632,
+        "heading_line": 632,
+        "line": 634,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321618,8 +322651,8 @@
       "source_location": {
         "heading": "SS-006 - Discovery Roots And Project Global Resolution",
         "heading_level": 3,
-        "heading_line": 680,
-        "line": 682,
+        "heading_line": 682,
+        "line": 684,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321635,8 +322668,8 @@
       "source_location": {
         "heading": "SS-007 - Search Order And First Wins Shadowing",
         "heading_level": 3,
-        "heading_line": 746,
-        "line": 748,
+        "heading_line": 748,
+        "line": 750,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321652,8 +322685,8 @@
       "source_location": {
         "heading": "SS-008 - Shadowed And Invalid Skill GUI Visibility",
         "heading_level": 3,
-        "heading_line": 804,
-        "line": 806,
+        "heading_line": 806,
+        "line": 808,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321669,8 +322702,8 @@
       "source_location": {
         "heading": "SS-009 - Discovery Validation Loader Rules",
         "heading_level": 3,
-        "heading_line": 859,
-        "line": 861,
+        "heading_line": 861,
+        "line": 863,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321686,8 +322719,8 @@
       "source_location": {
         "heading": "SS-010 - Runtime Registry And Persona Skill Refs",
         "heading_level": 3,
-        "heading_line": 915,
-        "line": 917,
+        "heading_line": 917,
+        "line": 919,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321703,8 +322736,8 @@
       "source_location": {
         "heading": "SS-011 - Skill Invocation Payload Contract",
         "heading_level": 3,
-        "heading_line": 969,
-        "line": 971,
+        "heading_line": 971,
+        "line": 973,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321720,8 +322753,8 @@
       "source_location": {
         "heading": "SS-012 - Skill Result Envelope And Resource Safety",
         "heading_level": 3,
-        "heading_line": 1043,
-        "line": 1045,
+        "heading_line": 1045,
+        "line": 1047,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321737,8 +322770,8 @@
       "source_location": {
         "heading": "SS-013 - Runtime Readiness And Auto-Invoke Gating",
         "heading_level": 3,
-        "heading_line": 1111,
-        "line": 1113,
+        "heading_line": 1113,
+        "line": 1115,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321754,8 +322787,8 @@
       "source_location": {
         "heading": "SS-014 - Skill Triggered Execution Boundaries",
         "heading_level": 3,
-        "heading_line": 1181,
-        "line": 1183,
+        "heading_line": 1183,
+        "line": 1185,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321771,8 +322804,8 @@
       "source_location": {
         "heading": "SS-015 - User Invocation Surfaces And MVP Grammar",
         "heading_level": 3,
-        "heading_line": 1250,
-        "line": 1252,
+        "heading_line": 1252,
+        "line": 1254,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321788,8 +322821,8 @@
       "source_location": {
         "heading": "SS-016 - Canonical MVP Delivery Package Path",
         "heading_level": 3,
-        "heading_line": 1316,
-        "line": 1318,
+        "heading_line": 1318,
+        "line": 1320,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321805,8 +322838,8 @@
       "source_location": {
         "heading": "SS-017 - Provider Native Loading Non Goal",
         "heading_level": 3,
-        "heading_line": 1375,
-        "line": 1377,
+        "heading_line": 1377,
+        "line": 1379,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321822,8 +322855,8 @@
       "source_location": {
         "heading": "SS-018 - Projection Export Compatibility Policy",
         "heading_level": 3,
-        "heading_line": 1433,
-        "line": 1435,
+        "heading_line": 1435,
+        "line": 1437,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321839,8 +322872,8 @@
       "source_location": {
         "heading": "SS-019 - Projection Provenance GUI Visibility",
         "heading_level": 3,
-        "heading_line": 1500,
-        "line": 1502,
+        "heading_line": 1502,
+        "line": 1504,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321856,8 +322889,8 @@
       "source_location": {
         "heading": "SS-020 - Skill Permission Key And Skill ID Grants",
         "heading_level": 3,
-        "heading_line": 1567,
-        "line": 1569,
+        "heading_line": 1569,
+        "line": 1571,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321873,8 +322906,8 @@
       "source_location": {
         "heading": "SS-021 - External Directory FileSafe Guard",
         "heading_level": 3,
-        "heading_line": 1619,
-        "line": 1621,
+        "heading_line": 1621,
+        "line": 1623,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321890,8 +322923,8 @@
       "source_location": {
         "heading": "SS-022 - Child Run Inheritance And Allowed Roots",
         "heading_level": 3,
-        "heading_line": 1673,
-        "line": 1675,
+        "heading_line": 1675,
+        "line": 1677,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321907,8 +322940,8 @@
       "source_location": {
         "heading": "SS-023 - Agent Config Skills Ownership",
         "heading_level": 3,
-        "heading_line": 1741,
-        "line": 1743,
+        "heading_line": 1743,
+        "line": 1745,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321924,8 +322957,8 @@
       "source_location": {
         "heading": "SS-024 - Skills Catalog Filters Badges Actions",
         "heading_level": 3,
-        "heading_line": 1811,
-        "line": 1813,
+        "heading_line": 1813,
+        "line": 1815,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321941,8 +322974,8 @@
       "source_location": {
         "heading": "SS-025 - GUI Provenance And Remediation States",
         "heading_level": 3,
-        "heading_line": 1873,
-        "line": 1875,
+        "heading_line": 1875,
+        "line": 1877,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321958,8 +322991,8 @@
       "source_location": {
         "heading": "SS-026 - Validation Readiness GUI Taxonomy",
         "heading_level": 3,
-        "heading_line": 1937,
-        "line": 1939,
+        "heading_line": 1939,
+        "line": 1941,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321975,8 +323008,8 @@
       "source_location": {
         "heading": "SS-027 - Skill Readiness Record Schemas",
         "heading_level": 3,
-        "heading_line": 1998,
-        "line": 2000,
+        "heading_line": 2000,
+        "line": 2002,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -321992,8 +323025,8 @@
       "source_location": {
         "heading": "SS-028 - Import Install GUI And Package Flows",
         "heading_level": 3,
-        "heading_line": 2060,
-        "line": 2062,
+        "heading_line": 2062,
+        "line": 2064,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322009,8 +323042,8 @@
       "source_location": {
         "heading": "SS-029 - Import Runtime Warning And NL Routing Rules",
         "heading_level": 3,
-        "heading_line": 2121,
-        "line": 2123,
+        "heading_line": 2123,
+        "line": 2125,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322026,8 +323059,8 @@
       "source_location": {
         "heading": "SS-030 - Slash And Runtime Invocation Boundary",
         "heading_level": 3,
-        "heading_line": 2181,
-        "line": 2183,
+        "heading_line": 2183,
+        "line": 2185,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322043,8 +323076,8 @@
       "source_location": {
         "heading": "SS-031 - OpenCode Baseline Reference Only Constraints",
         "heading_level": 3,
-        "heading_line": 2243,
-        "line": 2245,
+        "heading_line": 2245,
+        "line": 2247,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322060,8 +323093,8 @@
       "source_location": {
         "heading": "SS-032 - Skills Discovery Order Acceptance",
         "heading_level": 3,
-        "heading_line": 2309,
-        "line": 2311,
+        "heading_line": 2311,
+        "line": 2313,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322077,8 +323110,8 @@
       "source_location": {
         "heading": "SS-033 - Duplicate Skill Shadowing GUI Acceptance",
         "heading_level": 3,
-        "heading_line": 2359,
-        "line": 2361,
+        "heading_line": 2361,
+        "line": 2363,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322094,8 +323127,8 @@
       "source_location": {
         "heading": "SS-034 - Skill Tool Allowed Roots Acceptance",
         "heading_level": 3,
-        "heading_line": 2410,
-        "line": 2412,
+        "heading_line": 2412,
+        "line": 2414,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322111,8 +323144,8 @@
       "source_location": {
         "heading": "SS-035 - FABLE Residual Skills Invocation And Import Contract",
         "heading_level": 3,
-        "heading_line": 2567,
-        "line": 2569,
+        "heading_line": 2569,
+        "line": 2571,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322128,8 +323161,8 @@
       "source_location": {
         "heading": "SS-036 - Progressive Skill Selection And Instruction Materialization",
         "heading_level": 3,
-        "heading_line": 2641,
-        "line": 2643,
+        "heading_line": 2643,
+        "line": 2645,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322145,8 +323178,8 @@
       "source_location": {
         "heading": "SS-037 - The Wonderer Methodology Skill",
         "heading_level": 3,
-        "heading_line": 2750,
-        "line": 2752,
+        "heading_line": 2752,
+        "line": 2754,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322162,8 +323195,8 @@
       "source_location": {
         "heading": "SS-038 - The Grilling Skill Behind Grill Me",
         "heading_level": 3,
-        "heading_line": 2829,
-        "line": 2831,
+        "heading_line": 2831,
+        "line": 2833,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322179,8 +323212,8 @@
       "source_location": {
         "heading": "SS-039 - Skill Library Reach, Computer Readiness And App Invocation",
         "heading_level": 3,
-        "heading_line": 2909,
-        "line": 2911,
+        "heading_line": 2911,
+        "line": 2913,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322196,8 +323229,8 @@
       "source_location": {
         "heading": "SS-060 - Add A Skill",
         "heading_level": 3,
-        "heading_line": 3006,
-        "line": 3008,
+        "heading_line": 3008,
+        "line": 3010,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -322213,8 +323246,25 @@
       "source_location": {
         "heading": "SS-061 - Add A Skill From A GitHub Address",
         "heading_level": 3,
-        "heading_line": 3084,
-        "line": 3086,
+        "heading_line": 3092,
+        "line": 3094,
+        "path": "Plans/Skills_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "skill_details_actions",
+      "gui_related": true,
+      "owner_doc": "Plans/Skills_System.md",
+      "plan_unit_id": "SS-062",
+      "reasoning_tier": "standard",
+      "risk_class": "skill_changed_without_a_review",
+      "source_location": {
+        "heading": "SS-062 - Switch, Allow, Edit, Update And Remove A Skill",
+        "heading_level": 3,
+        "heading_line": 3157,
+        "line": 3159,
         "path": "Plans/Skills_System.md"
       },
       "status": "accepted",
@@ -323303,6 +324353,57 @@
         "heading_level": 3,
         "heading_line": 6006,
         "line": 6008,
+        "path": "Plans/Settings_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "settings_switch_homes",
+      "gui_related": true,
+      "owner_doc": "Plans/Settings_System.md",
+      "plan_unit_id": "SSYS-080",
+      "reasoning_tier": "standard",
+      "risk_class": "switch_with_two_homes",
+      "source_location": {
+        "heading": "SSYS-080 - Services, Tools And Sessions In Settings",
+        "heading_level": 3,
+        "heading_line": 6082,
+        "line": 6084,
+        "path": "Plans/Settings_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "quiet_hours",
+      "gui_related": true,
+      "owner_doc": "Plans/Settings_System.md",
+      "plan_unit_id": "SSYS-081",
+      "reasoning_tier": "standard",
+      "risk_class": "alert_lost_or_silent_without_a_word",
+      "source_location": {
+        "heading": "SSYS-081 - Quiet Hours",
+        "heading_level": 3,
+        "heading_line": 6188,
+        "line": 6190,
+        "path": "Plans/Settings_System.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "continue_on_another_device",
+      "gui_related": true,
+      "owner_doc": "Plans/Settings_System.md",
+      "plan_unit_id": "SSYS-082",
+      "reasoning_tier": "standard",
+      "risk_class": "unsaved_text_lost_or_session_doubled",
+      "source_location": {
+        "heading": "SSYS-082 - Continue On Another Device",
+        "heading_level": 3,
+        "heading_line": 6304,
+        "line": 6306,
         "path": "Plans/Settings_System.md"
       },
       "status": "accepted",
@@ -330772,6 +331873,108 @@
       "unit_type": "command_contract"
     },
     {
+      "context_scope": "settings_button_commands",
+      "gui_related": true,
+      "owner_doc": "Plans/UI_Command_Catalog.md",
+      "plan_unit_id": "UCC-253",
+      "reasoning_tier": "standard",
+      "risk_class": "button_without_a_registered_command",
+      "source_location": {
+        "heading": "UCC-253 - Commands For The Last Settings Buttons",
+        "heading_level": 3,
+        "heading_line": 22714,
+        "line": 22716,
+        "path": "Plans/UI_Command_Catalog.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "history_import",
+      "gui_related": true,
+      "owner_doc": "Plans/UI_Command_Catalog.md",
+      "plan_unit_id": "UCC-254",
+      "reasoning_tier": "standard",
+      "risk_class": "button_without_a_registered_command",
+      "source_location": {
+        "heading": "UCC-254 - Import A History Archive",
+        "heading_level": 3,
+        "heading_line": 22817,
+        "line": 22819,
+        "path": "Plans/UI_Command_Catalog.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "artifact_delete_commands",
+      "gui_related": true,
+      "owner_doc": "Plans/UI_Command_Catalog.md",
+      "plan_unit_id": "UCC-255",
+      "reasoning_tier": "standard",
+      "risk_class": "button_without_a_registered_command",
+      "source_location": {
+        "heading": "UCC-255 - Commands To Delete An Artifact And Bring It Back",
+        "heading_level": 3,
+        "heading_line": 22921,
+        "line": 22923,
+        "path": "Plans/UI_Command_Catalog.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "history_compare",
+      "gui_related": true,
+      "owner_doc": "Plans/UI_Command_Catalog.md",
+      "plan_unit_id": "UCC-256",
+      "reasoning_tier": "standard",
+      "risk_class": "compare_opens_the_wrong_or_an_empty_view",
+      "source_location": {
+        "heading": "UCC-256 - Compare Two States In History",
+        "heading_level": 3,
+        "heading_line": 22975,
+        "line": 22977,
+        "path": "Plans/UI_Command_Catalog.md"
+      },
+      "status": "accepted",
+      "unit_type": "requirement"
+    },
+    {
+      "context_scope": "history_export",
+      "gui_related": true,
+      "owner_doc": "Plans/UI_Command_Catalog.md",
+      "plan_unit_id": "UCC-257",
+      "reasoning_tier": "standard",
+      "risk_class": "export_shows_a_secret_or_looks_complete",
+      "source_location": {
+        "heading": "UCC-257 - Export History",
+        "heading_level": 3,
+        "heading_line": 22637,
+        "line": 22639,
+        "path": "Plans/UI_Command_Catalog.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
+      "context_scope": "artifact_location_command",
+      "gui_related": true,
+      "owner_doc": "Plans/UI_Command_Catalog.md",
+      "plan_unit_id": "UCC-258",
+      "reasoning_tier": "standard",
+      "risk_class": "button_without_a_registered_command",
+      "source_location": {
+        "heading": "UCC-258 - Command To Add Or Remove A Storage Location",
+        "heading_level": 3,
+        "heading_line": 23056,
+        "line": 23058,
+        "path": "Plans/UI_Command_Catalog.md"
+      },
+      "status": "accepted",
+      "unit_type": "command_contract"
+    },
+    {
       "context_scope": "usage_feature_generated_tail_batch_197",
       "gui_related": false,
       "owner_doc": "Plans/usage-feature.md",
@@ -336229,6 +337432,23 @@
       "unit_type": "integration_contract"
     },
     {
+      "context_scope": "settings_button_wiring",
+      "gui_related": true,
+      "owner_doc": "Plans/Wiring_Matrix.md",
+      "plan_unit_id": "WM-127",
+      "reasoning_tier": "standard",
+      "risk_class": "button_reaches_no_handler",
+      "source_location": {
+        "heading": "WM-127 - Wiring For The Last Settings Buttons",
+        "heading_level": 3,
+        "heading_line": 9308,
+        "line": 9310,
+        "path": "Plans/Wiring_Matrix.md"
+      },
+      "status": "accepted",
+      "unit_type": "integration_contract"
+    },
+    {
       "context_scope": "working_notebook",
       "gui_related": false,
       "owner_doc": "Plans/Working_Notebook.md",
@@ -337068,10 +338288,10 @@
     "build_order_available": true,
     "build_order_blocked_node_count": 0,
     "cycle_blocker_count": 0,
-    "depends_on_edge_count": 28702,
+    "depends_on_edge_count": 28820,
     "downstream_blocked_node_count": 0,
-    "edge_count": 32116,
-    "node_count": 9804,
+    "edge_count": 32234,
+    "node_count": 9839,
     "true_cycle_component_count": 0,
     "unblocks_edge_count": 3414,
     "unresolved_reference_count": 0

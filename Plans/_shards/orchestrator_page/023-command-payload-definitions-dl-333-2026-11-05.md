@@ -2,9 +2,9 @@
 
 Source: `Plans/Orchestrator_Page.md`
 
-Source lines: L2990-L3607
+Source lines: L2991-L3609
 
-Source SHA256: `0e0fc04c305bdd59760ac22d9f8366c01c564ebf261634995a0ab800e4a508b6`
+Source SHA256: `3e0c1a969e8d544a3b52dd898949562d81852ba0a68a96884c1d24a5692cba24`
 
 ---
 
@@ -178,10 +178,10 @@ command_payload_definitions:
       args:
         project_id:
           type: id
-          required: true
+          required: false
           default: none
           provenance: canon
-          source: "UCC-100 canonical_text \"current-project scope\"; OP-026 \"It should be locked to the current project.\"; UCC-230 envelope common optional project_id (type id)"
+          source: "UCC-100 canonical_text \"current-project scope\"; OP-026 \"It should be locked to the current project.\"; UCC-230 envelope common optional project_id (type id); SSYS-080: from Settings, History it is the project of the entry, required for every entry of a project and left out for a Goal or run that belongs to none (SRV-017)"
         target_identity_ref:
           type: ref
           required: true
@@ -262,10 +262,10 @@ command_payload_definitions:
       args:
         project_id:
           type: id
-          required: true
+          required: false
           default: none
           provenance: canon
-          source: "UCC-100 canonical_text \"current-project scope\"; OP-026 \"It should be locked to the current project.\"; UCC-230 envelope common optional project_id (type id)"
+          source: "UCC-100 canonical_text \"current-project scope\"; OP-026 \"It should be locked to the current project.\"; UCC-230 envelope common optional project_id (type id); UCC-256: left out when the entries belong to the whole app or to no project, and required for every entry of a project"
         version_refs:
           type: list
           required: true
@@ -277,7 +277,8 @@ command_payload_definitions:
             The row requires selected document versions (precondition history_document_versions_selected,
             UI_Command_Catalog.md:21742) and OP-027 forbids comparing "by path or title alone when canonical
             document/package IDs exist", but no field name or count is stated. Chosen: a list of exactly two refs
-            naming the selected versions by canonical id.
+            naming the selected versions by canonical id. For the kinds of UCC-256 the two refs name the two
+            entries of History, both of one subject.
       owner_request: none
       result:
         response: Plans/ui_command_response.schema.json

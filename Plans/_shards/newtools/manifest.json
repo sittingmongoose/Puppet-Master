@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-23T18:57:59Z",
+  "generated_at_utc": "2026-12-25T07:33:28Z",
   "index_path": "Plans/_shards/newtools/00-index.md",
-  "index_sha256": "37bb657403418fe8f0099bb2cd69d56d261f56f3eccd0ad1e876967d5fe36ced",
+  "index_sha256": "51877a02e14b4ba59d0cee8d14e976528fbca8b99a7082aa12368f2960f45b55",
   "manifest_path": "Plans/_shards/newtools/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/newtools/001-preamble.md",
-      "sha256": "fc072cd17e4d5f90e1c07159a834a4b6628dea713e8983d9af628a5279e8df91",
+      "sha256": "9c65e556b37e917a135569350800e7b15d8b26982768c1dfde401a60067e792e",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "Plan Document Status",
       "path": "Plans/_shards/newtools/002-plan-document-status.md",
-      "sha256": "3692c56a6b447c5fbc23919290cb40aeb86639f6262208452a773da7f9c3d8b1",
+      "sha256": "6d4abc746825894f262ecc1e18a4ec480c5d074584bb5736fa43452365d782d7",
       "shard_id": "002",
       "source_line_end": 14,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "Rewrite alignment (2026-02-21)",
       "path": "Plans/_shards/newtools/003-rewrite-alignment-2026-02-21.md",
-      "sha256": "15a6ae72630450480225dc3d22e07a10db6ef44acc2cc06c0f55a0acfcee084c",
+      "sha256": "3a1d65cd1d28fefb54d164184d98fa8b3d68d92b8a1456167a285b26680c2133",
       "shard_id": "003",
       "source_line_end": 34,
       "source_line_start": 16,
@@ -35,7 +35,7 @@
     {
       "heading": "DRY Method Compliance",
       "path": "Plans/_shards/newtools/004-dry-method-compliance.md",
-      "sha256": "fce7b4643c6467678e2eef0ee2b94d8da715ee1e2e1a58c778870ab96f6a30b5",
+      "sha256": "8243fcbf4dac5f0769514ac90de3b85f046bba91f309851b4993e0b5681e2493",
       "shard_id": "004",
       "source_line_end": 69,
       "source_line_start": 35,
@@ -44,7 +44,7 @@
     {
       "heading": "Table of Contents",
       "path": "Plans/_shards/newtools/005-table-of-contents.md",
-      "sha256": "05a09cf2c2b25da070944e7a88f1877ecd2ea92d3982abab542bc40519458a00",
+      "sha256": "5db7ea2508ae71e9cdf1feed3867ce099e0e52d332806d69332e30470721219b",
       "shard_id": "005",
       "source_line_end": 95,
       "source_line_start": 71,
@@ -53,7 +53,7 @@
     {
       "heading": "1. Executive Summary",
       "path": "Plans/_shards/newtools/006-1.-executive-summary.md",
-      "sha256": "968cfe63c359826fc6ec66ba408a5c81ea96aef3c4d65eb86b1abf360551134c",
+      "sha256": "7ab087f35df2a481c2f3799e1be9cb2cabdb5d50298e69c443148f8ee97d55ca",
       "shard_id": "006",
       "source_line_end": 114,
       "source_line_start": 97,
@@ -62,7 +62,7 @@
     {
       "heading": "2. Relationship to Other Plans",
       "path": "Plans/_shards/newtools/007-2.-relationship-to-other-plans.md",
-      "sha256": "eaa7cf85c01f9ce643962c68b82e88637c5fd8c8a9023338acda70facd1ea23b",
+      "sha256": "5b0cd633e61b232f03ee2917e985db7c823302e743d98d301dc144b2012b6288",
       "shard_id": "007",
       "source_line_end": 127,
       "source_line_start": 116,
@@ -71,7 +71,7 @@
     {
       "heading": "3. Problem Statement",
       "path": "Plans/_shards/newtools/008-3.-problem-statement.md",
-      "sha256": "7d0dd1a2073865201caf9f1093ed6ac206c9f5d7d613d9635962dde7bac329e8",
+      "sha256": "7e263b3db2da48b4446d1a4dd96a5dcda589c5b121704ae903fe6f5d3e3082ee",
       "shard_id": "008",
       "source_line_end": 135,
       "source_line_start": 129,
@@ -80,7 +80,7 @@
     {
       "heading": "4. Goals",
       "path": "Plans/_shards/newtools/009-4.-goals.md",
-      "sha256": "17020ae87367b7bab655c5aadb0b87722cd2817a36e6fe5f5481e84cd05ffb4e",
+      "sha256": "3b1e9474991745d02fa280d393baafb66fe4cad27af7b6fcf347faad953999d5",
       "shard_id": "009",
       "source_line_end": 150,
       "source_line_start": 137,
@@ -89,7 +89,7 @@
     {
       "heading": "5. Design Overview",
       "path": "Plans/_shards/newtools/010-5.-design-overview.md",
-      "sha256": "00e812f5aecb2ed5cb6871bab3f27eb622b3f342dc3517103a0c4702774b496d",
+      "sha256": "fa78d95f34b5f2800bd014f0840132064585903178bb4b8200a26742a20380eb",
       "shard_id": "010",
       "source_line_end": 166,
       "source_line_start": 152,
@@ -98,7 +98,7 @@
     {
       "heading": "6. Framework & Tool Discovery (DRY)",
       "path": "Plans/_shards/newtools/011-6.-framework-tool-discovery-dry.md",
-      "sha256": "2166551a06cb9e78fb4aed93f5bd1946fa47b63744d02a293d7c988dbe5736f5",
+      "sha256": "3ccf2b72be6b0e36def5c7ce7ba3152d58e49966cc13d47658f6c8985bf4a096",
       "shard_id": "011",
       "source_line_end": 228,
       "source_line_start": 168,
@@ -107,7 +107,7 @@
     {
       "heading": "7. Interviewer Flow Changes",
       "path": "Plans/_shards/newtools/012-7.-interviewer-flow-changes.md",
-      "sha256": "e51f7bbf9bac633a864f39c52bb594a45289000dc6ef6603703b74f917918647",
+      "sha256": "3cb29dd5012633dbe3bb688592cfa8e0395b62b6c024a53af1d8ac64e3b5fb7a",
       "shard_id": "012",
       "source_line_end": 257,
       "source_line_start": 230,
@@ -116,7 +116,7 @@
     {
       "heading": "8. MCP Support and GUI Settings",
       "path": "Plans/_shards/newtools/013-8.-mcp-support-and-gui-settings.md",
-      "sha256": "32708e8aa89526f98bf405adb079515483a901be5ce887b7f1ffa3d002fa7fd7",
+      "sha256": "5c4e9be2f67e2be838a81a0bd605731544feb0368e697ffdcc43c3b0831d2be8",
       "shard_id": "013",
       "source_line_end": 330,
       "source_line_start": 259,
@@ -125,7 +125,7 @@
     {
       "heading": "9. Custom Headless GUI Tool",
       "path": "Plans/_shards/newtools/014-9.-custom-headless-gui-tool.md",
-      "sha256": "4d3d013c1da153624639b6e91985c7041438d3be5528d792a90021fe20fdce00",
+      "sha256": "2002c44e5b5f67ef984999e3aebda4b405986721b943e39378e61f534fde1fca",
       "shard_id": "014",
       "source_line_end": 359,
       "source_line_start": 331,
@@ -134,7 +134,7 @@
     {
       "heading": "10. Integration with Test Strategy & Plans",
       "path": "Plans/_shards/newtools/015-10.-integration-with-test-strategy-plans.md",
-      "sha256": "674e6a2eabab3532af586b8ed9c022d42caf91560e25ee35b45b55decc306306",
+      "sha256": "d2fe65c3b8273e75cb6c3595233c622c634d44ec9ca15fc6b0416cb74694a5c1",
       "shard_id": "015",
       "source_line_end": 386,
       "source_line_start": 361,
@@ -143,7 +143,7 @@
     {
       "heading": "11. Implementation Checklist",
       "path": "Plans/_shards/newtools/016-11.-implementation-checklist.md",
-      "sha256": "749573081bb13618fca03f859c829df0a522877208cb076eb160c0cb14fe50ae",
+      "sha256": "2dcf75a987b75af0a9deae907f8332c9024c0885a8b6d52323adf05dbe10911c",
       "shard_id": "016",
       "source_line_end": 409,
       "source_line_start": 388,
@@ -152,7 +152,7 @@
     {
       "heading": "12. Gaps, Risks, and DRY Notes",
       "path": "Plans/_shards/newtools/017-12.-gaps-risks-and-dry-notes.md",
-      "sha256": "23e43da2af3f66a711f0fd9af4dec2f00df76cfed3ba4d9396da4f2b9f262344",
+      "sha256": "704825824166af136728d426fc7e6d0e84a7e9595d8a27cfb5cb4caeee267aa9",
       "shard_id": "017",
       "source_line_end": 573,
       "source_line_start": 411,
@@ -161,7 +161,7 @@
     {
       "heading": "12.7 Crews and Subagent Communication Enhancements for Tool Discovery",
       "path": "Plans/_shards/newtools/018-12.7-crews-and-subagent-communication-enhancements-for-tool-disc.md",
-      "sha256": "0ba37171afdf68cb75b5fec6155b444ffb3fceb6d2ed211cf875eaf4070e9874",
+      "sha256": "8b4e6a091934c33164f206501f261967668f61879524fca47a6bc484f0e3b303",
       "shard_id": "018",
       "source_line_end": 587,
       "source_line_start": 575,
@@ -170,7 +170,7 @@
     {
       "heading": "12.8 Lifecycle and Quality Enhancements for Tool Discovery",
       "path": "Plans/_shards/newtools/019-12.8-lifecycle-and-quality-enhancements-for-tool-discovery.md",
-      "sha256": "c76dde516e560f3f35523e2e07c9f76f7c0b02bc689a07d16ce3d99738bdd767",
+      "sha256": "d7a78f42ab9b88247c9afe83b3d58e033412e501e802914bbb5cff0936b26193",
       "shard_id": "019",
       "source_line_end": 600,
       "source_line_start": 588,
@@ -179,7 +179,7 @@
     {
       "heading": "13. Evidence-in-Chat Contract and Flow (research-evidence-media-chat)",
       "path": "Plans/_shards/newtools/020-13.-evidence-in-chat-contract-and-flow-research-evidence-media-c.md",
-      "sha256": "08965e2ac14e48ec8d52618420bde346a56e0becb1f17fa73b96fb1a058442b8",
+      "sha256": "1ad4209752abadf6b05d47fb7a2157875e0e715650fa93be639a090b61d54fb4",
       "shard_id": "020",
       "source_line_end": 703,
       "source_line_start": 601,
@@ -188,7 +188,7 @@
     {
       "heading": "14. Live Visualization Execution Architecture (research-live-visualization)",
       "path": "Plans/_shards/newtools/021-14.-live-visualization-execution-architecture-research-live-visu.md",
-      "sha256": "7e496236bd1389d8bef0cb4b58d3bec6cb79545fa49a337722785ea9e730bf4a",
+      "sha256": "27dcc0c6feca4ebd233a976b34c4e107702ab55880b4cb0f08a3a88ef7e700f1",
       "shard_id": "021",
       "source_line_end": 870,
       "source_line_start": 705,
@@ -197,7 +197,7 @@
     {
       "heading": "14.5 Mobile Testing Stacks (research-mobile-testing-stacks)",
       "path": "Plans/_shards/newtools/022-14.5-mobile-testing-stacks-research-mobile-testing-stacks.md",
-      "sha256": "c49e5035751a93e7ffb11db85de8b67b387aaf2d88551b3c1a66bd3f7b59b38f",
+      "sha256": "3b54d7ca720fe535699c4f93ad490076de90de20790598cfbfd320fdb0a8bf12",
       "shard_id": "022",
       "source_line_end": 967,
       "source_line_start": 872,
@@ -206,133 +206,142 @@
     {
       "heading": "14.6 Preview, Build, Docker, and Actions Contracts",
       "path": "Plans/_shards/newtools/023-14.6-preview-build-docker-and-actions-contracts.md",
-      "sha256": "3c6948a4cfbacf26c1ff7ad71b490a02e401668218ccdfd4e66eb1c08b04e497",
+      "sha256": "e67977718b7cf8cd8d364550d8f9bb04d6591dc35c51d1ffe5be26bb70f59a24",
       "shard_id": "023",
-      "source_line_end": 1168,
+      "source_line_end": 1187,
       "source_line_start": 969,
       "split_rule": "heading-##"
     },
     {
       "heading": "15. References",
       "path": "Plans/_shards/newtools/024-15.-references.md",
-      "sha256": "e9ccd6eece522ff739393de7a84ccd6ba3731ca5ea3ae80d03b059d1306cf39a",
+      "sha256": "438c89082edf869620df25d0e5cba20148995bd9a992d803cc1f5bf8dc2660e9",
       "shard_id": "024",
-      "source_line_end": 1306,
-      "source_line_start": 1170,
+      "source_line_end": 1325,
+      "source_line_start": 1189,
       "split_rule": "heading-##"
     },
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/newtools/025-owner-consumer-map.md",
-      "sha256": "088d5391aa6de37bf950c9bf8eede639e83d4e810154865ec9f91719f60df8d3",
+      "sha256": "f0266391275f57203ab7041999ff29ee8d23e11ac21b08ee876d5fb90e1a1f4a",
       "shard_id": "025",
-      "source_line_end": 1312,
-      "source_line_start": 1308,
+      "source_line_end": 1331,
+      "source_line_start": 1327,
       "split_rule": "heading-##"
     },
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/newtools/026-planunits.md",
-      "sha256": "12316978eed0c371a0330d3d91144c42b246ef5d4724536529335ade265a969c",
+      "sha256": "142520cddad39889cd82fd790acad8cba7add6295013f7558f52d83421c3cbc1",
       "shard_id": "026",
-      "source_line_end": 8742,
-      "source_line_start": 1314,
+      "source_line_end": 8761,
+      "source_line_start": 1333,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/newtools/027-migration-coverage.md",
-      "sha256": "8cd7d45c87841db76a48d0ea9694cd5fa9793d0b0055b5ae23ecdcfda3863d96",
+      "sha256": "362665ffbd7fa5b76add2d2b77af9870394e4e3aa3241951849add12e5c8afce",
       "shard_id": "027",
-      "source_line_end": 8754,
-      "source_line_start": 8744,
+      "source_line_end": 8773,
+      "source_line_start": 8763,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/newtools/028-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "3d467249a9b5b358e5e73bb29460b856daf251a9c4dd09ec32b1f808d96ea645",
+      "sha256": "be45c02c0e71ac29a3ee5fcc339609ad04c6177017b0ce86399a583c3c17a7c1",
       "shard_id": "028",
-      "source_line_end": 8883,
-      "source_line_start": 8756,
+      "source_line_end": 8902,
+      "source_line_start": 8775,
       "split_rule": "heading-##"
     },
     {
       "heading": "Platform capability catalog and evaluation contract",
       "path": "Plans/_shards/newtools/029-platform-capability-catalog-and-evaluation-contract.md",
-      "sha256": "598430542cff17b1c05861843fe27a955bc817f6fe9e88e73ad83559fd15d033",
+      "sha256": "86c70fbed9c2d27b2b38a34e8ffffae588f81da8a09a0296efdb7310f2546a20",
       "shard_id": "029",
-      "source_line_end": 8892,
-      "source_line_start": 8886,
+      "source_line_end": 8911,
+      "source_line_start": 8905,
       "split_rule": "heading-##"
     },
     {
       "heading": "Remaining Runtime Doctor Ownership Addendum (2026-08-14)",
       "path": "Plans/_shards/newtools/030-remaining-runtime-doctor-ownership-addendum-2026-08-14.md",
-      "sha256": "3926ec4de2cefe1284221bf7df64579119990cb3cae29681bfcd1747bafe8e14",
+      "sha256": "4229384cb5c826700d8b6779fa729504531877b0053c32aa01a32dac2c7b426a",
       "shard_id": "030",
-      "source_line_end": 8931,
-      "source_line_start": 8894,
+      "source_line_end": 8950,
+      "source_line_start": 8913,
       "split_rule": "heading-##"
     },
     {
       "heading": "Doctor registry, router, and projection contract addendum (2026-08-31)",
       "path": "Plans/_shards/newtools/031-doctor-registry-router-and-projection-contract-addendum-2026-08-.md",
-      "sha256": "8c620864741c8b3c998aeb27b903ef5effbb5d0ed41c0c8173c89a15a75605d7",
+      "sha256": "edcbbd2495b954c1d4486969bce0d2d3330434118bf4984345374a7128e460ee",
       "shard_id": "031",
-      "source_line_end": 9080,
-      "source_line_start": 8933,
+      "source_line_end": 9099,
+      "source_line_start": 8952,
       "split_rule": "heading-##"
     },
     {
       "heading": "Server command-gap Doctor action closure (2026-09-01)",
       "path": "Plans/_shards/newtools/032-server-command-gap-doctor-action-closure-2026-09-01.md",
-      "sha256": "86137b6880af7b1208919ae1a9656cc1f9ae00280f63744a8393509320154ee0",
+      "sha256": "babc7f9f4e3b5bac5f555acc311d15b63ee19622c18ff96cfb61641b8fd83a75",
       "shard_id": "032",
-      "source_line_end": 9139,
-      "source_line_start": 9082,
+      "source_line_end": 9158,
+      "source_line_start": 9101,
       "split_rule": "heading-##"
     },
     {
       "heading": "Forge/Backup/tsnet Doctor consumer addendum - 2026-09-01",
       "path": "Plans/_shards/newtools/033-forge-backup-tsnet-doctor-consumer-addendum-2026-09-01.md",
-      "sha256": "34ddaa7050fa086135fbdfb3918ccdb68a273f0f8bc50a46c1a28bd738232772",
+      "sha256": "a570e9afe071fd197781bda27b5aa7c23ed1bddfb6146f391859b252acda735e",
       "shard_id": "033",
-      "source_line_end": 9214,
-      "source_line_start": 9141,
+      "source_line_end": 9233,
+      "source_line_start": 9160,
       "split_rule": "heading-##"
     },
     {
       "heading": "Platform capability original decision authority",
       "path": "Plans/_shards/newtools/034-platform-capability-original-decision-authority.md",
-      "sha256": "1455a6544798278f514f4588d3533804ac7c2fe592d63363d85fbaf2513cffbc",
+      "sha256": "b0792404410420f1c12e6d9ff1cf91794982843a893ee6dcea60899989a3cc36",
       "shard_id": "034",
-      "source_line_end": 9233,
-      "source_line_start": 9215,
+      "source_line_end": 9252,
+      "source_line_start": 9234,
       "split_rule": "heading-##"
     },
     {
       "heading": "Platform capability consumer roles and frozen-context use",
       "path": "Plans/_shards/newtools/035-platform-capability-consumer-roles-and-frozen-context-use.md",
-      "sha256": "255fed982537079b91d2470ee23917ab5cd5127d44ffe347bbdc4e95871c8005",
+      "sha256": "d263b87705ec0f20c94cbca51f80c8d0202d0bc272ef3aa851f90e38c60aaae5",
       "shard_id": "035",
-      "source_line_end": 10492,
-      "source_line_start": 9236,
+      "source_line_end": 10511,
+      "source_line_start": 9255,
       "split_rule": "heading-##"
     },
     {
       "heading": "Screen buttons addendum (2026-12-22)",
       "path": "Plans/_shards/newtools/036-screen-buttons-addendum-2026-12-22.md",
-      "sha256": "4f76dbce21e1b21cbe80a26ed984797fe6803b9fb3b08d0098b201efb75c3c5f",
+      "sha256": "67a9bb0657a9610e052567acec7c5eea303c8453c0a441e6e32b0e14f13aecdd",
       "shard_id": "036",
-      "source_line_end": 10636,
-      "source_line_start": 10494,
+      "source_line_end": 10655,
+      "source_line_start": 10513,
+      "split_rule": "heading-##"
+    },
+    {
+      "heading": "Screen buttons addendum (2026-12-24)",
+      "path": "Plans/_shards/newtools/037-screen-buttons-addendum-2026-12-24.md",
+      "sha256": "6e94252b95526677a8d029037cb66ff13a64559df27082edf8252b9234dced6c",
+      "shard_id": "037",
+      "source_line_end": 10853,
+      "source_line_start": 10657,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 10636,
+    "line_count": 10853,
     "path": "Plans/newtools.md",
-    "sha256": "078c3f41bf3512a038e97020ee7698e855069404fbc64a9fb398ef7b5e4236a4"
+    "sha256": "47059c1e77bb00599b8afa6403276d1f748e685b40ffda2d44783292644a491e"
   }
 }

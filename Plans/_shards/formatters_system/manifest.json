@@ -1,14 +1,14 @@
 {
-  "generated_at_utc": "2026-12-04T15:21:27Z",
+  "generated_at_utc": "2026-12-25T07:33:28Z",
   "index_path": "Plans/_shards/formatters_system/00-index.md",
-  "index_sha256": "3af9654ebd432eef521a6aa08ca36479459c7641c7f4188e62be7561a605198d",
+  "index_sha256": "5ae40e4f08b7689394be5106fee6a47fcd65a464f0c4bf675be3a9923ff926ac",
   "manifest_path": "Plans/_shards/formatters_system/manifest.json",
   "schema_id": "pm.plan_shards.manifest.v1",
   "shards": [
     {
       "heading": "Preamble",
       "path": "Plans/_shards/formatters_system/001-preamble.md",
-      "sha256": "c224887971dbeb9a6765f39de142e32044bc8b879137bfcba5c9d9d42704c5aa",
+      "sha256": "eebc54766429f100e17a51c2681b71d1df007e3816116097d2ac78e16a74df2e",
       "shard_id": "001",
       "source_line_end": 4,
       "source_line_start": 1,
@@ -17,7 +17,7 @@
     {
       "heading": "0. Scope and SSOT status",
       "path": "Plans/_shards/formatters_system/002-0.-scope-and-ssot-status.md",
-      "sha256": "4f82dc7305d58980355ad5eed0060feb725162a637b6d26e72fa36414a27ed80",
+      "sha256": "b212ad7f9e2bd9b6d30b85ae46d1aecd5e5ac6ecc401c521b1ea588682e4fdca",
       "shard_id": "002",
       "source_line_end": 29,
       "source_line_start": 6,
@@ -26,7 +26,7 @@
     {
       "heading": "1. Definitions",
       "path": "Plans/_shards/formatters_system/003-1.-definitions.md",
-      "sha256": "96304949d15487b20602b23e55fd2df96c4391669b6d167afca8b21c29e9fcfc",
+      "sha256": "07afd1ad2f0613916a317e6c3c8256884a6a2f44978161791411685c9335e236",
       "shard_id": "003",
       "source_line_end": 45,
       "source_line_start": 31,
@@ -35,7 +35,7 @@
     {
       "heading": "2. Lifecycle",
       "path": "Plans/_shards/formatters_system/004-2.-lifecycle.md",
-      "sha256": "bbecc38edf829dcbade385c4c81c98f5d9f8d7e8f1eb3f6bf76572348661e19f",
+      "sha256": "b24ab2ccfab38d028461ec33d47ecc31c6522a0365297f93ad41dc42ca33b671",
       "shard_id": "004",
       "source_line_end": 94,
       "source_line_start": 47,
@@ -44,7 +44,7 @@
     {
       "heading": "3. Built-in formatters",
       "path": "Plans/_shards/formatters_system/005-3.-built-in-formatters.md",
-      "sha256": "2f275771dad3627d65be2f54792eaf2b616b13969a7c10f6c04dd39db79057a8",
+      "sha256": "33e716fe2a3d9b3bcfe46e719f47c9f6243afef74d6264e425d2f9f40a76a002",
       "shard_id": "005",
       "source_line_end": 130,
       "source_line_start": 96,
@@ -53,79 +53,88 @@
     {
       "heading": "4. Configuration",
       "path": "Plans/_shards/formatters_system/006-4.-configuration.md",
-      "sha256": "4cb60c1fb593e48a46637985b809746f6b4a768b742380fc65a34e6f9c4fd6d4",
+      "sha256": "978b8db0780bbe74d130413a3146a1a0abd28bf66766c552c1557302c5b95ca6",
       "shard_id": "006",
-      "source_line_end": 183,
+      "source_line_end": 187,
       "source_line_start": 132,
       "split_rule": "heading-##"
     },
     {
       "heading": "5. GUI requirements",
       "path": "Plans/_shards/formatters_system/007-5.-gui-requirements.md",
-      "sha256": "1909a1a0ef1ca1473b6a7348ce564dab149ce69a52ebb0320962782cb105913c",
+      "sha256": "4fb84655e6ede89dc6619e4f6bcbf169571a0bfea30132d306ff8763a8c5b8a1",
       "shard_id": "007",
-      "source_line_end": 220,
-      "source_line_start": 185,
+      "source_line_end": 225,
+      "source_line_start": 189,
       "split_rule": "heading-##"
     },
     {
       "heading": "6. OpenCode baseline and Puppet Master deltas",
       "path": "Plans/_shards/formatters_system/008-6.-opencode-baseline-and-puppet-master-deltas.md",
-      "sha256": "3ce7a71f089b56e7428bca0e8f501ba1e90b0ffd1c1b1175689c9a318738d9a3",
+      "sha256": "2c28bdc409329df151761b47a360a399b3fd1952ee0eac61a5fdf57a10893013",
       "shard_id": "008",
-      "source_line_end": 242,
-      "source_line_start": 222,
+      "source_line_end": 247,
+      "source_line_start": 227,
       "split_rule": "heading-##"
     },
     {
       "heading": "7. Acceptance criteria",
       "path": "Plans/_shards/formatters_system/009-7.-acceptance-criteria.md",
-      "sha256": "28ef1858520285502f240104ecf14e7b99c248c58173b5a36e68a7ef2c9ef648",
+      "sha256": "94e283d4a8006d57ddb1c80380de74385b61dcf90fa896fd434fa08400ce787f",
       "shard_id": "009",
-      "source_line_end": 275,
-      "source_line_start": 244,
+      "source_line_end": 280,
+      "source_line_start": 249,
       "split_rule": "heading-##"
     },
     {
       "heading": "Owner / Consumer Map",
       "path": "Plans/_shards/formatters_system/010-owner-consumer-map.md",
-      "sha256": "1e66f9e8ba9d65b6f51a22f0c15c9f7a39c6bc9305864dad452f51fff3dff6b1",
+      "sha256": "3008f2f4666d9b7eb2073f171f4c81377f808826fde1c0a063e1e9ca478aa115",
       "shard_id": "010",
-      "source_line_end": 281,
-      "source_line_start": 277,
+      "source_line_end": 286,
+      "source_line_start": 282,
       "split_rule": "heading-##"
     },
     {
       "heading": "PlanUnits",
       "path": "Plans/_shards/formatters_system/011-planunits.md",
-      "sha256": "13a292b550ee944cb505c2eb11829491fdec418ec87cb98b18fdc74488f0e774",
+      "sha256": "4f82bb12bcdfe2e929991d9491bd6dc69d7d5002a6a1750c955c56e72649bfb2",
       "shard_id": "011",
-      "source_line_end": 1109,
-      "source_line_start": 283,
+      "source_line_end": 1114,
+      "source_line_start": 288,
       "split_rule": "heading-##"
     },
     {
       "heading": "Migration Coverage",
       "path": "Plans/_shards/formatters_system/012-migration-coverage.md",
-      "sha256": "c33c1b140166f1e9613337bb66dba0cbe5eb0b644345d6e6a2f84c613a277379",
+      "sha256": "ec5a3f1c6fd541597da008cfc3444801858bbd7dd1c3d25c297dda9149e364b1",
       "shard_id": "012",
-      "source_line_end": 1121,
-      "source_line_start": 1111,
+      "source_line_end": 1126,
+      "source_line_start": 1116,
       "split_rule": "heading-##"
     },
     {
       "heading": "FABLE Deferred Action Concrete Repair Addendum - 2026-07-08",
       "path": "Plans/_shards/formatters_system/013-fable-deferred-action-concrete-repair-addendum-2026-07-08.md",
-      "sha256": "523aa660d9d06caeaf7e994c92ea748bb627026339780896257138f6acf462b0",
+      "sha256": "efdfbb02fffafc9bdf5cbfff860a5579f805bd8096b7fe214b31ff48e1c2b35c",
       "shard_id": "013",
-      "source_line_end": 1182,
-      "source_line_start": 1123,
+      "source_line_end": 1187,
+      "source_line_start": 1128,
+      "split_rule": "heading-##"
+    },
+    {
+      "heading": "Screen buttons addendum (2026-12-24)",
+      "path": "Plans/_shards/formatters_system/014-screen-buttons-addendum-2026-12-24.md",
+      "sha256": "22665320489957331feb3a7d0f7a9cb49c614feb34bbf1be35bbda1bfa068182",
+      "shard_id": "014",
+      "source_line_end": 1272,
+      "source_line_start": 1189,
       "split_rule": "heading-##"
     }
   ],
   "source": {
-    "line_count": 1182,
+    "line_count": 1272,
     "path": "Plans/Formatters_System.md",
-    "sha256": "1a6f8cad4e269ed16142af0a5ab18ffc94b9179f6368b8b87b850dd331a658f7"
+    "sha256": "7cb0ecf858952e39d967da943840ae71edb1a2b8af115540a149a111d9f93a9e"
   }
 }
