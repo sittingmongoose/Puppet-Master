@@ -16,8 +16,8 @@ function probe(cut) {
     readFileSync(file, encoding) {
       const value = fs.readFileSync(file, encoding);
       if (file !== cut?.file) return value;
-      assert.equal(value.match(/background:\s*none;/g)?.length, 1);
-      return value.replace(/background:\s*none;/, cut.declaration);
+      assert.equal(value.split(cut.from).length, 2);
+      return value.replace(cut.from, () => cut.to);
     },
   };
   vm.runInNewContext(source, {
@@ -26,7 +26,7 @@ function probe(cut) {
   return { report: JSON.parse(output), exitCode: process.exitCode };
 }
 
-test('Glass hover source probe accepts the committed CSS', () => {
+test('QA2 source probe accepts the committed sources', () => {
   const { report, exitCode } = probe();
   assert.equal(exitCode, 0);
   assert.deepEqual(report.failures, []);
@@ -39,9 +39,22 @@ for (const [slot, unit] of [
   const file = path.resolve(__dirname, '..', slots + slot);
   for (const [change, declaration] of [['removed', ''], ['restored fill', 'background: red;']]) {
     test(`Glass hover source probe rejects ${unit} with ${change}`, () => {
-      const { report, exitCode } = probe({ file, declaration });
+      const { report, exitCode } = probe({ file, from: /background:\s*none;/, to: declaration });
       assert.equal(exitCode, 1);
       assert.deepEqual(report.failures, [`Glass hover painter ${unit} must declare background: none`]);
     });
   }
+}
+
+const js = path.resolve(__dirname, '..', 'Concepts/onboarding/opus-5.5/src/js');
+for (const [name, file, from, to, failure] of [
+  ['a focus mark the window holds', '14-window-hold.js', "'o55np-reticle', ", '', 'open window holds a part of the page it must leave free'],
+  ['an app part the window leaves free', '14-window-hold.js', "'o55np-reticle', ", "'o55np-reticle', 'app', ", 'open window leaves part of the app awake'],
+  ['an app that stays held after the close', '60-ui-core.js', "held.forEach((n) => n.removeAttribute('data-o55-held'));", '', 'modal holds leaked after close'],
+]) {
+  test(`window hold source probe rejects ${name}`, () => {
+    const { report, exitCode } = probe({ file: path.join(js, file), from, to });
+    assert.equal(exitCode, 1);
+    assert.deepEqual(report.failures, [failure]);
+  });
 }

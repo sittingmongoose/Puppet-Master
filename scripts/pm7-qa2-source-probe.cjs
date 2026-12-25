@@ -136,20 +136,28 @@ counts.schedule_pair_cases = fixture.schedule_pair_cases.length;
 
 // Replace-open shares the first inert basis, preserving nodes that were already inert.
 const ui = read('Concepts/onboarding/opus-5.5/src/js/60-ui-core.js');
-const inertSource = section(ui, 'function setInert(on)', '/* Run Onboarding Again');
+const inertSource = section(ui, 'let returnFocus = null, inerted', '/* An open while') + section(ui, 'function setInert(on)', '/* Run Onboarding Again');
+const windowHold = section(read('Concepts/onboarding/opus-5.5/src/js/14-window-hold.js'), 'const MARK =', 'const html =');
 function node(id, inert = false) {
   const attrs = new Set(inert ? ['inert'] : []);
   return { id, tagName: 'DIV', setAttribute: key => attrs.add(key), removeAttribute: key => attrs.delete(key),
     hasAttribute: key => attrs.has(key) };
 }
 const a = node('app'), preheld = node('preexisting', true), b = node('new-node'), modal = node('modal');
-const doc = { body: { children: [a, preheld, modal, node('o55-demo')] } };
-const ic = context({ document: doc, S: { root: modal }, held: [], inerted: [] });
+const free = [node('o55-demo'), node('o55np-reticle')];
+const doc = { body: { children: [a, preheld, modal, ...free] } };
+const pageHold = context();
+vm.runInContext(windowHold, pageHold, { timeout: 1000 });
+const ic = context({ document: doc, S: { root: modal }, window: { PM_WINDOW_HOLD: { free: vm.runInContext('free', pageHold) } },
+  getComputedStyle: () => ({ display: 'block' }) });
 vm.runInContext(inertSource, ic, { timeout: 1000 });
-ic.setInert(true); doc.body.children.push(b); ic.setInert(true); ic.setInert(false);
+ic.setInert(true); doc.body.children.push(b); ic.setInert(true);
+requireThat([a, preheld, b].every(n => n.hasAttribute('inert') && n.hasAttribute('data-o55-held')), 'open window leaves part of the app awake');
+requireThat([modal, ...free].every(n => !n.hasAttribute('inert') && !n.hasAttribute('data-o55-held')), 'open window holds a part of the page it must leave free');
+ic.setInert(false);
 requireThat(!a.hasAttribute('inert') && !b.hasAttribute('inert') && preheld.hasAttribute('inert'), 'modal replace lost original inert basis');
 requireThat(doc.body.children.every(n => !n.hasAttribute('data-o55-held')), 'modal holds leaked after close');
-counts.modal_lifetime_cases = 2;
+counts.modal_lifetime_cases = 4;
 
 // Solve the existing centre-width ladder. H6 adds clean strip suppression, not a new saved layout.
 const narrow = read('Concepts/home-redesign/src/panels/js/44-narrow.js');
