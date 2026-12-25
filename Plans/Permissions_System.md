@@ -12036,3 +12036,69 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Permissions_System.md#PS-024, ContractName:Plans/Permissions_System.md#PS-144, ContractName:Plans/Permissions_System.md#PS-170, ContractName:Plans/UI_Command_Catalog.md#UCC-253
+
+### PS-173 - Screenshots For Helpers
+
+```yaml
+plan_unit_id: PS-173
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Permissions_System.md
+canonical_text: >-
+  A helper is an extra AI that works for the assistant. The setting planning.testing.browser-helper-screenshots says whether it
+  may see a screenshot of the built-in browser: Ask at first, or Never.
+  Ask shows the person the screenshot, the helper, its AI service and the page, each time a helper wants one. A yes
+  counts for that screenshot and that helper only. This is stricter than the one yes for a whole browser session that PS-032
+  asks for taking a screenshot. That yes still counts for the assistant itself and for taking the picture, and never for
+  handing it to a helper.
+  The question waits 10 minutes at most, and other work goes on meanwhile. No answer by then is a no. When nobody can answer,
+  as in a run without a person, it is a no at once.
+  Never refuses at once and asks nobody. After a no of either kind the helper is told so and goes on with the text of the
+  page. The work does not stop for it.
+  Never wins over every yes that was given before and counts from the next request on, also for helpers at work.
+  The setting only makes things stricter. The rules for taking a screenshot (PS-032) and for sending content to an AI
+  service (PS-105) stay, and the protected sign-in browser never gives a screenshot.
+  It is on the safety list of SSYS-059 with the order Never, Ask: when this computer and the project both have a choice, the
+  more careful one counts. So a project cannot ask where the computer says Never. Everywhere is the value for those that have
+  none. Only a person changes the setting; an assistant or a helper cannot.
+  When the setting cannot be read, the answer is as with Ask.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [PS-032, PS-105, PS-144, SSYS-059]
+unblocks: []
+acceptance_criteria:
+  - "Ask and two helpers want the same screenshot: two questions, and a yes to one leaves the other without it. Wrong: one yes for both."
+  - "The person allowed screenshots for this browser session: the assistant takes one, and a helper that wants it still asks. Wrong: the yes for the session hands it on."
+  - "Nobody answers for 10 minutes: the helper goes on with the text. In a run without a person it does so at once. Wrong: the run waits until the morning."
+  - "Never: no question comes, the helper reads the text of the page and ends its work. Wrong: the helper waits, or gets the picture."
+  - "Ask is changed to Never while a helper works: its next request is refused. Wrong: an old yes still counts."
+  - "This computer has Never and the project has Ask: helpers get none. Wrong: the project's Ask counts because it is nearer."
+  - "A project has Never and Everywhere has Ask: helpers in that project get none. Wrong: they ask."
+  - "The protected sign-in browser: no screenshot with either choice. Wrong: Ask offers one."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: screenshot_reaches_a_helper_without_a_yes
+reasoning_tier: standard
+context_scope: helper_screenshots
+implementation_surfaces:
+  - Plans/Permissions_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q6; the advised way"
+preserved_exact_tokens:
+  - "PS-173"
+  - "planning.testing.browser-helper-screenshots"
+negative_constraints:
+  - "Do not add a choice that allows screenshots without a yes."
+  - "Do not stop the work because a screenshot was refused."
+owner_hints:
+  - Plans/Permissions_System.md
+```
+
+ContractRef: ContractName:Plans/Permissions_System.md#PS-032, ContractName:Plans/Permissions_System.md#PS-105, ContractName:Plans/Permissions_System.md#PS-144, ContractName:Plans/Settings_System.md#SSYS-059
