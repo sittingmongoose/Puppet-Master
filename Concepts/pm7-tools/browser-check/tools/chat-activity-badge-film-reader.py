@@ -174,10 +174,16 @@ def usable(summary):
     return encoder
 
 
+def overlap(a, b):
+    return all(a[at] < b[at] + b[size] and b[at] < a[at] + a[size] for at, size in (('x', 'width'), ('y', 'height')))
+
+
 def rows_of(page):
     for row in page:
         if not row.get('captureBox') or not row.get('numberBox') or not row.get('drawn'):
             raise ValueError(f"{row['tag']}: the run did not number the frames of this state, or has no capture box")
+        if overlap(row['captureBox'], row['numberBox']):
+            raise ValueError(f"{row['tag']}: the frame number covers the symbol")
         if row.get('nativeExpectation') not in ('motion', 'still'):
             raise ValueError(f"{row['tag']}: neither motion nor stillness is expected here")
     return [dict(row, drawn=[(number, milliseconds / 1000) for number, milliseconds in row['drawn']]) for row in page]
@@ -330,10 +336,13 @@ def selftest():
                          ('recording is orphaned', dict(recording={**recording, 'stop': dict(status='complete', recording=dict(status='orphaned'))}))):
         refused(what, usable, {**good, **change})
 
-    row = dict(tag='a state', captureBox=dict(x=1), numberBox=dict(x=0), drawn=[[7, 1500.5], [8, 1517]], nativeExpectation='still')
+    row = dict(tag='a state', captureBox=dict(x=0, y=12, width=20, height=20), numberBox=dict(x=0, y=0, width=504, height=12), drawn=[[7, 1500.5], [8, 1517]], nativeExpectation='still')
     assert rows_of([row]) == [{**row, 'drawn': [(7, 1.5005), (8, 1.517)]}]
     for part in ('captureBox', 'numberBox', 'drawn'):
         refused('did not number the frames', rows_of, [{**row, part: None}])
+    for box in (dict(x=0, y=11.5, width=20, height=20), dict(x=503, y=0, width=20, height=20)):
+        refused('the frame number covers the symbol', rows_of, [{**row, 'captureBox': box}])
+    assert len(rows_of([{**row, 'captureBox': dict(x=504, y=0, width=20, height=20)}])) == 1
     refused('neither motion nor stillness', rows_of, [{**row, 'nativeExpectation': None}])
     print('PASS chat-activity-badge-film-reader: lost, late, repeated, swapped and unreadable pictures, busy and fast pages, moving and still symbols, unusable runs')
     return 0
