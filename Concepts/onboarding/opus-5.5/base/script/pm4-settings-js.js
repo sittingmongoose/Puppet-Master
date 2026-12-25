@@ -2772,13 +2772,32 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   let preservedScrollTop = null;
   let detailHideTimer = null;
   let detailInspectorVisible = false;
+  function controlsIn(node){return [...node.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);}
+
+  const controlKind=control=>control.dataset.action||control.tagName;
+
+  function placeInSurface(control){
+    const surface=control.closest('.overlay,.drawer-wrap,.detail-inspector');
+    if(!surface)return null;
+    const kind=controlKind(control);
+    return {kind,index:controlsIn(surface).filter(x=>controlKind(x)===kind).indexOf(control)};
+  }
+
+  function successorIn(surface,place){
+    const controls=controlsIn(surface),peers=controls.filter(x=>controlKind(x)===place?.kind);
+    return peers[Math.min(Math.max(place?.index??0,0),peers.length-1)]||controls[0]||surface.querySelector('[role="dialog"]')||surface;
+  }
+
   function captureTransientFocus(preferred=null){
     const candidate=preferred||document.activeElement;
-    return candidate&&candidate.nodeType===1&&window.PM7_SETTINGS_TOME.ownsEvent(candidate)?candidate:null;
+    if(!candidate||candidate.nodeType!==1||!window.PM7_SETTINGS_TOME.ownsEvent(candidate))return null;
+    candidate._pmPlace=placeInSurface(candidate);
+    return candidate;
   }
   function restoreTransientFocus(candidate){
     requestAnimationFrame(()=>{
-      const target=candidate&&candidate.isConnected&&window.PM7_SETTINGS_TOME.ownsEvent(candidate)?candidate:root.querySelector('[data-global-search],.domain-link,button,[tabindex]:not([tabindex="-1"])');
+      const top=openSurfaces().pop();
+      const target=candidate&&candidate.isConnected&&window.PM7_SETTINGS_TOME.ownsEvent(candidate)?candidate:top?successorIn(top,candidate?._pmPlace):root.querySelector('[data-global-search],.domain-link,button,[tabindex]:not([tabindex="-1"])');
       if(target&&typeof target.focus==='function')try{target.focus({preventScroll:true});}catch(_e){target.focus();}
     });
   }
@@ -8197,7 +8216,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
   function focusTrap(event) {
     if (event.key !== 'Tab') return;
     const modal=openSurfaces().pop()?.querySelector('[role="dialog"]');if(!modal)return;
-    const focusable=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
+    const focusable=controlsIn(modal);
     if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];
     if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
   }
