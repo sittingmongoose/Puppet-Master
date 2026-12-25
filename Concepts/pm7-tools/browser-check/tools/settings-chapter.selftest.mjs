@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { layoutTop, firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { layoutTop, firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, jumpRecalcBackground, jumpRecalcRecorder, jumpRecalcBuilt, homeTerminalsQuiet, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -1648,6 +1648,83 @@ const modeSpread = (img, rect) => {
 	assert.match(v(one, tall)[1].detail, /38 above the view \(editor-terminal-look 38\)/);
 	assert.equal(v(one, { ...pre, built: 0, above: 0 })[1].ok, false, 'a jump that built no rows did not fill');
 	console.log('PASS FO-265 C2 jump recalculations: the scroll event and the jump frame up to its paint are counted from the trace, and rows built above the view are counted');
+}
+{
+	const saved = { window: globalThis.window, document: globalThis.document };
+	const page = ({ admission = true } = {}) => {
+		const heard = { wheel: [], scroll: [] }, asked = [], ends = [], rows = [];
+		const row = (section, top) => ({ isConnected: true, getBoundingClientRect: () => ({ top, bottom: top + 48 }), closest: () => ({ dataset: { sectionId: section } }) });
+		const sc = { id: 'settings-document', querySelectorAll: () => [...rows], getBoundingClientRect: () => ({ top: 100, bottom: 1000 }), addEventListener: (type, f) => ends.push(f) };
+		const target = { getBoundingClientRect: () => ({ top: 3000, height: 1200 }), querySelector: () => ({}) };
+		const root = { querySelector: (q) => (q === '#settings-document' ? sc : target) };
+		const build = (section, count, top = -900) => { for (let i = 0; i < count; i++) rows.push(row(section, top)); };
+		build('editor-files', 5, 200);
+		globalThis.window = { addEventListener: (type, f) => heard[type].push(f), removeEventListener: () => {}, PM_BUSY: admission ? { idle: (step, wait) => { asked.push([step, wait]); return { cancel() {} }; } } : undefined };
+		globalThis.document = { getElementById: () => root, querySelector: () => sc, querySelectorAll: () => [...rows] };
+		const idle = () => { const [step] = asked.shift(); step({ didTimeout: false }); };
+		const jump = ({ before = () => {}, onWheel = () => {}, between = () => {}, onScroll = () => {} } = {}) => {
+			before();
+			jumpRecalcRecorder(); between('snapshot');
+			heard.wheel.forEach((f) => f({ isTrusted: true })); onWheel(); between('wheel');
+			heard.scroll.forEach((f) => f({ target: sc })); onScroll(); build('editor-terminal-look', 20, 300); ends.forEach((f) => f());
+			return jumpRecalcBuilt();
+		};
+		return { build, idle, jump, asked, ask: (step) => globalThis.window.PM_BUSY.idle(step, 1000) };
+	};
+	const traced = { scroll: { ms: 16, recalcs: 1 }, painted: true, frameMs: 42, recalcs: [], forced: 0, elements: 0 };
+	const judged = (dom) => jumpRecalcVerdict(traced, dom, 'basic-dark normal')[1];
+	const fill = (p, more = () => {}) => { const slice = () => { p.build('editor-terminal', 5); more(slice); }; return slice; };
+	const at = (when, act) => (now) => { if (now === when) act(); };
+	const waiting = (step, options) => { const p = page(options); jumpRecalcBackground(); const slice = step(p); p.ask(slice); return { p, slice }; };
+	try {
+		for (const when of ['snapshot', 'wheel']) {
+			const { p } = waiting((q) => fill(q)), dom = p.jump({ between: at(when, p.idle) });
+			assert.deepEqual([dom.built, dom.above, dom.inView, dom.background], [20, 0, 20, 5], `rows of the background fill's own idle step after the ${when} are not the jump's`);
+			assert.equal(judged(dom).ok, true); assert.match(judged(dom).detail, /5 rows the background fill built in its own idle step taken out/);
+		}
+		{
+			const { p } = waiting((q) => fill(q, (slice) => { if (q.asked.length < 1) q.ask(slice); })), dom = p.jump({ between: at('wheel', () => { p.idle(); p.idle(); }) });
+			assert.deepEqual([dom.above, dom.background], [0, 10], 'a step the background fill asked for itself after the wheel stays its own');
+		}
+		{
+			const { p } = waiting((q) => fill(q)), dom = p.jump({ onWheel: () => p.build('editor-terminal', 5) });
+			assert.deepEqual([dom.above, dom.background], [5, 0], 'rows a wheel handler builds before anything scrolls are the jump\'s'); assert.equal(judged(dom).ok, false);
+		}
+		{
+			const { p, slice } = waiting((q) => fill(q)), dom = p.jump({ onScroll: () => slice() });
+			assert.deepEqual([dom.above, dom.background], [5, 0], 'a jump that runs the background fill at once built its rows'); assert.equal(judged(dom).ok, false);
+		}
+		{
+			const { p, slice } = waiting((q) => fill(q)), dom = p.jump({ onWheel: () => p.ask(slice), between: (now) => p.idle(now) });
+			assert.deepEqual([dom.above, dom.background], [5, 5], 'and so did one that asks for the background fill\'s next idle step'); assert.equal(judged(dom).ok, false);
+		}
+		{
+			const { p } = waiting((q) => { const step = () => q.build('editor-terminal', 5); return step; }), dom = p.jump({ between: at('wheel', p.idle) });
+			assert.deepEqual([dom.above, dom.background], [5, 0], 'another idle job is not the background fill'); assert.equal(judged(dom).ok, false);
+		}
+		{
+			const p = page({ admission: false }); jumpRecalcBackground();
+			const dom = p.jump({ between: at('wheel', () => p.build('editor-terminal', 5)) });
+			assert.deepEqual([dom.above, dom.background], [5, 0], 'without the page\'s admission for idle work nothing is taken out');
+		}
+		{
+			const { p } = waiting((q) => fill(q)), first = globalThis.window.PM_BUSY.idle;
+			p.jump({ between: at('wheel', p.idle) }); jumpRecalcBackground();
+			assert.equal(globalThis.window.PM_BUSY.idle, first, 'a second look listens once');
+			p.ask(fill(p)); const dom = p.jump({ between: at('wheel', p.idle) });
+			assert.deepEqual([dom.above, dom.background], [0, 5], 'and counts its own rows only');
+		}
+		{
+			const tabs = (...list) => { globalThis.window = { PMW: { state: { layout: { tabs: Object.fromEntries(list.map((tab, i) => [i, tab])) } } } }; return homeTerminalsQuiet(); };
+			assert.equal(tabs({ kind: 'terminal', busy: true }, { kind: 'terminal', busy: false }), false, 'a terminal that runs a command is waited for');
+			assert.equal(tabs({ kind: 'terminal', busy: false }, { kind: 'browser', busy: true }), true, 'a page that loads in another panel is no command');
+			globalThis.window = {}; assert.equal(homeTerminalsQuiet(), false, 'a page without a Home layout is not quiet');
+		}
+	} finally { for (const [name, was] of Object.entries(saved)) if (was === undefined) delete globalThis[name]; else globalThis[name] = was; }
+	const drawn = readFileSync(new URL('../../../onboarding/opus-5.5/src/settings/kit.d/46-first-screen.js', import.meta.url), 'utf8');
+	assert.match(drawn, /const slice = dl => \{/, 'the background fill\'s idle step carries the name the check knows it by');
+	assert.match(drawn, /PM_BUSY\.idle\(slice, 1000\)/, 'and asks through the page\'s admission for idle work');
+	console.log('PASS FO-265 C2 rows above the view: only what the background fill builds in its own idle step is taken out; rows of a wheel handler, of the jump and of a fill the jump asks for stay the jump\'s; no Home terminal runs a command meanwhile');
 }
 {
 	const read = (name) => readFileSync(new URL(`../../../onboarding/opus-5.5/src/settings/kit.d/${name}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

@@ -2054,7 +2054,7 @@ export async function jumpStillRoute(t, surface) {
 		for (const row of jumpStillVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
 	}
 }
-export const JUMP_RECALC = { forced: 1, frame: 3, above: 2, wait: 900, cats: ['devtools.timeline'], scripts: ['FunctionCall', 'EventDispatch', 'FireAnimationFrame', 'TimerFire', 'v8.callFunction'], paint: ['PrePaint', 'Paint', 'Layerize', 'Commit'] };
+export const JUMP_RECALC = { forced: 1, frame: 3, above: 2, wait: 900, quiet: 60000, cats: ['devtools.timeline'], scripts: ['FunctionCall', 'EventDispatch', 'FireAnimationFrame', 'TimerFire', 'v8.callFunction'], paint: ['PrePaint', 'Paint', 'Layerize', 'Commit'] };
 export function jumpRecalcs(events) {
 	const key = (e) => `${e.pid}:${e.tid}`, ms = (us) => Math.round(us / 100) / 10;
 	const xs = (events || []).filter((e) => e && e.ph === 'X' && typeof e.ts === 'number');
@@ -2085,20 +2085,41 @@ export function jumpRecalcVerdict(c, dom, label) {
 			detail: why || `${c.scroll.recalcs} in the scroll event, ${c.recalcs.length} from it to the paint, ${c.forced} of them asked for by script (${c.elements} elements; scroll event ${c.scroll.ms} ms traced, paint ${c.frameMs} ms after it): ${list}` },
 		{ name: `${label}: FO-265 C2 the jump builds at most ${JUMP_RECALC.above} rows above the view`,
 			ok: pre && dom.built > 0 && dom.above <= JUMP_RECALC.above,
-			detail: why || `${dom.built} rows built by the jump: ${dom.above} above the view${dom.above ? ` (${Object.entries(dom.aboveIds).map(([k, v]) => `${k} ${v}`).join(', ')})` : ''}, ${dom.inView} in it, ${dom.below} below; scroll handling ${dom.handler} ms (traced)` }
+			detail: why || `${dom.built} rows built by the jump: ${dom.above} above the view${dom.above ? ` (${Object.entries(dom.aboveIds).map(([k, v]) => `${k} ${v}`).join(', ')})` : ''}, ${dom.inView} in it, ${dom.below} below; ${dom.background ?? 0} rows the background fill built in its own idle step taken out; scroll handling ${dom.handler} ms (traced)` }
 	];
+}
+export function jumpRecalcBackground() {
+	const own = window.__pscBackground = { rows: new WeakSet(), running: false };
+	window.__pscRecalc = null;
+	const busy = window.PM_BUSY;
+	if (!busy || typeof busy.idle !== 'function' || busy.idle.__psc) return;
+	const idle = busy.idle, rows = () => document.querySelectorAll('#pm-settings-root #settings-document .setting-list > .setting-row');
+	busy.idle = function (step, ...rest) {
+		const now = window.__pscBackground;
+		if (step?.name !== 'slice' || (window.__pscRecalc?.wheel && !now.running)) return idle.call(this, step, ...rest);
+		return idle.call(this, function (...given) {
+			const on = window.__pscBackground, before = new Set(rows());
+			on.running = true;
+			try { return step.apply(this, given); } finally { on.running = false; for (const row of rows()) if (!before.has(row)) on.rows.add(row); }
+		}, ...rest);
+	};
+	busy.idle.__psc = true;
+}
+export function homeTerminalsQuiet() {
+	const tabs = window.PMW?.state?.layout?.tabs;
+	return !!tabs && !Object.values(tabs).some((tab) => tab.kind === 'terminal' && tab.busy);
 }
 export function jumpRecalcRecorder() {
 	const root = document.getElementById('pm-settings-root'), sc = root.querySelector('#settings-document');
 	const target = root.querySelector('#section-editor-terminal-look');
-	const R = window.__pscRecalc = { wheel: 0, built: null, handler: null, pendingAtWheel: null };
+	const R = window.__pscRecalc = { wheel: 0, built: null, background: 0, handler: null, pendingAtWheel: null }, own = window.__pscBackground;
 	const before = new Set(sc.querySelectorAll('.setting-list > .setting-row'));
 	const onWheel = (e) => { if (!e.isTrusted || R.wheel) return; R.wheel = performance.now(); R.pendingAtWheel = !!target && !!target.querySelector('[data-o55-fill="pending"]'); };
 	const onScroll = (e) => {
 		const d = e.target;
 		if (!R.wheel || R.built || !d || d.id !== 'settings-document') return;
 		const a = performance.now();
-		d.addEventListener('scroll', () => { R.handler = Math.round((performance.now() - a) * 10) / 10; R.built = [...d.querySelectorAll('.setting-list > .setting-row')].filter((x) => !before.has(x)); }, { once: true });
+		d.addEventListener('scroll', () => { R.handler = Math.round((performance.now() - a) * 10) / 10; const fresh = [...d.querySelectorAll('.setting-list > .setting-row')].filter((x) => !before.has(x)); R.built = fresh.filter((x) => !own?.rows.has(x)); R.background = fresh.length - R.built.length; }, { once: true });
 	};
 	window.addEventListener('wheel', onWheel, { capture: true, passive: true });
 	window.addEventListener('scroll', onScroll, true);
@@ -2112,7 +2133,7 @@ export function jumpRecalcBuilt() {
 	if (!R) return null;
 	R.stop();
 	const sc = document.querySelector('#pm-settings-root #settings-document'), v = sc.getBoundingClientRect();
-	const c = { wheel: !!R.wheel, pendingAtWheel: R.pendingAtWheel, handler: R.handler, built: (R.built || []).length, above: 0, inView: 0, below: 0, aboveIds: {} };
+	const c = { wheel: !!R.wheel, pendingAtWheel: R.pendingAtWheel, handler: R.handler, built: (R.built || []).length, background: R.background, above: 0, inView: 0, below: 0, aboveIds: {} };
 	for (const x of R.built || []) {
 		if (!x.isConnected) continue;
 		const b = x.getBoundingClientRect(), k = b.bottom <= v.top ? 'above' : b.top >= v.bottom ? 'below' : 'inView';
@@ -2132,7 +2153,11 @@ export async function jumpRecalcRoute(t, surface) {
 	for (const look of looks) {
 		await setLookBySetting(t, f, look);
 		if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+		const quiet = await f.waitForFunction(homeTerminalsQuiet, null, { timeout: JUMP_RECALC.quiet }).then(() => true, () => false);
+		await t.check(`${look} ${surface}: no Home terminal runs a command while the jump is measured`, quiet, `a Home terminal still ran a command after ${JUMP_RECALC.quiet / 1000} s`);
+		if (!quiet) return;
 		await link('general').click(); await t.page.waitForTimeout(700);
+		await f.evaluate(jumpRecalcBackground);
 		const client = await t.page.context().newCDPSession(t.page), events = [];
 		const done = new Promise((res) => client.on('Tracing.tracingComplete', res));
 		client.on('Tracing.dataCollected', (e) => { for (const x of e.value) events.push(x); });
