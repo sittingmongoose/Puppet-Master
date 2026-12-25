@@ -1213,7 +1213,7 @@
       title: d.name, subtitle: `${d.platform} · ${d.role}`, icon: d.platform === 'Web' ? 'browser' : 'system', status: d.state, facts: [{ label: 'Trust', value: d.trust || 'Member' }, { label: 'Last seen', value: d.lastSeen }, { label: 'Role', value: d.role }],
       body: PM51.panelSection('Device', PM51.kv([['Platform', d.platform], ['Role', d.role], ['Trust', d.trust || 'Member'], ['Last seen', d.lastSeen], ['Connection', d.state]]))
         + PM51.panelSection('Actions', `<div class="pm51-servers-actions">${PM51.btn({ label: 'Rename Device', small: true, icon: 'edit', action: 'pm51-servers-device-rename', data: { id } })}${PM51.btn({ label: 'Review Access', small: true, icon: 'shield', action: 'pm51-servers-device-access', data: { id } })}${PM51.btn({ label: 'Check device', small: true, icon: 'test', action: 'pm51-servers-device-check', data: { id } })}${PM51.btn({ label: 'Revoke Device', small: true, danger: true, icon: 'trash', action: 'pm51-servers-device-revoke', data: { id } })}</div>`),
-      primaryLabel: 'Done', onPrimary: () => {}
+      primaryLabel: 'Done', onPrimary: () => {}, redraw: () => devicePanel(id)
     });
   }
   function railSteps(steps, doneCount, inProgress) {
@@ -1488,7 +1488,7 @@
   }
   PM51.on('servers-device-rename', el => {
     const d = sp().devices.find(x => x.id === ds(el, 'id')); if (!d) return;
-    backToDevice(d.id, openDialog({ title: `Rename ${d.name}`, body: PM51.form([{ label: 'Name', name: 'name', value: d.name, autofocus: true }]), saveLabel: 'Save', onSave: data => { const name = String(data.name || '').trim(); if (!name) return false; d.name = name; refresh(); } }));
+    openDialog({ title: `Rename ${d.name}`, body: PM51.form([{ label: 'Name', name: 'name', value: d.name, autofocus: true }]), saveLabel: 'Save', onSave: data => { const name = String(data.name || '').trim(); if (!name) return false; d.name = name; refresh(); } });
   });
   PM51.on('servers-device-access', el => {
     const d = sp().devices.find(x => x.id === ds(el, 'id')); if (!d) return;
@@ -1506,7 +1506,6 @@
   PM51.on('servers-device-revoke', el => {
     const S = sp(), d = S.devices.find(x => x.id === ds(el, 'id')); if (!d) return;
     PM51.confirm(`Revoke ${d.name}?`, 'The device loses access right away. It can pair again later with a new code.', 'Revoke Device', () => { S.devices = S.devices.filter(x => x.id !== d.id); closeOverlay(); refresh(); }, true);
-    const asked = [...portalRoot().querySelectorAll('.overlay')].pop(); backToDevice(d.id, asked);
   });
   PM51.on('servers-revoke-all', () => PM51.confirm('Revoke all devices?', 'Every device, including this one, must pair again with a new code.', 'Revoke all devices', () => { const S = sp(); S.devices = []; S.pairing.code = ''; refresh(); }, true));
   PM51.on('servers-approve', el => { const S = sp(), p = S.pending.find(x => x.id === ds(el, 'id')); if (!p) return; S.pending = S.pending.filter(x => x.id !== p.id); S.devices.push({ id: p.id, name: p.name, platform: p.platform, role: 'Client', state: 'Connected', lastSeen: 'Now', trust: 'Member' }); refresh(); });

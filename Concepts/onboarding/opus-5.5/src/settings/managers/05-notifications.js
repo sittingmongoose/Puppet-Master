@@ -1082,9 +1082,8 @@
         + PM51.panelSection('Your own alert', PM51.rows([{ label: 'An alert your scripts raise', help: 'Scripts and automations raise it by its exact name.', control: PM51.btn({ label: 'Set up', icon: 'plus', small: true, action: 'pm51-notifications-add-custom' }) }]), '', { icon: 'terminal' })
     });
   });
-  const afterPanel = fn => { closeOverlay(false); window.setTimeout(fn, 220); };
-  PM51.on('notifications-add-catalog', el => { const c = (X().eventCatalog || []).find(x => x.id === ds(el, 'id')); if (c) afterPanel(() => eventSetup(c)); });
-  PM51.on('notifications-add-custom', () => afterPanel(() => eventSetup(null)));
+  PM51.on('notifications-add-catalog', el => { const c = (X().eventCatalog || []).find(x => x.id === ds(el, 'id')); if (c) eventSetup(c); });
+  PM51.on('notifications-add-custom', () => eventSetup(null));
   /* One setup dialog for both: a known alert keeps its name; your own needs one. The sound plays as you pick it. */
   function eventSetup(preset) {
     const inApp = dests().find(d => TYPE_LABEL[d.type] === 'In this app');
