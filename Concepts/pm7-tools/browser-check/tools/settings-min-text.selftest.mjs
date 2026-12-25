@@ -98,6 +98,35 @@ test('every name of an element counts, and each hit carries what the element say
 	}
 });
 
+const inValueHalf = (value, name, tag) => {
+	value.closest = (sel) => (sel.includes('.pm51-kv-row') ? value : null);
+	value.matches = (sel) => sel === tag;
+	name.matches = (sel) => sel === 'dt';
+	value.previousElementSibling = name;
+	const row = element('div', '', [name, value]);
+	row.firstElementChild = name;
+	value.parentElement = row;
+	return row;
+};
+
+test('the value half of a name and value pair is named by its name, the name half is not', async () => {
+	const kv = (name, value) => inValueHalf(element('span', value), element('span', name), 'span');
+	const panel = element('div', '', [
+		kv('Last rotation', 'Never'),
+		kv('Never', 'Yesterday'),
+		kv('', 'Never'),
+		element('span', 'Never'),
+		inValueHalf(element('dd', 'Never'), element('dt', 'Paired'), 'dd'),
+	]);
+	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
+	try {
+		const hits = await DRAWN_WORDS([['Never'], '']);
+		assert.deepEqual(hits.map((h) => h.says), ['last rotation', '', '', '', 'paired']);
+	} finally {
+		delete globalThis.document;
+	}
+});
+
 test('the rows of a retired state give their words too', () => {
 	const cells = { c: { 'm › t': [['span|Tidy up']] } };
 	const words = retiredRecording(cells, new Set(['m › t']), new Map(), new Map([['m › t', { 'span|Tidy up': 'x.gone' }]]));

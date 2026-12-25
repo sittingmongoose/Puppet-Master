@@ -318,13 +318,20 @@ export const DRAWN_WORDS = async ([words, openers]) => {
 		}
 		return ids;
 	};
+	const pairName = (el) => {
+		const value = el.closest('.pm51-kv-row > :nth-child(2), dd');
+		if (!value) return '';
+		let name = value.matches('dd') ? value.previousElementSibling : value.parentElement.firstElementChild;
+		while (name && value.matches('dd') && !name.matches('dt')) name = name.previousElementSibling;
+		return name ? norm(name.textContent) : '';
+	};
 	const saysWhatItIs = (el) => {
 		const control = el.closest(CONTROL);
 		for (let at = el; at; at = at === control ? null : at.parentElement) {
 			const said = settingOf(at) || at.getAttribute('data-action') || at.getAttribute('data-value');
 			if (said) return said;
 		}
-		return '';
+		return control ? '' : pairName(el);
 	};
 	const namesOf = (el) => [
 		norm([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')),
