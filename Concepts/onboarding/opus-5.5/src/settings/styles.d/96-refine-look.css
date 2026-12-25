@@ -49,6 +49,7 @@ html:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-inde
 /* ---- Providers: the accounts of a service line up ----
    One row is: its place in the order, its name, a status that never wraps, the two order arrows and a named button.
    Under it the usage bars sit in two columns of one length, whether the account reports one window or two. */
+#panel-settings .pm51-providers-acc { container: pm51-accounts / inline-size; }
 #panel-settings .pm51-providers-acc .pm51-acc-head {
   display: grid; grid-template-columns: 26px minmax(0, 1fr) 128px 68px 86px; align-items: center;
   column-gap: 12px; row-gap: 2px; padding: 13px 0 14px;
@@ -75,6 +76,16 @@ html:not(#lgz):not(#lgy):not(#lgx) #pm-settings-root .page-index-card .pm51-inde
 #panel-settings .pm51-providers-acc .pm51-acc-item.is-open .pm51-acc-toggle { border-color: color-mix(in srgb, var(--k3-accent) 55%, var(--k3-line)); }
 #panel-settings .pm51-providers-acc .pm51-acc-item.is-open .pm51-acc-inner { padding-left: 38px; }
 #panel-settings .pm51-providers-acc .pm51-meter-track { height: 5px; }
+@container pm51-accounts (max-width: 499px) {
+  #panel-settings .pm51-providers-acc .pm51-acc-head { grid-template-columns: 26px minmax(0, 1fr) 86px; column-gap: 8px; row-gap: 6px; }
+  #panel-settings .pm51-providers-acc .pm51-acc-head > .pm51-order { grid-row: 1 / span 4; }
+  #panel-settings .pm51-providers-acc .pm51-acc-copy > :is(.pm51-acc-title, .pm51-acc-meta) { grid-column: 2 / -1; flex-wrap: wrap; white-space: normal; overflow-wrap: anywhere; }
+  #panel-settings .pm51-providers-acc .pm51-acc-end > .pm51-status { grid-column: 2 / -1; grid-row: 3; }
+  #panel-settings .pm51-providers-acc .pm51-acc-end > .pm51-providers-order { grid-column: 2; grid-row: 4; justify-self: start; }
+  #panel-settings .pm51-providers-acc .pm51-acc-end > .pm51-acc-toggle { grid-column: 3; grid-row: 4; }
+  #panel-settings .pm51-providers-acc .pm51-acc-copy > .pm51-acc-note { grid-row: 5; }
+  #panel-settings .pm51-providers-acc .pm51-acc-copy > .pm51-acc-meters { grid-row: 6; grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---- Providers: Add a service is the catalogue, grouped by how you pay ---- */
 .rf-add-panel .rf-add { display: grid; gap: 4px; }
