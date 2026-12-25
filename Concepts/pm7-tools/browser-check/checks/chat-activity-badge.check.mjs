@@ -233,12 +233,13 @@ async function structure(t, page, surface) {
 // Geometry supports the native film review; it is not a substitute for painted-frame motion evidence.
 async function watchClearance(f, start) {
   return f.evaluate(([sel,start])=>{
-    if(!start){const w=window.__fo120.clearance;if(w)w.active=false;return w;}
+    const pause=(w,now)=>{w.longestPause=Math.max(w.longestPause,now-w.lastFrame);w.lastFrame=now;};
+    if(!start){const w=window.__fo120.clearance;if(w){w.active=false;pause(w,performance.now());}return w;}
     const wanted=document.querySelector(sel)?.querySelector('svg')?.dataset.nx;
-    const w=window.__fo120.clearance={active:true,totalFrames:0,frames:0,missingFrames:0,changedGlyphFrames:0,minEdge:1e6,labelOverlap:0,bad:[]};
+    const w=window.__fo120.clearance={active:true,lastFrame:performance.now(),longestPause:0,totalFrames:0,frames:0,missingFrames:0,changedGlyphFrames:0,minEdge:1e6,labelOverlap:0,bad:[]};
     const sample=()=>{
       if(!w.active)return;
-      w.totalFrames++;
+      w.totalFrames++;pause(w,performance.now());
       const e=document.querySelector(sel), n=e?.closest('.orbit-node'), label=document.querySelector('.working-card[data-card="primary"] .orbit-core strong');
       if(n&&label){
         const nr=n.getBoundingClientRect(),lr=label.getBoundingClientRect();w.frames++;
