@@ -56,6 +56,7 @@ function o55fsReset() {
   o55fs.scroller = null;
   o55fsAfterFrame = null;
   o55fsClearWheelJump();
+  HEIGHTS.go();
 }
 /* the section an arrival lands on: a jump's section, or the section of the setting it opens */
 function o55fsTarget() {
@@ -144,7 +145,7 @@ function o55fsFill(id, take = null) {
   }
   p.rest = null;
   const list = sec && sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
-  if (!list) { o55fs.pending.delete(id); return false; }
+  if (!list) { o55fs.pending.delete(id); if (!o55fs.pending.size) o55fsDone(); return false; }
   const html = o55fsKit.call(null, p.section, p.workspace, p.index);
   o55cKeep(html);
   const tpl = document.createElement('template'); tpl.innerHTML = html;
@@ -283,6 +284,7 @@ function o55fsDone() {
   o55fs.idleJob = null;
   const sc = root.querySelector('#settings-document'), end = sc && sc.querySelector('.settings-end-space');
   if (sc && end) { try { sizeSettingsEndSpace(sc, end, [...sc.querySelectorAll('[data-section-id]')]); } catch (e) { /* cosmetic */ } }
+  HEIGHTS.go();
 }
 /* after the commit: proximity, then idle slices once the entrance is over */
 function o55fsArm() {
@@ -302,15 +304,15 @@ function o55fsArm() {
     sc.querySelectorAll(`.setting-list[${O55FS_ATTR}]`).forEach(l => o55fs.observer.observe(l));
   }
   const slice = dl => {
-    if (ticket !== o55fs.ticket || !o55fs.pending.size) return;
+    if (ticket !== o55fs.ticket) return;
     o55fs.idleJob = null;
+    if (!o55fs.pending.size) { o55fsDone(); return; }
     if (!sc.isConnected || sc !== root.querySelector('#settings-document')) { o55fsReset(); return; }
     const parted = [...o55fs.pending.keys()].find(id => o55fs.pending.get(id).rest);
     const next = parted ? null : [...root.querySelectorAll(`#settings-document .setting-list[${O55FS_ATTR}]`)][0];
     const sec = next && next.closest('[data-section-id]');
     if (!parted && !sec) { o55fsReset(); return; }
-    o55fsFill(parted || sec.dataset.sectionId);
-    if (o55fs.pending.size) ask();
+    try { o55fsFill(parted || sec.dataset.sectionId); if (o55fs.pending.size) ask(); } finally { HEIGHTS.go(); }
   };
   const ask = () => { o55fs.idleJob = window.PM_BUSY && PM_BUSY.idle ? PM_BUSY.idle(slice, 1000) : { cancel: (id => () => cancelIdleCallback(id))(requestIdleCallback(slice, { timeout: 1000 })) }; };
   /* the entrance (pageIn, 220 ms) runs first */
@@ -404,7 +406,7 @@ root.addEventListener('keydown', e => {
 }, true);
 root.addEventListener('pointerdown', e => {
   const sc = root.querySelector('#settings-document');
-  if (sc && e.target === sc) o55fsFillThrough(null);   /* its scroll bar */
+  if (o55fs.pending.size && sc && e.target === sc) o55fsFillAll();   /* its scroll bar */
 }, true);
 /* FO-245: a section that content-visibility skipped is not painted in the frame a scroll brings it into view. Chrome
    decides that it is relevant only after that frame's layout, so a wheel that jumps past a screen showed the page's
