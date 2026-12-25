@@ -2171,5 +2171,14 @@ const modeSpread = (img, rect) => {
 	assert.equal(reports({ seen: [shown, shown, shown] }).ok, false);
 	assert.equal(reports({ seen: [shown, shown, shown, { ...shown, top: 0 }] }).ok, false, 'a view the wheel did not move proves nothing');
 
+	const { memoryVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const heap = [['before Settings', 20e6], ['after 13 jumps', 29e6]];
+	const held = (o) => memoryVerdict([{ head: { measured: true, changed: 10, made: 40, alive: 0, heap, ...o }, main: { alive: 0, heap } }], 'normal')[0];
+	assert.equal(held({}).ok, true);
+	assert.equal(held({ alive: 1 }).ok, false, 'a held copy is red');
+	assert.equal(held({ made: 0 }).ok, false);
+	assert.equal(held({ measured: false }).ok, false);
+	assert.equal(held({ changed: 2 }).ok, false);
+
 	console.log('PASS FO-265 scroll rewrite: each new verdict fails on the fault and passes its neighbour');
 }

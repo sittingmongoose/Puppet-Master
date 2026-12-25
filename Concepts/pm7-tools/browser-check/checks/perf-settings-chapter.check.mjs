@@ -25,6 +25,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
@@ -2865,6 +2866,74 @@ export async function heldReportsRoute(t, surface) {
 	}
 }
 
+export const HEIGHTS_PASS = { event: 'pm-settings-heights-ready', wait: 150000 };
+const passes = (f) => f.evaluate(() => window.__pscPasses || 0);
+const passAfter = (f, count) => f.waitForFunction((n) => (window.__pscPasses || 0) > n, count, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+export const MEMORY = { looks: ALL, jumps: 13 };
+export function memoryVerdict(list, label) {
+	const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+	return list.map((c) => {
+		const stages = (x) => x.heap.map(([stage, bytes]) => `${stage} ${mb(bytes)}`).join(', ');
+		const why = !c.head.measured ? `no ${HEIGHTS_PASS.event}, so nothing was measured` : c.head.changed < MEMORY.looks.length - 1 ? `only ${c.head.changed} look changes were followed by a new pass` : !c.head.made ? 'no hidden copy was seen, so there was nothing to be gone' : '';
+		return { name: `${label}: FO-265 the hidden copies are gone after the measuring, ${MEMORY.looks.length} looks and ${MEMORY.jumps} jumps`,
+			ok: !why && c.head.alive === 0 && c.main.alive === 0,
+			detail: why || `${c.head.alive} of ${c.head.made} copies still held; heap: ${stages(c.head)}; main: ${stages(c.main)}` };
+	});
+}
+function watchCopies() {
+	const root = document.getElementById('pm-settings-root'), R = window.__pscCopies = { refs: [] };
+	new MutationObserver((records) => {
+		for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1 && node.classList.contains('document-layout') && node.style.visibility === 'hidden') R.refs.push(new WeakRef(node));
+	}).observe(root, { childList: true, subtree: true });
+}
+async function memoryRun(t, f, measures) {
+	const client = await t.page.context().newCDPSession(t.page), heap = [];
+	const read = async (stage) => { await client.send('HeapProfiler.collectGarbage'); await client.send('HeapProfiler.collectGarbage'); heap.push([stage, (await client.send('Runtime.getHeapUsage')).usedSize]); };
+	await f.evaluate(watchCopies);
+	await read('before Settings');
+	await f.locator('#tab-settings').click();
+	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+	await chapterLink(f, 'code').click();
+	const measured = measures ? await passAfter(f, 0) : false;
+	await atRest(t, f);
+	await read('after the measuring');
+	let changed = 0;
+	for (const name of MEMORY.looks) {
+		const [family, mode] = name.split('-'), count = await passes(f);
+		const altered = await f.evaluate(([theme, way]) => { const root = () => document.documentElement.getAttribute('data-theme'), was = root(); window.PM12_KIMI.setSettingFromHost('general.visual.theme', theme); window.PM12_KIMI.setSettingFromHost('general.visual.theme-mode', way); return was; }, [family === 'nier' ? 'NieR' : family[0].toUpperCase() + family.slice(1), mode === 'light' ? 'Light' : 'Dark']);
+		await f.waitForFunction(([want, way]) => (document.documentElement.getAttribute('data-theme') || '').endsWith(way) && (document.documentElement.getAttribute('data-theme') || '').startsWith(want === 'nier' ? '' : want), [family, mode], { timeout: 30000 }).catch(() => {});
+		if (measures && altered !== name && await passAfter(f, count)) changed += 1;
+		await atRest(t, f);
+	}
+	await read('after ten looks');
+	for (let n = 0; n < MEMORY.jumps; n += 1) {
+		await f.evaluate((share) => { const sc = document.querySelector('#pm-settings-root #settings-document'); sc.scrollTo({ top: (sc.scrollHeight - sc.clientHeight) * share, behavior: 'instant' }); }, ((n * 5) % MEMORY.jumps) / (MEMORY.jumps - 1));
+		await atRest(t, f);
+	}
+	if (measures) await f.waitForFunction(() => !!window.__pscPasses, null, { timeout: HEIGHTS_PASS.wait }).catch(() => {});
+	await read('after 13 jumps');
+	const copies = await f.evaluate(() => ({ made: window.__pscCopies.refs.length, alive: window.__pscCopies.refs.filter((r) => r.deref()).length }));
+	await client.detach().catch(() => {});
+	return { measured, changed, heap, ...copies };
+}
+export async function memoryRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	if (!t.args.main) { await t.check(`${surface}: the main page to compare with was given (--set main=)`, false); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const head = await memoryRun(t, await t.app.open({ sandbox: surface === 'sandbox' }), true);
+	await t.app.resetLayout().catch(() => {});
+	const url = new URL(pathToFileURL(t.args.main).href);
+	url.searchParams.set('cb', String(Date.now())); url.searchParams.set('o55', 'off');
+	if (surface === 'sandbox') await t.openInSandbox(url.href, { settleMs: 300 }); else await t.goto(url.href, { settleMs: 300 });
+	const frame = t.root === t.page ? t.page.mainFrame() : t.root;
+	await frame.waitForFunction(() => document.documentElement.getAttribute('data-pmr-ready') === '1' && !!window.PM_THEME, null, { timeout: 60000 });
+	const main = await memoryRun(t, frame, false);
+	t.log(`${surface} memory: ${JSON.stringify({ head, main })}`);
+	for (const row of memoryVerdict([{ head, main }], surface)) await t.check(row.name, row.ok, row.detail);
+}
+
 function wheelOwnershipTrace({ route, stall }) {
 	const sc = document.getElementById('settings-document');
 	const trace = window.__pscOwnership = { start: sc.scrollTop, view: sc.clientHeight, wheels: [], keys: [], scrolls: [], ends: [], holds: [], writes: [] };
@@ -3431,6 +3500,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 finishing the lists of a chapter moves nothing (${surface})`] = (t) => listFinishRoute(t, surface);
 	tests[`FO-265 a long wheel right after a chapter is pressed never films an empty chapter area (${surface})`] = (t) => neverBlankRoute(t, surface);
 	tests[`FO-265 reports of skipped sections held back, no section in view is skipped after a long wheel right after General is pressed (${surface})`] = (t) => heldReportsRoute(t, surface);
+	tests[`FO-265 the hidden copies are gone and the heap is reported beside main (${surface})`] = (t) => memoryRoute(t, surface);
 	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
