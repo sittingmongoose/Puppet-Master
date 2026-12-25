@@ -32,6 +32,14 @@
    "order": 103,
    "tab": "servers",
    "composed": true
+  },
+  "servers-continue": {
+   "to": "servers",
+   "tab": "devices",
+   "title": "Continue on another device",
+   "help": "What picks up where you left off when you switch devices.",
+   "order": 104,
+   "composed": true
   }
  },
  "overrides": [
@@ -57,6 +65,16 @@
    "section": "servers-keys",
    "ids": [
     "code.execution.ssh-keys"
+   ]
+  },
+  {
+   "section": "servers-continue",
+   "ids": [
+    "general.startup.continue-goals",
+    "general.startup.continue-chats",
+    "general.startup.continue-terminals",
+    "general.startup.continue-unsaved-editors",
+    "general.startup.continue-debug-sessions"
    ]
   }
  ]

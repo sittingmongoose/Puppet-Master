@@ -47,7 +47,12 @@
 #panel-settings .pm51-servers-conf { padding: 10px 12px; border: 1px solid var(--k3-line); border-radius: 8px; background: var(--k3-bg-2); font-family: var(--mono-font, ui-monospace, monospace); font-size: 11px; line-height: 1.55; color: var(--k3-text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 `);
 
-  const sp = () => PM51.s().serverProject;
+  const CONTINUES = { Goals: 'general.startup.continue-goals', Chats: 'general.startup.continue-chats', Terminals: 'general.startup.continue-terminals', 'Unsaved editors': 'general.startup.continue-unsaved-editors', 'Debug sessions': 'general.startup.continue-debug-sessions' };
+  const sp = () => {
+    const S = PM51.s().serverProject;
+    if (S.continuity && Object.entries(CONTINUES).every(([key, id]) => PM51.adoptValue(id, S.continuity[key]))) delete S.continuity;
+    return S;
+  };
   const serverById = id => sp().servers.find(s => s.id === id);
   const homeServer = () => serverById(sp().homeServer) || sp().servers[0];
   const isClaimed = s => s.claimed !== false;
@@ -991,7 +996,7 @@
     });
     const continuity = PM51.section({
       title: 'Continue on another device', help: 'What picks up where you left off when you switch devices.',
-      body: PM51.rows(Object.entries(S.continuity).map(([key, on]) => ({ label: key, control: PM51.toggle(!!on, { action: 'pm51-servers-cont', data: { key, 'ui-action-id': 'ui.settings.project_sync.continuity.preview_edit' }, label: key }) })))
+      body: PM51.bound.rows(Object.values(CONTINUES))
     });
     const advanced = PM51.advanced([
       PM51.section({ title: 'Trust roles', body: PM51.kv([['Owner', 'Can change servers, pair and revoke devices, and restore backups.'], ['Member', 'Can open the workspace and run work.'], ...S.devices.map(d => [d.name, d.trust || 'Member'])]) }),
@@ -1352,7 +1357,7 @@
   function diagnostics(scope) {
     const S = sp(), home = homeServer();
     const steps = {
-      home: [{ title: 'Home server reachable', desc: home.address }, { title: 'Files where expected', desc: S.sourceLocation.path }, { title: 'Work can run', desc: runLabel() }, { title: 'Continuity items stored', desc: `${Object.values(S.continuity).filter(Boolean).length} of ${Object.keys(S.continuity).length} on` }],
+      home: [{ title: 'Home server reachable', desc: home.address }, { title: 'Files where expected', desc: S.sourceLocation.path }, { title: 'Work can run', desc: runLabel() }, { title: 'Continuity items stored', desc: `${Object.values(CONTINUES).filter(id => PM51.value(id)).length} of ${Object.keys(CONTINUES).length} on` }],
       servers: [{ title: 'Every server answers', desc: S.servers.map(s => s.name).join(', ') }, { title: 'Identities match', desc: 'Saved fingerprints' }, { title: 'Versions compatible', desc: [...new Set(S.servers.map(s => s.version))].join(', ') }],
       devices: [{ title: 'Paired devices reachable', desc: `${S.devices.length} devices` }, { title: 'Trust roles valid', desc: 'Owner and Member' }, { title: 'Pairing code state', desc: S.pairing.code ? 'Active' : 'None active' }],
       away: (() => { const R = ra(), sorted = routesSorted(), actual = actualRoute(), ready = sorted.filter(r => r.id !== 'lan' && r.enabled && routeReady(r)); return [
@@ -1510,7 +1515,6 @@
   PM51.on('servers-revoke-all', () => PM51.confirm('Revoke all devices?', 'Every device, including this one, must pair again with a new code.', 'Revoke all devices', () => { const S = sp(); S.devices = []; S.pairing.code = ''; refresh(); }, true));
   PM51.on('servers-approve', el => { const S = sp(), p = S.pending.find(x => x.id === ds(el, 'id')); if (!p) return; S.pending = S.pending.filter(x => x.id !== p.id); S.devices.push({ id: p.id, name: p.name, platform: p.platform, role: 'Client', state: 'Connected', lastSeen: 'Now', trust: 'Member' }); refresh(); });
   PM51.on('servers-reject', el => { const S = sp(); S.pending = S.pending.filter(x => x.id !== ds(el, 'id')); refresh(); });
-  PM51.on('servers-cont', el => { const S = sp(), key = ds(el, 'key'); if (key in S.continuity) { S.continuity[key] = !S.continuity[key]; refresh(); } });
 
   /* away from home */
   PM51.on('servers-remote', el => { const r = routeById(ds(el, 'id')); if (!r) return; if (r.kind !== 'lan' && (r.status === 'not-set-up' || r.status === 'needs-sign-in')) awayWizard(r.kind); else remotePanel(r.id); });

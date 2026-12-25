@@ -55,6 +55,14 @@
    "help": "Whether sounds play, the library, and which sound each alert uses.",
    "order": 40,
    "composed": true
+  },
+  "notif-quiet-hours": {
+   "to": "notifications",
+   "tab": "quiet",
+   "title": "Quiet hours",
+   "help": "A daily window when alerts wait instead of interrupting you.",
+   "order": 60,
+   "composed": true
   }
  },
  "overrides": [
@@ -69,7 +77,9 @@
    "ids": [
     "general.interaction.notification-destinations",
     "general.interaction.notification-method",
-    "general.interaction.tray-notifications"
+    "general.interaction.tray-notifications",
+    "general.interaction.quiet-hours-in-app",
+    "general.interaction.quiet-hours-system"
    ]
   },
   {
@@ -93,6 +103,19 @@
     "general.interaction.sound-catalog",
     "general.interaction.sound-management",
     "general.interaction.sound-mapping"
+   ]
+  },
+  {
+   "section": "notif-quiet-hours",
+   "ids": [
+    "general.interaction.quiet-hours",
+    "general.interaction.quiet-hours-start",
+    "general.interaction.quiet-hours-end",
+    "general.interaction.quiet-hours-weekends",
+    "general.interaction.quiet-hours-held",
+    "general.interaction.quiet-hours-urgent-repeat",
+    "general.interaction.quiet-hours-agents",
+    "general.interaction.quiet-hours-time-zone"
    ]
   }
  ]

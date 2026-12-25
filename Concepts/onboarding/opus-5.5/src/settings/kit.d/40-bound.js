@@ -14,6 +14,11 @@ function o55Notify(id, value) {
   o55SyncDependents(id);
 }
 PM51.value = id => { const f = findSettingGlobal(id); return f ? settingValue(f.setting) : undefined; };
+PM51.adoptValue = (id, saved) => {
+  const s = PM51.setting(id);
+  if (!s || saved === undefined || (state.changed || {})[id] || String(saved) === String(settingValue(s))) return true;
+  return !!window.PM7_SETTINGS_TOME.shellProject() && commitSettingValue(id, saved);
+};
 PM51.setting = id => { const f = findSettingGlobal(id); return f ? f.setting : null; };
 PM51.bound = {
   /* a compact dropdown, e.g. a list's Sort or Show menu */

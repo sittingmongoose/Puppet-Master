@@ -41,6 +41,7 @@ function o55Humanize(raw) {
   if (/^[a-z0-9]+(?:[_-][a-z0-9]+)+$/.test(s) || /^[a-z]{3,}$/.test(s)) { const t = s.replace(/[_-]+/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
   return s;
 }
+const o55ClockLabel = time => { const [hour, minute] = time.split(':').map(Number); return new Date(2000, 0, 1, hour, minute).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
 PM51.valueLabel = (id, raw) => {
   const k = String(raw == null ? '' : raw);
   const row = O55R[id];
@@ -51,6 +52,7 @@ PM51.valueLabel = (id, raw) => {
   if (o55Has(O55L.global, k)) return O55L.global[k];
   if (o55Has(o55MoreLabels, k)) return o55MoreLabels[k];
   if (k === '') return (row && row.empty) || 'Not set';
+  if (row && row.clock) return o55ClockLabel(k);
   return o55Humanize(k);
 };
 PM51.valueHint = (id, raw) => { const row = O55R[id], k = String(raw); return (row && row.hints && row.hints[k]) || ((O55L.hints[id] || {})[k]) || o55MoreHints[id + '|' + k] || ''; };

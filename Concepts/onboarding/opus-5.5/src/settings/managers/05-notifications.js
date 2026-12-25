@@ -23,15 +23,19 @@
   const PAYLOAD = ['Standard', 'Compact', 'Full details'];
   const REDACTION = ['Hide file paths and secrets', 'Hide secrets only', 'Send everything'];
   const DELAYS = ['5 minutes', '10 minutes', '15 minutes', '30 minutes'];
-  const QUIET_CHOICES = [{ value: 'hold', label: 'Hold everything', meta: 'Delivered when quiet hours end' }, { value: 'urgent', label: 'Let urgent alerts through' }, { value: 'always', label: 'Always deliver' }];
+  const QUIET_CHOICES = [{ value: 'hold', label: 'Hold everything', meta: 'Delivered when quiet hours end' }, { value: 'urgent_only', label: 'Let urgent alerts through' }, { value: 'always', label: 'Always deliver' }];
   const S = {
     master: 'general.interaction.notifications-enabled', dests: 'general.interaction.notification-destinations', method: 'general.interaction.notification-method',
     tray: 'general.interaction.tray-notifications', map: 'general.interaction.notification-mapping', sfx: 'general.interaction.sound-effects',
-    catalog: 'general.interaction.sound-catalog', manage: 'general.interaction.sound-management', soundMap: 'general.interaction.sound-mapping'
+    catalog: 'general.interaction.sound-catalog', manage: 'general.interaction.sound-management', soundMap: 'general.interaction.sound-mapping',
+    quiet: 'general.interaction.quiet-hours', quietStart: 'general.interaction.quiet-hours-start', quietEnd: 'general.interaction.quiet-hours-end',
+    quietWeekends: 'general.interaction.quiet-hours-weekends', quietHeld: 'general.interaction.quiet-hours-held', quietRepeat: 'general.interaction.quiet-hours-urgent-repeat',
+    quietAgents: 'general.interaction.quiet-hours-agents', quietZone: 'general.interaction.quiet-hours-time-zone',
+    quietInApp: 'general.interaction.quiet-hours-in-app', quietSystem: 'general.interaction.quiet-hours-system'
   };
+  const QUIET_SETTINGS = Object.keys(S).filter(key => key.startsWith('quiet')).map(key => S[key]);
   const PRIORITIES = ['Low', 'Normal', 'Urgent'];
   const SOUND_GROUPS = { none: 'No sound', builtIn: 'Built-in', uploaded: 'Uploaded' };
-  const TIMES = []; for (let hh = 0; hh < 24; hh++) for (const mm of ['00', '30']) TIMES.push(`${hh % 12 || 12}:${mm} ${hh < 12 ? 'AM' : 'PM'}`);
 
   PM51.style(`
     #panel-settings .o55-notif-master { margin-bottom: 14px; }
@@ -163,10 +167,29 @@
   function migrateV2() {
     const n = state.notifications; if (!n || PM51.s().o55NotifV2) return;
     const q = n.quiet || {}; const ex = q.exceptions || {};
-    (n.destinations || []).forEach(d => { if (!d.quiet) d.quiet = ex[d.id] ? 'always' : d.urgent && q.urgentOverride !== false ? 'urgent' : 'hold'; delete d.urgent; });
+    (n.destinations || []).forEach(d => { if (!d.quiet) d.quiet = ex[d.id] ? 'always' : d.urgent && q.urgentOverride !== false ? 'urgent_only' : 'hold'; delete d.urgent; });
     delete q.exceptions; delete q.urgentOverride;
     (n.agents || []).forEach(g => { g.escalation = escStore(escParts(g, n.destinations || [])); });
     PM51.s().o55NotifV2 = true;
+  }
+  const inApp = d => d.id === 'in-app' || d.type === 'Built-in' || d.type === 'In-app';
+  const inTray = d => d.type === 'Operating system' || d.type === 'System / tray';
+  const quietSetting = d => inApp(d) ? S.quietInApp : inTray(d) ? S.quietSystem : '';
+  const quietPolicy = d => { const id = quietSetting(d); return (id ? PM51.value(id) : d.quiet) || 'hold'; };
+  const quietChoice = (d, label) => { const id = quietSetting(d); return id ? PM51.bound.select(id, { label }) : PM51.dropdown(quietPolicy(d), QUIET_CHOICES, { action: 'pm51-notifications-dest-quiet', data: { dest: d.id }, label }); };
+  const savedTime = text => { const [, hour, minute, half] = /^(\d+):(\d\d) ([AP])M$/.exec(text || '') || []; return half && `${String(hour % 12 + (half === 'P' ? 12 : 0)).padStart(2, '0')}:${minute}`; };
+  const savedChoice = id => text => { const s = PM51.setting(id); return s && o55Options(s).find(value => PM51.valueLabel(id, value) === text); };
+  const savedRepeat = text => text === 'Never' ? 'never' : text && String(parseInt(text, 10));
+  const QUIET_BEFORE = { start: [S.quietStart, savedTime], end: [S.quietEnd, savedTime], weekends: [S.quietWeekends, savedChoice(S.quietWeekends)], during: [S.quietHeld, savedChoice(S.quietHeld)], repeatUrgent: [S.quietRepeat, savedRepeat], escalation: [S.quietAgents, savedChoice(S.quietAgents)], timeZone: [S.quietZone, savedChoice(S.quietZone)] };
+  function migrateQuietSettings() {
+    const n = state.notifications; if (!n) return;
+    const q = n.quiet || {};
+    Object.entries(QUIET_BEFORE).forEach(([key, [id, read]]) => { if (PM51.adoptValue(id, read(q[key]))) delete q[key]; });
+    if (!Object.keys(QUIET_BEFORE).some(key => key in q)) delete n.quiet;
+    (n.destinations || []).forEach(d => {
+      if (d.quiet === 'urgent') d.quiet = 'urgent_only';
+      const id = quietSetting(d); if (id && PM51.adoptValue(id, d.quiet)) delete d.quiet;
+    });
   }
   function escParts(g, list) {
     const s = String(g.escalation || 'None'); const m = /^(.*) after (\d+ minutes?)$/.exec(s);
@@ -487,7 +510,7 @@
   const masterOn = () => PM51.value(S.master) !== false;
   const orow = ({ label, help, control, home }) => `<div class="setting-row o55-row o55-scoped"${home ? ` data-setting-id="${a(home)}"` : ''}><div class="setting-copy"><div class="setting-label">${h(label)}</div>${help ? `<div class="setting-description">${h(help)}</div>` : ''}</div><div class="setting-control">${control}</div><span></span></div>`;
   const valueWith = (text, btn) => PM51.valueWith(text, btn);
-  const quietLabel = d => (QUIET_CHOICES.find(x => x.value === d.quiet) || QUIET_CHOICES[0]).label;
+  const quietLabel = d => QUIET_CHOICES.find(x => x.value === quietPolicy(d)).label;
   const hideAddress = s => { s = String(s || '').trim(); return !s ? '' : s.length <= 6 ? '••••' : s.slice(0, 2) + '••••' + s.slice(-4); };
   const ADDRESS_LABEL = { 'Discord webhook': 'Webhook address', Discord: 'Webhook address', Slack: 'Webhook address', 'Generic webhook': 'Webhook address', ntfy: 'Topic', Telegram: 'Chat id', Pushover: 'User key' };
   const addressLabel = type => ADDRESS_LABEL[type] || 'Address';
@@ -518,10 +541,10 @@
       orow({ label: 'Type', control: valueWith(typeLabel(d)) }),
       isBuiltIn(d) ? orow({ label: 'Where it goes', control: valueWith(mask(d)) })
         : orow({ label: addressLabel(d.type), help: 'Kept on your server. Only its ends are shown.', control: valueWith(mask(d), { label: 'Replace', icon: 'key', action: 'pm51-notifications-dest-address', data }) }),
-      orow({ label: 'During quiet hours', help: 'Whether alerts here wait for quiet hours to end.', control: PM51.dropdown(d.quiet || 'hold', QUIET_CHOICES, { action: 'pm51-notifications-dest-quiet', data, label: 'During quiet hours' }) }),
+      orow({ label: 'During quiet hours', help: 'Whether alerts here wait for quiet hours to end.', control: quietChoice(d, 'During quiet hours') }),
       orow({ label: 'Last delivery', control: valueWith(lastDelivery(d)) })
     ];
-    const own = d.id === 'in-app' || d.type === 'Built-in' || d.type === 'In-app' ? PM51.bound.rows([S.method]) : d.type === 'Operating system' || d.type === 'System / tray' ? PM51.bound.rows([S.tray]) : '';
+    const own = inApp(d) ? PM51.bound.rows([S.method]) : inTray(d) ? PM51.bound.rows([S.tray]) : '';
     return {
       title: d.name, pill: PM51.status(destStatus(d)), subtitle: `${typeLabel(d)} · ${mask(d)}`,
       primary: off ? { label: 'Turn on', icon: 'play', action: 'pm51-notifications-dest-on', data } : { label: 'Send test', icon: 'bell', action: 'pm51-notifications-test', data },
@@ -854,31 +877,24 @@
   }
 
   /* ---------- Quiet hours -------------------------------------------------- */
+  const boundRows = rows => `<div class="setting-list o55-bound-rows">${rows.join('')}</div>`;
   function quietTab() {
-    const q = N().quiet || (N().quiet = { enabled: false, start: '10:30 PM', end: '8:00 AM', weekends: 'Same schedule' });
-    const through = dests().filter(d => d.quiet === 'urgent' || d.quiet === 'always');
-    const sel = (key, value, options) => PM51.dropdown(value, options.includes(value) ? options : [value, ...options], { action: 'pm51-notifications-quiet', data: { key }, label: humanize(key) });
+    const start = PM51.value(S.quietStart), end = PM51.value(S.quietEnd), never = start === end;
+    const [from, to] = [PM51.valueLabel(S.quietStart, start), PM51.valueLabel(S.quietEnd, end)];
+    const hours = never ? `Start and end are both ${from}, so quiet hours never begin. Pick a different end time.` : `${from} to ${to}`;
+    const through = dests().filter(d => quietPolicy(d) !== 'hold');
     return PM51.section({
       title: 'Quiet hours', help: 'A daily window when alerts wait instead of interrupting you.',
-      body: PM51.rows([
-        { label: 'Quiet hours', help: q.enabled ? (q.start === q.end ? `Start and end are both ${q.start}, so quiet hours never begin. Pick a different end time.` : `${q.start} to ${q.end}`) : 'Alerts arrive any time.', control: PM51.toggle(!!q.enabled, { action: 'pm51-notifications-quiet-toggle', data: { key: 'enabled' }, label: 'Quiet hours' }) },
-        { label: 'Start', control: sel('start', q.start, TIMES) },
-        { label: 'End', help: q.start === q.end ? 'The same as Start: quiet hours never begin.' : '', control: sel('end', q.end, TIMES) },
-        { label: 'Weekends', control: sel('weekends', q.weekends, ['Same schedule', 'Quiet all weekend', 'No quiet hours on weekends']) },
-        { label: 'Still reaches you', help: through.length ? through.map(d => `${d.name} (${d.quiet === 'always' ? 'everything' : 'urgent only'})`).join(', ') : 'Nothing. Every destination holds its alerts.', value: `${through.length} of ${dests().length} destinations`, action: { label: 'Change', icon: 'route', action: 'pm51-notifications-quiet-dests' } }
+      body: boundRows([
+        PM51.bound.row(S.quiet, { help: PM51.value(S.quiet) ? hours : 'Alerts arrive any time.' }),
+        PM51.bound.row(S.quietStart),
+        PM51.bound.row(S.quietEnd, never ? { help: 'The same as the start: quiet hours never begin.' } : {}),
+        PM51.bound.row(S.quietWeekends)
+      ]) + PM51.rows([
+        { label: 'Still reaches you', help: through.length ? through.map(d => `${d.name} (${quietPolicy(d) === 'always' ? 'everything' : 'urgent only'})`).join(', ') : 'Nothing. Every destination holds its alerts.', value: `${through.length} of ${dests().length} destinations`, action: { label: 'Change', icon: 'route', action: 'pm51-notifications-quiet-dests' } }
       ])
-    }) + PM51.section({
-      title: 'During quiet hours',
-      body: PM51.rows([
-        { label: 'Other alerts', help: 'Deliver later sends them when quiet hours end.', control: PM51.segmented(q.during || 'Deliver later', ['Deliver later', 'Skip'], { action: 'pm51-notifications-quiet-during', label: 'Other alerts' }) },
-        { label: 'Repeat urgent alerts every', help: 'Until someone responds.', control: sel('repeatUrgent', q.repeatUrgent || '10 minutes', ['5 minutes', '10 minutes', '15 minutes', '30 minutes', 'Never']) }
-      ])
-    }) + PM51.advanced([
-      PM51.rows([
-        { label: 'Notification agents', help: 'Whether agents escalate during quiet hours.', control: sel('escalation', q.escalation || 'Follow quiet hours', ['Follow quiet hours', 'Ignore quiet hours']) },
-        { label: 'Time zone', help: 'Quiet hours follow this clock.', control: sel('timeZone', q.timeZone || 'Same as this device', ['Same as this device', 'Same as your server']) }
-      ])
-    ].join(''));
+    }) + PM51.section({ title: 'During quiet hours', body: PM51.bound.rows([S.quietHeld, S.quietRepeat]) })
+      + PM51.advanced(PM51.bound.rows([S.quietAgents, S.quietZone]));
   }
 
   /* ---------- History ------------------------------------------------------ */
@@ -908,7 +924,7 @@
     const onSounds = tab() === 'sounds';
     if (appSoundTab && !onSounds) appPreview.stop();
     appSoundTab = onSounds;
-    migrateV2(); migrateSounds(); syncAppSounds(); awaitAppCatalog(); syncStores();
+    migrateV2(); migrateQuietSettings(); migrateSounds(); syncAppSounds(); awaitAppCatalog(); syncStores();
     if (tab() === 'sounds') measureShownBars();
     const t = tab();
     const inner = t === 'events' ? eventsTab() : t === 'sounds' ? soundsTab() : t === 'quiet' ? quietTab() : t === 'history' ? historyTab() : destinationsTab();
@@ -920,8 +936,8 @@
   PM51.watch(S.master, () => PM51.refresh(ID, { swap: false }));
   PM51.watch(S.sfx, () => PM51.refresh(ID, { swap: false }));
   PM51.owner(ID, id => {
-    if (id === S.method) { PM51.setTab(ID, 'destinations'); PM51.setSel(ID, (dests().find(d => d.type === 'Built-in' || d.type === 'In-app') || {}).id || 'in-app'); return; }
-    if (id === S.tray) { PM51.setTab(ID, 'destinations'); PM51.setSel(ID, (dests().find(d => d.type === 'Operating system' || d.type === 'System / tray') || {}).id || 'system'); return; }
+    if (id === S.method || id === S.quietInApp) { PM51.setTab(ID, 'destinations'); PM51.setSel(ID, (dests().find(inApp) || {}).id || 'in-app'); return; }
+    if (id === S.tray || id === S.quietSystem) { PM51.setTab(ID, 'destinations'); PM51.setSel(ID, (dests().find(inTray) || {}).id || 'system'); return; }
     const e = PM51.placement.byId[id]; if (e && e.tab) PM51.setTab(ID, e.tab);
   });
 
@@ -932,13 +948,14 @@
       { label: 'Type', name: 'type', type: 'select', choices: X().destinationTypes || ['Slack', 'Discord', 'Generic webhook', 'ntfy', 'Pushover', 'Telegram', 'In-app', 'System / tray'] },
       { label: 'Name', name: 'name', placeholder: 'e.g. Team Slack', autofocus: true },
       { label: 'Where it goes', name: 'address', type: 'password', placeholder: 'Webhook address, topic, or chat id', full: true, help: 'Kept on your server and only shown masked afterwards. Not needed for In-app or System / tray.' },
-      { label: 'During quiet hours', name: 'quiet', type: 'select', value: 'urgent', choices: QUIET_CHOICES.map(x => ({ value: x.value, label: x.label })), full: true }
+      { label: 'During quiet hours', name: 'quiet', type: 'select', value: 'urgent_only', choices: QUIET_CHOICES.map(x => ({ value: x.value, label: x.label })), full: true }
     ]),
     saveLabel: 'Add destination', onOpen: focusField, onSave: data => {
       const name = String(data.name || '').trim(); if (!name) { PM51.toast('Give it a name', 'Something you will recognise, like Team Slack.', 'info'); return false; }
       const type = data.type || 'Generic webhook'; const builtIn = BUILT_IN_TYPES.includes(type);
       if (!builtIn && !String(data.address || '').trim()) { PM51.toast('Add the address', 'The webhook address, topic, or chat id it should reach.', 'info'); return false; }
       const d = { id: uid('dest', name), name, type, status: builtIn ? 'active' : 'setup', address: builtIn ? (type === 'In-app' ? 'Activity center' : 'This device') : hideAddress(data.address), quiet: QUIET_CHOICES.some(x => x.value === data.quiet) ? data.quiet : 'hold' };
+      const shared = quietSetting(d); if (shared && commitSettingValue(shared, d.quiet)) delete d.quiet;
       N().destinations.push(d); PM51.setSel(ID, d.id); PM51.setTab(ID, 'destinations'); save();
       PM51.toast('Destination added', builtIn ? `${name} is ready.` : `${name} is saved. Send a test to make sure it works.`);
     }
@@ -966,7 +983,7 @@
      destination holds (B11 notify 4: it only switched to Destinations with a toast). */
   PM51.on('notifications-quiet-dests', () => PM51.panel({
     icon: 'clock', eyebrow: 'Quiet hours', title: 'What still reaches you', summary: 'For each destination: whether its alerts wait for quiet hours to end. The same choice is in each destination.',
-    body: PM51.panelSection('During quiet hours', dests().length ? PM51.rows(destsSorted().map(d => ({ label: d.name, help: typeLabel(d), control: PM51.dropdown(d.quiet || 'hold', QUIET_CHOICES, { action: 'pm51-notifications-dest-quiet', data: { dest: d.id }, label: `${d.name} during quiet hours` }) }))) : PM51.note('No destinations yet. Add one under Destinations.')),
+    body: PM51.panelSection('During quiet hours', dests().length ? PM51.rows(destsSorted().map(d => ({ label: d.name, help: typeLabel(d), control: quietChoice(d, `${d.name} during quiet hours`) }))) : PM51.note('No destinations yet. Add one under Destinations.')),
     primaryLabel: 'Done', onPrimary: () => save()
   }));
   PM51.onChange('notifications-dest-adv', el => { const d = destById(ds(el, 'dest')); d.advanced = d.advanced || {}; d.advanced[ds(el, 'key')] = el.value; saveState(); });
@@ -1159,20 +1176,14 @@
   PM51.on('notifications-export-pack', () => PM51.panel({ icon: 'download', title: 'Export pack', subtitle: 'Share your sounds as a PeonPing-compatible pack.', body: PM51.panelSection('What is included', PM51.kv([['Sounds', `${sounds().filter(soundAvailable).length} playable`], ['Demo tones', 'Included as generated tones'], ['Licence', 'You choose one during export']])), primaryLabel: 'Save pack', onPrimary: () => example('Pack ready', 'Example data only. No file was written in this preview.') }));
 
   /* ---------- actions: quiet hours ------------------------------------------ */
-  PM51.on('notifications-quiet-toggle', el => { const q = N().quiet; const k = ds(el, 'key'); q[k] = !q[k]; save(); });
-  /* Start and End make a window, so they can't be the same time (B11 notify 3: "11:00 PM to 11:00 PM" said nothing about
-     what it meant); the dropdown goes back to what it was. */
-  PM51.onChange('notifications-quiet', el => {
-    const q = N().quiet, key = ds(el, 'key');
-    if ((key === 'start' || key === 'end') && el.value === q[key === 'start' ? 'end' : 'start']) { PM51.refresh(ID, { swap: false }); PM51.toast('Pick a different time', `Quiet hours need a start and an end that differ. ${key === 'start' ? 'End' : 'Start'} is ${el.value}.`, 'info'); return; }
-    q[key] = el.value; save();
-  });
-  PM51.on('notifications-quiet-during', el => { N().quiet.during = ds(el, 'value'); save(); });
+  QUIET_SETTINGS.forEach(id => PM51.watch(id, () => PM51.refresh(ID, { swap: false })));
+  PM51.choiceBlock(S.quietStart, time => time === PM51.value(S.quietEnd) ? 'Quiet hours end then. Pick a different time.' : '');
+  PM51.choiceBlock(S.quietEnd, time => time === PM51.value(S.quietStart) ? 'Quiet hours start then. Pick a different time.' : '');
 
   /* ---------- actions: history & page ------------------------------------- */
   PM51.on('notifications-history', el => historyPanel(Number(ds(el, 'index'))));
   PM51.on('notifications-reset', () => PM51.confirm('Reset notification defaults?', 'Destinations, events, sounds, and quiet hours go back to the example defaults. Uploaded recordings are forgotten.', 'Reset', () => {
-    settingsSoundPreview.clearFiles(); state.notifications = clone(D.notifications); migrateEvents(); migrateAgents(); PM51.s().o55NotifV2 = false; PM51.s().o55NotifSoundsV1 = false; PM51.s().o55NotifSoundsV2 = false; barsTried.clear(); barsRun++; appPreview.stop(); migrateV2(); migrateSounds(); syncAppSounds(); state.soundPlaying = null; eventSheet = null; PM51.setSel(ID, 'in-app'); save(); PM51.toast('Notifications reset', 'Defaults are back.');
+    settingsSoundPreview.clearFiles(); state.notifications = clone(D.notifications); migrateEvents(); migrateAgents(); PM51.s().o55NotifV2 = false; PM51.s().o55NotifSoundsV1 = false; PM51.s().o55NotifSoundsV2 = false; barsTried.clear(); barsRun++; appPreview.stop(); migrateV2(); QUIET_SETTINGS.forEach(id => restoreSettingDefault(id)); migrateQuietSettings(); migrateSounds(); syncAppSounds(); state.soundPlaying = null; eventSheet = null; PM51.setSel(ID, 'in-app'); save(); PM51.toast('Notifications reset', 'Defaults are back.');
   }, true));
   PM51.on('notifications-help', () => PM51.panel({
     icon: 'info', title: 'How notifications work',

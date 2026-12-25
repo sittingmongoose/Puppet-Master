@@ -31,7 +31,7 @@
     { id: 'screenshots', label: 'Screenshots' }
   ];
   const SHOTS = [['On failure', 'When something fails'], ['Always', 'Always'], ['Never', 'Never']];
-  const RETAIN = 'branching.worktrees.evidence-retention-days', REDACT = 'safety.protection.screenshot-redaction';
+  const RETAIN = 'branching.worktrees.evidence-retention-days', REDACT = 'safety.protection.screenshot-redaction', HELPERS = 'planning.testing.browser-helper-screenshots';
   const GPU = 'planning.testing.browser-gpu', CODEC = 'planning.testing.recording-codec', ENCODER = 'planning.testing.recording-encoder', MODE = 'planning.testing.recording-mode';
   /* the card the example computer has (a concept's prefilled fact) */
   const CARD = 'Quadro P1000';
@@ -40,7 +40,7 @@
   D.domains.forEach(d => d.workspaces.forEach(w => { if (w.id === ID) w.label = NAME; }));
   if (typeof INTROS === 'object' && INTROS) INTROS[ID] = 'The built-in browser, what the assistant does in it, and the pictures and video it keeps.';
 
-  const b = () => { const x = PM51.s().browser; delete x.keepDays; delete x.capture; if (!x.share) x.share = 'Ask'; return x; };
+  const b = () => { const x = PM51.s().browser; delete x.keepDays; delete x.capture; if (PM51.adoptValue(HELPERS, x.share)) delete x.share; return x; };
   /* the screenshot choice is kept where Testing reads it */
   const shots = () => { const s = PM51.s(); if (!s.testing) s.testing = clone(DATA.testing); if (!s.testing.browser) s.testing.browser = {}; return s.testing.browser.screenshots || 'On failure'; };
   const setShots = v => { PM51.s().testing.browser.screenshots = v; };
@@ -120,9 +120,7 @@
           { label: 'Screenshots for evidence', help: 'Kept with the run or chat that took them. Testing & Debug uses the same choice.', control: PM51.select(shots(), SHOTS, { action: 'pm51-browser-shots', label: 'Screenshots for evidence' }) },
           { label: 'Kept for', help: 'Set with the rest of the saved proof in Testing & Debug.', value: txt(RETAIN), action: { label: 'Change', icon: 'arrowRight', action: 'pm51-browser-reveal', data: { setting: RETAIN } } },
           { label: 'Hidden before saving', help: 'Set in Permissions, for every screenshot.', value: txt(REDACT), action: { label: 'Change', icon: 'arrowRight', action: 'pm51-browser-reveal', data: { setting: REDACT } } }
-        ]) + PM51.bound.rows(['general.interaction.browser-capture']) + PM51.rows([
-          { label: 'Helpers may see screenshots', help: 'Ask means you approve each time a helper wants to see one.', control: PM51.segmented(x.share, ['Ask', 'Never'], { action: 'pm51-browser-share', label: 'Helpers may see screenshots' }) }
-        ])
+        ]) + PM51.bound.rows(['general.interaction.browser-capture', HELPERS])
       }),
       PM51.slot(),
       PM51.advanced([
@@ -157,7 +155,6 @@
   [RETAIN, REDACT].forEach(id => PM51.watch(id, () => refresh()));
   /* the lines of facts on Browser and Recordings follow the rows they sum up */
   [GPU, CODEC, ENCODER, MODE].forEach(id => PM51.watch(id, () => refresh()));
-  PM51.on('browser-share', el => { b().share = ds(el, 'value'); saveState(); refresh(); });
   PM51.on('browser-wizard', () => { const tab = document.getElementById('tab-wizard'); if (tab) tab.click(); else PM51.unavailable('Open Planning Wizard', 'The Planning Wizard is not part of this preview.'); });
   PM51.on('browser-diagnostics', () => PM51.check({ title: 'Browser diagnostics', steps: [
     { title: 'Runtime state', desc: b().state === 'Ready' ? 'Idle, ready to open on demand' : 'Unavailable' },

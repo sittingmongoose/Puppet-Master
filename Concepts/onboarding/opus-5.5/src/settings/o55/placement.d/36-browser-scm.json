@@ -131,7 +131,8 @@
   {
    "section": "browser-share",
    "ids": [
-    "general.interaction.browser-capture"
+    "general.interaction.browser-capture",
+    "planning.testing.browser-helper-screenshots"
    ]
   },
   {

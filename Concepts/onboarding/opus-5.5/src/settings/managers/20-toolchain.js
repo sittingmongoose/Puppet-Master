@@ -40,6 +40,13 @@
   const actionRow = (...buttons) => `<div class="pm51-toolchain-actions">${buttons.join('')}</div>`;
   const S = { lspCatalog: 'code.editing.lsp-server-catalog', lspCustom: 'code.editing.lsp-custom-servers', lspRestart: 'code.editing.lsp-restart', lspAttach: 'code.editing.lsp-host-attachment', fmtCatalog: 'code.editing.formatter-catalog', fmtCustom: 'code.editing.formatter-custom' };
   const homes = (ids, html) => ids.reduceRight((acc, id) => PM51.home(id, acc), html);
+  const TOOL_ORDER = 'code.editing.agent-tool-order';
+  const providerOf = (kind, items, tool) => { const item = (items || []).find(x => tool.owner.startsWith(x.name)); return item && `${kind}:${item.id}`; };
+  const toolRef = tool => providerOf('plugin', tc().plugins, tool) || providerOf('mcp', tc().mcps, tool) || `builtin:${tool.id}`;
+  const toolsInOrder = () => {
+    const order = PM51.value(TOOL_ORDER) || [], rank = tool => { const at = order.indexOf(toolRef(tool)); return at < 0 ? order.length : at; };
+    return tc().agentTools.slice().sort((x, y) => rank(x) - rank(y));
+  };
   const managedIn = tool => tool.owner === 'GitHub plugin' ? { label: 'Managed in Plugins', workspace: 'plugins' } : tool.owner === 'Filesystem MCP' ? { label: 'Managed in MCP Servers', workspace: 'mcp' } : null;
 
   /* ---------- what Puppet Master knows: languages, their servers and formatters ------------------------------------
@@ -248,7 +255,7 @@
 
   /* ---------- Agent tools -------------------------------------------------- */
   function renderAgentTools() {
-    const list = tc().agentTools.slice().sort((x, y) => (x.priority || 99) - (y.priority || 99));
+    const list = toolsInOrder();
     const rows = list.map(t => {
       const m = managedIn(t);
       return {
@@ -261,7 +268,7 @@
     return PM51.section({
       title: 'Tools the assistant can use', help: 'Turn a tool off to keep the assistant from using it in this project.',
       body: PM51.rows(rows) + PM51.advanced([
-        PM51.section({ title: 'Which tool goes first', help: 'When two tools can do the same job, the assistant tries the higher one first.', body: order }),
+        PM51.section({ title: 'Which tool goes first', help: 'When two tools can do the same job, the assistant tries the higher one first.', body: PM51.home(TOOL_ORDER, order) }),
         PM51.section({ title: 'What each tool may do', help: 'Ask means the assistant stops and checks with you.', body: PM51.rows(list.map(t => ({ label: t.name, control: PM51.select(permissionLabel(t.permission), PERMISSION_CHOICES, { action: 'pm51-toolchain-tool-permission', data: { id: t.id }, label: `${t.name} permission` }) }))) }),
         PM51.section({ title: 'Technical details', body: PM51.kv(list.map(t => [t.name, `Provided by ${t.owner} · ${PM51.plain(t.status)}`])) + '<div style="margin-top:10px">' + PM51.btn({ label: 'Run diagnostics', small: true, icon: 'test', action: 'pm51-toolchain-diagnostics', data: { kind: 'agentTools' } }) + '</div>' })
       ].join(''))
@@ -593,11 +600,10 @@
   /* agent tools */
   PM51.on('toolchain-tool-on', el => { const t = byId('agentTools', ds(el, 'id')); if (!t) return; t.enabled = !isOn(t); saveState(); PM51.refresh(ID, { swap: false }); });
   PM51.on('toolchain-tool-up', el => {
-    const list = tc().agentTools.slice().sort((x, y) => (x.priority || 99) - (y.priority || 99));
+    const list = toolsInOrder();
     const i = list.findIndex(t => t.id === ds(el, 'id')); if (i <= 0) return;
     [list[i - 1], list[i]] = [list[i], list[i - 1]];
-    list.forEach((t, n) => { t.priority = n + 1; });
-    saveState(); PM51.refresh(ID, { swap: false });
+    if (commitSettingValue(TOOL_ORDER, list.map(toolRef))) { saveState(); PM51.refresh(ID, { swap: false }); }
   });
   PM51.onChange('toolchain-tool-permission', el => { const t = byId('agentTools', ds(el, 'id')); if (!t) return; t.permission = el.value; saveState(); });
 
@@ -631,7 +637,7 @@
     });
   });
   PM51.on('toolchain-reset', () => PM51.confirm('Reset toolchain defaults?', 'Your language servers, formatters, and agent tools go back to how Puppet Master found them.', 'Reset', () => {
-    tc().lsps = clone(DEFAULTS.lsps); tc().formatters = clone(DEFAULTS.formatters); tc().agentTools = clone(DEFAULTS.agentTools);
+    tc().lsps = clone(DEFAULTS.lsps); tc().formatters = clone(DEFAULTS.formatters); tc().agentTools = clone(DEFAULTS.agentTools); restoreSettingDefault(TOOL_ORDER);
     ['lsps', 'formatters'].forEach(k => PM51.setSel(ID + '-' + k, ''));
     saveState(); PM51.refresh(ID, { swap: false }); PM51.toast('Toolchain reset', 'Defaults are back.');
   }));

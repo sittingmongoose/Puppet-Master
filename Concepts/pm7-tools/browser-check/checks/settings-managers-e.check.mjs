@@ -344,10 +344,19 @@ for (const surface of ['normal', 'sandbox']) {
 		await go(t, f, 'general', 'notifications');
 		const NB = f.locator(BODY('notifications'));
 		await tab(t, f, 'notifications', 'Quiet hours');
-		const chosen = async (key) => NB.locator(`select[data-key="${key}"]`).first().evaluate((s) => s.options[s.selectedIndex].text);
+		const time = (key) => NB.locator(`select[data-setting="general.interaction.quiet-hours-${key}"]`).first();
+		const chosen = async (key) => time(key).evaluate((s) => s.options[s.selectedIndex].text);
 		const start = await chosen('start');
-		await pick(t, f, NB.locator('select[data-key="end"]').first(), start);
+		await time('end').locator('..').locator('.pm51-dd-trigger').first().click({ timeout: 8000 });
+		const same = f.getByRole('option').filter({ hasText: start }).first();
+		await same.waitFor({ state: 'visible', timeout: 8000 });
+		const greyed = await same.getAttribute('aria-disabled');
+		await same.click({ force: true, timeout: 8000 });
+		await t.settle();
+		await t.page.keyboard.press('Escape');
+		await t.settle();
 		const end = await chosen('end');
+		await t.check(`the same time as Start (${start}) is greyed out in End's list`, greyed === 'true', `aria-disabled ${greyed}`);
 		const text = (await NB.innerText()).replace(/\s+/g, ' ');
 		await t.check(`End can't be set to Start (${start})`, end !== start, `end "${end}"`);
 		await t.check('the page never reads "X to X"', !text.includes(`${start} to ${start}`), text.slice(0, 160));
@@ -365,7 +374,7 @@ for (const surface of ['normal', 'sandbox']) {
 		await t.page.waitForTimeout(600);
 		const activeTab = (await NB.locator('.pm51-tabs .manager-tab.active').first().innerText()).trim();
 		const open = await f.locator('.drawer-wrap').count();
-		const selects = open ? await drawer(f).locator('select[data-action="pm51-notifications-dest-quiet"]').count() : 0;
+		const selects = open ? await drawer(f).locator('.pm51-row select').count() : 0;
 		await t.check('Change keeps you on Quiet hours and opens the choice for every destination', activeTab === 'Quiet hours' && selects === dests && dests > 0, `tab "${activeTab}", panel ${open}, choices ${selects} of ${dests}`);
 		if (selects) {
 			const sel = drawer(f).locator('select[data-action="pm51-notifications-dest-quiet"]').first();

@@ -70,6 +70,14 @@
    "title": "Docker Hub and other registries",
    "help": "Where images are published, and how Puppet Master signs in there.",
    "order": 6
+  },
+  "toolchain-tool-order": {
+   "to": "toolchain",
+   "tab": "agent-tools",
+   "title": "Which tool goes first",
+   "help": "When two tools can do the same job, the assistant tries the higher one first.",
+   "order": 55,
+   "composed": true
   }
  },
  "overrides": [
@@ -150,6 +158,12 @@
     "code.execution.create-repository",
     "code.execution.enterprise-registries",
     "code.execution.registry-credentials"
+   ]
+  },
+  {
+   "section": "toolchain-tool-order",
+   "ids": [
+    "code.editing.agent-tool-order"
    ]
   }
  ]
