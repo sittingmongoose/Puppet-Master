@@ -1555,7 +1555,7 @@
   PM51.on('providers-check', el => checkPanel(prov(el)));
   PM51.on('providers-routes', () => PM51.panel({
     title: 'Free routes', subtitle: 'Turn routes on or off. They are tried in this order.', icon: 'route',
-    body: PM51.panelSection('Routes', PM51.rows(routes().map(r => ({ label: routeName(r), help: r.limit, pill: PM51.status(routeStatus(r)), control: PM51.toggle(!!r.enabled, { action: 'pm51-providers-route-toggle', data: { route: r.id, quiet: 1 }, label: routeName(r) }) })))),
+    body: PM51.panelSection('Routes', PM51.rows(routes().map(r => ({ label: routeName(r), help: r.limit, pill: PM51.status(routeStatus(r)), control: PM51.toggle(!!r.enabled, { action: 'pm51-providers-route-toggle', data: { route: r.id }, label: routeName(r) }) })))),
     primaryLabel: 'Done', onPrimary: () => save()
   }));
   PM51.on('providers-route', el => routePanel(routeById(ds(el, 'route'))));
@@ -1564,7 +1564,8 @@
     if (r.enabled) { if (r.status === 'disabled') r.status = r.models.length ? 'active' : 'attention'; if (!r.priority) r.priority = Math.max(0, ...routes().map(x => x.priority || 0)) + 1; if (!r.models.length) r.signIn = 'Sign in to finish setup'; }
     else r.status = 'disabled';
     syncFree(); el.classList.toggle('on', r.enabled); el.setAttribute('aria-checked', r.enabled ? 'true' : 'false');
-    if (ds(el, 'quiet')) saveState(); else save();
+    const status = el.closest('.pm51-row')?.querySelector('.pm51-status'); if (status) status.outerHTML = PM51.status(routeStatus(r));
+    save();
   });
   PM51.on('providers-route-check', el => { const r = routeById(ds(el, 'route')); PM51.check({ title: `Check ${routeName(r)}`, steps: [{ title: 'Sign-in present', desc: r.signIn }, { title: 'Models listed', desc: r.models.join(', ') || 'None yet', status: 'Example', tone: 'info' }, { title: 'One small request', desc: `Within the limit: ${r.limit}`, status: 'Example', tone: 'info' }] }); });
   PM51.on('providers-opencode-control', el => {

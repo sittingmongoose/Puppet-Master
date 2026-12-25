@@ -182,9 +182,12 @@
     return `<div class="o55-setup-fields">${PM51.field('File name', `<input class="text-control o55-tw-name o55-setup-mono" value="${a(d.saveName)}" autocomplete="off" spellcheck="false"/>`)}${PM51.field('Save it in', PM51.select(d.saveWhere, [['Downloads', 'Downloads'], ['Documents', 'Documents'], ['Project', 'This project’s folder']], { cls: 'o55-tw-where', label: 'Save it in' }))}</div>`
       + PM51.rows([{ label: 'Protect the file with a password', help: 'Someone opening it needs the password. Secrets are still never in it.', control: PM51.toggle(!!d.protect, { action: 'pm51-transfer-w-flag', data: { key: 'protect' }, label: 'Protect the file with a password' }) }]);
   }
-  function catsStep(d) {
+  const allRow = d => {
     const all = d.cats.length === CATS.length;
-    return `<div class="pm51-perm-actions o55-xfer-all">${PM51.btn({ label: all ? 'Clear all' : 'Select all', small: true, icon: all ? 'minus' : 'check', action: 'pm51-transfer-w-all' })}<span class="o55-quiet-line">${d.cats.length === CATS.length ? 'Everything is selected.' : `${d.cats.length} of ${CATS.length} selected.`}</span></div>`
+    return `<div class="pm51-perm-actions o55-xfer-all">${PM51.btn({ label: all ? 'Clear all' : 'Select all', small: true, icon: all ? 'minus' : 'check', action: 'pm51-transfer-w-all' })}<span class="o55-quiet-line">${all ? 'Everything is selected.' : `${d.cats.length} of ${CATS.length} selected.`}</span></div>`;
+  };
+  function catsStep(d) {
+    return allRow(d)
       + PM51.tiles(CATS.map(([name, , ic]) => ({ title: name, icon: ic, selected: d.cats.includes(name), data: { cat: name } })), { action: 'pm51-transfer-w-cat', multi: true, cls: 'o55-xfer-cats' })
       + PM51.note(`Passwords, keys, sign-ins and device pairings are never included. ${twinNote()}`, 'info');
   }
@@ -292,7 +295,7 @@
     const w = PM51.wizardOf(el); if (!w) return; const name = ds(el, 'cat'); if (!CATS.some(c => c[0] === name)) return;
     w.draft.cats = toggleCat(w.draft.cats, name); w.draft.prepared = null; w.draft.keep = [];
     const body = el.closest('.o55g-main'); if (body) body.querySelectorAll('.o55g-card[data-cat]').forEach(c => { const on = w.draft.cats.includes(c.dataset.cat); c.classList.toggle('is-on', on); c.setAttribute('aria-checked', String(on)); });
-    const note = body && body.querySelector('.o55-xfer-all .o55-quiet-line'); if (note) note.textContent = w.draft.cats.length === CATS.length ? 'Everything is selected.' : `${w.draft.cats.length} of ${CATS.length} selected.`;
+    const row = body && body.querySelector('.o55-xfer-all'); if (row) row.outerHTML = allRow(w.draft);
   });
   PM51.on('transfer-w-all', el => { const w = PM51.wizardOf(el); if (!w) return; w.draft.cats = w.draft.cats.length === CATS.length ? [] : CATS.map(c => c[0]); w.draft.prepared = null; w.draft.keep = []; w.go(w.step()); });
   PM51.on('transfer-w-conflict', el => { const w = PM51.wizardOf(el); if (!w) return; w.draft.conflict = ds(el, 'conflict'); if (w.draft.conflict === 'each') { const at = w.step(); window.setTimeout(() => { if (w.step() === at) w.go(at); }, 0); } else w.next(); });

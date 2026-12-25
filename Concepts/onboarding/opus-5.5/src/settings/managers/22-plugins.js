@@ -136,7 +136,8 @@
     commitSettingValue(S.onoff, next);
     if (el.classList.contains('pm51-toggle')) { el.classList.toggle('on', p.enabled); el.setAttribute('aria-checked', String(p.enabled)); }
     saveState(); PM51.toast(p.enabled ? `${p.name} is on` : `${p.name} is off`, p.enabled ? 'Its tools are available again.' : 'Its tools and hooks stop right away.', 'success');
-    if (!el.closest('.pm51-panel')) PM51.refresh(ID, { swap: false });
+    const hero = el.closest('.pm51-panel')?.querySelector('.pm51-hero-status'); if (hero) hero.innerHTML = PM51.status(stateFor(p));
+    PM51.refresh(ID, { swap: false });
   });
   PM51.on('plugins-check', el => runCheck(ds(el, 'id')));
   /* ---------- guided add: find, review, set up, install ---------- */

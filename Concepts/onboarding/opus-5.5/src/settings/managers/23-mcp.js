@@ -167,7 +167,7 @@
     const tools = m.toolList || [];
     PM51.panel({
       title: m.name, eyebrow: isWeb(m) ? 'Web server' : 'Program on this computer', icon: isWeb(m) ? 'globe' : 'terminal', subtitle: m.description, status: stateFor(m),
-      body: (isOn(m) && m.remediation ? PM51.note(m.remediation, 'attention') : '')
+      body: (m.remediation ? `<div class="o55-mcp-remedy" ${isOn(m) ? '' : 'hidden'}>${PM51.note(m.remediation, 'attention')}</div>` : '')
         + PM51.panelSection('How it connects', PM51.kv([
           ['Kind', isWeb(m) ? 'Connects to a web address' : 'Runs a program on this computer'],
           [isWeb(m) ? 'Address' : 'Command', launchText(m)],
@@ -236,6 +236,12 @@
     const m = byId(ds(el, 'id')); if (!m) return;
     m.enabled = !isOn(m);
     if (el.classList.contains('pm51-toggle')) { el.classList.toggle('on', m.enabled); el.setAttribute('aria-checked', String(m.enabled)); }
+    const panel = el.closest('.pm51-panel');
+    if (panel) {
+      const hero = panel.querySelector('.pm51-hero-status'), remedy = panel.querySelector('.o55-mcp-remedy');
+      if (hero) hero.innerHTML = PM51.status(stateFor(m));
+      if (remedy) remedy.hidden = !m.enabled;
+    }
     saveState(); PM51.refresh(ID, { swap: false });
   });
   PM51.on('mcp-tool', el => {
