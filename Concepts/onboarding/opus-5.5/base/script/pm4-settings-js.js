@@ -3962,10 +3962,15 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     return true;
   }
 
+  let detailAsker=null;
+
   function openDetailSetting(settingId, workspaceId, sectionId) {
     const found = findSettingGlobal(settingId);
     if (!found) return;
     const alreadyOpen = detailInspectorVisible;
+    const asker = captureTransientFocus();
+    if (asker && !asker.closest('.detail-inspector')) detailAsker = asker;
+    else if (!alreadyOpen) detailAsker = null;
     state.detailSetting = settingId;
     if (workspaceId) chooseSettingsWorkspace(workspaceId);
     saveState();
@@ -4048,8 +4053,11 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     }, detailMotionMs(true));
   }
 
-  function closeDetailSetting() {
+  function closeDetailSetting(restoreFocus=true) {
     if (!state.detailSetting && !detailInspectorVisible) return;
+    const {inspector,scrim} = getDetailNodes(), held = document.activeElement;
+    const heldHere = !held || held === document.body || held === scrim || !!inspector?.contains(held);
+    if (restoreFocus && heldHere) restoreTransientFocus(detailAsker?.offsetParent ? detailAsker : root.querySelector(`.details-btn[data-setting="${CSS.escape(state.detailSetting || '')}"]`));
     state.detailSetting = null;
     saveState();
     updateHash();

@@ -274,6 +274,66 @@ export const tests = {
 		const again = await delay();
 		await t.check('the open panel shows what opening it again shows', panel.after === again.after && panel.shown === again.shown, JSON.stringify({ panel, again }));
 	},
+	'closing Details by any way gives the keyboard back to the row that opened it': async (t) => {
+		const f = await openSettings(t);
+		await t.viewport(900, 900);
+		await go(f, 'general', 'app-input');
+		const rows = await f.evaluate(() => [...document.querySelectorAll('[data-continuous-workspace-body="app-input"] .details-btn')].filter((el) => el.offsetParent).map((el) => el.dataset.setting));
+		const button = (id) => `[data-continuous-workspace-body="app-input"] .details-btn[data-setting="${id}"]`;
+		const open = async (id) => { await press(f, button(id)); };
+		const at = () => f.evaluate(() => {
+			const el = document.activeElement;
+			return { setting: el?.dataset?.setting || '', row: el?.matches('.details-btn') || false, inDetails: !!el?.closest('.detail-inspector'), body: el === document.body, action: el?.dataset?.action || '', value: el?.dataset?.value || '', open: !!document.querySelector('#pm-settings-root .detail-inspector.is-open') };
+		});
+		let id = '';
+		for (const row of rows.filter((name) => !name.startsWith('general.visual.'))) {
+			await open(row);
+			if (await f.locator('.detail-inspector .o55-insp-choice[aria-checked="false"]').count()) { id = row; break; }
+			await press(f, '.detail-inspector [data-action="close-details"]');
+		}
+		await t.check('a setting with choices in Details is on the page', !!id, rows.join(' '));
+		const choice = f.locator('.detail-inspector .o55-insp-choice[aria-checked="false"]').first();
+		await choice.scrollIntoViewIfNeeded();
+		await choice.click();
+		await frames(f, 500);
+		const chosen = await at();
+		await t.check('a choice in Details keeps the keyboard on that choice', chosen.open && chosen.inDetails && chosen.action !== 'close-details', JSON.stringify(chosen));
+		const back = f.locator('.detail-inspector [data-action="reset-setting"]').first();
+		await back.scrollIntoViewIfNeeded();
+		await back.click();
+		await frames(f, 500);
+		const reset = await at();
+		await t.check('"Go back to the default" keeps the keyboard in Details', reset.open && reset.inDetails && !reset.body, JSON.stringify(reset));
+		await press(f, '.detail-inspector [data-action="close-details"]');
+		const closed = await at();
+		await t.check('the close button gives the keyboard back to the row', !closed.open && closed.row && closed.setting === id, JSON.stringify(closed));
+		await open(id);
+		const scrim = f.locator('#pm-settings-root .detail-scrim');
+		await t.check('Details lies over the page at this width', await scrim.isVisible());
+		await scrim.click({ position: { x: 20, y: 200 } });
+		await frames(f, 500);
+		const pressedBeside = await at();
+		await t.check('a press on the backdrop gives the keyboard back to the row', !pressedBeside.open && pressedBeside.row && pressedBeside.setting === id, JSON.stringify(pressedBeside));
+		await open(id);
+		await key(t, f, 'Escape');
+		const escaped = await at();
+		await t.check('Escape gives the keyboard back to the row', !escaped.open && escaped.row && escaped.setting === id, JSON.stringify(escaped));
+		await t.viewport(1440, 900);
+		await frames(f, 500);
+		const other = rows.find((row) => row !== id && !row.startsWith('general.visual.'));
+		await open(id);
+		await f.evaluate((selector) => { const next = document.querySelector(selector); next.focus(); next.click(); }, button(other));
+		await frames(f, 500);
+		await press(f, '.detail-inspector [data-action="close-details"]');
+		const movedOn = await at();
+		await t.check("a press on another row's Details moves on to that row", movedOn.row && movedOn.setting === other, JSON.stringify(movedOn));
+		await open(id);
+		await f.evaluate(() => [...document.querySelectorAll('[data-continuous-workspace-body="app-input"] .setting-row [role="switch"]')].find((el) => el.offsetParent).focus());
+		const elsewhere = await at();
+		await key(t, f, 'Escape');
+		const kept = await at();
+		await t.check('Details closing does not take the keyboard from someone working elsewhere', !kept.open && !elsewhere.row && !kept.row && !kept.body && kept.action === elsewhere.action && kept.setting === elsewhere.setting, JSON.stringify({ elsewhere, kept }));
+	},
 	'every saved change made in a panel shows on the page behind and in the panel when it is opened again': async (t) => {
 		const f = await openSettings(t);
 		await f.evaluate(() => {

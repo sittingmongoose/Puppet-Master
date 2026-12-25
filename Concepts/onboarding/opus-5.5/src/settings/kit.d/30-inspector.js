@@ -558,6 +558,16 @@ renderDetailInspectorBody = function (setting, section, workspace) {
 };
 /* Switching from one setting's Details to another's cross-fades the content; opening and closing stay the engine's. */
 const o55InspPopulate = populateDetailInspector;
+function o55InspPage(inspector) {
+  let page = inspector.querySelector(':scope > .o55-insp-page:not(.o55-leaving)');
+  if (page) return page;
+  const held = inspector.contains(document.activeElement) ? document.activeElement : null;
+  page = document.createElement('div'); page.className = 'o55-insp-page';
+  while (inspector.firstChild) page.appendChild(inspector.firstChild);
+  inspector.appendChild(page);
+  if (held) held.focus({ preventScroll: true });
+  return page;
+}
 populateDetailInspector = function () {
   const { inspector } = getDetailNodes();
   if (!inspector || !detailInspectorVisible || o55Still() || !inspector.firstElementChild) return o55InspPopulate.apply(this, arguments);
@@ -569,46 +579,27 @@ populateDetailInspector = function () {
      document order, and morphing it again would remove it (the interrupted morph's own oldEl) before the fresh page
      is placed, dropping the arriving setting's Details (FO-S1b's inspector twin; syncInspector below already reads
      the in-flow page the same way). */
-  let current = inspector.querySelector(':scope > .o55-insp-page:not(.o55-leaving)');
-  if (!current) { current = document.createElement('div'); current.className = 'o55-insp-page'; while (inspector.firstChild) current.appendChild(inspector.firstChild); inspector.appendChild(current); }
-  o55Morph(current, next, { host: inspector, dir: 0, dur: 240 });
+  o55Morph(o55InspPage(inspector), next, { host: inspector, dir: 0, dur: 240 });
   return true;
 };
-/* Update the open panel in place. The fresh body is compared block by block with what is on screen; a block that
-   differs is swapped (a disclosure keeps its open state, a focused choice keeps focus), the others are left alone, so
-   the panel never loses its scroll or blinks. A block whose value changed glows once (not with reduced motion). */
 function o55InspPatch(page, html) {
   const tpl = document.createElement('template'); tpl.innerHTML = html;
-  const nextHead = tpl.content.querySelector(':scope > .detail-head'), nextBody = tpl.content.querySelector(':scope > .detail-body');
+  const nextHead = tpl.content.querySelector('.detail-head'), nextBody = tpl.content.querySelector('.detail-body');
   const head = page.querySelector(':scope > .detail-head'), body = page.querySelector(':scope > .detail-body');
   if (!nextHead || !nextBody || !head || !body) { page.innerHTML = html; return; }
-  if (head.outerHTML !== nextHead.outerHTML) head.replaceWith(nextHead);
-  const olds = [...body.children], news = [...nextBody.children];
-  const sameShape = olds.length === news.length && olds.every((n, i) => n.tagName === news[i].tagName && n.className.split(' ')[0] === news[i].className.split(' ')[0]);
-  if (!sameShape) { const top = body.scrollTop; body.replaceWith(nextBody); nextBody.scrollTop = top; return; }
-  const act = document.activeElement;
-  olds.forEach((o, i) => {
-    const n = news[i];
-    if (o.tagName === 'DETAILS') { if (o.open) n.setAttribute('open', ''); else n.removeAttribute('open'); }
-    if (o.outerHTML === n.outerHTML) return;
-    const focused = act && o.contains(act) ? act : null;
-    const valueMoved = o.dataset && n.dataset && o.dataset.o55Now !== undefined && o.dataset.o55Now !== n.dataset.o55Now;
-    o.replaceWith(n);
-    if (focused) {
-      const key = ['data-action', 'data-value', 'data-setting'].filter(k => focused.hasAttribute(k)).map(k => `[${k}="${cssEscape(focused.getAttribute(k))}"]`).join('');
-      let again = (key && n.querySelector(key)) || n.querySelector('button, [tabindex]');
-      if (!again) { n.tabIndex = -1; again = n; }
-      try { again.focus({ preventScroll: true }); } catch (e) { again.focus(); }
-    }
-    if (valueMoved && !o55Still()) n.animate([{ boxShadow: '0 0 0 3px color-mix(in srgb, var(--k3-accent) 45%, transparent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 700, easing: 'ease-out' });
-  });
+  PM51.redraw(head, nextHead.innerHTML);
+  const open = [...body.querySelectorAll('details')].map(d => d.open);
+  const was = body.querySelector('[data-o55-now]')?.dataset.o55Now;
+  PM51.redraw(body, nextBody.innerHTML);
+  body.querySelectorAll('details').forEach((d, i) => { d.open = !!open[i]; });
+  const now = body.querySelector('[data-o55-now]');
+  if (now && was !== undefined && was !== now.dataset.o55Now && !o55Still()) now.animate([{ boxShadow: '0 0 0 3px color-mix(in srgb, var(--k3-accent) 45%, transparent)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 700, easing: 'ease-out' });
 }
 PM51.syncInspector = function () {
   if (!state.detailSetting || !detailInspectorVisible) return false;
   const { inspector } = getDetailNodes(); if (!inspector) return false;
   const found = findSettingInDomain(state.detailSetting, getDomain()) || findSettingGlobal(state.detailSetting); if (!found) return false;
-  let page = inspector.querySelector(':scope > .o55-insp-page:not(.o55-leaving)');
-  if (!page) { page = document.createElement('div'); page.className = 'o55-insp-page'; while (inspector.firstChild) page.appendChild(inspector.firstChild); inspector.appendChild(page); }
+  const page = o55InspPage(inspector);
   o55InspPatch(page, renderDetailInspectorBody(found.setting, found.section, found.workspace));
   try { syncDetailButtonStates(); } catch (e) { /* the About buttons' pressed state is cosmetic */ }
   return true;
