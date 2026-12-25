@@ -4491,3 +4491,41 @@ for (const surface of ['normal', 'sandbox']) {
 		}
 	};
 }
+
+const PAST_END_STOPS = [[1300, 2443], [2443], [2000]];
+const PAST_END = async (stops) => {
+	const sc = document.getElementById('settings-document');
+	const frame = () => new Promise((r) => requestAnimationFrame(() => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }));
+	const sections = () => [...sc.querySelectorAll('[data-section-id]')].filter((n) => !n.parentElement.closest('[data-section-id]')).slice(2, 7);
+	await new Promise((r) => { sc.addEventListener('scroll', r, { once: true }); setTimeout(r, 300); });
+	for (let i = 0; i < 3; i++) await frame();
+	const go = (to) => { sc.dispatchEvent(new WheelEvent('wheel', { bubbles: true })); sc.scrollTo({ top: to, behavior: 'instant' }); };
+	for (const stop of stops) { go(stop); await frame(); }
+	const passed = sections().find((n) => n.style.contentVisibility) || sections()[1];
+	const aim = Math.round(passed.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop + 70);
+	go(aim);
+	const reached = Math.round(sc.scrollTop), frames = [];
+	for (let i = 0; i < 10; i++) { await frame(); frames.push(Math.round(sc.scrollTop)); }
+	return { section: passed.dataset.sectionId, aim, reached, frames };
+};
+tests['the view just past the end of a section filled before it was measured is not pulled back (sandbox)'] = async (t) => {
+	if (!t.app.surfaces().includes('sandbox')) { await t.check('sandbox surface not asked for', true); return; }
+	await t.viewport(1920, 1080);
+	await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	for (const stops of PAST_END_STOPS) {
+		const f = await t.app.open({ sandbox: true });
+		await t.app.resetLayout().catch(() => {});
+		await f.locator('#tab-settings').click();
+		await t.settle();
+		await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click();
+		await t.page.waitForTimeout(600);
+		const box = await f.locator('#settings-document').boundingBox();
+		await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await t.page.mouse.wheel(0, 40);
+		const r = await f.evaluate(PAST_END, stops);
+		const what = `after a jump to ${stops.join(' then ')}`;
+		await t.check(`${what}: could judge: the view got 70 px past the section's end`, r.reached >= r.aim - 3, JSON.stringify(r));
+		await t.check(`${what}: the view stays where the jump put it`, r.frames.every((x) => Math.abs(x - r.reached) <= 3), JSON.stringify(r));
+	}
+};
