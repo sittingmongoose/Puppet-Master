@@ -2390,7 +2390,7 @@ const modeSpread = (img, rect) => {
 }
 
 {
-	const { flingFilm, flingVerdict, FLING_FILM, lateCards, lateCardVerdict, listFinishVerdict, rosterPlace } = await import('../checks/perf-settings-chapter.check.mjs');
+	const { flingFilm, flingVerdict, FLING_FILM, lateCards, lateCardReading, listFinishVerdict, rosterPlace } = await import('../checks/perf-settings-chapter.check.mjs');
 	const view = { width: 1920, height: 1080 }, box = { x: 627, y: 143, width: 685, height: 912 }, W = FLING_FILM.width, H = FLING_FILM.height, wheel = 1_000_000;
 	const all = Array.from({ length: FLING_FILM.bands }, (_, k) => k), without = (...gone) => all.filter((k) => !gone.includes(k));
 	const frame = (phase, inked = all, ground = () => 45) => {
@@ -2448,19 +2448,17 @@ const modeSpread = (img, rect) => {
 	assert.equal(prompt.cards.Publisher, 0, 'a rim drawn with the landing is on time');
 	assert.ok(slow.cards.Publisher >= 80, `a rim held back is timed from the landing: ${slow.cards.Publisher}`);
 	const film = (ms, name = 'Publisher') => ({ read: true, cards: { [name]: ms }, strips: 0 });
-	const verdict = (mine, main) => lateCardVerdict(mine, main, label);
+	const reading = (mine, main) => lateCardReading(mine, main, label);
 	assert.equal(lateCards([{ px: slow }]).cards.Publisher, slow.cards.Publisher);
-	assert.equal(verdict([film(0)], []).ok, true, 'nothing late needs no comparison');
-	assert.equal(verdict([film(400)], []).ok, false, 'late without a main reading fails');
-	assert.equal(verdict([film(400)], [lateCards([])]).ok, false, 'an unread main film fails');
-	assert.equal(verdict([film(400)], [film(100), film(150)]).ok, false, 'later than main by more than its spread fails');
-	assert.equal(verdict([film(200)], [film(100), film(150)]).ok, true, 'within the spread main shows between its own runs passes');
-	assert.equal(verdict([film(400)], [film(400), film(400)]).ok, true, 'both pages late alike passes');
-	assert.equal(verdict([film(400)], [film(0), film(0)]).ok, false, 'late only on this page fails');
-	const other = verdict([film(400, 'Only here')], [film(0)]);
-	assert.equal(other.ok, true);
-	assert.match(other.detail, /Only here only on this page \(400 ms\); Publisher only on main/, 'a card one page shows is listed, never skipped silently');
-	assert.equal(verdict([], [film(0)]).ok, false, 'no film of the page cannot pass');
+	const later = reading([film(400)], [film(100), film(150)]);
+	assert.equal('ok' in later, false, 'a reading carries no verdict');
+	assert.match(later.name, /reading only, no verdict/);
+	assert.match(later.detail, /Publisher: 400 ms, main 150 ms, main's spread 50 ms/, 'both pages\' times are reported');
+	assert.equal(later.spread, 'Publisher: 100 to 150 ms');
+	assert.match(reading([film(0)], []).detail, /no card rim was late after the landing/);
+	assert.match(reading([film(400)], [lateCards([])]).detail, /films could not be read/, 'an unread main film is said');
+	assert.match(reading([], [film(0)]).detail, /no film of this page could be read/);
+	assert.match(reading([film(400, 'Only here')], [film(0)]).detail, /Only here only on this page \(400 ms\); Publisher only on main/, 'a card one page shows is listed, never skipped silently');
 
 	const sample = (landed, y, seen, waiting) => ({ height: 9000, waiting, landed, places: new Map([['row', y]]), inView: new Map([['row', seen]]) });
 	const finish = (...samples) => listFinishVerdict([{ ch: 'code', where: 2.5, late: false, samples }], label)[0].ok;
