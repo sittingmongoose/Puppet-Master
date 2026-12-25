@@ -49,6 +49,7 @@ def changed(a, b, tolerance=24):
 
 def main():
     video, run, out = map(Path, sys.argv[1:4])
+    clip = sys.argv[4:] == ['--clip']
     summary = json.loads((run/'summary.json').read_text())
     probe = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
         '-show_entries', 'stream=width,height,r_frame_rate,avg_frame_rate,nb_frames:format=duration',
@@ -57,7 +58,8 @@ def main():
     rate = stream['r_frame_rate'].split('/')
     fps = float(rate[0])/float(rate[1])
     if abs(fps-60) > .01:
-        raise ValueError(f'expected native 60-fps video, got {fps}')
+        raise ValueError(f'expected native 60-fps video, got {fps}; a film with content-timed frames goes through '
+                         'browser-check export first, and its clip is read with --clip')
     if summary.get('stopped') or not summary.get('ok'):
         raise ValueError('recording run did not finish successfully')
     if not summary.get('calibration', {}).get('calibrated'):
@@ -70,6 +72,10 @@ def main():
         raise ValueError('native capture boxes require the film protocol DPR of 1')
     marks = {m['label']: m['at'] for m in summary.get('marks', [])
              if not any(m.get(k) for k in ('beforeStart', 'pastEnd', 'afterStop'))}
+    if clip:
+        if 'clip start' not in marks:
+            raise ValueError('--clip needs the calibrated clip start mark of the run')
+        marks = {label: at - marks['clip start'] for label, at in marks.items()}
     rows = []
     for p in sorted(run.glob('fo120-motion-*.json')):
         rows.extend(json.loads(p.read_text()))

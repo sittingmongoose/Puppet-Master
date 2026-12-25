@@ -14,13 +14,14 @@ const STAGE = CARD + ' .orbit-stage';
 const SYMBOL = STAGE + ' .orbit-node-symbol';
 const STATES = ['working','complete','waiting','failed','failed-running','paused','cancelled'];
 const statusFor = s => s==='complete'?'complete':s==='waiting'?'waiting':null;
+const AWAKE = 'pm-still=off';
 const list = (s, fallback) => s ? String(s).split(',') : fallback;
-const url = p => (/^[a-z][a-z0-9+.-]*:/i.test(p) ? p : pathToFileURL(p).href) + '?o55=off&fo120=' + Date.now();
+const url = p => (/^[a-z][a-z0-9+.-]*:/i.test(p) ? p : pathToFileURL(p).href) + '?o55=off&' + AWAKE + '&fo120=' + Date.now();
 
 async function open(t, page, surface, override) {
   await t.viewport(1920, 1080);
   let f;
-  if (page === 'home' && !override) f = await t.app.open({ sandbox: surface === 'sandbox' });
+  if (page === 'home' && !override) f = await t.app.open({ sandbox: surface === 'sandbox', query: AWAKE });
   else {
     const u = url(override || String(t.args.chat));
     if (surface === 'sandbox') await t.openInSandbox(u); else await t.goto(u);
@@ -93,7 +94,7 @@ async function inspect(t, f, tag, expected) {
       pip: !!face?.querySelector('.pmx-pip-mk'), centered: face && Math.abs((box(face).x + box(face).width / 2) - (box(core).x + box(core).width / 2)) < 1,
       nodes: nodes.length, symbols: nodes.filter(n => n.querySelectorAll('.orbit-node-symbol svg').length === 1).length,
       chosen: !!glyph, status: glyph?.querySelector('.nx-st')?.className || '', glyph: (glyph?.querySelector('svg')||chosen?.querySelector(':scope > svg'))?.dataset.nx,
-      parts: parts.map(p => ({ name:getComputedStyle(p).animationName, duration:getComputedStyle(p).animationDuration })),
+      parts: parts.map(p => ({ name:getComputedStyle(p).animationName, duration:getComputedStyle(p).animationDuration, play:getComputedStyle(p).animationPlayState })),
       history: nodes.filter(n=>n.classList.contains('done')&&n.classList.contains('failed')).map(n=>({
         glyph:n.querySelector('.orbit-node-symbol svg, :scope > svg')?.dataset.nx,
         loops:n.getAnimations({subtree:true}).filter(a=>a.playState==='running'&&a.effect.getComputedTiming().iterations===Infinity).map(a=>a.animationName),
@@ -271,6 +272,7 @@ async function motion(t,page,surface) {
     const row={tag,fixture,...r,captureBox:await loc.boundingBox(),nativeExpectation:!reduced&&['working','waiting','failed-running'].includes(s)?'motion':'still'};
     if(!statusFor(s))await t.check(tag+': original work glyph stays on the outer node',r.glyph===fixture.expectedGlyph,JSON.stringify({expected:fixture.expectedGlyph,actual:r.glyph}));
     if((s==='working'||s==='failed-running')&&!reduced)await t.check(tag+': full inner moving anatomy retained',r.parts.length>0&&r.parts.some(p=>p.name!=='none'),JSON.stringify(r.parts));
+    if(row.nativeExpectation==='motion')await t.check(tag+': the symbol\'s own loop runs',r.parts.some(p=>p.name!=='none'&&p.play==='running'),JSON.stringify(r.parts));
     await watchClearance(f,true);
     await t.mark(tag+' steady');
     // The mandatory reader judges every native GPU-video frame after the run. Keep screenshot polling out of the
@@ -280,6 +282,7 @@ async function motion(t,page,surface) {
     await t.check(tag+': moving tubes stay inside the outer tile and clear of the label',row.clearance.frames>10&&row.clearance.missingFrames===0&&row.clearance.changedGlyphFrames===0&&row.clearance.minEdge>=0&&row.clearance.labelOverlap===0,JSON.stringify(row.clearance));
     await t.mark(tag+' ends');observations.push(row);
   };
+  await t.mark('clip start');
   for(const name of list(t.args.looks,LOOKS)) {
     await look(t,f,name);
     const count=await f.evaluate(()=>window.__fo120.savedSteps.length);
@@ -297,6 +300,7 @@ async function motion(t,page,surface) {
     for(const s of STATES)await interval(`${page} ${surface} ${name} reduced ${s}`,s,6,0,true);
     await t.emulate({reducedMotion:'no-preference'});
   }
+  await t.mark('clip end');
   writeFileSync(join(t.run.dir,`fo120-motion-${page}-${surface}.json`),JSON.stringify(observations,null,2));
 }
 
