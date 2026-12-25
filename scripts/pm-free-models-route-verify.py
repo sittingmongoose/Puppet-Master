@@ -20,6 +20,19 @@ def check():
     command='cmd.free_models.route.disable'
     require(schema['$defs']['route_command_id']['enum']==[command],'Route command enum widened')
     entries=read('Wiring_Matrix.production.json')['entries']
+    enable='cmd.free_models.route.enable'
+    require(schema['$defs']['enable_command_id']['enum']==[enable],'Turn on command enum widened')
+    enable_rows=[r for r in entries.values() if r['ui_command_id']==enable]
+    require(len(enable_rows)==1,'Expected one shared Turn on producer')
+    for row in enable_rows:
+        require(row['handler_location']=='handlers::models::enable_free_route','Wrong Turn on handler')
+        for part in ['request','result']:
+            require(row[part+'_schema_ref']=='Plans/free_models_route_contracts.schema.json#/$defs/enable_'+part,'Wrong Turn on '+part+' reference')
+        require(not row['expected_event_types'],'Turn on invents an event')
+    disable_request,enable_request=[{k:v for k,v in schema['$defs'][n]['properties'].items() if k!='command_id'} for n in ['disable_request','enable_request']]
+    require(disable_request==enable_request,'Turn on and Turn off take different targets')
+    for doc in ['UI_Command_Catalog.md','Models_System.md','Wiring_Matrix.md','Planning_Wizard.md']:
+        require(enable in (ROOT/'Plans'/doc).read_text(),'Missing Turn on route in '+doc)
     rows=[r for r in entries.values() if r['ui_command_id']==command]
     require(len(rows)==1,'Expected one shared Turn off producer')
     if rows:

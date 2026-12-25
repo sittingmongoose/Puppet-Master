@@ -2,7 +2,8 @@
   "schema_id": "pm.free_models_route_contract_fixtures.v1",
   "owner_refs": [
     "Plans/Models_System.md#MS-121",
-    "Plans/Commands_System.md#CS-108"
+    "Plans/Commands_System.md#CS-108",
+    "Plans/Models_System.md#MS-222"
   ],
   "claim_boundary": "static_shapes_only_no_native_certification",
   "valid": [
@@ -64,6 +65,96 @@
         "outcome": "refused",
         "receipt_ref": null,
         "error": "permission_denied"
+      }
+    },
+    {
+      "name": "enable_exact_route_enable",
+      "definition": "enable_request",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "expected_generation": 7,
+        "actor_id": "actor-ref",
+        "idempotency_key": "operation-ref",
+        "origin": "pointer"
+      }
+    },
+    {
+      "name": "enable_owner_enabled",
+      "definition": "enable_result",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "generation": 8,
+        "outcome": "enabled",
+        "receipt_ref": "receipt-ref",
+        "error": null
+      }
+    },
+    {
+      "name": "enable_idempotent_already_enabled",
+      "definition": "enable_result",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "generation": 7,
+        "outcome": "already_enabled",
+        "receipt_ref": "receipt-ref",
+        "error": null
+      }
+    },
+    {
+      "name": "enable_refused_without_effect",
+      "definition": "enable_result",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "generation": 7,
+        "outcome": "refused",
+        "receipt_ref": null,
+        "error": "permission_denied"
+      }
+    },
+    {
+      "name": "enable_refused_needs_setup",
+      "definition": "enable_result",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "generation": 7,
+        "outcome": "refused",
+        "receipt_ref": null,
+        "error": "needs_setup"
+      }
+    },
+    {
+      "name": "enable_refused_no_longer_free",
+      "definition": "enable_result",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "generation": 7,
+        "outcome": "refused",
+        "receipt_ref": null,
+        "error": "no_longer_free"
       }
     }
   ],
@@ -186,6 +277,141 @@
         "outcome": "refused",
         "receipt_ref": "receipt-ref",
         "error": null
+      }
+    },
+    {
+      "name": "enable_no_policy_generation",
+      "definition": "enable_request",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "actor_id": "actor-ref",
+        "idempotency_key": "operation-ref",
+        "origin": "pointer"
+      }
+    },
+    {
+      "name": "enable_no_secret_in_policy_command",
+      "definition": "enable_request",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "expected_generation": 7,
+        "actor_id": "actor-ref",
+        "idempotency_key": "operation-ref",
+        "origin": "pointer",
+        "raw_credential": true
+      }
+    },
+    {
+      "name": "enable_is_not_disable",
+      "definition": "enable_request",
+      "value": {
+        "command_id": "cmd.free_models.route.disable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "expected_generation": 7,
+        "actor_id": "actor-ref",
+        "idempotency_key": "operation-ref",
+        "origin": "pointer"
+      }
+    },
+    {
+      "name": "enable_no_implicit_scope",
+      "definition": "enable_request",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "",
+        "catalog_generation": 4,
+        "expected_generation": 7,
+        "actor_id": "actor-ref",
+        "idempotency_key": "operation-ref",
+        "origin": "pointer"
+      }
+    },
+    {
+      "name": "enable_no_missing_provider_binding",
+      "definition": "enable_request",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "expected_generation": 7,
+        "actor_id": "actor-ref",
+        "idempotency_key": "operation-ref",
+        "origin": "pointer"
+      }
+    },
+    {
+      "name": "enable_no_success_without_receipt",
+      "definition": "enable_result",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "generation": 8,
+        "outcome": "enabled",
+        "receipt_ref": null,
+        "error": null
+      }
+    },
+    {
+      "name": "enable_no_success_with_refusal",
+      "definition": "enable_result",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "generation": 8,
+        "outcome": "enabled",
+        "receipt_ref": "receipt-ref",
+        "error": "permission_denied"
+      }
+    },
+    {
+      "name": "enable_refusal_requires_reason",
+      "definition": "enable_result",
+      "value": {
+        "command_id": "cmd.free_models.route.enable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "generation": 8,
+        "outcome": "refused",
+        "receipt_ref": "receipt-ref",
+        "error": null
+      }
+    },
+    {
+      "name": "disable_never_needs_setup",
+      "definition": "disable_result",
+      "value": {
+        "command_id": "cmd.free_models.route.disable",
+        "route_id": "route-ref",
+        "underlying_provider_id": "provider-ref",
+        "policy_scope_ref": "policy-ref",
+        "catalog_generation": 4,
+        "generation": 7,
+        "outcome": "refused",
+        "receipt_ref": null,
+        "error": "needs_setup"
       }
     }
   ]

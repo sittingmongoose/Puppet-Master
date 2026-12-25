@@ -3895,7 +3895,7 @@ Lists and key/value settings open an editor that adds, removes and reorders item
 
 ### 8. Rows that describe one thing
 
-Rows the inventory holds once but which describe one account (nickname, jobs it may do, billing, sign-in method, Google Cloud project, priority, its own switch level, warning level and rest period, retry budget, quota profile, credential storage) or one AI service (on or off, preferred sign-in) are drawn and edited inside that account or service. A thing without its own value shows the inventory default, never another thing's value; Details says the row is set per account or per service and lists what each one has; anywhere the plain row renderer draws such a row (All Settings included) it is a way to the accounts or services, not one global control. The per-thing value is held by the account or service owner record; the inventory row's scope metadata is not widened by this presentation, only by a recorded inventory decision such as the one below.
+Rows the inventory holds once but which describe one account (nickname, jobs it may do, billing, sign-in method, Google Cloud project, priority, its own switch level, warning level and rest period, retry budget, quota profile, credential storage) or one AI service (on or off, preferred sign-in) are drawn and edited inside that account or service. A thing without its own value shows the inventory default, never another thing's value; Details says the row is set per account or per service and lists what each one has; anywhere the plain row renderer draws such a row (All Settings included) it is a way to the accounts or services, not one global control. The per-thing value is held by the account or service owner record, except where a row is a Settings value of one service: on or off (`ai.models.provider-enabled`, and `ai.accounts.opencode-enable` for OpenCode, SSYS-080) and the four auto-switch rows below; the inventory row's scope metadata is not widened by this presentation, only by a recorded inventory decision such as the one below.
 
 Auto-switch is set per AI service from 2026-10-09 (`Plans/Decision_Log.md#DL-174`, `Plans/Multi-Account.md#MA-073`). That is a recorded inventory decision (`Plans/FinalGUISpec.md#F3-441`), not presentation: `ai.accounts.multi-account-switching`, `ai.accounts.hard-switch-level`, `ai.accounts.soft-warning-level` and `ai.accounts.cooldown-policy` gain the provider scope beside their existing scopes, `ai.accounts.cooldown-policy` also gains the global and project scopes, and the provider's value is a Settings value committed through the ordinary transaction, whose preview request names the provider scope and the provider id as SSYS-044 sets out, not a field of the service's own record. Each service shows its own four rows in its own rows of this section, as rows that describe one thing; a service with no value of its own shows the shared value it follows (MA-073), marked as the shared value, and changing it there gives the service its own value. These four rows are this section's stated exception to drawing a thing without its own value at the inventory default and to leaving scope metadata unwidened. They are one bound value drawn in four places: the service's This service section, Auto-switch policies, Limits & switching › Moving between accounts and the Usage plate. Clearing a service's own value reads "the shared value", and the row's About hover names where the shared value is set (Limits & switching › Moving between accounts). The shared switch and warning levels are choices, not sliders: switch at 5, 10, 15, 20, 25 or 30% left and warn at 10, 15, 20, 25, 30, 40 or 50% left, each labelled "<n>% left · <100-n>% used", the same lists each service uses; the rest period is a choice too, provider defaults or 5, 15, 30 or 60 minutes, the same list at every scope (amended 2026-10-17, DL-228); a choice that would put a service's switch level at or past its warning level, or its warning level at or below its switch level, is disabled with the reason, the shared choice included. Use the shared settings clears every own value of a service in one transaction whose changes hold each cleared row, and a cancelled transaction leaves all of them unchanged and says why. A provider-scope write made from Usage while Settings is not shown marks the drawn Settings page out of date, and it is redrawn before its next frame is painted once it is shown. Limits & switching › Moving between accounts keeps the global rows of all four, which are the defaults for every service (the rest period's global row is new and starts at its inventory default), and says which services have their own. Details on any of the four rows lists each service's value and the order the values apply in, as `Plans/Multi-Account.md#MA-073` sets it out. An account's own switch level, warning level and rest period are the same rows at scope account (`ai.accounts.hard-switch-level`, `ai.accounts.soft-warning-level` and `ai.accounts.cooldown-policy`); they stay inside each account and win over the service value, because every threshold resolves through one ladder, Everywhere, Computer, optional Project, service, account, the most specific set value winning (MA-073), and a crossing choice at the account scope is disabled with the reason as it is for a service. `ai.accounts.account-threshold-override` is retired by the owner decision of 2026-10-10 (`Plans/Decision_Log.md#DL-174`): a value stored under it is read once and carried to `ai.accounts.hard-switch-level` at scope account, and no Settings page offers a control for the retired row: All Settings lists it only as an older setting that points to the account's own switch level. The Usage page's Accounts room hosts two of the four for each provider, the auto-switch toggle and the switch point, as bound controls under SSYS-044, and each account's own switch point on that account's card and in its Details (owner decision 2026-10-10); they are the same value, not a copy, and the warning level and the rest period are edited here, reached from Usage through Open in Settings.
 
@@ -6076,3 +6076,111 @@ owner_hints:
   - Plans/storage-plan.md
   - Plans/Orchestrator_Page.md
 ```
+
+## Screen buttons addendum (2026-12-24)
+
+### SSYS-080 - Services, Tools And Sessions In Settings
+
+```yaml
+plan_unit_id: SSYS-080
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Settings_System.md
+canonical_text: >-
+  Use this service, and Turn on in the message of a service that is off, are one switch: the row
+  ai.models.provider-enabled for that service. OpenCode has a row of its own, ai.accounts.opencode-enable, and for it both
+  use that one and no other. The press sends cmd.settings.transaction.preview (SSYS-044). It writes ai.models.provider-enabled at the level provider
+  with the provider_id, and ai.accounts.opencode-enable, which is one value for the whole app, at the level everywhere. Then
+  cmd.settings.transaction.apply sends only what that preview answered: its id, its generation and its hash. The service's
+  own record holds no second value for the switch. Off counts for future work only (MA-039). A service that is turned on
+  again is used only after a new check says that it is healthy (MS-135), and until then its row says so.
+  The tab Agent Tools shows tools that other pages own, and each switch is written by that owner for the open project:
+  GitHub Tools is a plugin. Its switch sends cmd.agent_plugin.enable or cmd.agent_plugin.disable with the project_id, as
+  SSYS-024 asks, and shows as extensions.plugins.plugin-on-off of the project.
+  Filesystem Tools is an MCP server. Its switch is the project's system.mcp.server-enabled and sends
+  cmd.mcp.server.set_project_switch, as MI-065 says. The owner keeps it with that server (SSYS-061).
+  Built-in Browser is planning.testing.cap-built-in-browser with the values Auto, On and Off. Off writes Off for the
+  project. On takes the project's own value away when the value that then counts is Auto or On. When that would be Off, on
+  writes Auto for the project, so that the switch really turns it on.
+  A change on the owner's page is seen here, and the other way round. Open beside a tool leads to that page. Without an
+  open project the switches are greyed out and say: Open a project first.
+  Which tool goes first is the list code.editing.agent-tool-order. When two tools can do the same job, the assistant tries
+  the higher one first, and the next one when the first is off or cannot do it. A tool that is not in the list comes after
+  those that are, in the order of the page. Move up changes the project's list. An entry names its tool as plugin: with the
+  plugin_id, mcp: with the server_id, or builtin:browser. An entry whose tool is gone is passed over and does no harm.
+  What each tool may do writes the lines of that tool's actions in safety.rules.per-tool-permissions, for the project.
+  Always ask is ask for every action. Ask for writes is allow for actions that only read and ask for the others. Ask for
+  sensitive actions is ask for those that delete, publish, send or spend, and allow for the others. Protected files only is
+  ask_if_protected: ask where a call touches a file that FileSafe protects, and allow elsewhere. Never ask is allow. Only read,
+  which the page MCP servers offers (MI-065), is allow for actions that only read and deny for the others. An action of which it
+  is not known whether it only reads counts as one that changes something. So each
+  choice is told from the others after a restart. When the lines of a tool fit none of them, the page says Different for
+  each action. Permissions owns the answer (PS-144): a stricter one elsewhere still counts, and FileSafe still stops what it stops.
+  A chat that is running gets the new state with its next message. A call that has started goes on to its end.
+  The tab Sessions shows what was worked on and starts nothing. It has no New session: Settings sets defaults and does
+  no live work, and a chat or a Goal is started in the assistant chat or by the Planning Wizard. Open brings the person
+  to that entry as it stands. A chat, and a Goal that belongs to a chat, open with cmd.chat.open_thread and the thread_id. A
+  Goal or run without a chat opens with cmd.history.open_row, read-only, and the request names the project of that entry, also
+  when another project is open. Neither continues anything. An entry whose chat was
+  deleted says so and has no Open. Rename, Archive and Delete of an entry are the commands of
+  the chat itself: cmd.chat.rename, cmd.chat.archive and cmd.chat.delete. An entry without a chat has none of the three. It
+  stays as long as its keep-for time says, and the page says so.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SSYS-024, SSYS-044, SSYS-059, SSYS-061]
+unblocks: []
+acceptance_criteria:
+  - "Claude is off and Turn on is pressed: the switch Use this service is on, and Claude gets no work before its check has passed. Wrong: the message goes away and the switch still says off."
+  - "Turn on is pressed for Claude: Codex is as before. Wrong: one value for all services."
+  - "OpenCode is turned on here: ai.accounts.opencode-enable is on at the level everywhere and ai.models.provider-enabled holds nothing for it. Wrong: one of the two says on and the other off."
+  - "GitHub Tools is turned off here: cmd.agent_plugin.disable goes out with the project_id, the page Plugins shows it as off for this project, and another project still has it. Wrong: the settings transaction changes a plugin."
+  - "The built-in browser is Off in general and is turned on for this project: the project has Auto and a chat here uses it. Wrong: the project's value is only taken away, and the switch jumps back to off."
+  - "The built-in browser is off for this project and Auto in general: a chat here does not use it, and a chat in another project does. Wrong: a page that is loading is cut off, or both projects lose it."
+  - "Built-in Browser is moved above GitHub Tools: a task both can do is tried with the browser first. Wrong: the order is only a picture."
+  - "Protected files only is chosen for GitHub Tools and the app is started anew: the page still says Protected files only, a call on .env asks, and one on README.md does not. Wrong: Never ask stands there, or .env is read without a question."
+  - "Filesystem Tools is turned off here: the page MCP servers shows it as off for this project, and another project still has it. Wrong: a value in the settings that no server knows."
+  - "All projects is shown and a run of another project is opened: that run is shown. Wrong: the request names the project that is open, and nothing is found."
+  - "Open is pressed at a Goal that is paused: its chat is shown and the Goal stays paused. Wrong: it goes on because it was opened."
+  - "The tab Sessions has no button that starts a chat or a Goal. Wrong: New session starts one from Settings."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: switch_with_two_homes
+reasoning_tier: standard
+context_scope: settings_switch_homes
+implementation_surfaces:
+  - Plans/Settings_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-24, gaps in the plans, groups 10, 14 and 23"
+preserved_exact_tokens:
+  - "SSYS-080"
+  - "ai.models.provider-enabled"
+  - "ai.accounts.opencode-enable"
+  - "provider_id"
+  - "extensions.plugins.plugin-on-off"
+  - "cmd.agent_plugin.enable"
+  - "cmd.agent_plugin.disable"
+  - "system.mcp.server-enabled"
+  - "planning.testing.cap-built-in-browser"
+  - "cmd.mcp.server.set_project_switch"
+  - "code.editing.agent-tool-order"
+  - "safety.rules.per-tool-permissions"
+  - "ask_if_protected"
+  - "cmd.chat.open_thread"
+  - "cmd.history.open_row"
+  - "cmd.settings.transaction.preview"
+  - "cmd.settings.transaction.apply"
+negative_constraints:
+  - "Do not keep a second value for a switch that another page owns."
+  - "Do not start live work from Settings."
+owner_hints:
+  - Plans/Settings_System.md
+```
+
+ContractRef: ContractName:Plans/Settings_System.md#SSYS-024, ContractName:Plans/Settings_System.md#SSYS-044, ContractName:Plans/Settings_System.md#SSYS-059, ContractName:Plans/Settings_System.md#SSYS-061, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/Permissions_System.md#PS-144, ContractName:Plans/Multi-Account.md#MA-039, ContractName:Plans/Models_System.md#MS-135

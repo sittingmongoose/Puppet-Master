@@ -14882,6 +14882,38 @@
       }
     },
     {
+      "id": "code.editing.agent-tool-order",
+      "label": "Which tool goes first",
+      "desc": "When two tools can do the same job, the assistant tries the higher one first.",
+      "type": "list",
+      "default": [],
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": [],
+      "search": [
+        "agent tools",
+        "tool order",
+        "priority"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        }
+      }
+    },
+    {
       "id":
         "code.editing.editor-strip-collapsed",
       "label":
@@ -15056,16 +15088,17 @@
         "terminal"
       ],
       "layering": {
-        "home": "thing",
-        "may_differ_by": [],
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
         "computer_key": null,
-        "combine": "most_specific",
+        "combine": "per_item",
         "atomic_group": null,
         "not_offered": {
-          "everywhere": "set_inside_a_thing",
-          "computer": "set_inside_a_thing",
-          "device": "set_inside_a_thing",
-          "project": "set_inside_a_thing"
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
         }
       }
     },
@@ -15134,16 +15167,17 @@
         "terminal"
       ],
       "layering": {
-        "home": "thing",
-        "may_differ_by": [],
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "project"
+        ],
         "computer_key": null,
-        "combine": "most_specific",
+        "combine": "per_item",
         "atomic_group": null,
         "not_offered": {
-          "everywhere": "set_inside_a_thing",
-          "computer": "set_inside_a_thing",
-          "device": "set_inside_a_thing",
-          "project": "set_inside_a_thing"
+          "computer": "same_for_you",
+          "device": "not_about_the_screen"
         }
       }
     },

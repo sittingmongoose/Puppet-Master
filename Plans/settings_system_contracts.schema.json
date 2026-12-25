@@ -5128,7 +5128,10 @@
               "planning.testing.cap-machine-proof",
               "planning.testing.cap-runtime-rules",
               "planning.testing.cap-action-trace",
-              "planning.testing.cap-step-release"
+              "planning.testing.cap-step-release",
+              "code.editing.lsp-server-catalog",
+              "code.editing.formatter-catalog",
+              "code.editing.agent-tool-order"
             ]
           },
           "additionalProperties": {
@@ -5983,7 +5986,10 @@
               "planning.testing.cap-machine-proof",
               "planning.testing.cap-runtime-rules",
               "planning.testing.cap-action-trace",
-              "planning.testing.cap-step-release"
+              "planning.testing.cap-step-release",
+              "code.editing.lsp-server-catalog",
+              "code.editing.formatter-catalog",
+              "code.editing.agent-tool-order"
             ]
           }
         },
@@ -6821,7 +6827,10 @@
               "planning.testing.cap-machine-proof",
               "planning.testing.cap-runtime-rules",
               "planning.testing.cap-action-trace",
-              "planning.testing.cap-step-release"
+              "planning.testing.cap-step-release",
+              "code.editing.lsp-server-catalog",
+              "code.editing.formatter-catalog",
+              "code.editing.agent-tool-order"
             ]
           },
           "additionalProperties": {
@@ -7733,7 +7742,10 @@
               "planning.testing.cap-machine-proof",
               "planning.testing.cap-runtime-rules",
               "planning.testing.cap-action-trace",
-              "planning.testing.cap-step-release"
+              "planning.testing.cap-step-release",
+              "code.editing.lsp-server-catalog",
+              "code.editing.formatter-catalog",
+              "code.editing.agent-tool-order"
             ]
           },
           "additionalProperties": {
@@ -8588,7 +8600,10 @@
               "planning.testing.cap-machine-proof",
               "planning.testing.cap-runtime-rules",
               "planning.testing.cap-action-trace",
-              "planning.testing.cap-step-release"
+              "planning.testing.cap-step-release",
+              "code.editing.lsp-server-catalog",
+              "code.editing.formatter-catalog",
+              "code.editing.agent-tool-order"
             ]
           }
         },
@@ -9426,7 +9441,10 @@
               "planning.testing.cap-machine-proof",
               "planning.testing.cap-runtime-rules",
               "planning.testing.cap-action-trace",
-              "planning.testing.cap-step-release"
+              "planning.testing.cap-step-release",
+              "code.editing.lsp-server-catalog",
+              "code.editing.formatter-catalog",
+              "code.editing.agent-tool-order"
             ]
           },
           "additionalProperties": {

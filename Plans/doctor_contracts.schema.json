@@ -110,7 +110,21 @@
         "backup_policy",
         "backup_source_coverage",
         "backup_restore_target",
-        "remote_access_connector"
+        "remote_access_connector",
+        "notification_destination",
+        "persona",
+        "crew",
+        "history_part",
+        "provider_service",
+        "free_model_route",
+        "client",
+        "skill",
+        "debug_profile",
+        "language_server",
+        "formatter",
+        "media_ability",
+        "web_ability",
+        "advisor"
       ]
     },
     "remediation_route": {
@@ -382,9 +396,101 @@
         },
         "return_route_ref": {
           "$ref": "#/$defs/nullable_safe_ref"
+        },
+        "draft_probe": {
+          "description": "A program that a person is still typing (Plans/newtools.md#N2-247). It is checked once and nothing is saved.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "program",
+            "arguments",
+            "execution_host_id"
+          ],
+          "properties": {
+            "program": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            },
+            "arguments": {
+              "type": "array",
+              "maxItems": 64,
+              "items": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "execution_host_id": {
+              "$ref": "#/$defs/safe_ref"
+            }
+          }
         }
       },
       "allOf": [
+        {
+          "if": {
+            "required": [
+              "draft_probe"
+            ]
+          },
+          "then": {
+            "properties": {
+              "action_id": {
+                "const": "ui.doctor.run_check"
+              },
+              "check_id": {
+                "enum": [
+                  "doctor.toolchain.language_server",
+                  "doctor.toolchain.formatter"
+                ]
+              },
+              "target_kind": {
+                "enum": [
+                  "language_server",
+                  "formatter"
+                ]
+              },
+              "target_id": {
+                "type": "null"
+              },
+              "permission_snapshot_ref": {
+                "$ref": "#/$defs/safe_ref"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "check_id": {
+                "const": "doctor.toolchain.language_server"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_kind": {
+                "const": "language_server"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "check_id": {
+                "const": "doctor.toolchain.formatter"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_kind": {
+                "const": "formatter"
+              }
+            }
+          }
+        },
         {
           "if": {
             "properties": {
@@ -464,7 +570,7 @@
           "$ref": "#/$defs/target_kind"
         },
         "target_id": {
-          "$ref": "#/$defs/safe_ref"
+          "$ref": "#/$defs/nullable_safe_ref"
         },
         "status": {
           "enum": [
@@ -589,6 +695,57 @@
         }
       },
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "target_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "check_id": {
+                "enum": [
+                  "doctor.toolchain.language_server",
+                  "doctor.toolchain.formatter"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "check_id": {
+                "const": "doctor.toolchain.language_server"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_kind": {
+                "const": "language_server"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "check_id": {
+                "const": "doctor.toolchain.formatter"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target_kind": {
+                "const": "formatter"
+              }
+            }
+          }
+        },
         {
           "if": {
             "properties": {
@@ -2006,7 +2163,14 @@
           "$ref": "#/$defs/DoctorReportExportNonSecretRef"
         },
         "project_id": {
-          "$ref": "#/$defs/DoctorReportExportNonSecretRef"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/DoctorReportExportNonSecretRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "expected_registry_generation": {
           "type": "integer",
@@ -2172,7 +2336,14 @@
           "$ref": "#/$defs/DoctorReportExportNonSecretRef"
         },
         "project_id": {
-          "$ref": "#/$defs/DoctorReportExportNonSecretRef"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/DoctorReportExportNonSecretRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "expected_registry_generation": {
           "type": "integer",
@@ -2659,6 +2830,7 @@
       "sole_handler": "handlers::doctor_report::export_report",
       "gui_consumers": [
         "Settings > Doctor",
+        "Settings > Providers & Accounts > a service",
         "Doctor finding/detail/return surfaces"
       ],
       "initial_availability": "handler_unavailable",

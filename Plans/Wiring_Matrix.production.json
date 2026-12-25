@@ -8661,7 +8661,7 @@
     },
     "catalog.agent_plugin_disable": {
       "ui_element_id": "catalog.agent_plugin_disable",
-      "ui_location": "Plugins row/details; Settings > Plugins; Doctor > Plugins",
+      "ui_location": "Plugins row/details; Settings > Plugins; Doctor > Plugins; Settings > Toolchain > Agent Tools > GitHub Tools, off",
       "ui_command_id": "cmd.agent_plugin.disable",
       "handler_location": "handlers::plugins::disable",
       "request_schema_ref": "Plans/plugin_contracts.schema.json#/$defs/plugin_command_request",
@@ -8718,7 +8718,7 @@
     },
     "catalog.agent_plugin_enable": {
       "ui_element_id": "catalog.agent_plugin_enable",
-      "ui_location": "Plugins row/details; Settings > Plugins",
+      "ui_location": "Plugins row/details; Settings > Plugins; Settings > Toolchain > Agent Tools > GitHub Tools, on",
       "ui_command_id": "cmd.agent_plugin.enable",
       "handler_location": "handlers::plugins::enable",
       "request_schema_ref": "Plans/plugin_contracts.schema.json#/$defs/plugin_command_request",
@@ -9234,7 +9234,7 @@
     },
     "catalog.agent_plugin_update": {
       "ui_element_id": "catalog.agent_plugin_update",
-      "ui_location": "Plugins update review; Settings > Plugins; Doctor > Plugins",
+      "ui_location": "Plugins update review; Settings > Plugins; Doctor > Plugins; Settings > Plugins > a plugin > Pick folder",
       "ui_command_id": "cmd.agent_plugin.update",
       "handler_location": "handlers::plugins::update",
       "request_schema_ref": "Plans/plugin_contracts.schema.json#/$defs/plugin_command_request",
@@ -18112,7 +18112,7 @@
     },
     "catalog.chat_archive": {
       "ui_element_id": "catalog.chat_archive",
-      "ui_location": "Assistant Chat surface; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source",
+      "ui_location": "Assistant Chat surface; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source; Settings > History > Sessions > an entry with a chat > Archive",
       "ui_command_id": "cmd.chat.archive",
       "handler_location": "handlers::chat::archive",
       "expected_event_types": [],
@@ -19326,7 +19326,7 @@
     },
     "catalog.chat_delete": {
       "ui_element_id": "catalog.chat_delete",
-      "ui_location": "Assistant Chat surface; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source",
+      "ui_location": "Assistant Chat surface; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source; Settings > History > Sessions > an entry with a chat > Delete",
       "ui_command_id": "cmd.chat.delete",
       "handler_location": "handlers::chat::delete",
       "expected_event_types": [
@@ -21418,7 +21418,7 @@
     },
     "catalog.chat_open_thread": {
       "ui_element_id": "catalog.chat_open_thread",
-      "ui_location": "Cross-surface thread entry points > Open Chat Thread; Work panel / thread Processes > work.open_thread; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source",
+      "ui_location": "Cross-surface thread entry points > Open Chat Thread; Work panel / thread Processes > work.open_thread; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source; Settings > History > Sessions > an entry with a chat > Open",
       "ui_command_id": "cmd.chat.open_thread",
       "handler_location": "handlers::chat::open_thread",
       "expected_event_types": [],
@@ -21843,7 +21843,7 @@
     },
     "catalog.chat_rename": {
       "ui_element_id": "catalog.chat_rename",
-      "ui_location": "Assistant Chat surface; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source",
+      "ui_location": "Assistant Chat surface; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source; Settings > History > Sessions > an entry with a chat > Rename",
       "ui_command_id": "cmd.chat.rename",
       "handler_location": "handlers::chat::rename",
       "expected_event_types": [],
@@ -31596,7 +31596,7 @@
       ],
       "ui_command_id": "cmd.doctor.export_report",
       "ui_element_id": "catalog.doctor_export_report",
-      "ui_location": "Settings > Doctor; Doctor finding/detail/return surfaces"
+      "ui_location": "Settings > Doctor; Doctor finding/detail/return surfaces; Settings > Providers & Accounts > a service > Export a report without keys"
     },
     "catalog.environment_connect": {
       "ui_element_id": "catalog.environment_connect",
@@ -42677,7 +42677,7 @@
     },
     "catalog.installation_install": {
       "ui_element_id": "catalog.installation_install",
-      "ui_location": "Runtime setup > Installations",
+      "ui_location": "Runtime setup > Installations; Settings > Toolchain > Add language server, Add formatter > Install it for me",
       "ui_command_id": "cmd.installation.install",
       "handler_location": "handlers::installation::install",
       "request_schema_ref": "Plans/shared_runtime_command_contracts.schema.json#/$defs/installation_lifecycle_command_request",
@@ -43242,7 +43242,7 @@
       ],
       "ui_command_id": "cmd.integration.connection.add",
       "ui_element_id": "catalog.integration_connection_add",
-      "ui_location": "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API; Settings > Providers & Accounts > Add a service; Docker Manager > Registries > Add registry; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source"
+      "ui_location": "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API; Settings > Providers & Accounts > Add a service; Docker Manager > Registries > Add registry; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source; Settings > Providers & Accounts > Local model server > Enter address"
     },
     "catalog.integration_connection_open_details": {
       "acceptance_checks": [
@@ -43558,7 +43558,7 @@
       ],
       "ui_command_id": "cmd.integration.connection.update",
       "ui_element_id": "catalog.integration_connection_update",
-      "ui_location": "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API; Docker Manager > Registries > Change address; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source"
+      "ui_location": "Doctor; Product Onboarding owner setup; Settings > Integrations; palette/API; Docker Manager > Registries > Change address; Projects refresh reverse consumers: No project chat/Files/Search/History/Context; conversion report and exact captured source; Settings > Providers & Accounts > Local model server and a service of the person's own > Edit address"
     },
     "catalog.jujutsu_bookmark_create": {
       "acceptance_checks": [
@@ -44817,7 +44817,7 @@
       ],
       "ui_command_id": "cmd.jujutsu.history.open",
       "ui_element_id": "catalog.jujutsu_history_open",
-      "ui_location": "Adaptive Source Control Changes, Workspaces, History, Bookmarks, Operation Log"
+      "ui_location": "Adaptive Source Control Changes, Workspaces, History, Bookmarks, Operation Log; Source Control > Open full graph, in a Jujutsu project"
     },
     "catalog.jujutsu_operation_log": {
       "acceptance_checks": [
@@ -49635,7 +49635,7 @@
     },
     "catalog.permissions_review_request": {
       "ui_element_id": "catalog.permissions_review_request",
-      "ui_location": "Permission prompt / attention surfaces > Review request; Projects refresh reverse consumers: Permissions/Always/grant review; What the build did/History targets and truthful Undo",
+      "ui_location": "Permission prompt / attention surfaces > Review request; Projects refresh reverse consumers: Permissions/Always/grant review; What the build did/History targets and truthful Undo; Settings > Skills > a skill > Allow",
       "ui_command_id": "cmd.permissions.review_request",
       "handler_location": "handlers::permissions::review_request",
       "expected_event_types": [],
@@ -65176,7 +65176,7 @@
     },
     "catalog.settings_transaction_apply": {
       "ui_element_id": "catalog.settings_transaction_apply",
-      "ui_location": "Settings K3 workspace > confirmed current transaction preview; Project-owner commit chain applying the SSYS-036 explicitly selected settings copy after Project commit; the title-bar theme selector's family rows and NieR Mode checkbox, the Guided Tour bar's Look menu (family, Light/Dark, NieR Mode) and sound control, and every live edit in the NieR Mode editor popup (presets, parts, background, its Turn on) (SSYS-043, DL-153); Usage page > Accounts room > provider plate Auto-switch toggle and switch-level stepper and menu (its Shared setting choice sends inherit), and the same controls on the Accounts hero cells and the Overview headroom card, at scope provider (SSYS-044, MA-073); Usage page > Accounts room > each account's switch-level button and menu on its account card (its Follow choice sends inherit) and the Switch at N% used action in that account's Details, at scope account with the account id (SSYS-044, D43 2026-10-10); both Customize screens All scope and all exact Settings ids in Plans/pm7_control_bindings.json, including Wallpaper / Pip parts editor (Settings, wand, title bar) / status bar Numbers or Words; Settings > Toolchain > Add language server; Settings > Permissions > Use this profile; Projects refresh reverse consumers: Settings level panel/manager/Transfer/History; hosted All uses Everywhere; New Project/onboarding/copy",
+      "ui_location": "Settings K3 workspace > confirmed current transaction preview; Project-owner commit chain applying the SSYS-036 explicitly selected settings copy after Project commit; the title-bar theme selector's family rows and NieR Mode checkbox, the Guided Tour bar's Look menu (family, Light/Dark, NieR Mode) and sound control, and every live edit in the NieR Mode editor popup (presets, parts, background, its Turn on) (SSYS-043, DL-153); Usage page > Accounts room > provider plate Auto-switch toggle and switch-level stepper and menu (its Shared setting choice sends inherit), and the same controls on the Accounts hero cells and the Overview headroom card, at scope provider (SSYS-044, MA-073); Usage page > Accounts room > each account's switch-level button and menu on its account card (its Follow choice sends inherit) and the Switch at N% used action in that account's Details, at scope account with the account id (SSYS-044, D43 2026-10-10); both Customize screens All scope and all exact Settings ids in Plans/pm7_control_bindings.json, including Wallpaper / Pip parts editor (Settings, wand, title bar) / status bar Numbers or Words; Settings > Toolchain > Add language server; Settings > Permissions > Use this profile; Projects refresh reverse consumers: Settings level panel/manager/Transfer/History; hosted All uses Everywhere; New Project/onboarding/copy; Settings > Providers & Accounts > Use this service, Turn on; Settings > Toolchain > Agent Tools > Built-in Browser, Which tool goes first, What each tool may do",
       "ui_command_id": "cmd.settings.transaction.apply",
       "handler_location": "handlers::settings::transaction_apply",
       "request_schema_ref": "Plans/settings_system_contracts.schema.json#/$defs/settings_transaction_apply_request_v3",
@@ -65271,7 +65271,7 @@
     },
     "catalog.settings_transaction_preview": {
       "ui_element_id": "catalog.settings_transaction_preview",
-      "ui_location": "Settings K3 workspace > every pending value, import, reset, and bulk-change review; Product Onboarding uncreated Project Copy settings from preview and postcommit rebind through SSYS-036; the title-bar theme selector's family rows and NieR Mode checkbox, the Guided Tour bar's Look menu (family, Light/Dark, NieR Mode) and sound control, and every live edit in the NieR Mode editor popup (presets, parts, background, its Turn on) (SSYS-043, DL-153); Usage page > Accounts room > provider plate Auto-switch toggle and switch-level stepper and menu (its Shared setting choice sends inherit), and the same controls on the Accounts hero cells and the Overview headroom card, at scope provider (SSYS-044, MA-073); Usage page > Accounts room > each account's switch-level button and menu on its account card (its Follow choice sends inherit) and the Switch at N% used action in that account's Details, at scope account with the account id (SSYS-044, D43 2026-10-10); both Customize screens All scope and all exact Settings ids in Plans/pm7_control_bindings.json, including Wallpaper / Pip parts editor (Settings, wand, title bar) / status bar Numbers or Words; Projects refresh reverse consumers: Settings level panel/manager/Transfer/History; hosted All uses Everywhere; New Project/onboarding/copy",
+      "ui_location": "Settings K3 workspace > every pending value, import, reset, and bulk-change review; Product Onboarding uncreated Project Copy settings from preview and postcommit rebind through SSYS-036; the title-bar theme selector's family rows and NieR Mode checkbox, the Guided Tour bar's Look menu (family, Light/Dark, NieR Mode) and sound control, and every live edit in the NieR Mode editor popup (presets, parts, background, its Turn on) (SSYS-043, DL-153); Usage page > Accounts room > provider plate Auto-switch toggle and switch-level stepper and menu (its Shared setting choice sends inherit), and the same controls on the Accounts hero cells and the Overview headroom card, at scope provider (SSYS-044, MA-073); Usage page > Accounts room > each account's switch-level button and menu on its account card (its Follow choice sends inherit) and the Switch at N% used action in that account's Details, at scope account with the account id (SSYS-044, D43 2026-10-10); both Customize screens All scope and all exact Settings ids in Plans/pm7_control_bindings.json, including Wallpaper / Pip parts editor (Settings, wand, title bar) / status bar Numbers or Words; Projects refresh reverse consumers: Settings level panel/manager/Transfer/History; hosted All uses Everywhere; New Project/onboarding/copy; Settings > Providers & Accounts > Use this service, Turn on; Settings > Toolchain > Agent Tools > Built-in Browser, Which tool goes first, What each tool may do",
       "ui_command_id": "cmd.settings.transaction.preview",
       "handler_location": "handlers::settings::transaction_preview",
       "request_schema_ref": "Plans/settings_system_contracts.schema.json#/$defs/settings_transaction_preview_request_v3",
@@ -66862,7 +66862,7 @@
     },
     "catalog.source_control_graph_focus_canonical": {
       "ui_element_id": "catalog.source_control_graph_focus_canonical",
-      "ui_location": "Source Control graph surface; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM",
+      "ui_location": "Source Control graph surface; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM; Source Control > Open full graph, with a commit chosen",
       "ui_command_id": "cmd.source_control.graph.focus",
       "handler_location": "handlers::source_control::graph_focus",
       "expected_event_types": [],
@@ -67091,7 +67091,7 @@
       ],
       "ui_command_id": "cmd.source_control.history.open",
       "ui_element_id": "catalog.source_control_history_open",
-      "ui_location": "Source Control workbench, Settings, Project, palette, forge consumers; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM"
+      "ui_location": "Source Control workbench, Settings, Project, palette, forge consumers; Projects refresh reverse consumers: Projects/New Project/onboarding/conversion; exact owner Details/recovery/Backup/SCM; Source Control > Open full graph"
     },
     "catalog.source_control_history_open_commit": {
       "ui_element_id": "catalog.source_control_history_open_commit",
@@ -90306,7 +90306,7 @@
     },
     "catalog.history_open_row": {
       "ui_element_id": "catalog.history_open_row",
-      "ui_location": "Orchestrator > History > row > Open",
+      "ui_location": "Orchestrator > History > row > Open; Settings > History > Sessions > an entry without a chat > Open",
       "ui_command_id": "cmd.history.open_row",
       "handler_location": "handlers::history::open_row",
       "expected_event_types": [],
@@ -92088,7 +92088,7 @@
     },
     "catalog.skill_add": {
       "ui_element_id": "catalog.skill_add",
-      "ui_location": "Settings > Skills > Add skill",
+      "ui_location": "Settings > Skills > Add skill; Settings > Skills > a skill > Update",
       "ui_command_id": "cmd.skill.add",
       "handler_location": "handlers::skills::add",
       "expected_event_types": [],
@@ -92143,7 +92143,7 @@
     },
     "catalog.mcp_server_save": {
       "ui_element_id": "catalog.mcp_server_save",
-      "ui_location": "Settings > MCP servers > Add server, Edit, and Add after Look for servers",
+      "ui_location": "Settings > MCP servers > Add server, Edit, and Add after Look for servers; Settings > MCP servers > the switch, Turn on and Disable of a server, and the switch of one of its tools",
       "ui_command_id": "cmd.mcp.server.save",
       "handler_location": "handlers::mcp::save_server",
       "expected_event_types": [],
@@ -92418,7 +92418,7 @@
     },
     "catalog.artifacts_pin": {
       "ui_element_id": "catalog.artifacts_pin",
-      "ui_location": "Artifacts > row > Pin, Unpin",
+      "ui_location": "Artifacts > row > Pin, Unpin; Settings > History > Artifacts > an artifact > Keep for > Keep indefinitely",
       "ui_command_id": "cmd.artifacts.pin",
       "handler_location": "handlers::artifacts::pin",
       "expected_event_types": [],
@@ -92579,6 +92579,1218 @@
       ],
       "event_test_requirements": [
         "Assert cmd.persona.try records a receipt with the counted use and without the question or the answer, and emits no unregistered event."
+      ]
+    },
+    "catalog.docker_engine_start": {
+      "ui_element_id": "catalog.docker_engine_start",
+      "ui_location": "Docker Manager > not running > Start Docker and try again",
+      "ui_command_id": "cmd.docker.engine.start",
+      "handler_location": "handlers::docker::engine_start",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Starts the engine of one runtime context where it is one of the three that Puppet Master can start, and asks the engine again",
+        "Unavailable with a projected disabled reason unless: a person sent it and the state of the context is not_running, whatever its engine is",
+        "The answers that change nothing follow Plans/Containers_Registry_and_Unraid.md#CRAU-142",
+        "cmd.docker.engine.start must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.docker.engine.start must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.docker.engine.start; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.docker_engine_start.availability",
+      "disabled_reason_projection": "state.commands.docker_engine_start.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.docker.engine.start has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.docker.engine.start.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.docker_engine_start exposes a stable role/name/description matching cmd.docker.engine.start.",
+        "keyboard_access": "catalog.docker_engine_start is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.docker_engine_start preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.docker_engine_start surfaces state.commands.docker_engine_start.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.docker_engine_start.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.docker.engine.start reaches handlers::docker::engine_start with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.docker_engine_start.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.docker_engine_start.availability and disabled copy reads state.commands.docker_engine_start.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.docker_engine_start.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.docker.engine.start has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.docker_engine_start.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.docker.engine.start records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.server_ssh_key_create": {
+      "ui_element_id": "catalog.server_ssh_key_create",
+      "ui_location": "Settings > Servers > SSH keys > New key; a new key while setting up a server, an SSH computer or Git; Onboarding > SSH key > New key",
+      "ui_command_id": "cmd.server.ssh.key.create",
+      "handler_location": "handlers::server::ssh_key_create",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Makes one key pair on one computer and lists its public half",
+        "Unavailable with a projected disabled reason unless: a person sent it and the computer can keep a private key",
+        "The answers that change nothing follow Plans/Server_System.md#SRV-019",
+        "cmd.server.ssh.key.create must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.server.ssh.key.create must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.server.ssh.key.create; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.server_ssh_key_create.availability",
+      "disabled_reason_projection": "state.commands.server_ssh_key_create.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.server.ssh.key.create has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.server.ssh.key.create.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.server_ssh_key_create exposes a stable role/name/description matching cmd.server.ssh.key.create.",
+        "keyboard_access": "catalog.server_ssh_key_create is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.server_ssh_key_create preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.server_ssh_key_create surfaces state.commands.server_ssh_key_create.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.server_ssh_key_create.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.server.ssh.key.create reaches handlers::server::ssh_key_create with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_create.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.server_ssh_key_create.availability and disabled copy reads state.commands.server_ssh_key_create.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_create.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.server.ssh.key.create has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_create.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.server.ssh.key.create records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.mcp_server_sign_out": {
+      "ui_element_id": "catalog.mcp_server_sign_out",
+      "ui_location": "Settings > MCP servers > a server > Sign out",
+      "ui_command_id": "cmd.mcp.server.sign_out",
+      "handler_location": "handlers::mcp::sign_out",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Ends the saved sign-in that one or more MCP servers share",
+        "Unavailable with a projected disabled reason unless: the server has a saved sign-in",
+        "The answers that change nothing follow Plans/MCP_Integration.md#MI-066",
+        "cmd.mcp.server.sign_out must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.mcp.server.sign_out must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.mcp.server.sign_out; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.mcp_server_sign_out.availability",
+      "disabled_reason_projection": "state.commands.mcp_server_sign_out.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.mcp.server.sign_out has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.mcp.server.sign_out.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.mcp_server_sign_out exposes a stable role/name/description matching cmd.mcp.server.sign_out.",
+        "keyboard_access": "catalog.mcp_server_sign_out is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.mcp_server_sign_out preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.mcp_server_sign_out surfaces state.commands.mcp_server_sign_out.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.mcp_server_sign_out.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.mcp.server.sign_out reaches handlers::mcp::sign_out with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_sign_out.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.mcp_server_sign_out.availability and disabled copy reads state.commands.mcp_server_sign_out.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_sign_out.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.mcp.server.sign_out has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_sign_out.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.mcp.server.sign_out records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.permissions_explain": {
+      "ui_element_id": "catalog.permissions_explain",
+      "ui_location": "Settings > Permissions > Why is this allowed > Explain",
+      "ui_command_id": "cmd.permissions.explain",
+      "handler_location": "handlers::permissions::explain",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Says what would happen to one action now and which rule decides, and runs nothing",
+        "Unavailable with a projected disabled reason unless: the permission rules can be read",
+        "The answers that change nothing follow Plans/Permissions_System.md#PS-171",
+        "cmd.permissions.explain must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.permissions.explain must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.permissions.explain; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.permissions_explain.availability",
+      "disabled_reason_projection": "state.commands.permissions_explain.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.permissions.explain has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.permissions.explain.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.permissions_explain exposes a stable role/name/description matching cmd.permissions.explain.",
+        "keyboard_access": "catalog.permissions_explain is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.permissions_explain preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.permissions_explain surfaces state.commands.permissions_explain.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.permissions_explain.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.permissions.explain reaches handlers::permissions::explain with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_explain.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.permissions_explain.availability and disabled copy reads state.commands.permissions_explain.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_explain.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.permissions.explain has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_explain.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.permissions.explain records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.permissions_audit_export": {
+      "ui_element_id": "catalog.permissions_audit_export",
+      "ui_location": "Settings > Permissions > Export audit report",
+      "ui_command_id": "cmd.permissions.audit.export",
+      "handler_location": "handlers::permissions::audit_export",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Writes the profiles, rules, protected paths and the permission audit into one masked file",
+        "Unavailable with a projected disabled reason unless: the audit can be read and the chosen place can be written",
+        "The answers that change nothing follow Plans/Permissions_System.md#PS-172",
+        "cmd.permissions.audit.export must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.permissions.audit.export must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.permissions.audit.export; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.permissions_audit_export.availability",
+      "disabled_reason_projection": "state.commands.permissions_audit_export.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.permissions.audit.export has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.permissions.audit.export.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.permissions_audit_export exposes a stable role/name/description matching cmd.permissions.audit.export.",
+        "keyboard_access": "catalog.permissions_audit_export is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.permissions_audit_export preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.permissions_audit_export surfaces state.commands.permissions_audit_export.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.permissions_audit_export.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.permissions.audit.export reaches handlers::permissions::audit_export with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_audit_export.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.permissions_audit_export.availability and disabled copy reads state.commands.permissions_audit_export.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_audit_export.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.permissions.audit.export has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_audit_export.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.permissions.audit.export records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.free_models_route_enable": {
+      "ui_element_id": "catalog.free_models_route_enable",
+      "ui_location": "Settings > Providers & Accounts > Free Models > a route > Turn on; Onboarding > Free Models route > Turn on",
+      "ui_command_id": "cmd.free_models.route.enable",
+      "handler_location": "handlers::models::enable_free_route",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Turns one free route on for future choices",
+        "Unavailable with a projected disabled reason unless: the route is in the current catalog",
+        "The answers that change nothing follow Plans/Models_System.md#MS-222",
+        "cmd.free_models.route.enable must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.free_models.route.enable must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.free_models.route.enable; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.free_models_route_enable.availability",
+      "disabled_reason_projection": "state.commands.free_models_route_enable.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.free_models.route.enable has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.free_models.route.enable.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.free_models_route_enable exposes a stable role/name/description matching cmd.free_models.route.enable.",
+        "keyboard_access": "catalog.free_models_route_enable is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.free_models_route_enable preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.free_models_route_enable surfaces state.commands.free_models_route_enable.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.free_models_route_enable.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.free_models.route.enable reaches handlers::models::enable_free_route with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.free_models_route_enable.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.free_models_route_enable.availability and disabled copy reads state.commands.free_models_route_enable.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.free_models_route_enable.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.free_models.route.enable has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.free_models_route_enable.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.free_models.route.enable records a dispatch receipt and emits no unregistered event."
+      ],
+      "request_schema_ref": "Plans/free_models_route_contracts.schema.json#/$defs/enable_request",
+      "result_schema_ref": "Plans/free_models_route_contracts.schema.json#/$defs/enable_result"
+    },
+    "catalog.crew_change": {
+      "ui_element_id": "catalog.crew_change",
+      "ui_location": "Settings > Personas > Crews > New crew, Edit, Add member, Duplicate, Delete",
+      "ui_command_id": "cmd.crew.change",
+      "handler_location": "handlers::models::crew_change",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Saves or deletes one crew",
+        "Unavailable with a projected disabled reason unless: the record of saved crews exists (SP-3208) and can be written",
+        "The answers that change nothing follow Plans/Models_System.md#MS-223",
+        "cmd.crew.change must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.crew.change must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.crew.change; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.crew_change.availability",
+      "disabled_reason_projection": "state.commands.crew_change.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.crew.change has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.crew.change.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.crew_change exposes a stable role/name/description matching cmd.crew.change.",
+        "keyboard_access": "catalog.crew_change is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.crew_change preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.crew_change surfaces state.commands.crew_change.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.crew_change.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.crew.change reaches handlers::models::crew_change with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.crew_change.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.crew_change.availability and disabled copy reads state.commands.crew_change.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.crew_change.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.crew.change has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.crew_change.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.crew.change records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.skill_set_enabled": {
+      "ui_element_id": "catalog.skill_set_enabled",
+      "ui_location": "Settings > Skills > the switch of a skill, also with the page set to This project",
+      "ui_command_id": "cmd.skill.set_enabled",
+      "handler_location": "handlers::skills::set_enabled",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Turns one skill on or off wherever its home reaches",
+        "Unavailable with a projected disabled reason unless: the skill store can be written",
+        "The answers that change nothing follow Plans/Skills_System.md#SS-062",
+        "cmd.skill.set_enabled must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.skill.set_enabled must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.skill.set_enabled; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.skill_set_enabled.availability",
+      "disabled_reason_projection": "state.commands.skill_set_enabled.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.skill.set_enabled has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.skill.set_enabled.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.skill_set_enabled exposes a stable role/name/description matching cmd.skill.set_enabled.",
+        "keyboard_access": "catalog.skill_set_enabled is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.skill_set_enabled preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.skill_set_enabled surfaces state.commands.skill_set_enabled.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.skill_set_enabled.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.skill.set_enabled reaches handlers::skills::set_enabled with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.skill_set_enabled.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.skill_set_enabled.availability and disabled copy reads state.commands.skill_set_enabled.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.skill_set_enabled.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.skill.set_enabled has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.skill_set_enabled.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.skill.set_enabled records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.skill_remove": {
+      "ui_element_id": "catalog.skill_remove",
+      "ui_location": "Settings > Skills > a skill > Remove skill",
+      "ui_command_id": "cmd.skill.remove",
+      "handler_location": "handlers::skills::remove",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Removes one skill with its switch and its granted permissions",
+        "Unavailable with a projected disabled reason unless: the skill does not come with Puppet Master and the skill store can be written",
+        "The answers that change nothing follow Plans/Skills_System.md#SS-062",
+        "cmd.skill.remove must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.skill.remove must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.skill.remove; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.skill_remove.availability",
+      "disabled_reason_projection": "state.commands.skill_remove.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.skill.remove has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.skill.remove.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.skill_remove exposes a stable role/name/description matching cmd.skill.remove.",
+        "keyboard_access": "catalog.skill_remove is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.skill_remove preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.skill_remove surfaces state.commands.skill_remove.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.skill_remove.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.skill.remove reaches handlers::skills::remove with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.skill_remove.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.skill_remove.availability and disabled copy reads state.commands.skill_remove.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.skill_remove.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.skill.remove has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.skill_remove.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.skill.remove records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.skills_open_source_for_edit": {
+      "ui_element_id": "catalog.skills_open_source_for_edit",
+      "ui_location": "Settings > Skills > a skill > Edit its instructions; a skill that has problems > its button",
+      "ui_command_id": "cmd.skills.open_source_for_edit",
+      "handler_location": "handlers::skills::open_source_for_edit",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Opens the SKILL.md of one skill in the editor",
+        "Unavailable with a projected disabled reason unless: the skill has a file of its own that may be changed",
+        "The answers that change nothing follow Plans/Skills_System.md#SS-062",
+        "cmd.skills.open_source_for_edit must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.skills.open_source_for_edit must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.skills.open_source_for_edit; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.skills_open_source_for_edit.availability",
+      "disabled_reason_projection": "state.commands.skills_open_source_for_edit.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.skills.open_source_for_edit has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.skills.open_source_for_edit.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.skills_open_source_for_edit exposes a stable role/name/description matching cmd.skills.open_source_for_edit.",
+        "keyboard_access": "catalog.skills_open_source_for_edit is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.skills_open_source_for_edit preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.skills_open_source_for_edit surfaces state.commands.skills_open_source_for_edit.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.skills_open_source_for_edit.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.skills.open_source_for_edit reaches handlers::skills::open_source_for_edit with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.skills_open_source_for_edit.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.skills_open_source_for_edit.availability and disabled copy reads state.commands.skills_open_source_for_edit.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.skills_open_source_for_edit.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.skills.open_source_for_edit has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.skills_open_source_for_edit.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.skills.open_source_for_edit records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.artifacts_save_copy": {
+      "ui_element_id": "catalog.artifacts_save_copy",
+      "ui_location": "Settings > History > Artifacts > an artifact > Download",
+      "ui_command_id": "cmd.artifacts.save_copy",
+      "handler_location": "handlers::artifacts::save_copy",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Writes a whole copy of one artifact where the person chooses",
+        "Unavailable with a projected disabled reason unless: the content of the artifact is there and whole",
+        "The answers that change nothing follow Plans/Runtime_Artifacts_Panel.md#RAP-151",
+        "cmd.artifacts.save_copy must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.artifacts.save_copy must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.artifacts.save_copy; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.artifacts_save_copy.availability",
+      "disabled_reason_projection": "state.commands.artifacts_save_copy.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.artifacts.save_copy has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.artifacts.save_copy.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.artifacts_save_copy exposes a stable role/name/description matching cmd.artifacts.save_copy.",
+        "keyboard_access": "catalog.artifacts_save_copy is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.artifacts_save_copy preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.artifacts_save_copy surfaces state.commands.artifacts_save_copy.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.artifacts_save_copy.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.artifacts.save_copy reaches handlers::artifacts::save_copy with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_save_copy.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.artifacts_save_copy.availability and disabled copy reads state.commands.artifacts_save_copy.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_save_copy.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.artifacts.save_copy has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_save_copy.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.artifacts.save_copy records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.mcp_server_refresh_sign_in": {
+      "ui_element_id": "catalog.mcp_server_refresh_sign_in",
+      "ui_location": "Settings > MCP servers > a server > Refresh a server sign-in",
+      "ui_command_id": "cmd.mcp.server.refresh_sign_in",
+      "handler_location": "handlers::mcp::refresh_sign_in",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Asks the service for a fresh token of a saved sign-in now",
+        "Unavailable with a projected disabled reason unless: the server has a saved sign-in, its service gives a refresh, and it has not refused one since the last sign-in",
+        "The answers that change nothing follow Plans/MCP_Integration.md#MI-067",
+        "cmd.mcp.server.refresh_sign_in must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.mcp.server.refresh_sign_in must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.mcp.server.refresh_sign_in; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.mcp_server_refresh_sign_in.availability",
+      "disabled_reason_projection": "state.commands.mcp_server_refresh_sign_in.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.mcp.server.refresh_sign_in has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.mcp.server.refresh_sign_in.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.mcp_server_refresh_sign_in exposes a stable role/name/description matching cmd.mcp.server.refresh_sign_in.",
+        "keyboard_access": "catalog.mcp_server_refresh_sign_in is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.mcp_server_refresh_sign_in preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.mcp_server_refresh_sign_in surfaces state.commands.mcp_server_refresh_sign_in.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.mcp_server_refresh_sign_in.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.mcp.server.refresh_sign_in reaches handlers::mcp::refresh_sign_in with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_refresh_sign_in.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.mcp_server_refresh_sign_in.availability and disabled copy reads state.commands.mcp_server_refresh_sign_in.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_refresh_sign_in.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.mcp.server.refresh_sign_in has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_refresh_sign_in.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.mcp.server.refresh_sign_in records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.server_ssh_keys_discover": {
+      "ui_element_id": "catalog.server_ssh_keys_discover",
+      "ui_location": "Settings > Servers > SSH keys > Add a key; the key step of onboarding, of a server, of an SSH computer and of Git",
+      "ui_command_id": "cmd.server.ssh.keys.discover",
+      "handler_location": "handlers::server::ssh_keys_discover",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Lists the SSH keys that are already on one computer and reads public halves only",
+        "Unavailable with a projected disabled reason unless: the computer can be reached and a person opened the window",
+        "The answers that change nothing follow Plans/Server_System.md#SRV-020",
+        "cmd.server.ssh.keys.discover must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.server.ssh.keys.discover must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.server.ssh.keys.discover; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.server_ssh_keys_discover.availability",
+      "disabled_reason_projection": "state.commands.server_ssh_keys_discover.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.server.ssh.keys.discover has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.server.ssh.keys.discover.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.server_ssh_keys_discover exposes a stable role/name/description matching cmd.server.ssh.keys.discover.",
+        "keyboard_access": "catalog.server_ssh_keys_discover is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.server_ssh_keys_discover preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.server_ssh_keys_discover surfaces state.commands.server_ssh_keys_discover.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.server_ssh_keys_discover.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.server.ssh.keys.discover reaches handlers::server::ssh_keys_discover with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_keys_discover.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.server_ssh_keys_discover.availability and disabled copy reads state.commands.server_ssh_keys_discover.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_keys_discover.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.server.ssh.keys.discover has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_keys_discover.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.server.ssh.keys.discover records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.server_ssh_key_add": {
+      "ui_element_id": "catalog.server_ssh_key_add",
+      "ui_location": "Settings > Servers > SSH keys > Add key; the window that asks for a key while a server, an SSH computer or Git is set up; Onboarding > SSH key",
+      "ui_command_id": "cmd.server.ssh.key.add",
+      "handler_location": "handlers::server::ssh_key_add",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Adds the public half of a key that exists to the list of one server",
+        "Unavailable with a projected disabled reason unless: a person sent it and the key is of a type and strength that SRV-020 takes",
+        "The answers that change nothing follow Plans/Server_System.md#SRV-020",
+        "cmd.server.ssh.key.add must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.server.ssh.key.add must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.server.ssh.key.add; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.server_ssh_key_add.availability",
+      "disabled_reason_projection": "state.commands.server_ssh_key_add.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.server.ssh.key.add has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.server.ssh.key.add.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.server_ssh_key_add exposes a stable role/name/description matching cmd.server.ssh.key.add.",
+        "keyboard_access": "catalog.server_ssh_key_add is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.server_ssh_key_add preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.server_ssh_key_add surfaces state.commands.server_ssh_key_add.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.server_ssh_key_add.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.server.ssh.key.add reaches handlers::server::ssh_key_add with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_add.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.server_ssh_key_add.availability and disabled copy reads state.commands.server_ssh_key_add.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_add.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.server.ssh.key.add has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_add.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.server.ssh.key.add records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.server_ssh_key_rename": {
+      "ui_element_id": "catalog.server_ssh_key_rename",
+      "ui_location": "Settings > Servers > SSH keys > a key > Rename",
+      "ui_command_id": "cmd.server.ssh.key.rename",
+      "handler_location": "handlers::server::ssh_key_rename",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Gives one key of the list another name and changes nothing else",
+        "Unavailable with a projected disabled reason unless: a person sent it and the list of SSH keys can be written",
+        "The answers that change nothing follow Plans/Server_System.md#SRV-021",
+        "cmd.server.ssh.key.rename must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.server.ssh.key.rename must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.server.ssh.key.rename; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.server_ssh_key_rename.availability",
+      "disabled_reason_projection": "state.commands.server_ssh_key_rename.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.server.ssh.key.rename has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.server.ssh.key.rename.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.server_ssh_key_rename exposes a stable role/name/description matching cmd.server.ssh.key.rename.",
+        "keyboard_access": "catalog.server_ssh_key_rename is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.server_ssh_key_rename preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.server_ssh_key_rename surfaces state.commands.server_ssh_key_rename.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.server_ssh_key_rename.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.server.ssh.key.rename reaches handlers::server::ssh_key_rename with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_rename.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.server_ssh_key_rename.availability and disabled copy reads state.commands.server_ssh_key_rename.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_rename.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.server.ssh.key.rename has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_rename.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.server.ssh.key.rename records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.server_ssh_key_remove": {
+      "ui_element_id": "catalog.server_ssh_key_remove",
+      "ui_location": "Settings > Servers > SSH keys > a key > Remove",
+      "ui_command_id": "cmd.server.ssh.key.remove",
+      "handler_location": "handlers::server::ssh_key_remove",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Takes one key off the list and out of everything that uses it, and deletes no key file",
+        "Unavailable with a projected disabled reason unless: a person sent it and the list of SSH keys can be written",
+        "The answers that change nothing follow Plans/Server_System.md#SRV-021",
+        "cmd.server.ssh.key.remove must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.server.ssh.key.remove must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.server.ssh.key.remove; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.server_ssh_key_remove.availability",
+      "disabled_reason_projection": "state.commands.server_ssh_key_remove.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.server.ssh.key.remove has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.server.ssh.key.remove.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.server_ssh_key_remove exposes a stable role/name/description matching cmd.server.ssh.key.remove.",
+        "keyboard_access": "catalog.server_ssh_key_remove is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.server_ssh_key_remove preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.server_ssh_key_remove surfaces state.commands.server_ssh_key_remove.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.server_ssh_key_remove.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.server.ssh.key.remove reaches handlers::server::ssh_key_remove with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_remove.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.server_ssh_key_remove.availability and disabled copy reads state.commands.server_ssh_key_remove.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_remove.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.server.ssh.key.remove has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.server_ssh_key_remove.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.server.ssh.key.remove records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.mcp_server_set_project_switch": {
+      "ui_element_id": "catalog.mcp_server_set_project_switch",
+      "ui_location": "Settings > MCP servers, set to This project > the switch of a server or of one of its tools; Settings > Toolchain > Agent Tools > Filesystem Tools",
+      "ui_command_id": "cmd.mcp.server.set_project_switch",
+      "handler_location": "handlers::mcp::set_project_switch",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Turns one server, or some of its tools, on or off for one project only",
+        "Unavailable with a projected disabled reason unless: the server has scope global and the MCP registry can be written",
+        "The answers that change nothing follow Plans/MCP_Integration.md#MI-065",
+        "cmd.mcp.server.set_project_switch must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.mcp.server.set_project_switch must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.mcp.server.set_project_switch; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.mcp_server_set_project_switch.availability",
+      "disabled_reason_projection": "state.commands.mcp_server_set_project_switch.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.mcp.server.set_project_switch has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.mcp.server.set_project_switch.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.mcp_server_set_project_switch exposes a stable role/name/description matching cmd.mcp.server.set_project_switch.",
+        "keyboard_access": "catalog.mcp_server_set_project_switch is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.mcp_server_set_project_switch preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.mcp_server_set_project_switch surfaces state.commands.mcp_server_set_project_switch.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.mcp_server_set_project_switch.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.mcp.server.set_project_switch reaches handlers::mcp::set_project_switch with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_set_project_switch.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.mcp_server_set_project_switch.availability and disabled copy reads state.commands.mcp_server_set_project_switch.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_set_project_switch.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.mcp.server.set_project_switch has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_set_project_switch.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.mcp.server.set_project_switch records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.mcp_server_remove": {
+      "ui_element_id": "catalog.mcp_server_remove",
+      "ui_location": "Settings > MCP servers > a server > Remove server",
+      "ui_command_id": "cmd.mcp.server.remove",
+      "handler_location": "handlers::mcp::remove",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Takes one MCP server off the list with its tools, its switches and what only it used",
+        "Unavailable with a projected disabled reason unless: the server is Puppet Master's own and does not come from a plugin",
+        "The answers that change nothing follow Plans/MCP_Integration.md#MI-068",
+        "cmd.mcp.server.remove must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.mcp.server.remove must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.mcp.server.remove; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.mcp_server_remove.availability",
+      "disabled_reason_projection": "state.commands.mcp_server_remove.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.mcp.server.remove has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.mcp.server.remove.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.mcp_server_remove exposes a stable role/name/description matching cmd.mcp.server.remove.",
+        "keyboard_access": "catalog.mcp_server_remove is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.mcp_server_remove preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.mcp_server_remove surfaces state.commands.mcp_server_remove.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.mcp_server_remove.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.mcp.server.remove reaches handlers::mcp::remove with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_remove.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.mcp_server_remove.availability and disabled copy reads state.commands.mcp_server_remove.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_remove.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.mcp.server.remove has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.mcp_server_remove.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.mcp.server.remove records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.permissions_rules_export": {
+      "ui_element_id": "catalog.permissions_rules_export",
+      "ui_location": "Settings > Permissions > Import and export > Export rules",
+      "ui_command_id": "cmd.permissions.rules.export",
+      "handler_location": "handlers::permissions::rules_export",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Writes the permission rules of one level into one file",
+        "Unavailable with a projected disabled reason unless: the rules can be read and the chosen place can be written",
+        "The answers that change nothing follow Plans/Permissions_System.md#PS-174",
+        "cmd.permissions.rules.export must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.permissions.rules.export must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.permissions.rules.export; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.permissions_rules_export.availability",
+      "disabled_reason_projection": "state.commands.permissions_rules_export.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.permissions.rules.export has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.permissions.rules.export.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.permissions_rules_export exposes a stable role/name/description matching cmd.permissions.rules.export.",
+        "keyboard_access": "catalog.permissions_rules_export is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.permissions_rules_export preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.permissions_rules_export surfaces state.commands.permissions_rules_export.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.permissions_rules_export.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.permissions.rules.export reaches handlers::permissions::rules_export with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_rules_export.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.permissions_rules_export.availability and disabled copy reads state.commands.permissions_rules_export.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_rules_export.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.permissions.rules.export has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_rules_export.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.permissions.rules.export records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.permissions_rules_import": {
+      "ui_element_id": "catalog.permissions_rules_import",
+      "ui_location": "Settings > Permissions > Import and export > Import rules",
+      "ui_command_id": "cmd.permissions.rules.import",
+      "handler_location": "handlers::permissions::rules_import",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Reads a file of permission rules, shows what would change, and adds them after a yes",
+        "Unavailable with a projected disabled reason unless: a person sent it; for apply, the rules can be written and the preview still fits",
+        "The answers that change nothing follow Plans/Permissions_System.md#PS-174",
+        "cmd.permissions.rules.import must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.permissions.rules.import must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.permissions.rules.import; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.permissions_rules_import.availability",
+      "disabled_reason_projection": "state.commands.permissions_rules_import.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.permissions.rules.import has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.permissions.rules.import.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.permissions_rules_import exposes a stable role/name/description matching cmd.permissions.rules.import.",
+        "keyboard_access": "catalog.permissions_rules_import is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.permissions_rules_import preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.permissions_rules_import surfaces state.commands.permissions_rules_import.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.permissions_rules_import.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.permissions.rules.import reaches handlers::permissions::rules_import with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_rules_import.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.permissions_rules_import.availability and disabled copy reads state.commands.permissions_rules_import.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_rules_import.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.permissions.rules.import has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.permissions_rules_import.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.permissions.rules.import records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.history_export": {
+      "ui_element_id": "catalog.history_export",
+      "ui_location": "Settings > History > Timeline > More options > Export",
+      "ui_command_id": "cmd.history.export",
+      "handler_location": "handlers::history::export",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Writes chats and events into one archive with secrets left out",
+        "Unavailable with a projected disabled reason unless: the history can be read, its list is up to date and the chosen place can be written",
+        "The answers that change nothing follow Plans/UI_Command_Catalog.md#UCC-257",
+        "cmd.history.export must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.history.export must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.history.export; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.history_export.availability",
+      "disabled_reason_projection": "state.commands.history_export.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.history.export has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.history.export.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.history_export exposes a stable role/name/description matching cmd.history.export.",
+        "keyboard_access": "catalog.history_export is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.history_export preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.history_export surfaces state.commands.history_export.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.history_export.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.history.export reaches handlers::history::export with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.history_export.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.history_export.availability and disabled copy reads state.commands.history_export.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.history_export.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.history.export has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.history_export.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.history.export records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.artifacts_keep_for": {
+      "ui_element_id": "catalog.artifacts_keep_for",
+      "ui_location": "Settings > History > Artifacts > an artifact > Keep for",
+      "ui_command_id": "cmd.artifacts.keep_for",
+      "handler_location": "handlers::artifacts::keep_for",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Sets how long one artifact is kept, or lets the general rule count again",
+        "Unavailable with a projected disabled reason unless: the lifecycle record exists (SP-3208), the artifact has content and storage can be written",
+        "The answers that change nothing follow Plans/Runtime_Artifacts_Panel.md#RAP-153",
+        "cmd.artifacts.keep_for must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.artifacts.keep_for must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.artifacts.keep_for; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.artifacts_keep_for.availability",
+      "disabled_reason_projection": "state.commands.artifacts_keep_for.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.artifacts.keep_for has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.artifacts.keep_for.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.artifacts_keep_for exposes a stable role/name/description matching cmd.artifacts.keep_for.",
+        "keyboard_access": "catalog.artifacts_keep_for is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.artifacts_keep_for preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.artifacts_keep_for surfaces state.commands.artifacts_keep_for.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.artifacts_keep_for.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.artifacts.keep_for reaches handlers::artifacts::keep_for with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_keep_for.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.artifacts_keep_for.availability and disabled copy reads state.commands.artifacts_keep_for.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_keep_for.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.artifacts.keep_for has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_keep_for.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.artifacts.keep_for records a dispatch receipt and emits no unregistered event."
       ]
     }
   }

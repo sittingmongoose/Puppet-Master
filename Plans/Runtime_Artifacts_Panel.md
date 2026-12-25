@@ -4601,3 +4601,133 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-052, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/storage-plan.md#SP-3208, ContractName:Plans/UI_Command_Catalog.md#UCC-252
+
+## Screen buttons addendum (2026-12-24)
+
+### RAP-151 - Download An Artifact
+
+```yaml
+plan_unit_id: RAP-151
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/Runtime_Artifacts_Panel.md
+canonical_text: >-
+  Download on an artifact sends cmd.artifacts.save_copy. It writes a copy of its file where the person chooses, on the
+  computer they sit at. The artifact, its hold and its keep-for time stay as they are, and viewer mode does not hinder it.
+  The window for saving suggests the name of the artifact with its ending. The file gets that name only when it is
+  whole and its hash is the hash of the artifact. A failure or Cancel leaves no file with that name, and an
+  existing file is replaced only after the person said so.
+  It is the record export of RAP-014. Its manifest is kept with the answer of the command and is not put beside the file.
+  What the artifact shows as hidden is hidden in the copy too, and the window says so before the press.
+  At an artifact whose content is gone, or that is not whole, Download is greyed out and says why. An artifact on a
+  computer that cannot be reached answers unreachable.
+  cmd.file.save_local_copy stays the button for a file of the project.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [RAP-014, RAP-150]
+unblocks: []
+acceptance_criteria:
+  - "A recording of 48 MB is downloaded: the copy has the same hash and the artifact has the same keep-for time. Wrong: the artifact was moved."
+  - "The connection ends at 30 MB: no file with the chosen name is there and the reason is shown. Wrong: a recording that stops in the middle."
+  - "The window runs on a laptop and the artifact is on the server: the copy is on the laptop. Wrong: it is saved on the server."
+  - "A picture has a hidden part: the copy has it hidden. Wrong: the copy shows what the app hides."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: saved_copy_differs_from_the_artifact
+reasoning_tier: standard
+context_scope: artifact_save_copy
+implementation_surfaces:
+  - Plans/Runtime_Artifacts_Panel.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-24, gaps in the plans, group 15, the button Download"
+preserved_exact_tokens:
+  - "RAP-151"
+  - "cmd.artifacts.save_copy"
+  - "cmd.file.save_local_copy"
+negative_constraints:
+  - "Do not change or delete the artifact with this button."
+owner_hints:
+  - Plans/Runtime_Artifacts_Panel.md
+```
+
+ContractRef: ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-014, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/UI_Command_Catalog.md#UCC-253
+
+### RAP-153 - Keep One Artifact For Another Time
+
+```yaml
+plan_unit_id: RAP-153
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/Runtime_Artifacts_Panel.md
+canonical_text: >-
+  Keep for in the details of an artifact sets how long this one artifact is kept, and no other. It shows the rule that counts
+  now, and offers Keep indefinitely, 1 year, 90 days, 30 days and 7 days.
+  Keep indefinitely is the pin and sends cmd.artifacts.pin with pinned true (RAP-150). A number of days sends
+  cmd.artifacts.keep_for. The days count from the time the artifact was made, and the line that says when it expires shows the
+  new day at once. On a pinned artifact it ends the pin as well, and the request carries expected_hold_sha256, the pin that
+  the person saw, as RAP-150 asks for Unpin.
+  A choice that is shorter than the minimum its owner sets, such as the one for test evidence, is greyed out and names the
+  minimum.
+  Keep for never removes an artifact. A day that is already over is refused, by the page and by the server, and the artifact
+  keeps the time and the pin that it has. The page says: This artifact is already older than that.
+  A legal hold always counts for longer. A day that is still to come is saved for the time after the hold, and the page says
+  so. A day that is over is refused here too: the page names the hold and says that the choice can be made when it ends.
+  Changing the general rule later does not change an artifact with a choice of its own. As the rule says takes the choice away. It
+  is refused in the same way when the day that the rule gives is already over.
+  It is not offered on a usage row and on a row whose content is gone. In viewer mode and when storage cannot be written it is
+  greyed out with storage_read_only.
+  Not yet: no stored record holds a time for one artifact. SP-3208 is the step that brings it. Until it is done, Keep for shows
+  the rule, and changing it is greyed out with handler_unavailable.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [RAP-010, RAP-052, RAP-150, SP-3208]
+unblocks: []
+acceptance_criteria:
+  - "Before SP-3208 is done: Keep for shows 30 days from the rule and cannot be changed. Wrong: 1 year is shown and the artifact is gone on day 31."
+  - "One recording gets 1 year and the rule says 30 days: it is there on day 31 and the others are not. Wrong: the rule changed for all."
+  - "7 days is chosen for an artifact that is 10 days old and has 20 days left: nothing is saved and it still has 20 days. Wrong: it is removed at once, or with the next clean-up."
+  - "Another client sends the same request without the page: it is refused in the same way. Wrong: only the page looks at the day."
+  - "An artifact without a project gets 90 days: the request has no project_id and the time is saved. Wrong: the button asks for a project."
+  - "A pin is set anew in another window while 30 days is chosen here: the answer is stale_projection and the pin stays. Wrong: the new pin is gone."
+  - "The rule is changed to 90 days afterwards: the recording still has 1 year. Wrong: 90 days."
+  - "A recording has 1 year of its own, is 100 days old, and the rule says 30 days: As the rule says is refused and it keeps its year. Wrong: it is removed because the rule came back."
+  - "An artifact with a legal hold that is 2 days old gets 7 days: it stays while the hold is there, also on day 8. One that is 10 days old gets 7 days: refused, and the page names the hold. Wrong: the day that is over is saved, and the artifact goes unasked when the hold ends."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: artifact_removed_earlier_than_shown
+reasoning_tier: standard
+context_scope: artifact_keep_for
+implementation_surfaces:
+  - Plans/Runtime_Artifacts_Panel.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "wholeplan lane 2026-12-25, reading round 1: the page has Keep for on one artifact and the plan had only the pin"
+preserved_exact_tokens:
+  - "RAP-153"
+  - "cmd.artifacts.keep_for"
+  - "cmd.artifacts.pin"
+  - "SP-3208"
+  - "handler_unavailable"
+  - "expected_hold_sha256"
+negative_constraints:
+  - "Do not remove an artifact with Keep for."
+  - "Do not change the general rule from one artifact."
+  - "Do not remove an artifact before the day that its row shows."
+owner_hints:
+  - Plans/Runtime_Artifacts_Panel.md
+```
+
+ContractRef: ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-010, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-052, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/storage-plan.md#SP-3208, ContractName:Plans/UI_Command_Catalog.md#UCC-253

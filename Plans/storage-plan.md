@@ -80662,7 +80662,7 @@ owner_hints:
 
 ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-337, ContractName:Plans/storage-plan.md#SP-349
 
-### SP-3208 - Two Stored Records That Are Still Too Narrow (Open)
+### SP-3208 - Stored Records That Are Still Too Narrow Or Missing (Open)
 
 ```yaml
 plan_unit_id: SP-3208
@@ -80670,14 +80670,16 @@ unit_type: schema_contract
 status: draft
 owner_doc: Plans/storage-plan.md
 canonical_text: >-
-  OPEN. Two buttons wait for a stored record that cannot hold what they need. The table below this unit has one row
-  for each. Both records change in one plan change of its own, after the seven new editions of stored records (DL-2625
+  OPEN. Some buttons wait for a stored record that cannot hold what they need, or that does not exist yet. The table below this unit has one row
+  for each. All of these records change in one plan change of its own, after the seven new editions of stored records (DL-2625
   to DL-2631), because the hashes of their files stand in other contracts and are renewed there in the same change. The
-  change of the two records is Jared's to allow.
-  Until a row is done, its buttons are greyed out with handler_unavailable and save nothing. The three units that own the
+  change of these records is Jared's to allow.
+  Each new record gets a family of its own in Plans/storage_value_registry.json in that step, with its key, its writer and how long
+  it is kept. One that can grow past the value limit of its family, such as a list of imported entries, is stored in parts.
+  Until a row is done, its buttons are greyed out with handler_unavailable and save nothing. The units that own the
   buttons say what a person sees before and after.
 gui_related: false
-gui_classification_reason: Holds two open stored records; RAP-150, MS-221 and CRAU-141 own what a person sees.
+gui_classification_reason: Holds the open stored records; the units named in its table own what a person sees.
 split_recommended: false
 depends_on: [SP-231]
 unblocks: []
@@ -80685,8 +80687,13 @@ acceptance_criteria:
   - "A hold of kind manual_keep on one artifact passes the schema, one named unit is its writer, and cleaning up after the artifact's last day leaves that artifact. Wrong: the pin stands on the run and keeps every artifact of it."
   - "A legal hold on a run and a hold of kind recent_run read and write as before. Wrong: an old hold no longer passes the schema."
   - "The kinds of ConnectionDraftRecord and of IntegrationConnectionCommandRequest are the same list, and a draft of each kind passes the schema. Wrong: a kind that the request takes and the draft refuses."
+  - "A draft of kind provider_service without a key and without a project is saved, tested and turned on. Wrong: a made-up project_id or profile_ref is needed to pass the schema, in the draft, the request or the result."
+  - "An existing registry is tested and gets a new address before and after this change. Wrong: it stops working because of the new kinds."
+  - "The proof of a folder of the person's own says no_publisher, and the same proof for a package from a publisher is refused. Wrong: it says verified, or an unsigned package from a publisher passes."
+  - "A crew with member_claim and test_results starts in a chat without a project, and its run shows both. Wrong: only the definition of a project takes them."
+  - "A saved crew and the time of one artifact are there after a restart and after every projection was rebuilt. Wrong: they stand only in a projection or in settings meant for something else."
   - "A draft of kind forge that was saved before the change is still read. Wrong: it must be typed again."
-  - "Every contract that names the hash of one of the two files names the new one. Wrong: a check passes on the old file."
+  - "Every contract that names the hash of one of the changed files names the new one. Wrong: a check passes on the old file."
 validation_surfaces:
   - python3 scripts/pm-implementation-readiness.py validate
   - python3 scripts/pm-plan-index.py validate
@@ -80697,6 +80704,13 @@ implementation_surfaces:
   - Plans/storage-plan.md
   - Plans/storage_retention_hold_contracts.schema.json
   - Plans/shared_integration_runtime.schema.json
+  - Plans/storage_value_registry.json
+  - Plans/application_workflow_contracts.schema.json
+  - Plans/collaborative_workflows_contracts.schema.json
+  - Plans/plugin_package_contracts.schema.json
+  - Plans/plugin_contracts.schema.json
+  - Plans/settings_system_contracts.schema.json
+  - Plans/Runtime_Artifacts_Panel.md
 node_compile_hint:
   mode: planning_contract
   create_worknodes: false
@@ -80706,15 +80720,20 @@ source_lineage:
   - Plans/Shared_Integration_Runtime.md#SIR-077
   - Plans/Models_System.md#MS-221
   - Plans/Containers_Registry_and_Unraid.md#CRAU-141
+  - Plans/Plugins_System.md#PLUG-139
+  - Plans/Models_System.md#MS-223
+  - Plans/Runtime_Artifacts_Panel.md#RAP-153
 preserved_exact_tokens:
   - "retention_hold_record"
   - "manual_keep"
   - "ConnectionDraftRecord"
   - "connection_kind"
+  - "saved_crew_record"
+  - "artifact_lifecycle_record"
   - "handler_unavailable"
 negative_constraints:
   - "Do not give SP-288 this work; only legal_hold belongs to its producer."
-  - "Do not mark a row done while RAP-150, SIR-077, MS-221 or CRAU-141 still says that its record cannot hold it."
+  - "Do not mark a row done while RAP-150, RAP-153, SIR-077, MS-221, MS-223, PLUG-139 or CRAU-141 still says that its record cannot hold it."
 owner_hints:
   - Plans/storage-plan.md
   - Plans/Shared_Integration_Runtime.md
@@ -80722,7 +80741,11 @@ owner_hints:
 
 | Record | What is missing | Who is held up | What shows that it is done |
 |---|---|---|---|
-| `retention_hold_record` | A scope for one artifact with its artifact_id, and a unit that writes and clears `manual_keep` | Pin and Unpin, `Plans/Runtime_Artifacts_Panel.md#RAP-150` | A pinned artifact is there after its last day, and Unpin lets it go |
-| `ConnectionDraftRecord` | The kinds of `IntegrationConnectionCommandRequest` that it does not take yet, `provider_service` and `other_registered` among them | Add a service, `Plans/Models_System.md#MS-221`, and Add registry, the first set-up of a container registry, `Plans/Containers_Registry_and_Unraid.md#CRAU-141`; both kinds stand in `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
+| `retention_hold_record` | A scope for one artifact: `scope_kind` also takes artifact, and `artifact_id` stands beside it. Both are in `HoldCoreV1` and in `ResolvedTarget`, which are repeated in the three `storage_retention_hold` files and in `run_started_retention_selection` of `Plans/event_index_consumer_adoption.schema.json`. And a unit that writes and clears `manual_keep`, which `Plans/storage_value_registry.json` then names as a producer of that family. Keep for writes it too, when it ends the pin of an artifact (RAP-153) | Pin and Unpin, `Plans/Runtime_Artifacts_Panel.md#RAP-150` | A pinned artifact is there after its last day, and Unpin lets it go |
+| a saved crew (new, `saved_crew_record`) | The whole record: crew_id, name, revision, `saved_crew_lineup`, assignment_strategy, parallelism and member_handoff, kept at the settings home for every project. The one writer is `handlers::models::crew_change` | New crew, Edit, Add member, Duplicate and Delete, `Plans/Models_System.md#MS-223` | A crew is in the list after a restart with all it was saved with, and a second save with an old revision is refused |
+| the lifecycle of one artifact (new, `artifact_lifecycle_record`) | A durable record by artifact_id that `artifacts_index.v1` is rebuilt from, with the time this one artifact is kept. It carries `retention_revision`, which goes up with each choice and is 0 before the first one. The one writer is `handlers::artifacts::keep_for` for the time | Keep for on one artifact, `Plans/Runtime_Artifacts_Panel.md#RAP-153` | The index is deleted and rebuilt, and the artifact still has its own time, and a second choice with an old revision is refused |
+| `CollaborativeDefinition` of a crew, and `CollaborationDefinitionApplicationV1` of a crew in a chat without a project | `assignment_strategy` also takes `member_claim` and `same_task`, in both lists: `assignment_strategy` and `assignment_strategyApplicationV1`. `manager_directed`, `explicit_static` and `adaptive` stay as they are. Both definitions also get `member_handoff` with the four choices of the crew; left out, it counts as task_summary, so that runs of today are read as before | The choices Members claim work and Same task for everyone, and what members hand on, when a crew starts, `Plans/Models_System.md#MS-223` | A crew with each of the two choices starts in a project and in a chat without one, and its run shows that choice and what members hand on after a restart |
+| `PluginUpdateDiff`, `PluginPackageSupplyChainProof` and the request of `cmd.agent_plugin.update` | In `PluginUpdateDiff`: `from_folder` and `to_folder`; `candidate_signature_verification_status` also takes no_publisher, also where `review_disposition` is approved_for_attempt; `prior_verified_generation_retained` may be false and `rollback_package_proof_ref` null, which the page shows as no way back; and `from_package_sha256` and `before_sha256` of `CollectionAxisDiff` may be null when the old hashes are gone. In the proof `signature_verification_status` also takes no_publisher, and so does `verification_status` in the `SignatureSnapshot` of a `SignatureAxisDiff`. Then `publisher_ref`, `signature_algorithm`, `key_id` and `trust_root_ref` are null, and `license_ref` and `sbom_ref` may be. So the proof record of such a folder exists and says no_publisher, and `package_proof_ref` and `supply_chain_ref` name it as they do today. In the request `rollback_ref` may be null, as it may in the result today. All of this only for a folder of the person's own. A package from a publisher needs what it needs today | Pick folder, `Plans/Plugins_System.md#PLUG-139` | A moved folder without a kept copy is taken in with what the record says of it, and an unsigned package from a publisher is still refused |
+| `ConnectionDraftRecord` | The kinds of `IntegrationConnectionCommandRequest` that it does not take yet, `provider_service` and `other_registered` among them. For both kinds also: `project_id` may be null in the draft, in `IntegrationConnectionCommandRequest` and in `IntegrationConnectionCommandResult`, because they belong to the whole app and are set up without a project too. So that the result can tell when it may be null, it gets the `connection_kind` of its request. For `provider_service` also: `profile_ref` may be null in the draft in each of its states and in the mutation of the activate request, because a service without a key has no profile. What the states of such a draft are is in SIR-035 | Add a service and Enter address at Local model server, `Plans/Models_System.md#MS-221`, and Add registry, the first set-up of a container registry, `Plans/Containers_Registry_and_Unraid.md#CRAU-141`; both kinds stand in `Plans/Shared_Integration_Runtime.md#SIR-077` | A draft of each kind is saved and read back with its kind |
 
-ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Models_System.md#MS-221
+ContractRef: ContractName:Plans/storage-plan.md#SP-231, ContractName:Plans/storage-plan.md#SP-288, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Shared_Integration_Runtime.md#SIR-077, ContractName:Plans/Plugins_System.md#PLUG-139, ContractName:Plans/Models_System.md#MS-221, ContractName:Plans/Models_System.md#MS-223, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-153

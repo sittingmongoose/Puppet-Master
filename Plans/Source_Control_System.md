@@ -5288,3 +5288,60 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Source_Control_System.md#SCS-005, ContractName:Plans/Source_Control_System.md#SCS-024, ContractName:Plans/FinalGUISpec.md#F3-623, ContractName:Plans/WorktreeGitImprovement.md#W-036, ContractName:Plans/WorktreeGitImprovement.md#W-096, ContractName:Plans/UI_Command_Catalog.md#UCC-122, ContractName:Plans/UI_Command_Catalog.md#UCC-167, ContractName:Plans/Wiring_Matrix.md#WM-060
+
+## Screen buttons addendum (2026-12-24)
+
+### SCS-108 - Open Full Graph
+
+```yaml
+plan_unit_id: SCS-108
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Source_Control_System.md
+canonical_text: >-
+  Open full graph, under the short history in the Source Control panel, opens History with the graph for the repository,
+  the workspace and the branch or bookmark that the panel shows. It uses the commands that are there:
+  In a Git project it sends cmd.source_control.history.open, and History starts at the newest commit of the branch. When a
+  commit was chosen in the panel, cmd.source_control.graph.focus with target_kind commit follows and brings it into view.
+  In a Jujutsu project it sends cmd.jujutsu.history.open, as the view of F3-624 does. The graph then holds the changes. That
+  request names the repository and no change. The panel and History stand in one window, so the change that was chosen in the
+  panel stays the chosen one there and is in view.
+  It changes nothing in the repository. Closing History brings the person back to the panel as it was. When the chosen
+  commit is no longer there, History opens at the newest one and says so.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SCS-010, F3-624]
+unblocks: []
+acceptance_criteria:
+  - "The panel shows lane-b and its third commit is chosen: History opens on lane-b, and cmd.source_control.graph.focus brings that commit into view. Wrong: History opens on main, or at the newest commit without a word."
+  - "Nothing is chosen in the panel: History opens at the newest commit of lane-b. Wrong: it opens on another branch."
+  - "The project uses Jujutsu: cmd.jujutsu.history.open shows the graph of its changes. Wrong: the button is greyed out because there is no Git branch, or a Git graph appears."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: button_opens_another_history
+reasoning_tier: standard
+context_scope: source_history_graph
+implementation_surfaces:
+  - Plans/Source_Control_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "wholeplan lane 2026-12-24, open point 5: the button Open full graph under the short history"
+preserved_exact_tokens:
+  - "SCS-108"
+  - "cmd.source_control.history.open"
+  - "cmd.source_control.graph.focus"
+  - "cmd.jujutsu.history.open"
+  - "Open full graph"
+negative_constraints:
+  - "Do not add a command for this button."
+owner_hints:
+  - Plans/Source_Control_System.md
+```
+
+ContractRef: ContractName:Plans/Source_Control_System.md#SCS-010, ContractName:Plans/FinalGUISpec.md#F3-624, ContractName:Plans/UI_Command_Catalog.md#UCC-147

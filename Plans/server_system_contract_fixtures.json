@@ -6662,6 +6662,41 @@
       "expected_schema_valid": true,
       "semantic_checks": [],
       "native_runtime_executed": false
+    },
+    {
+      "case_id": "ssh-pasted-key-without-private-owner",
+      "schema_ref": "Plans/server_system_contracts.schema.json#/$defs/SshPublicKeySourceV1",
+      "record": {
+        "public_key_ref": "public-key-a",
+        "public_key_id": "key-without-private-owner",
+        "revision": 1,
+        "fingerprint": "entry-fingerprint-a",
+        "public_entry_ref": "entry-a",
+        "algorithm": "ed25519",
+        "strength_bits": 256,
+        "key_policy_ref": "policy-a",
+        "private_key_owner_ref": null
+      },
+      "expected_schema_valid": true,
+      "semantic_checks": [],
+      "native_runtime_executed": false
+    },
+    {
+      "case_id": "ssh-pasted-key-private-owner-is-not-said",
+      "schema_ref": "Plans/server_system_contracts.schema.json#/$defs/SshPublicKeySourceV1",
+      "record": {
+        "public_key_ref": "public-key-a",
+        "public_key_id": "key-private-owner-is-not-said",
+        "revision": 1,
+        "fingerprint": "entry-fingerprint-a",
+        "public_entry_ref": "entry-a",
+        "algorithm": "ed25519",
+        "strength_bits": 256,
+        "key_policy_ref": "policy-a"
+      },
+      "expected_schema_valid": false,
+      "semantic_checks": [],
+      "native_runtime_executed": false
     }
   ],
   "ssh_owner_sources": {

@@ -1967,9 +1967,10 @@ canonical_text: 'Product Onboarding owns the reversible draft-first eleven-stage
   after cmd.restore.preview; installing a tool product (cmd.tool_product.install) is the Installer owner''s cmd.installation.install;
   detecting installed provider tools (cmd.integration.connection.detect) is cmd.tool.discover; probing a device (cmd.ssh_connection.device.probe)
   and checking a network share (cmd.storage.share.mount_check) are the selected source''s cmd.project.source_location.test;
-  and discovering or installing an SSH key (cmd.ssh_connection.keys.discover, cmd.ssh_connection.key.install) and enabling
-  a free-model route (cmd.free_models.route.enable) have no owner command yet, so onboarding offers those steps as their
-  owners'' own screens, reached through cmd.settings.open, until the SSH and Models owners admit them. Amended 2026-10-29
+  installing an SSH key (cmd.ssh_connection.key.install) is the Server owner''s cmd.server.ssh.public_key.install (SRV-018),
+  and making a new one is cmd.server.ssh.key.create (SRV-019); enabling a free-model route is the Models owner''s
+  cmd.free_models.route.enable (MS-222); and discovering an SSH key (cmd.ssh_connection.keys.discover) is the Server
+  owner''s cmd.server.ssh.keys.discover (SRV-020). Amended 2026-10-29
   (O1–O12; PM7): Onboarding presentation is F3-663’s one Pip with family worlds, bounded shared physics/solved strings
   with implementation technique open (O2 A, Jared 2026-10-30) and optional live voice/music; its former no-physics/no-loop
   presentation prohibition is superseded. Preserve every stage graph, commit/recovery boundary and the fourteen ui.onboarding

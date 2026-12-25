@@ -3085,3 +3085,224 @@ App chats, Goals, Crew, PlanRuns and timers participate in these same work/quit 
 The server remains the owner of live work when a window quits. F3-665/DL-249 require a choice: keep server work (default), or stop reviewed selected work by current identities, never system services. SIR-054 owns ProcessFacts and server/environment resource observations; Resources samples only while open. Stop is whole-group SIGTERM then SIGKILL after 3 s, never a client-local kill. Restart reconciliation marks missing work Lost and tells its owner once.
 
 ContractRef: ContractName:Plans/FinalGUISpec.md#F3-665, ContractName:Plans/Shared_Integration_Runtime.md#SIR-054
+
+## Screen buttons addendum (2026-12-24)
+
+### SRV-019 - Make A New SSH Key
+
+```yaml
+plan_unit_id: SRV-019
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/Server_System.md
+canonical_text: >-
+  A new key, in the one list of SSH keys and wherever a server, an SSH computer or Git asks for a key, sends
+  cmd.server.ssh.key.create. It asks for a name and for the type: Ed25519, which is chosen at first, or RSA 4096 (for older
+  computers). The request holds it as key_type, ed25519 or rsa_4096. Any other type is refused with invalid_args. The key
+  pair is made on the computer the person set up.
+  The private half stays on that computer, in the place the Server owner keeps it. It is never shown, sent, copied,
+  exported or written to a log. The answer holds the public_key_id, the name, the type, the fingerprint and the
+  public half.
+  The new key stands in the list code.execution.ssh-keys at once, with where its private half is kept. A window that
+  asked for a key has the new one chosen when it returns.
+  Making a key opens nothing anywhere. Putting the public half on another computer is a second step with a yes of
+  its own: cmd.server.ssh.public_key.install (SRV-018), or the exact line to copy.
+  A name that is empty or taken makes nothing and names the fault. No existing key is ever replaced.
+  Only a person makes a key. An agent that needs one gets permission_required.
+  When the key cannot be kept safely on that computer, nothing is made and the answer is storage_read_only. When the
+  making breaks off, no half of a key is left, and the same request makes it anew.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SRV-018, SSYS-040]
+unblocks: []
+acceptance_criteria:
+  - "A key named laptop-git is made: the list has it as Ed25519 with its place, and the public half can be copied. Wrong: the window shows or saves the private half."
+  - "RSA 4096 is chosen for an old computer: the list shows RSA 4096. Wrong: an Ed25519 key is made and that computer refuses it."
+  - "A request with key_type rsa_2048: invalid_args and no key. Wrong: a weaker key is made."
+  - "The key was made from the page of a server: the page has it chosen, and the server does not accept it yet. Wrong: the key was put on the server without a question."
+  - "The name laptop-git is taken: nothing is made and the old key is unchanged. Wrong: the old key is replaced."
+  - "The same request arrives twice with one idempotency_key: there is one key. Wrong: two keys with one name."
+  - "An agent asks for a new key: permission_required, and the list is as before. Wrong: the agent holds a key that no person made."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: private_key_leaves_its_computer
+reasoning_tier: standard
+context_scope: ssh_key_create
+implementation_surfaces:
+  - Plans/Server_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "wholeplan lane 2026-12-24, open point 4: Settings offers a new key and no command makes one"
+preserved_exact_tokens:
+  - "SRV-019"
+  - "cmd.server.ssh.key.create"
+  - "cmd.server.ssh.public_key.install"
+  - "code.execution.ssh-keys"
+  - "public_key_id"
+  - "key_type"
+  - "rsa_4096"
+negative_constraints:
+  - "Do not put the private half into an answer, a log, an export or a copy of settings."
+  - "Do not install the public half with this command."
+owner_hints:
+  - Plans/Server_System.md
+```
+
+ContractRef: ContractName:Plans/Server_System.md#SRV-018, ContractName:Plans/Settings_System.md#SSYS-040, ContractName:Plans/UI_Command_Catalog.md#UCC-253
+
+### SRV-020 - Find SSH Keys That Exist
+
+```yaml
+plan_unit_id: SRV-020
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/Server_System.md
+canonical_text: >-
+  Add a key in the list of SSH keys, and every window that asks for a key, first shows the keys that are already on the
+  computer the person set up. They come from cmd.server.ssh.keys.discover.
+  It looks in the SSH folder of the person's account on that one computer and asks the SSH agent that runs there. It opens
+  only files that end in .pub, and lists the others by their names. No private half is ever opened. Files of that folder that
+  are no keys are passed over without being opened: config, known_hosts, authorized_keys, environment and rc, also with
+  something added to the name, such as known_hosts.old, and every folder in it.
+  Each key found has its name, public_key, key_type, fingerprint, place, and whether it is in the list already. For a private
+  half without a public one public_key, key_type and fingerprint are null. It is listed by its file name, cannot be chosen,
+  and says: Its public half is missing. DSA keys and RSA keys under 2048 bits say Too weak to use and cannot be chosen.
+  Two more ways stand beside the list. Use a key file takes a file that the person picks: the public half, or a private one
+  that has its .pub beside it, and again only the .pub is opened. Paste a public key takes one line of text. Both are read
+  and judged by the same rules for type and strength, and a line that is no public key is refused with that reason.
+  Finding changes nothing: no key is added, installed or sent. Each key that the person picks, names or pastes is added with
+  cmd.server.ssh.key.add. The list code.execution.ssh-keys belongs to the server it is for (SSYS-061), so the Server owner
+  writes it and no settings transaction does. It keeps the name, the type, the place and the public half, and the answer holds
+  the public_key_id that a window needs to go on (SRV-018). A key that only the SSH agent has lies in no file: its place is
+  null, it can be picked like the others, and the list says: In the SSH agent. A key that is in the list already is not added a second time: the
+  answer names the one that is there. A pasted key has no place and no known owner of its private half (private_key_owner_ref is null in
+  SshPublicKeySourceV1), and the list says: Private half not known here.
+  It runs when such a window opens and when the person presses Look again, never by itself in the background.
+  Without a key the window says that there is none and offers a new one (SRV-019). When the folder cannot be read or the
+  computer cannot be reached, it says which of the two and still offers a new key. An agent that does not answer within 5
+  seconds is named, and the keys of the folder are shown.
+  The step of onboarding that finds SSH keys uses this command.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SRV-018, SRV-019, SSYS-061]
+unblocks: []
+acceptance_criteria:
+  - "Two keys in the folder and one more in the agent: three keys, each once. Wrong: a key that is in both stands there twice."
+  - "The private halves have mode 000, so that nobody can read them: the same keys are found, and a trace of the opened files names only .pub files. Wrong: an error, or a private half in the trace."
+  - "A private half without its .pub: it is listed with its reason and cannot be picked. Wrong: it is picked and the server gets an empty key, or Puppet Master opens it to make the public half."
+  - "An RSA key of 1024 bits is there: it is listed as Too weak to use and cannot be picked. Wrong: it is missing without a word, or it can be used."
+  - "The same weak key is pasted: refused with the same words. Wrong: pasting goes around the rule."
+  - "The folder has config, known_hosts, known_hosts.old, authorized_keys and one key: one key is listed. Wrong: known_hosts is shown as a key without its public half."
+  - "A key is pasted while a server is set up: it stands in the list of that server, and the window goes on with its public_key_id. Wrong: the list of another server has it, or the window has no key."
+  - "The same key is pasted twice: the second answer names the first entry. Wrong: it stands there twice."
+  - "A key is only in the SSH agent: it is listed, picked and added without a place. Wrong: it cannot be picked, or a file is named that does not exist."
+  - "The person closes the window without picking: the list of SSH keys is unchanged. Wrong: every key found is in it."
+  - "No SSH folder: the window says that there is no key and offers a new one. Wrong: an error."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: private_key_is_read_while_searching
+reasoning_tier: standard
+context_scope: ssh_key_discovery
+implementation_surfaces:
+  - Plans/Server_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "wholeplan lane 2026-12-24: PWIZ-021 has a step that finds SSH keys and names no command of an owner"
+preserved_exact_tokens:
+  - "SRV-020"
+  - "cmd.server.ssh.keys.discover"
+  - "cmd.server.ssh.key.add"
+  - "code.execution.ssh-keys"
+  - "public_key"
+  - "Use a key file"
+  - "Paste a public key"
+negative_constraints:
+  - "Do not open a private half."
+  - "Do not add, install or send a key while searching."
+owner_hints:
+  - Plans/Server_System.md
+```
+
+ContractRef: ContractName:Plans/Server_System.md#SRV-018, ContractName:Plans/Server_System.md#SRV-019, ContractName:Plans/UI_Command_Catalog.md#UCC-253
+
+### SRV-021 - Rename And Remove An SSH Key
+
+```yaml
+plan_unit_id: SRV-021
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/Server_System.md
+canonical_text: >-
+  Rename at a key of the list code.execution.ssh-keys sends cmd.server.ssh.key.rename with the new name. Only the name in the
+  list changes. The key, its public_key_id, its fingerprint and everything that uses it stay as they are. A name that is empty
+  or taken changes nothing, and the form stays open and names the fault.
+  Remove asks once and sends cmd.server.ssh.key.remove. The question names the key and everything that uses it: servers, SSH
+  computers and Git. It also says that the key itself stays on its computer and that only Puppet Master forgets it. The
+  request carries those uses as seen_use_refs. When something else uses the key since, nothing happens and the new question is
+  shown.
+  The entry goes away with the public half in it. No file is deleted, the private half of a key that Puppet Master made is not
+  touched either, and the question says where it lies. No other computer is changed: a public half that was installed there
+  (SRV-018) stays, and the question says that too.
+  In the same step everything that used the key names no key any more. An SSH computer then says No key attached yet, a server
+  says Needs attention, and Git over SSH says Not set up, each with a way to attach another one. No other key is attached by
+  itself. A connection that is open runs to its end, and the next one needs a key.
+  The same key can be added again later (SRV-020). It then gets a new entry, and nothing uses it by itself.
+  Both requests carry expected_revision, the revision of that entry that the person saw. An old one changes nothing.
+  Only a person renames or removes a key. An agent gets permission_required. In viewer mode and when the list cannot be
+  written, both are greyed out with storage_read_only.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SRV-018, SRV-019, SRV-020, SSYS-061]
+unblocks: []
+acceptance_criteria:
+  - "laptop-git is renamed to work-git: the server that signs in with it still signs in, and its page says work-git. Wrong: the server has lost its key, or still shows the old name."
+  - "The new name is taken by another key: nothing changes and the fault is named. Wrong: two keys have one name."
+  - "A key that a server and Git use is removed: the question names both, and after the yes both say that they need a key. Wrong: they still name a key that is gone."
+  - "The key file and the authorized_keys of the server are compared before and after Remove: both are unchanged. Wrong: a file was deleted or changed."
+  - "An SSH computer gets the key while the question is open: nothing is removed and the new question names it. Wrong: it loses its key without a word."
+  - "The only other key in the list is not attached to anything by the removal. Wrong: the server signs in with a key that nobody chose."
+  - "The same removal arrives twice with one idempotency_key: the second answer is the first one. Wrong: an error, or another key goes."
+  - "An agent sends either command: permission_required, and the list is as before. Wrong: the key is gone."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: removed_key_still_named_where_it_was_used
+reasoning_tier: standard
+context_scope: ssh_key_list_entry
+implementation_surfaces:
+  - Plans/Server_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "wholeplan lane 2026-12-25: the page has Rename and Remove at each SSH key and no unit named their commands"
+preserved_exact_tokens:
+  - "SRV-021"
+  - "cmd.server.ssh.key.rename"
+  - "cmd.server.ssh.key.remove"
+  - "code.execution.ssh-keys"
+  - "seen_use_refs"
+negative_constraints:
+  - "Do not delete a key file."
+  - "Do not change another computer with Rename or Remove."
+  - "Do not attach another key by itself."
+owner_hints:
+  - Plans/Server_System.md
+```
+
+ContractRef: ContractName:Plans/Server_System.md#SRV-018, ContractName:Plans/Server_System.md#SRV-020, ContractName:Plans/Settings_System.md#SSYS-061, ContractName:Plans/UI_Command_Catalog.md#UCC-253
