@@ -4019,6 +4019,60 @@
           "projection_generation": 8
         }
       }
+    },
+    {
+      "case_id": "valid-settings-snapshot-crew-nobody-leads",
+      "schema_ref": "#/$defs/settings_level_snapshot",
+      "record": {
+        "schema_id": "pm.settings_level_snapshot.v1",
+        "schema_version": "1.0.0",
+        "layer_model": "ladder_v1",
+        "target": {
+          "level": "everywhere",
+          "level_key": "everywhere",
+          "computer_key": null,
+          "project_id": null,
+          "client_id": null,
+          "provider_id": null,
+          "account_id": null
+        },
+        "snapshot_id": "snapshot-crew-nobody-leads",
+        "revision": 1,
+        "inventory_schema_version": "1.1.0",
+        "values_by_setting_id": {
+          "branching.crew.crew-members": [
+            {
+              "persona_id": "planner",
+              "leads": false
+            },
+            {
+              "persona_id": "builder",
+              "leads": false
+            },
+            {
+              "persona_id": "tester",
+              "leads": false
+            }
+          ]
+        },
+        "source_by_setting_id": {
+          "branching.crew.crew-members": "explicit"
+        },
+        "setting_revisions": {
+          "branching.crew.crew-members": 1
+        },
+        "writer_evidence": {
+          "schema_id": "pm.owner.evidence.v1",
+          "schema_version": "1.0.0",
+          "owner_ref": "owner-a",
+          "source_ref": "ref:source-a",
+          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "revision": 1,
+          "generation": 1
+        },
+        "committed_at_utc": "2026-11-03T00:00:00Z",
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
     }
   ],
   "negative_cases": [
@@ -5946,61 +6000,6 @@
       "expected_keyword": "uniqueItems"
     },
     {
-      "case_id": "invalid-settings-snapshot-crew-without-lead",
-      "schema_ref": "#/$defs/settings_level_snapshot",
-      "record": {
-        "schema_id": "pm.settings_level_snapshot.v1",
-        "schema_version": "1.0.0",
-        "layer_model": "ladder_v1",
-        "target": {
-          "level": "everywhere",
-          "level_key": "everywhere",
-          "computer_key": null,
-          "project_id": null,
-          "client_id": null,
-          "provider_id": null,
-          "account_id": null
-        },
-        "snapshot_id": "snapshot-crew-without-lead",
-        "revision": 1,
-        "inventory_schema_version": "1.1.0",
-        "values_by_setting_id": {
-          "branching.crew.crew-members": [
-            {
-              "persona_id": "planner",
-              "leads": false
-            },
-            {
-              "persona_id": "builder",
-              "leads": false
-            },
-            {
-              "persona_id": "tester",
-              "leads": false
-            }
-          ]
-        },
-        "source_by_setting_id": {
-          "branching.crew.crew-members": "explicit"
-        },
-        "setting_revisions": {
-          "branching.crew.crew-members": 1
-        },
-        "writer_evidence": {
-          "schema_id": "pm.owner.evidence.v1",
-          "schema_version": "1.0.0",
-          "owner_ref": "owner-a",
-          "source_ref": "ref:source-a",
-          "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "revision": 1,
-          "generation": 1
-        },
-        "committed_at_utc": "2026-11-03T00:00:00Z",
-        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-      },
-      "expected_keyword": "contains"
-    },
-    {
       "case_id": "invalid-crew-change-two-leads",
       "schema_ref": "#/$defs/settings_transaction_change",
       "record": {
@@ -6031,7 +6030,7 @@
       "expected_keyword": "maxContains"
     },
     {
-      "case_id": "invalid-crew-change-without-lead",
+      "case_id": "invalid-crew-change-member-without-its-mark",
       "schema_ref": "#/$defs/settings_transaction_change",
       "record": {
         "setting_id": "branching.crew.crew-members",
@@ -6043,8 +6042,7 @@
             "leads": false
           },
           {
-            "persona_id": "builder",
-            "leads": false
+            "persona_id": "builder"
           },
           {
             "persona_id": "tester",
@@ -6058,7 +6056,7 @@
           "tester"
         ]
       },
-      "expected_keyword": "contains"
+      "expected_keyword": "required"
     },
     {
       "case_id": "invalid-crew-change-names-only",

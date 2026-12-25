@@ -183,7 +183,7 @@
       ]
     },
     "saved_crew_lineup": {
-      "description": "The Personas of a saved crew in order, exactly one of them its lead (Plans/Models_System.md#MS-097). Every change of the crew writes this form. An empty list is no saved crew.",
+      "description": "The Personas of a saved crew in order, at most one of them its lead (Plans/Models_System.md#MS-097). A list without a lead is a crew that nobody leads. Every change of the crew writes this form. An empty list is no saved crew.",
       "type": "array",
       "maxItems": 2048,
       "items": {
@@ -213,7 +213,7 @@
             }
           }
         },
-        "minContains": 1,
+        "minContains": 0,
         "maxContains": 1
       }
     },

@@ -7048,7 +7048,8 @@ canonical_text: >-
   Default Crew Settings stores enablement and the crew, without per-member model/runtime defaults.
   A saved crew is an ordered list of Personas, one of them the lead, who coordinates the others and reports back.
   The first one is the lead until the person picks another, and again when the lead is taken out of the list. The Crew sheet opens with
-  the lead as the coordinator of that start (CWR-037). A saved Crew has no model route either, neither for a member nor for the whole Crew:
+  the lead as the coordinator of that start (CWR-037). The person can also pick Nobody. Then no member leads, each member
+  works alone on its part, and the assistant of the chat hands out the parts and collects the results. A saved Crew has no model route either, neither for a member nor for the whole Crew:
   models are chosen in the Crew sheet when it starts. A crew is saved and deleted with cmd.crew.change (MS-223). Every invocation opens the Crew sheet; new Crew rows start from Everyday
   building, new Review rows from Checking finished work, other new rows from Everyday model. Each
   resolves the named row through §2; no Persona contributes a model. The sheet may override model/depth
@@ -7066,8 +7067,9 @@ acceptance_criteria:
 - The behavior is addressable through fine-grained Models_System PlanUnits instead of broad MS-001 source-preserving coverage.
 - Exact tokens, examples, ContractRefs, negative constraints, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "Default Crew Settings stores enablement, an ordered list of Personas and which one of them is the lead, with no per-member model or runtime default."
+- "Default Crew Settings stores enablement, an ordered list of Personas and which one of them is the lead, or that nobody is, with no per-member model or runtime default."
 - "A crew of Planner, Builder and Tester has Tester picked as lead: it starts with Tester coordinating. Wrong: Planner coordinates because it stands first."
+- "A crew is saved with Nobody as lead: after a restart it still has no lead, and it starts with the assistant of the chat as Coordinator. Wrong: its first Persona leads, or the crew cannot be saved."
 - "A crew was saved before there was a lead: it starts with its first Persona coordinating, and nobody is asked. Wrong: it starts without a lead, or the list has to be saved again first."
 - "Release crew is saved with Planner, Builder and Tester, with Planner as lead. Its page has no field for a model or a route. Start opens the sheet with the usual models filled in, and a model changed there holds for this start only. Wrong: a field Model route on the saved crew."
 - "Every crew invocation opens the Crew sheet, with new Crew rows starting from Everyday building and new Review rows from Checking finished work."
@@ -11068,17 +11070,19 @@ owner_doc: Plans/Models_System.md
 canonical_text: >-
   New crew, Edit, Add member, Duplicate and Delete on Settings, Personas, Crews send cmd.crew.change with operation save or delete.
   The set-up asks for a name, the members, the lead, what members hand on, how work is shared and how many work at once.
-  save writes the whole crew: the name, the members in order with exactly one lead (saved_crew_lineup), and these three:
+  save writes the whole crew: the name, the members in order with one lead or Nobody (saved_crew_lineup), and these three:
   assignment_strategy, which is manager_directed (Manager directed), member_claim (Members claim work) or same_task (Same task for everyone), the three choices of branching.crew.crew-assignment-strategy; parallelism, 1 to 8, with the meaning of
   branching.crew.crew-parallelism; and member_handoff, which is task_summary (what was asked, done, checked and left),
   test_results, screens_and_findings (screenshots with notes) or full_notes (everything the member wrote down).
+  Nobody means that each member works alone and the assistant of the chat collects the results (MS-097).
   A crew has at least two members and no Persona twice. The server may run fewer at once than parallelism says
   (branching.crew.max-agents-per-crew), and the page says so.
   Without a crew_id save makes a crew. With one it changes that crew, and expected_revision must be the revision the
   person saw. The answer names the crew_id and the new revision.
-  New crew starts from the group New crews start with: branching.crew.crew-members and the values beside it. The lead is the
-  one of that group. When the group is empty, the person picks the members in the form.
-  The first one that is picked leads until another one is.
+  New crew starts from the group New crews start with: branching.crew.crew-members and the values beside it. The lead, or
+  Nobody, is the one of that group. When the group is empty, the person picks the members in the form.
+  Who leads (branching.crew.crew-coordinator) says who leads then: with a dedicated coordinator the first one that is picked, and with
+  the assistant or nobody it is Nobody. The person can pick another.
   What members hand on has no setting and starts with task_summary. All of this is
   copied. Changing them later changes no crew that exists.
   Add member puts one more Persona into the form. Beside a crew that exists it adds the one that is picked at the end of its
@@ -11087,7 +11091,7 @@ canonical_text: >-
   A crew holds no model and no route (MS-097). It is there in every project and in chats without one.
   delete takes the crew_id and expected_revision, asks once and names the crew. A crew that is at work goes on with what
   it started with, because a start takes its own copy (CWR-037).
-  A name that is empty or taken, fewer than two members, the same Persona twice, no lead or two, and an old revision save
+  A name that is empty or taken, fewer than two members, the same Persona twice, two leads, and an old revision save
   nothing. The form stays open with what was typed and names the fault. A member whose Persona was deleted since is marked,
   and a save with it is refused.
   When Use crews (branching.crew.crew-enabled) is off, crews can still be made and changed. Starting one stays with the
