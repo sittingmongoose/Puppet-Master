@@ -8365,7 +8365,7 @@ publishPending:(key,projectId,binding)=>{
  snaps[projectId]=fixture;
  pending.delete(key);return {ok:true,project_id:projectId,count:Object.keys(staged.values).length,receipt:staged.receipt,fixtureMode:true};
 },
-discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeSearch();closeOverlay(false);document.removeEventListener('keydown',onDetailEsc,true);detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
+discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeSearch();closeOverlay(false);detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
       returnToProviderInstallation:(providerId,action)=>{chooseSettingsWorkspace('providers');state.domain='ai';state.providerTab='installation';if(providerId)state.selectedProvider=providerId;renderApp({soft:true});return {providerId,action};},
       navigate,
       renderApp,

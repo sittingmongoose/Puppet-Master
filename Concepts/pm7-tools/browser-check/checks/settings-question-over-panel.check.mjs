@@ -592,6 +592,21 @@ export const tests = {
 		const closed = await layers(f);
 		await t.check('a question closed by its button leaves Details open and live', closed.surfaces === 0 && closed.details && !closed.detailsInert, JSON.stringify(closed));
 	},
+	'leaving Settings with Details open and coming back': async (t) => {
+		const walk = { t, f: await openApp(t), reopened: 0 };
+		const f = await openDetails(walk);
+		await f.locator('#tab-dashboard').click();
+		await frames(f, 600);
+		await f.locator('#tab-settings').click();
+		await frames(f, 600);
+		const back = await layers(f);
+		await t.check('Details is open and live on the way back', back.details && !back.detailsInert, JSON.stringify(back));
+		await f.locator('.detail-inspector').getByText('For experts').click();
+		const closed = await escape(walk);
+		await t.check('and Escape still closes it', !closed.details, JSON.stringify(closed));
+		if (t.app.sandboxed(false)) await t.noConsoleErrors('console (sandbox focus policy)', { allow: [SANDBOX_FOCUS] });
+		else await t.noConsoleErrors('console');
+	},
 	'a press on plain words keeps Escape working': async (t) => {
 		const walk = { t, f: await openApp(t), reopened: 0 };
 		let f = await openDetails(walk);
