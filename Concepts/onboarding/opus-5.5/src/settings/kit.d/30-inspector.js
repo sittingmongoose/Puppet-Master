@@ -441,8 +441,6 @@ function o55PopOpen(trigger, setting, pm, src) {
   requestAnimationFrame(() => { if (o55Pop === p) entry.searchInput.focus({ preventScroll: true }); });
 }
 document.addEventListener('pointerdown', e => { const p = o55Pop; if (!p) return; if (p.box.contains(e.target) || p.trigger.contains(e.target)) return; o55PopClose(false); }, true);
-/* Escape closes the popup and nothing else: registered at load, ahead of the Details panel's own Escape
-   (onDetailEsc, a later capture listener), as kit.js's popout keys are */
 document.addEventListener('keydown', e => {
   const p = o55Pop; if (!p || e.key !== 'Escape' || !(p.box.contains(e.target) || p.trigger.contains(e.target))) return;
   e.preventDefault(); e.stopImmediatePropagation(); o55PopClose(true);

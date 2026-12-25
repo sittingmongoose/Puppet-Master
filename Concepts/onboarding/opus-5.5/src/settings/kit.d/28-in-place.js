@@ -231,7 +231,7 @@ renderApp = function (options = {}) {
   finally { o55cMode = null; place.inPlace = false; }
   if (inPlace) {
     preservedScrollTop = null;   /* nothing to restore by number: the page was never replaced */
-    if (o55cKeepDetail) { detailInspectorVisible = true; document.addEventListener('keydown', onDetailEsc, true); if (PM51.syncInspector) PM51.syncInspector(); }
+    if (o55cKeepDetail) { detailInspectorVisible = true; syncDetailCover(); if (PM51.syncInspector) PM51.syncInspector(); }
     state.workspace = held.workspace;
     state.activeSection = held.active;
   }
@@ -384,10 +384,6 @@ boot = function () {
       return out;
     };
     api.closeTransientUi.o55Keeps = true;
-    const panel = document.getElementById('panel-settings');
-    if (panel && typeof MutationObserver === 'function') new MutationObserver(() => {
-      if (panel.classList.contains('active') && state.detailSetting && detailInspectorVisible) document.addEventListener('keydown', onDetailEsc, true);
-    }).observe(panel, { attributes: true, attributeFilter: ['class'] });
   }
   return r;
 };

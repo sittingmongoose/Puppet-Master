@@ -3378,7 +3378,6 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   function renderApp(options = {}) {
     settingsSoundPreview.stop('settings-rerender');
     if (scrollCleanup) { scrollCleanup(); scrollCleanup = null; }
-    document.removeEventListener('keydown', onDetailEsc, true);
     clearTimeout(detailHideTimer);
     detailInspectorVisible = false;
     closeSearch();
@@ -3986,13 +3985,6 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     };
   }
 
-  function onDetailEsc(e) {
-    if (e.key !== 'Escape' || !window.PM7_SETTINGS_TOME.ownsEvent(e.target)) return;
-    if (state.railOpen && visibleChapterMenu()) return;
-    e.stopPropagation();
-    closeDetailSetting();
-  }
-
   function onDetailOpenSettled(e) {
     const { inspector } = getDetailNodes();
     if (!inspector) return;
@@ -4012,7 +4004,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     inspector.setAttribute('aria-hidden', 'false');
     // Force layout so translate3d(102%) is the real transition start (W1 pattern)
     void inspector.offsetWidth;
-    document.removeEventListener('keydown', onDetailEsc, true);
+    syncDetailCover();
     if (inspector.__pmDetailFinish) inspector.__pmDetailFinish();
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -4023,7 +4015,6 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
         else inspector.__pmDetailFinish = window.PM7_MOTION_FINISH(inspector, 'transition', 'transform', onDetailOpenSettled);
       });
     });
-    document.addEventListener('keydown', onDetailEsc, true);
   }
 
   function closeDetailInspector(onDone) {
@@ -4033,7 +4024,6 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       return;
     }
     detailInspectorVisible = false;
-    document.removeEventListener('keydown', onDetailEsc, true);
     if (inspector?.__pmDetailFinish) inspector.__pmDetailFinish();
     if (inspector) {
       inspector.classList.remove('is-settled');
@@ -4314,7 +4304,13 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     if(restoreFocus&&wanted.length)restoreTransientFocus(wanted.find(target=>!leaving.some(surface=>surface.contains(target)))||null);
   }
 
-  function openSurfaces() {return [...portalRoot().querySelectorAll('.overlay,.drawer-wrap:not([data-closing])')];}
+  function portalSurfaces() {return [...portalRoot().querySelectorAll('.overlay,.drawer-wrap:not([data-closing])')];}
+
+  function detailLayer() {return detailInspectorVisible&&getDetailNodes().inspector||null;}
+
+  function openSurfaces() {return [detailLayer(),...portalSurfaces()].filter(Boolean);}
+
+  function syncDetailCover() {const {inspector}=getDetailNodes();if(inspector)inspector.inert=portalSurfaces().length>0;}
 
   function removeOverlay(overlay) {
     overlay._pmCleanup?.();
@@ -4324,6 +4320,8 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
 
   function dismissTop(restoreFocus=true) {
     const top=openSurfaces().pop();
+    const coveringDetail=searchEl||portalRoot().querySelector('.popover')||(state.railOpen&&visibleChapterMenu());
+    if(top&&top===detailLayer()&&!coveringDetail){closeDetailSetting();return;}
     if(!top?._pmUnder){closeOverlay(restoreFocus);return;}
     for(const pop of portalRoot().querySelectorAll('.popover'))closePopover(pop,false);
     if(top.matches('.drawer-wrap')){closeDrawerWrap(top,null,restoreFocus);return;}
@@ -4970,7 +4968,6 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
 
   function onSearchInputKey(event) {
     if (!searchEl) return;
-    if (event.key === 'Escape') { closeSearch(); return; }
     const rows = [...searchEl.querySelectorAll('.search-result')];
     if (!rows.length) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -8312,6 +8309,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
     ensureStateShape();
     readHash();
     bindEvents();
+    new MutationObserver(syncDetailCover).observe(portalRoot(),{childList:true,subtree:true,attributes:true,attributeFilter:['data-closing']});
     installActionCallbackCleanup();
     installHostWidthObserver();
     renderApp();
