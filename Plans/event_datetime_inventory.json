@@ -12,7 +12,7 @@
       ],
       "resource_pointer": "",
       "resource_id": "https://puppetmaster.local/schemas/backup_restore_system/2.0.0/backup_restore_system_contracts.schema.json",
-      "resource_sha256": "4083a19b045fcb8b932bd266595e0ec36f505c26a0b8a204902359a675c0bf3b",
+      "resource_sha256": "ee2fde4e26ad64a49f1855f030dfb251184d4b3dc51fa51ed135f7466df34499",
       "node_sha256": "60ba3745683e643a78182a771297babe84fcab69d662e0d752f2217a17261247",
       "profile": "owner_schema",
       "classification": "other_owner_observation",

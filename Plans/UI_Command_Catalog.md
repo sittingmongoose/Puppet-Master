@@ -22394,7 +22394,7 @@ Q5 resolution 9b (DL-333): UCC-100, UCC-101 and UCC-102 named these command fami
 | `cmd.history.open_row` | Open | Opens the selected historical document or run by its stable identity, read-only | `history_row_selected` | `navigation_wrapper` |
 | `cmd.history.open_artifacts` | Open Artifacts | Opens the artifacts linked to the selected row | `history_row_selected && row_artifacts_linked` | `navigation_wrapper` |
 | `cmd.history.open_evidence` | Open Evidence | Opens the evidence linked to the selected row | `history_row_selected && row_evidence_linked` | `navigation_wrapper` |
-| `cmd.history.compare_versions` | Compare Versions | Opens the deep compare of the selected document versions: side-by-side rendered diff, metadata and source-lineage pane, and atom/manifest change table; blocked while the projection is stale | `history_document_versions_selected && history_projection_current` | `navigation_wrapper` |
+| `cmd.history.compare_versions` | Compare Versions | Opens the deep compare of the selected document versions: side-by-side rendered diff, metadata and source-lineage pane, and atom/manifest change table; for two states of a test, a Goal, a setting, a backup, a session or an artifact it opens the compare of UCC-256; blocked while the projection is stale, except for UCC-256 without a connection, which shows what the device has | `(history_document_versions_selected && history_projection_current) or (history_subject_states_selected && (history_projection_current or not connected))` | `navigation_wrapper` |
 | `cmd.history.duplicate_as_draft` | Duplicate As Draft | Creates a new draft from the selected historical document; the historical record is not changed | `history_document_selected` | `domain_action` |
 | `cmd.history.reopen_in_wizard` | Reopen In Wizard | Reopens the selected historical document in the Planning Wizard as new mutable state after currentness and authority checks; the record stays immutable | `history_document_selected && history_projection_current && currentness_allows` | `domain_action` |
 | `cmd.history.send_forward` | Send Forward | Sends the selected historical document forward when currentness allows | `history_document_selected && history_projection_current && currentness_allows` | `domain_action` |
@@ -22971,3 +22971,84 @@ owner_hints:
 | `cmd.artifacts.cleanup.keep` | Keep Cleanup Group | Takes one group off the cleanup list until something new is in it, and removes nothing | `{ cleanup_group, seen_item_refs[], idempotency_key }`; cleanup_group = temporary_artifacts, expired_recordings or stale_sessions; seen_item_refs holds every item that the group had on the page | the lifecycle record exists (SP-3208) and storage can be written | `permission_required`, `storage_read_only` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-152` | `handlers::artifacts::cleanup_keep` |
 
 ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-252, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-152
+
+### UCC-256 - Compare Two States In History
+
+```yaml
+plan_unit_id: UCC-256
+unit_type: requirement
+status: accepted
+owner_doc: Plans/UI_Command_Catalog.md
+canonical_text: >-
+  Compare with an earlier version stands at every entry of History that has an earlier state, and it always sends
+  cmd.history.compare_versions with the two entries in version_refs. No second command exists for it. project_id is there
+  when the entries belong to a project. A setting of the whole app and a Goal without a project have none.
+  For a document the compare is as before. For the other kinds both states stand side by side, the older one on the
+  left, with their times and with what changed marked:
+  A test result shows which tests fail now and passed before, which pass now and failed before, which are new or gone, and
+  the time each run took. Tests without a change are folded and counted.
+  A Goal shows its words, its state, its limits and what is left, as they were at the two times.
+  A setting shows the old and the new value in the words of the page, the level at which it was set, who changed it and
+  when. A value that is secret is never shown; it says Changed.
+  A backup shows what each of the two holds, its size, whether it is complete and when it was verified, and the files that are
+  new, gone or different. A press on a file opens cmd.backup.file.compare for that file, and compare_with in its
+  request names the second backup. Without compare_with the command compares with the file as it is now, as before. It is read from the lists of the
+  backups, and nothing is restored. A list that needs the recovery kit or a destination that is not reached says so.
+  A session shows the chats, Goals and open files of the two times, with those that came or went marked, and for one chat the
+  messages that were added. A chat that was deleted since is named and shows none of its text.
+  An artifact shows two texts line by line and two pictures side by side. Of anything else, such as a recording or a zip
+  file, it shows size, date and whether the content is the same. What is hidden in an artifact is hidden here too.
+  The earlier state is the last one before the entry. The person can choose another one of the same subject from the list
+  in the window. Two entries of different subjects cannot be compared.
+  When there is no earlier state, or its keep-for time is over, the button is greyed out and says which of the two it is.
+  The compare only reads. It brings no old state back.
+  With a connection it needs a list that is up to date, like every compare (OP-027): while it is not, the button is greyed
+  out with stale_projection and Rebuild is offered. Without a connection there is nothing to bring up to date. Then it shows
+  the two states that are on the device with their times and says: Without a connection. There may be newer ones.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [UCC-100, OP-027]
+unblocks: []
+acceptance_criteria:
+  - "A test run with 200 tests, 2 newly failing and 1 fixed: 3 marked tests and 197 folded ones with their number. Wrong: 200 equal lines."
+  - "The first result of a test: the button is greyed out and says that there is no earlier one. Wrong: an empty window."
+  - "A setting went from Ask to Never: both values stand there with who and when, also when no project is open. Wrong: the stored codes, or the button needs a project."
+  - "A changed key: Changed, and no part of it. Wrong: its last four characters."
+  - "Two backups with 3 different files: the 3 are marked, and a press on one opens its compare. Wrong: the backups are restored somewhere to find out."
+  - "The file was changed again since both backups: the compare shows the text of the two backups. Wrong: one side shows the file as it is now."
+  - "Two states of a session, one chat added and one Goal closed: both are marked. Wrong: two equal lists of titles."
+  - "Two recordings: size, date, and that the content differs. Wrong: an empty window because a video is no text."
+  - "The list is out of date and the server is there: greyed out with Rebuild. The connection is gone: the two states on the device with their sentence. Wrong: the first shows old states without a word, or the second shows nothing."
+  - "Two versions of a document open the same compare as before. Wrong: a simpler one."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: compare_opens_the_wrong_or_an_empty_view
+reasoning_tier: standard
+context_scope: history_compare
+implementation_surfaces:
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q7; the advised way"
+preserved_exact_tokens:
+  - "UCC-256"
+  - "cmd.history.compare_versions"
+  - "cmd.backup.file.compare"
+  - "compare_with"
+  - "history_subject_states_selected"
+  - "version_refs"
+  - "stale_projection"
+negative_constraints:
+  - "Do not add a second compare command."
+  - "Do not show a secret value."
+owner_hints:
+  - Plans/UI_Command_Catalog.md
+```
+
+ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-100, ContractName:Plans/Orchestrator_Page.md#OP-027

@@ -9391,6 +9391,8 @@ preserved_exact_tokens:
   - "catalog.chat_delete"
   - "catalog.artifacts_pin"
   - "catalog.history_open_row"
+  - "catalog.history_compare_versions"
+  - "catalog.backup_file_compare"
 negative_constraints:
   - "Do not give a button of this table a second handler."
 owner_hints:
@@ -9446,5 +9448,7 @@ owner_hints:
 | Settings > History > Sessions > an entry with a chat > Delete | `cmd.chat.delete` | `catalog.chat_delete` | from before, place added | `Plans/Settings_System.md#SSYS-080` |
 | Settings > History > Artifacts > an artifact > Keep for > Keep indefinitely | `cmd.artifacts.pin` | `catalog.artifacts_pin` | from before, place added | `Plans/Runtime_Artifacts_Panel.md#RAP-153` |
 | Settings > History > Sessions > an entry without a chat > Open | `cmd.history.open_row` | `catalog.history_open_row` | from before, place added | `Plans/Settings_System.md#SSYS-080` |
+| Settings > History > Timeline > an item > Compare with an earlier version | `cmd.history.compare_versions` | `catalog.history_compare_versions` | from before, place added | `Plans/UI_Command_Catalog.md#UCC-256` |
+| Settings > History > Timeline > two backups side by side > a file | `cmd.backup.file.compare` | `catalog.backup_file_compare` | from before, place added | `Plans/UI_Command_Catalog.md#UCC-256` |
 
 ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-253, ContractName:Plans/newtools.md#N2-247, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-142, ContractName:Plans/Server_System.md#SRV-019, ContractName:Plans/MCP_Integration.md#MI-066, ContractName:Plans/Permissions_System.md#PS-171, ContractName:Plans/Permissions_System.md#PS-172, ContractName:Plans/Models_System.md#MS-222, ContractName:Plans/Models_System.md#MS-223, ContractName:Plans/Skills_System.md#SS-062, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-151, ContractName:Plans/MCP_Integration.md#MI-067, ContractName:Plans/Server_System.md#SRV-020, ContractName:Plans/Server_System.md#SRV-021, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/MCP_Integration.md#MI-068, ContractName:Plans/Permissions_System.md#PS-174, ContractName:Plans/UI_Command_Catalog.md#UCC-257, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-153, ContractName:Plans/Source_Control_System.md#SCS-108, ContractName:Plans/Plugins_System.md#PLUG-139, ContractName:Plans/Settings_System.md#SSYS-080, ContractName:Plans/newtools.md#N2-246, ContractName:Plans/Models_System.md#MS-221, ContractName:Plans/LSPSupport.md#LSPS-194

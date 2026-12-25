@@ -5068,6 +5068,41 @@
         "verified_byte_count": 0,
         "quarantine_ref": null
       }
+    },
+    {
+      "name": "command_file_compare_of_two_backups",
+      "definition": "backup_restore_command_request",
+      "value": {
+        "schema_id": "pm.backup_restore_system.command_request.v1",
+        "schema_version": "1.0.0",
+        "command_id": "cmd.backup.file.compare",
+        "command_instance_id": "command:brs:file-compare-two",
+        "actor_ref": "actor:user:01",
+        "permission_snapshot_ref": "permission:backup-file:01",
+        "idempotency_key": "idem-file-compare-two",
+        "expected_currentness_ref": "currentness:snapshot:alpha-01",
+        "expected_currentness_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "source_surface": "source_control",
+        "return_route_ref": "route:source-control:project-alpha:history",
+        "repository_id": "backup-repository:project-alpha",
+        "snapshot_id": "snapshot:project-alpha-01",
+        "capture_set_id": "capture-set:project-alpha-01",
+        "backup_destination_id": "backup-destination:nas",
+        "target_server_id": "server:home-01",
+        "initiating_client_id": "client:desktop-01",
+        "source_host_id": "execution-host:home-01",
+        "source_environment_id": "execution-environment:native-linux-01",
+        "selected_path_refs": [
+          "path-ref:src-main-rs"
+        ],
+        "filesafe_decision_ref": "filesafe-decision:compare-01",
+        "compare_with": {
+          "repository_id": "backup-repository:project-alpha",
+          "snapshot_id": "snapshot:project-alpha-02",
+          "capture_set_id": "capture-set:project-alpha-02",
+          "backup_destination_id": "backup-destination:nas"
+        }
+      }
     }
   ],
   "invalid": [
@@ -5807,6 +5842,24 @@
         "approved_verification_admission_ref": "verification-admission:verify-10-structural"
       },
       "expected_invariant": "drill_receipt_has_no_verify_admission"
+    },
+    {
+      "name": "second_backup_without_its_capture_set",
+      "base_valid": "command_file_compare_of_two_backups",
+      "patch": {
+        "compare_with": {
+          "repository_id": "backup-repository:project-alpha",
+          "snapshot_id": "snapshot:project-alpha-02",
+          "backup_destination_id": "backup-destination:nas"
+        }
+      }
+    },
+    {
+      "name": "second_backup_only_for_file_compare",
+      "base_valid": "command_file_compare_of_two_backups",
+      "patch": {
+        "command_id": "cmd.backup.file.download"
+      }
     }
   ],
   "projects_refresh_cases": [

@@ -2178,7 +2178,8 @@ canonical_text: History rows expose authority-gated actions without mutating imm
   metadata, source ledger atom lineage where applicable, and manifest identity. Export actions support selected
   rows, multi-select bundles, filtered views, zip/archive, JSON, rendered Markdown, rendered HTML, rendered PDF,
   and explicit evidence/redaction profiles. When projection state is stale, compare/export/reopen/send-forward remain
-  blocked until Rebuild succeeds.
+  blocked until Rebuild succeeds. The one exception is the compare of UCC-256 without a connection, which shows the
+  two states that are on the device and says that there may be newer ones.
 gui_related: true
 gui_classification_reason: Defines user-visible row actions, compare/export controls, rebuild affordance, and blocked
   states.
@@ -3241,10 +3242,10 @@ command_payload_definitions:
       args:
         project_id:
           type: id
-          required: true
+          required: false
           default: none
           provenance: canon
-          source: "UCC-100 canonical_text \"current-project scope\"; OP-026 \"It should be locked to the current project.\"; UCC-230 envelope common optional project_id (type id)"
+          source: "UCC-100 canonical_text \"current-project scope\"; OP-026 \"It should be locked to the current project.\"; UCC-230 envelope common optional project_id (type id); UCC-256: left out when the entries belong to the whole app or to no project, and required for every entry of a project"
         version_refs:
           type: list
           required: true
@@ -3256,7 +3257,8 @@ command_payload_definitions:
             The row requires selected document versions (precondition history_document_versions_selected,
             UI_Command_Catalog.md:21742) and OP-027 forbids comparing "by path or title alone when canonical
             document/package IDs exist", but no field name or count is stated. Chosen: a list of exactly two refs
-            naming the selected versions by canonical id.
+            naming the selected versions by canonical id. For the kinds of UCC-256 the two refs name the two
+            entries of History, both of one subject.
       owner_request: none
       result:
         response: Plans/ui_command_response.schema.json
