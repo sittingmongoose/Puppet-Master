@@ -2341,6 +2341,66 @@ class OneSubcheckLanding(LandingRun):
         return report
 
 
+class PageChecks(OneSubcheckLanding):
+    SUBCHECK = "validate_pm7_canon"
+    OLD = "QA2: source helper: window is not defined"
+    NEW = "L-2 busy-button/thinking source sizes differ"
+    PAGES = ("validate_pm7_build", "validate_pm7_canon", "validate_pm7_demo_canon", "validate_pm7_onboarding_rulings")
+
+    def judged(self, before, after, **how):
+        code, report, _refs = self.landing(before, after, touched="scripts/tool.py", **how)
+        return code, report["blocking_rows"]
+
+    def test_a_new_page_finding_stops_a_landing_that_touches_only_scripts(self):
+        for self.SUBCHECK in self.PAGES:
+            with self.subTest(self.SUBCHECK):
+                code, rows = self.judged([], [self.NEW])
+                self.assertEqual((code, [row.rsplit("|", 2)[0] for row in rows]),
+                                 (2, [f"run-gates|{self.SUBCHECK}|{self.NEW}"]))
+
+    def test_a_page_finding_that_names_a_file_of_the_branch_is_one_blocking_row(self):
+        code, rows = self.judged([], ["scripts/tool.py draws the button twice"])
+        self.assertEqual((code, len(rows)), (2, 1))
+
+    def test_the_same_landing_with_green_pages_passes(self):
+        self.assertEqual(self.judged([], []), (0, []))
+
+    def test_an_older_page_finding_the_branch_did_not_cause_stops_nothing(self):
+        self.assertEqual(self.judged([self.OLD], [self.OLD]), (0, []))
+        code, rows = self.judged([self.OLD], [self.OLD, self.NEW])
+        self.assertEqual((code, len(rows), self.NEW in rows[0]), (2, 1, True))
+
+    def test_a_page_finding_worded_like_staleness_still_stops(self):
+        for sentence in ("stale_hash", "page_stale_hash"):
+            with self.subTest(sentence):
+                code, rows = self.judged([], [sentence])
+                self.assertEqual((code, len(rows)), (2, 1))
+                self.assertRegex(self.compare()[1], rf"\[blocking *\] run-gates/{self.SUBCHECK}  {sentence}")
+
+    def test_a_new_finding_of_another_check_that_names_no_file_of_the_branch_stops_nothing(self):
+        self.SUBCHECK = "validate_settings_layering"
+        self.assertEqual(self.judged([], [self.NEW]), (1, []))
+
+    def test_a_page_check_that_could_not_run_ends_as_exit_three_in_both_modes(self):
+        for error in ("subprocess_timeout", "subcheck_timeout", "validator_killed_by_signal", "validator_no_output",
+                      "validator_output_not_json", "validator_failed_without_reported_failures",
+                      "validator_output_contract_invalid", "subcheck_exception"):
+            with self.subTest(error):
+                self.stub(gates={self.SUBCHECK: []})
+                self.record()
+                recorded = Path(self.repo, "baseline.json").read_bytes()
+                self.touch("scripts/tool.py")
+                self.stub(gates={self.SUBCHECK: [{"error": error, "path": "scripts/pm7-canon-check.py"}]})
+                self.assertEqual(self.compare("--json")[0], 3)
+                self.assertIn(f"check again. validate_pm7_canon: {error}", self.stderr)
+                self.assertEqual(self.run_main("--record-baseline", "--baseline", "baseline.json")[0], 3)
+                self.assertEqual(Path(self.repo, "baseline.json").read_bytes(), recorded)
+
+    def test_another_check_that_could_not_run_is_judged_as_before(self):
+        self.SUBCHECK = "validate_settings_layering"
+        self.assertEqual(self.judged([], [{"error": "validator_no_output"}]), (1, []))
+
+
 class SwappedFaults(OneSubcheckLanding):
     def test_a_new_fault_blocks_when_an_old_one_of_the_same_file_and_kind_disappears(self):
         code, report, new = self.landing(

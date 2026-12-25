@@ -112,8 +112,7 @@ carries `kind: concepts-only` and `concepts_base` (the `origin/main` it was meas
 light report (`concepts-check.json`): it records no landing-check report and no row report.
 `--compare-full` runs the ordinary full check on the same checkout as well: the full check's exit
 is then the receipt's exit and the light result is kept in `concepts_comparison`, with both report
-paths printed. A page check that is red or could not run stops the landing in both forms, because the
-full check reports a red page as exit 1 when it names no file of the branch.
+paths printed. The short form has no baseline to compare with, so any red page stops it.
 
 `verify` accepts a light receipt like any other (the landing lock, the `Concepts/` range, the
 receipt bytes, the witness, the ignored inventory and the published topic) and prints the receipt
@@ -126,15 +125,16 @@ is the lander's duty.
 **Rollout: the mode is not a rule yet.** The text goes into `.claude/CLAUDE.md` only after five real
 Concepts-only landings, each checked with `--concepts-only --compare-full`, show the full check
 finding nothing the light check missed; one of the five is recorded at 2026-11-30. Until they exist
-a landing uses `--compare-full` and its full check's exit, and of the light check only the page
-checks and the shard check can stop it: it never runs `run-gates`, `audit-governance` or the
-plan-migration check, which is exactly what the comparison measures.
+a landing uses `--compare-full` and its full check's exit, and the light check alone decides
+nothing: it never runs `run-gates`, `audit-governance` or the plan-migration check, which is exactly
+what the comparison measures.
 
-The landing check does not stop on a new failure from `validate_pm7_build`, `validate_pm7_canon`,
-`validate_pm7_demo_canon` or `validate_pm7_onboarding_rulings` that names no file of the branch: it
-exits 1, and these page checks rarely name the file that broke them. A Concepts-only landing is stopped
-by its own run of the four. The lander of any other change that these checks read, such as one that
-touches `Plans/` as well as `Concepts/`, reads those rows and repairs a new failure before publishing.
+The full landing check stops, with exit 2, on every new finding of `validate_pm7_build`,
+`validate_pm7_canon`, `validate_pm7_demo_canon` and `validate_pm7_onboarding_rulings`, also when it
+names no file of the branch: these four read only the checked tree and rarely name the file that broke
+them. A finding the baseline already holds stops nothing. One that reached `main` after the baseline
+counts as new until the baseline is recorded again. If one of the four could not run (no answer, no
+JSON, killed or timed out), the check ends with exit 3 and no baseline is recorded: check again.
 
 The November 21, 2026 trials checked the unchanged commits listed below.
 

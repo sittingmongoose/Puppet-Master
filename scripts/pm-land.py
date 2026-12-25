@@ -1436,19 +1436,15 @@ def require_ruling(folder, record):
 def require_landable(folder, record):
     if record["shard_exit_code"] != 0:
         raise Refusal(f"receipt shard check exit {record['shard_exit_code']} blocks publication")
-    concepts = record.get("kind") == CONCEPTS_ONLY
-    if concepts:
-        pages = read_json(folder / "concepts-check.json")["page_checks"]
-        stopped = [f"{name}: {page['result']} (exit {page['exit_code']})" for name, page in pages.items()
-                   if page["result"] != "pass"]
-        if stopped:
-            raise Refusal("page checks block publication: " + "; ".join(stopped))
     if record["exit_code"] in (0, 1):
         return
-    if record["exit_code"] == 2 and not concepts:
+    if record["exit_code"] == 2 and record.get("kind") != CONCEPTS_ONLY:
         require_ruling(folder, record)
         return
-    raise Refusal(f"receipt checker exit {record['exit_code']} blocks publication")
+    pages = read_json(folder / "concepts-check.json")["page_checks"] if light_only(record) else {}
+    stopped = "".join(f"; {name}: {page['result']} (exit {page['exit_code']})" for name, page in pages.items()
+                      if page["result"] != "pass")
+    raise Refusal(f"receipt checker exit {record['exit_code']} blocks publication{stopped}")
 
 
 def light_only(record):

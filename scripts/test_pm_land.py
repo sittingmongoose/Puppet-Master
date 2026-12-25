@@ -1823,7 +1823,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         for guide, source in (("starter", "AGENTS.md"), ("landing", "scripts/pm-rules/landing.md")):
             expected = (repo / source).read_bytes().replace(b"\r\n", b"\n")
             if guide == "landing":
-                expected = expected[:20776]
+                expected = expected[:21179]
             data = subprocess.run([*command, guide], check=True, capture_output=True).stdout
             header, _, payload = data.partition(b"\n")
             pages = re.findall(rb"^START PM ([^\n]+?) \| ([0-9]+) bytes \| SHA-256 ([0-9a-f]{64})\n"
@@ -1851,10 +1851,10 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         self.assertEqual(starters[0], starters[1])
         self.assertEqual(starters[0].split("\n\n")[0], starters[2].split("\n\n")[0])
         document = (repo / "scripts/pm-rules/landing.md").read_bytes().replace(b"\r\n", b"\n")
-        landing, marker = document[:20776], document[20776:]
+        landing, marker = document[:21179], document[21179:]
         self.assertEqual(marker, b"<!-- pm-landing: end -->\n")
-        self.assertEqual(len(landing), 20776)
-        digest = "e6198b9a3af557a38631bc0f07db29cdac273c3464d85e35a64c7874cb6cae29"
+        self.assertEqual(len(landing), 21179)
+        digest = "d8dc463098b4e95bfa6275f3ecf4c28830ac4dc1d01d27bd086188026b5dd73a"
         self.assertEqual(sha256(landing).hexdigest(), digest)
         for starter in starters:
             self.assertIn("python3 -B scripts/pm-rules.py landing", starter)
@@ -7952,9 +7952,7 @@ class ConceptsLandingTests(unittest.TestCase):
     GREEN = json.dumps({"status": "pass", "failures": []})
 
     def assert_page_stop(self, code, reason, **options):
-        record = self.concept_receipt(**options)
-        light = record.get("concepts_comparison", record)
-        self.assertEqual(light["exit_code"], code)
+        self.assertEqual(self.concept_receipt(**options)["exit_code"], code)
         self.rule()
         with redirect_stdout(io.StringIO()) as output, self.assertRaisesRegex(land.Refusal, reason):
             self.verify(self.head, self.base)
@@ -7965,13 +7963,20 @@ class ConceptsLandingTests(unittest.TestCase):
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
         self.git(self.shared, "reset", "--keep", self.base)
 
-    def test_each_red_page_check_stops_the_landing_with_and_without_the_full_check(self):
+    def test_each_red_page_check_stops_the_short_form(self):
         self.topic("Concepts/page.html")
         for name in land.PAGE_CHECKS:
-            for full in (None, 0, 1):
-                with self.subTest(name=name, full=full):
-                    self.assert_page_stop(2, f"page checks block publication: {name}: fail",
-                                          full=full, pages={name: (1, self.RED)})
+            with self.subTest(name=name):
+                self.assert_page_stop(2, f"checker exit 2 blocks publication; {name}: fail",
+                                      pages={name: (1, self.RED)})
+
+    def test_the_full_check_alone_judges_a_red_page_it_was_asked_about(self):
+        self.topic("Concepts/page.html")
+        red = {land.PAGE_CHECKS[1]: (1, self.RED)}
+        self.assert_page_stop(2, "checker exit 2 blocks publication$", full=2, pages=red)
+        record = self.concept_receipt(full=1, pages=red)
+        self.assertEqual((record["exit_code"], record["concepts_comparison"]["exit_code"]), (1, 2))
+        self.assertEqual(self.verify(self.head, self.base), 0)
 
     def test_a_page_check_without_a_clear_answer_could_not_run(self):
         name = land.PAGE_CHECKS[1]
@@ -7992,7 +7997,7 @@ class ConceptsLandingTests(unittest.TestCase):
 
     def test_a_page_check_that_could_not_run_outranks_a_red_one(self):
         self.topic("Concepts/page.html")
-        self.assert_page_stop(3, "page checks block publication", pages={
+        self.assert_page_stop(3, "checker exit 3 blocks publication", pages={
             land.PAGE_CHECKS[0]: (1, self.RED), land.PAGE_CHECKS[3]: (1, "")})
 
     def test_a_page_report_changed_after_the_check_or_missing_from_the_receipt_is_refused(self):

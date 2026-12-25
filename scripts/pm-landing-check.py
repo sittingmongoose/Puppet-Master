@@ -336,6 +336,11 @@ DEFAULT_START_SETTLE_SECONDS = 10.0
 # the tree under-reported the landing and let --record-baseline write the kill down as a finding.
 INFRASTRUCTURE_ERRORS = {"subprocess_timeout", "subcheck_timeout", "validator_killed_by_signal"}
 KILLED_ERROR = "validator_killed_by_signal"
+NO_ANSWER_ERRORS = INFRASTRUCTURE_ERRORS | {
+    "validator_no_output", "validator_output_not_json", "validator_failed_without_reported_failures",
+    "validator_output_contract_invalid", "subcheck_exception"}
+PAGE_SUBCHECKS = frozenset(("run-gates", name) for name in (
+    "validate_pm7_build", "validate_pm7_canon", "validate_pm7_demo_canon", "validate_pm7_onboarding_rulings"))
 # The bound handed to the aggregate checks. lint-contractrefs alone takes about 199 s in the shared
 # checkout on the network mount, with 0 failures when run on its own at e44b9186fb; the old 180 s
 # bound killed it in both aggregates at the terminal.workgroup_moved landing of 2026-09-24.
@@ -922,6 +927,7 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
     unexplained = faults_no_edit_explains(error, raw, context.touched if context else frozenset())
     if unexplained is not None:
         said, stale = unexplained, not any(unexplained.values())
+    stale = stale and (check, subcheck) not in PAGE_SUBCHECKS
     return {
         "key": f"{check}|{subcheck}|{error}|{path}|{fingerprint}",
         "check": check,
@@ -1520,22 +1526,26 @@ def readiness_counter_is_staleness(
     return stale_growth
 
 
+def of_page_check(item: dict[str, Any]) -> bool:
+    return (item["check"], item["subcheck"]) in PAGE_SUBCHECKS
+
+
+def page_checks_without_answer(items: list[dict[str, Any]]) -> list[str]:
+    return sorted({f"{item['subcheck']}: {item['error']}" for item in items
+                   if of_page_check(item) and item["error"] in NO_ANSWER_ERRORS})
+
+
 def blocking_items(
     on_branch: list[dict[str, Any]],
     grown: list[dict[str, Any]],
     subcheck_growth: list[dict[str, Any]],
+    new_items: list[dict[str, Any]] | tuple[()] = (),
 ) -> list[dict[str, Any]]:
-    """What stops a landing, by the rule in AGENTS.md.
-
-    A failure on a file the branch touched that is neither governance staleness nor pre-existing
-    (`standing` on the item, rule 2, which includes `unknown-pre-existing`); a bucket that grew whose
-    error kind is not staleness; and a rise in a truncated subcheck, whose added failures nothing can
-    match against the branch's paths, unless it is the readiness growth counter of stale readiness
-    rows (`stale` on the row). A failure that is new but names none of the branch's files does not
-    stop the landing: it is reported and pushed, exactly as the shard-check rule reads.
-    """
+    named = [item for item in on_branch if not item["stale"] and not item.get("standing")]
+    named_keys = {item["key"] for item in named}
     return (
-        [item for item in on_branch if not item["stale"] and not item.get("standing")]
+        named
+        + [public(item) for item in new_items if of_page_check(item) and item["key"] not in named_keys]
         + [row for row in grown if not row["stale"]]
         + [row for row in subcheck_growth if row["truncated"] and not row.get("stale")]
     )
@@ -3051,6 +3061,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True
     ).stdout.strip()
 
+    unanswered = page_checks_without_answer(items)
+    if unanswered:
+        print("pm-landing-check: these page checks could not run, so nothing is known about the pages. This says "
+              f"nothing about the branch: check again. {'; '.join(unanswered)}", file=sys.stderr)
+        return 3
     infrastructure, items = split_infrastructure(items)
     for row in infrastructure:
         row["limit_seconds"] = args.subcheck_timeout_seconds
@@ -3243,7 +3258,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         if snapshot_backstop and not hits:
             hits = list(plan_migration_touched)
         # What the row is, for the line of a subcheck keyed from its export.
-        item["_class"] = ("staleness" if item["stale"] else standing if standing else "blocking" if hits
+        item["_class"] = ("staleness" if item["stale"] else standing if standing
+                          else "blocking" if hits or (fresh and of_page_check(item))
                           else "new" if fresh else "in a baseline bucket")
         if fresh and not standing:
             new_items.append(item)
@@ -3286,7 +3302,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         | {item["key"] for item in unknown_pre_existing}
     )
     reported = [item for item in items if item["key"] in reported_keys]
-    blocking = blocking_items(on_branch, grown, subcheck_growth)
+    blocking = blocking_items(on_branch, grown, subcheck_growth, new_items)
     totals = subcheck_totals(counts, listed, did_not_finish)
 
     inventory_message = pm7_inventory_stale(touched, root)
@@ -3419,7 +3435,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         on_branch_keys = {item["key"] for item in on_branch}
         print(f"New since the baseline: {len(new_items)}")
         for item in new_items[:40]:
-            print(describe(item, item_tag(item, item["key"] in on_branch_keys)))
+            print(describe(item, item_tag(item, item["key"] in on_branch_keys or of_page_check(item))))
         if len(new_items) > 40:
             print(f"  ... {len(new_items) - 40} more")
         if not records_findings:

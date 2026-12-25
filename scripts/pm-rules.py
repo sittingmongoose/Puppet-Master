@@ -10,14 +10,14 @@ VERSION = "2026-12-25.1"
 START = f"<!-- pm-instructions: {VERSION} start -->"
 END = f"<!-- pm-instructions: {VERSION} end -->"
 ADAPTERS = {"claude": ".claude/CLAUDE.md", "cursor": ".cursorrules"}
-LANDING_BYTES = 20776
+LANDING_BYTES = 21179
 LANDING_END = b"<!-- pm-landing: end -->\n"
 PINS = {
-    "starter": "08d4ad267cc85c87c7f9defeda6231649dedd0e1321c95dd94074c7d39a38659",
+    "starter": "8d8b0049557c654b532e5d0e8b6b9a41373e6ac2d9739863b05c7caf25c38c21",
     "author": "1881581b707ce12d38e978d926413f4454a8721726f61f32590b276aa694fb65",
     "browser": "b3e1b964b15b2360e67baebe386cf8feaf22ba39db9765f444721fe97f282869",
     "ledger": "3cc681e8649dd22a79a851a61a779fce58839024352f36118b344b2cf1303234",
-    "landing": "e6198b9a3af557a38631bc0f07db29cdac273c3464d85e35a64c7874cb6cae29",
+    "landing": "d8dc463098b4e95bfa6275f3ecf4c28830ac4dc1d01d27bd086188026b5dd73a",
 }
 PAGE_BYTES = 4096
 
