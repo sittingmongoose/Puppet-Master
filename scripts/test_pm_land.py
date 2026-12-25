@@ -681,7 +681,8 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
                                      "base": self.base, "blocking": 1, "subcheck_timeout_seconds": 1800})
             return 2, 2
 
-        with patch.object(land, "capture", side_effect=fake_capture):
+        with patch.object(land, "capture", side_effect=fake_capture), \
+                patch.object(land, "enable_child_subreaper", return_value=False):
             land.remote_check(fresh_run, "nas1", self.ref, self.head, self.tree, self.base)
         self.assertEqual(calls[0], land.SHARD)
         self.assertEqual(calls[1][:8], [*land.CHECK, "--base", self.base, "--subcheck-timeout-seconds", "1800", "--json"])
@@ -4210,7 +4211,12 @@ class BatchCheckTests(BatchFixture):
 
     def test_no_open_batch_is_refused(self):
         current = self.report("m2.json", totals={"run-gates/lint-x": 2}, counts=self.counts)
-        code, _out = self.check(current, lock=self.root / "free-lock")
+        lock = self.root / "free-lock"
+        code, _out = self.check(current, lock=lock)
+        self.assertEqual(code, 3)
+        self.assertIn("is not there on this computer", self.stderr)
+        lock.mkdir()
+        code, _out = self.check(current, lock=lock)
         self.assertEqual(code, 3)
         self.assertIn("no batch is open", self.stderr)
 
@@ -7037,6 +7043,9 @@ class BatchVerifyTests(unittest.TestCase):
     def test_a_closed_or_missing_batch_is_refused(self):
         member1, head = self.history()
         self.receipt(head)
+        with self.assertRaisesRegex(land.Refusal, "is not there on this computer"):
+            self.verify()
+        self.lock.mkdir()
         with self.assertRaisesRegex(land.Refusal, "verify --batch-start runs only while the landing lock is held"):
             self.verify()
 
@@ -8084,8 +8093,11 @@ class LandingLockTests(unittest.TestCase):
             os.utime(path, (when, when))
         with self.assertRaisesRegex(land.Refusal, "nothing written for 100 min"):
             land.verify_receipt(self.path)
-        with patch.object(land, "LOCK_DIR", self.root / "free-lock"):
-            with self.assertRaisesRegex(land.Refusal, "cannot be read"):
+        with patch.object(land, "LOCK_DIR", self.root / "no-lock-folder"):
+            with self.assertRaisesRegex(land.Refusal, "is not there on this computer"):
+                land.verify_receipt(self.path)
+        with patch.object(land, "LOCK_DIR", self.free_lock()):
+            with self.assertRaisesRegex(land.Refusal, "runs only while the landing lock is held"):
                 land.verify_receipt(self.path)
         self.write_holder()
         with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
@@ -8210,7 +8222,11 @@ class PublishAllTargetsTests(unittest.TestCase):
 
     def test_publish_refuses_a_free_landing_lock_before_it_pushes(self):
         nas = self.two_push_urls()
-        with patch.object(land, "LOCK_DIR", self.root / "free-lock"):
+        lock = self.root / "free-lock"
+        with patch.object(land, "LOCK_DIR", lock):
+            with self.assertRaisesRegex(land.Refusal, "is not there on this computer"):
+                self.publish(self.base, self.head)
+            lock.mkdir()
             with self.assertRaisesRegex(land.Refusal, "publish runs only while the landing lock is held"):
                 self.publish(self.base, self.head)
         self.assertEqual(self.tip(self.origin), self.base)
