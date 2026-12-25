@@ -12,6 +12,7 @@ import ast
 import contextlib
 import hashlib
 import importlib.util
+import itertools
 import json
 import os
 from pathlib import Path
@@ -2517,7 +2518,100 @@ class PageChecks(OneSubcheckLanding):
         self.assertEqual(self.judged([], [{"error": "validator_no_output"}]), (1, []))
 
 
-class EveryRoadReadsAPageCheckAlike(OneSubcheckLanding):
+class LandingThroughTheRealVerifier(OneSubcheckLanding):
+    COMMAND = "cmd_validate_pm7_canon"
+
+    def setUp(self):
+        super().setUp()
+        spec = importlib.util.spec_from_file_location("pm_plans_verify_roads", ROOT / "scripts/pm-plans-verify.py")
+        self.verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.verifier)
+
+    def script_answers(self, code, text):
+        return patch.object(self.verifier, "run_validator_subprocess",
+                            return_value=(subprocess.CompletedProcess([], code, text, ""), None))
+
+    def run_gates(self, code, text):
+        with self.script_answers(code, text):
+            report = getattr(self.verifier, self.COMMAND)(argparse.Namespace(subcheck_timeout_seconds=600))
+        with patch.object(self.verifier, "run_aggregate_checks", return_value=[(self.SUBCHECK, report)]):
+            return self.verifier.cmd_run_gates(argparse.Namespace(subcheck_timeout_seconds=600, quiet_progress=True))
+
+    def run_gates_reports(self, report):
+        self.stub(gates={})
+        plain = self.module.run_check
+        self.module.run_check = lambda name, *args, **kwargs: (
+            json.loads(json.dumps(report)) if name == "run-gates" else plain(name, *args, **kwargs))
+
+
+class ARedCheckWithoutFindings(LandingThroughTheRealVerifier):
+    COMMAND, SUBCHECK = "cmd_validate_working_notebook_contracts", "validate_working_notebook_contracts"
+    SCRIPT, EXAMPLES = "scripts/pm-working-notebook-contracts.py", "Plans/working_notebook_contract_fixtures.json"
+    SCHEMA, REGISTRY = "Plans/working_notebook_contracts.schema.json", "Plans/storage_value_registry.json"
+    KEY = f"run-gates|{SUBCHECK}|validator_failed_without_reported_failures|{SCRIPT}|"
+    PASSED = {"name": "fixtures_schema_id", "status": "pass", "detail": "v1"}
+    GREEN = {"status": "pass", "checks": [PASSED], "fixtures_ref": EXAMPLES}
+
+    def red(self, *problems):
+        return {**self.GREEN, "status": "fail",
+                "checks": [self.PASSED, {"name": "storage_registry_linkage", "status": "fail", "detail": list(problems)}]}
+
+    def judged(self, before, after, touched="Plans/Touched.md"):
+        self.run_gates_reports(self.run_gates(int(before["status"] != "pass"), json.dumps(before)))
+        self.record()
+        self.touch(touched)
+        self.run_gates_reports(self.run_gates(int(after["status"] != "pass"), json.dumps(after)))
+        code, out = self.compare("--json")
+        report = json.loads(out)
+        return code, [row["key"].rsplit("|", 1)[0] + "|" for row in report["new"]], report["blocking_rows"]
+
+    def test_a_new_one_is_reported_and_stops_the_branch_whose_file_it_names(self):
+        for touched, red in itertools.product(
+                ("Plans/Touched.md", self.EXAMPLES, self.SCHEMA, self.REGISTRY, self.SCRIPT),
+                (self.red("family a is gone"), {"status": "fail", "unexpected_error": "KeyError('id')"})):
+            stops = touched != "Plans/Touched.md"
+            with self.subTest(touched, red=red):
+                self.base = self.git("rev-parse", "HEAD").strip()
+                code, new, blocking = self.judged(self.GREEN, red, touched)
+                self.assertEqual((code, len(blocking)), (2, 1) if stops else (1, 0))
+                self.assertEqual(new, [self.KEY])
+                self.assertTrue(all(row.startswith(self.KEY) for row in blocking))
+                self.assertIn(f"{self.SUBCHECK}  validator_failed_without_reported_failures", self.compare()[1])
+
+    def test_the_finding_names_every_file_the_script_opens(self):
+        spec = importlib.util.spec_from_file_location("notebook_contracts", ROOT / self.SCRIPT)
+        script = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(script)
+        opened = [value.relative_to(ROOT).as_posix() for name, value in vars(script).items() if name.endswith("_PATH")]
+        row, = self.run_gates(1, json.dumps(self.red("family a is gone")))["failures"][0]["failures"]
+        self.assertEqual((sorted(row["reads"]), len(opened)), (sorted(opened), 3))
+
+    def test_a_green_check_without_a_list_stays_green(self):
+        self.assertEqual(self.judged(self.GREEN, self.GREEN), (0, [], []))
+
+    def test_the_red_that_the_baseline_holds_is_not_new_and_another_red_is(self):
+        old = self.red("family a is gone")
+        code, new, blocking = self.judged(old, old, self.EXAMPLES)
+        self.assertEqual((code, new, blocking), (1, [], []))
+
+    def test_a_baseline_recorded_before_this_rule_stops_nothing_on_an_unchanged_main(self):
+        self.run_gates_reports({"status": "fail", "failures": [{"check": self.SUBCHECK, "status": "fail", "failures": []}],
+                                "checks": {self.SUBCHECK: {"status": "fail", "failures": 0, "failure_samples": []}}})
+        self.record()
+        recorded = json.loads(Path(self.repo, "baseline.json").read_text(encoding="utf-8"))
+        self.assertEqual(recorded["checks"]["run-gates"]["subchecks"], {self.SUBCHECK: {"reported": 0, "sampled": 0}})
+        self.run_gates_reports(self.run_gates(1, json.dumps(self.red("family a is gone"))))
+        code, out = self.compare("--json")
+        self.assertEqual((code, len(json.loads(out)["new"]), json.loads(out)["blocking"]), (1, 1, 0))
+
+    def test_a_red_check_with_findings_keeps_its_rows(self):
+        missing = missing_link("Plans/New.md")
+        report = self.run_gates(1, json.dumps({"status": "fail", "failures": [missing]}))
+        self.assertEqual((report["failures"][0]["failures"], report["checks"][self.SUBCHECK]["failures"]), ([missing], 1))
+
+
+class EveryRoadReadsAPageCheckAlike(LandingThroughTheRealVerifier):
+    SUBCHECK = "validate_pm7_canon"
     RED = {"status": "fail", "failures": [PageChecks.NEW]}
     GREEN = {"status": "pass", "failures": []}
     MANY = {"status": "fail", "failures": [f"finding {number}" for number in range(60)]}
@@ -2533,15 +2627,8 @@ class EveryRoadReadsAPageCheckAlike(OneSubcheckLanding):
     def setUp(self):
         super().setUp()
         self.land = self.module._load_pm_land()
-        spec = importlib.util.spec_from_file_location("pm_plans_verify_roads", ROOT / "scripts/pm-plans-verify.py")
-        self.verifier = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(self.verifier)
         self.folder = tempfile.TemporaryDirectory(prefix="pm-page-roads-")
         self.addCleanup(self.folder.cleanup)
-
-    def script_answers(self, code, text):
-        return patch.object(self.verifier, "run_validator_subprocess",
-                            return_value=(subprocess.CompletedProcess([], code, text, ""), None))
 
     def page_only(self, code, text):
         printed = Path(self.folder.name, "validate-pm7-canon.json")
@@ -2551,21 +2638,12 @@ class EveryRoadReadsAPageCheckAlike(OneSubcheckLanding):
         page = self.land.page_result(Path(self.folder.name), "validate-pm7-canon", code)
         return self.land.concepts_exit(0, 0, {"validate-pm7-canon": page})
 
-    def run_gates(self, code, text):
-        with self.script_answers(code, text):
-            page = self.verifier.cmd_validate_pm7_canon(argparse.Namespace(subcheck_timeout_seconds=600))
-        with patch.object(self.verifier, "run_aggregate_checks", return_value=[("validate_pm7_canon", page)]):
-            return self.verifier.cmd_run_gates(argparse.Namespace(subcheck_timeout_seconds=600, quiet_progress=True))
-
     def test_the_page_only_check_the_comparison_and_the_baseline_agree_on_every_answer(self):
         self.recorded_then_touched()
-        plain = self.module.run_check
         answers = [(expected, code, json.dumps(answer)) for expected, code, answer in self.ANSWERS]
         for expected, code, text in (*answers, (3, 0, ""), (3, 1, ""), (3, 0, '{"status": "pass", "fail')):
             with self.subTest(code=code, text=text[:80]):
-                report = self.run_gates(code, text)
-                self.module.run_check = lambda name, *args, **kwargs: (
-                    json.loads(json.dumps(report)) if name == "run-gates" else plain(name, *args, **kwargs))
+                self.run_gates_reports(self.run_gates(code, text))
                 recorded = Path(self.repo, "recorded.json")
                 recorded.unlink(missing_ok=True)
                 baseline = self.run_main("--record-baseline", "--baseline", "recorded.json")[0]
