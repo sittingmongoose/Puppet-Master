@@ -314,6 +314,22 @@ async function appPage(t) {
 }
 const visible = (f, selector) => f.locator(selector).filter({ visible: true }).first();
 const escape = async (t, f) => { await t.page.keyboard.press('Escape'); await sleep(f, 350); };
+async function moreMenuWith(t, f, label) {
+	const count = await f.locator('[aria-label="More"]').filter({ visible: true }).count();
+	for (let i = 0; i < count; i++) {
+		await f.locator('[aria-label="More"]').filter({ visible: true }).nth(i).click();
+		await sleep(f, 400);
+		const item = f.locator('[role="menuitem"]', { hasText: label }).filter({ visible: true }).first();
+		if (await item.count()) return item;
+		await escape(t, f);
+	}
+	throw new Error(`no More menu holds ${label}`);
+}
+const openPanel = async (f, spec) => {
+	await f.locator('#tab-dashboard').click();
+	await f.evaluate((spec) => PM_HOME.open(Object.assign({ mode: 'keep' }, spec)), spec);
+	await sleep(f, 1500);
+};
 
 const ELSEWHERE = {
 	'Work popover: Copy command': {
@@ -332,6 +348,105 @@ const ELSEWHERE = {
 			await sleep(f, 500);
 		},
 		press: (t, f) => visible(f, '[data-work-act="copy"]').click(),
+	},
+	'New Project sign-in: Copy address': {
+		success: /Address copied|Copy address/,
+		stays: true,
+		typed: true,
+		arrange: async (t, f) => {
+			const link = f.locator('[data-c-key$=":copypage"]').filter({ visible: true });
+			if (await link.count()) return;
+			await f.locator('#tab-projects').click();
+			await sleep(f, 1200);
+			const key = async (name) => {
+				await f.locator(`[data-c-key="${name}"]`).filter({ visible: true }).first().click();
+				await sleep(f, 1000);
+			};
+			for (const name of ['lib:new', 'way:new', 'sec:online', 'online:mode:make', 'make1:change', 'disc:osvc-others']) await key(name);
+			await f.getByText('Cloud or Data Center', { exact: true }).filter({ visible: true }).first().click();
+			await sleep(f, 1000);
+			await key('make1:go');
+		},
+		press: (t, f) => f.locator('[data-c-key$=":copypage"]').filter({ visible: true }).first().click(),
+	},
+	'Settings page options: Copy deep link': {
+		success: /Deep link copied/,
+		typed: true,
+		arrange: async (t, f) => {
+			await f.locator('#tab-settings').click();
+			await f.evaluate(() => PM51.go('system', 'servers'));
+			await sleep(f, 900);
+			await f.locator('.page-options-btn').click();
+			await sleep(f, 500);
+		},
+		press: (t, f) => f.locator('.popover button, .pm51-menu-item', { hasText: 'Copy deep link' }).filter({ visible: true }).first().click(),
+	},
+	'Orchestrator: the run id chip': {
+		success: /Copied focused_run_id/,
+		typed: true,
+		arrange: async (t, f) => { await f.locator('#tab-orchestrator').click(); await sleep(f, 1000); },
+		press: (t, f) => f.locator('#pm6OrchRunChip').click(),
+	},
+	'File menu: Copy path': {
+		success: /^Copied /,
+		typed: true,
+		arrange: async (t, f) => {
+			await f.locator('#tab-dashboard').click();
+			if (!(await visible(f, '.fm-row[data-path]').count())) await visible(f, '[data-ab-id="files"]').click();
+			await sleep(f, 800);
+			if (!(await visible(f, '.fm-row[data-path="src/main.rs"]').count())) await visible(f, '.fm-row[data-path="src"]').click();
+			await sleep(f, 500);
+			await visible(f, '.fm-row[data-path="src/main.rs"]').click({ button: 'right' });
+			await sleep(f, 500);
+		},
+		press: async (t, f) => {
+			await visible(f, '#fileContextMenu :text-is("Copy path")').hover();
+			await sleep(f, 500);
+			await f.locator('[data-demo-action="cmd.file.copy_path"]', { hasText: 'Copy relative path' }).filter({ visible: true }).first().click();
+		},
+	},
+	'Editor tab: Copy path': {
+		success: /Path copied/,
+		typed: true,
+		arrange: (t, f) => openPanel(f, { kind: 'editor', path: 'src/main.rs' }),
+		press: async (t, f) => (await moreMenuWith(t, f, 'Copy path')).click(),
+	},
+	'Plan: Copy Markdown': {
+		success: /Markdown copied/,
+		arrange: (t, f) => openPanel(f, { kind: 'plan', state: { plan: 'ap-index' } }),
+		press: (t, f) => visible(f, '[aria-label="Copy Markdown"]').click(),
+	},
+	'Document: Copy': {
+		success: /Copied /,
+		arrange: (t, f) => openPanel(f, { kind: 'document', id: 'wonder-source:latest-query-fence', label: 'Latest-query fence' }),
+		press: (t, f) => visible(f, '.pmw-hbtn[aria-label="Copy"]').click(),
+	},
+	'Chat: copy a message': {
+		success: /Message copied/,
+		refusal: /Copy unavailable/,
+		tick: '[data-action="copy-message"].is-copied',
+		arrange: async (t, f) => { await f.locator('#tab-dashboard').click(); await sleep(f, 1200); },
+		press: async (t, f) => {
+			const message = f.locator('.message', { has: f.locator('[data-action="copy-message"]') }).last();
+			await message.scrollIntoViewIfNeeded();
+			await message.hover();
+			await t.quickClick(message.locator('[data-action="copy-message"]'));
+		},
+	},
+	'Terminal: copy a selection': {
+		success: /^Copied$/,
+		silent: true,
+		arrange: async (t, f) => {
+			await openPanel(f, { kind: 'terminal', id: 'terminal:t2' });
+			const screen = visible(f, '.pmt-body');
+			const box = await screen.boundingBox();
+			await t.page.mouse.move(box.x + 20, box.y + box.height / 3);
+			await t.page.mouse.down();
+			await t.page.mouse.move(box.x + 320, box.y + box.height / 3, { steps: 6 });
+			await t.page.mouse.up();
+			await sleep(f, 300);
+		},
+		press: (t) => t.page.keyboard.press('Control+Shift+C'),
 	},
 };
 
