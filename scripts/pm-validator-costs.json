@@ -87,9 +87,25 @@
     "peak_memory_mb": 47,
     "elapsed_seconds": 0.5
   },
+  "validate-pm7-build": {
+    "peak_memory_mb": 248,
+    "elapsed_seconds": 5.1
+  },
+  "validate-pm7-canon": {
+    "peak_memory_mb": 284,
+    "elapsed_seconds": 22.0
+  },
+  "validate-pm7-demo-canon": {
+    "peak_memory_mb": 213,
+    "elapsed_seconds": 21.8
+  },
   "validate-pm7-gui-fixtures": {
     "peak_memory_mb": 108,
     "elapsed_seconds": 8.2
+  },
+  "validate-pm7-onboarding-rulings": {
+    "peak_memory_mb": 227,
+    "elapsed_seconds": 26.2
   },
   "validate-prd-planning-runtime-contracts": {
     "peak_memory_mb": 94,

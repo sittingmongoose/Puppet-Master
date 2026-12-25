@@ -3762,7 +3762,7 @@ class ExportKeyedSubchecks(LandingRun):
         code, out = self.compare()
         self.assertEqual(code, 0, out)
         header = flat(out.split("\n\n", 1)[0])
-        self.assertIn("complete exports, read in scripts/pm-plans-verify.py: the report each of these 38 commands writes "
+        self.assertIn("complete exports, read in scripts/pm-plans-verify.py: the report each of these 42 commands writes "
                       "with --report holds every row it counts, so a subcheck that runs one and prints only a sample is "
                       "keyed from it when its total equals the printed total:", header)
         for command in sorted(M.EXPORT_COMMANDS):
@@ -3770,7 +3770,7 @@ class ExportKeyedSubchecks(LandingRun):
         self.assertNotIn("no complete export:", header)
         self.assertEqual(self.export_calls, [])
         report = json.loads(self.compare("--json")[1])
-        self.assertEqual((len(report["exports"]["complete_export_commands"]), report["exports"]["subchecks"]), (38, []))
+        self.assertEqual((len(report["exports"]["complete_export_commands"]), report["exports"]["subchecks"]), (42, []))
         self.assertEqual(sorted(report["exports"]["no_complete_export"]), [])
 
         # Historical targets without landing_closure_export_v1 still list validate-audit-closure under no_complete_export.
@@ -3778,11 +3778,11 @@ class ExportKeyedSubchecks(LandingRun):
         legacy_code, legacy_out = self.compare()
         self.assertEqual(legacy_code, 0, legacy_out)
         legacy_header = flat(legacy_out.split("\n\n", 1)[0])
-        self.assertIn("these 37 commands writes", legacy_header)
+        self.assertIn("these 41 commands writes", legacy_header)
         self.assertIn("no complete export: validate-audit-closure, because cmd_validate_audit_closure keeps only the "
                       "first 200 of pm-audit-closure.py's errors", legacy_header)
         legacy_report = json.loads(self.compare("--json")[1])
-        self.assertEqual(len(legacy_report["exports"]["complete_export_commands"]), 37)
+        self.assertEqual(len(legacy_report["exports"]["complete_export_commands"]), 41)
         self.assertEqual(sorted(legacy_report["exports"]["no_complete_export"]), ["validate-audit-closure"])
 
     def test_kept_check_reports_keep_each_export(self):
