@@ -321,8 +321,23 @@ class ReadinessInputs(F.LandingRun):
         self.module.SHARED_READINESS_AUDIT_ROOT = Path(self.audit_scratch.name) / "absent"
         self.record()
         self.assertEqual(set(self.baseline()["readiness_audit_inputs"]["files"].values()), {None})
+        self.assertEqual(self.names_handed_to_the_children(), [False] * len(self.module.CHECKS))
         self.module.SHARED_READINESS_AUDIT_ROOT = self.source
         self.assert_refused_before_checks("differ from the baseline")
+        self.record()
+        self.assertEqual(self.names_handed_to_the_children(), [True] * len(self.module.CHECKS))
+
+    def names_handed_to_the_children(self):
+        self.module.target_readiness_snapshot_support = lambda root: True
+        check, handed = self.module.run_check, []
+
+        def watched(name, root, run_dir, timeout, jobs, env, supports_jobs):
+            handed.append(self.module.SNAPSHOT_ENV in env)
+            return check(name, root, run_dir, timeout, jobs, env, supports_jobs)
+        with mock.patch.object(self.module, "run_check", watched):
+            code, out = self.compare()
+        self.assertEqual(code, 0, out + self.stderr)
+        return handed
 
 
 if __name__ == "__main__":

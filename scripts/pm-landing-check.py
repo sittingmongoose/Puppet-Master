@@ -2976,8 +2976,9 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         snapshot_inputs = readiness_audit_inputs(root, snapshot)
         require_same_readiness_audit_inputs(audit_inputs, snapshot_inputs, "changed while taking the snapshot")
         audit_inputs = snapshot_inputs
-        child_env[SNAPSHOT_ENV] = str(snapshot)
-        child_env[SNAPSHOT_REPO_ENV] = str(root)
+        if snapshot.is_dir():
+            child_env[SNAPSHOT_ENV] = str(snapshot)
+            child_env[SNAPSHOT_REPO_ENV] = str(root)
     require_live_edition("before dispatch")
     captures = raw_capture_inputs(root) if SHARED_RUNS_DIR_ENV in child_env else None
 

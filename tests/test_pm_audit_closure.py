@@ -3212,9 +3212,12 @@ class PmAuditStatusIndexOpenSetTests(unittest.TestCase):
             self.assertNotEqual(self.git_reads("HEAD")[1], before)
 
     def in_a_landing_that_shares_runs_in(self, folder: str):
+        edition = tempfile.TemporaryDirectory(prefix="pm-edition-")
+        self.addCleanup(edition.cleanup)
+        Path(edition.name, "VALIDATOR_RECEIPT.json").write_text("{}")
         return patch.dict(os.environ, {
             "PM_LANDING_CHECK_SHARED_RUNS_DIR": folder, "PM_LANDING_READINESS_REPO": str(self.root),
-            "PM_LANDING_READINESS_SNAPSHOT": f"{folder}/no-edition"})
+            "PM_LANDING_READINESS_SNAPSHOT": edition.name})
 
     def test_a_registry_that_changed_is_validated_again_inside_and_beside_the_landed_tree(self) -> None:
         with tempfile.TemporaryDirectory(prefix="pm-shared-runs-") as shared, self.in_a_landing_that_shares_runs_in(shared):

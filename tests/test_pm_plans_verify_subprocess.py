@@ -794,6 +794,9 @@ class SharedRunsOfOneTree(unittest.TestCase):
         self.runs.mkdir()
         self.starts = folder / "starts"
         self.starts.touch()
+        self.edition = folder / "edition"
+        self.edition.mkdir()
+        (self.edition / "VALIDATOR_RECEIPT.json").write_text("{}", encoding="utf-8")
         stub = folder / "counting_validator.py"
         write_stub_validator(stub, COUNTING_VALIDATOR)
         for patch in (
@@ -801,7 +804,7 @@ class SharedRunsOfOneTree(unittest.TestCase):
             mock.patch.object(pm_plans_verify.sys, "executable", str(stub)),
             mock.patch.dict(os.environ, {
                 "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(self.runs), "PM_LANDING_READINESS_REPO": str(self.tree),
-                "PM_LANDING_READINESS_SNAPSHOT": str(folder / "no-edition"), "PROBE_STARTS": str(self.starts)}),
+                "PM_LANDING_READINESS_SNAPSHOT": str(self.edition), "PROBE_STARTS": str(self.starts)}),
         ):
             patch.start()
             self.addCleanup(patch.stop)
@@ -1164,7 +1167,7 @@ class OneRunServesEveryUseTests(SharedRunsOfOneTree):
         return bool(ran)
 
     def test_a_folder_or_file_named_on_the_command_line_is_read_wherever_it_is(self):
-        landing = self.shared_in_a_landing_of(self.tree.parent / "landed", self.tree.parent / "none")
+        landing = self.shared_in_a_landing_of(self.tree.parent / "landed", self.edition)
         (self.tree.parent / "run/deeper").mkdir(parents=True)
         report = self.tree.parent / "run/deeper/report.json"
         for named in (str(self.tree.parent / "run"), "../run", str(report)):
@@ -1176,15 +1179,15 @@ class OneRunServesEveryUseTests(SharedRunsOfOneTree):
                 self.assertEqual([self.answers(*landing, command) for _use in range(2)], [True, False])
 
     def test_two_landings_do_not_answer_for_each_other(self):
-        landings = [self.shared_in_a_landing_of(self.tree.parent / name, self.tree.parent / "none")
+        landings = [self.shared_in_a_landing_of(self.tree.parent / name, self.edition)
                     for name in ("first", "second")]
         self.assertEqual([self.answers(*landing) for landing in (*landings, landings[0])], [True, True, False])
 
     def test_the_snapshot_and_the_edition_in_the_tree_are_both_read(self):
-        landed, snapshot = self.tree.parent / "landed", self.tree.parent / "snapshot"
+        landed, snapshot = self.tree.parent / "landed", self.edition
         landing = self.shared_in_a_landing_of(landed, snapshot)
         for folder in (snapshot, landed / pm_plans_verify.AUDIT_REL):
-            folder.mkdir(parents=True)
+            folder.mkdir(parents=True, exist_ok=True)
             (folder / "row.json").write_text("{}", encoding="utf-8")
             self.assertEqual([self.answers(*landing), self.answers(*landing)], [True, False])
             with (folder / "row.json").open("a", encoding="utf-8") as row:

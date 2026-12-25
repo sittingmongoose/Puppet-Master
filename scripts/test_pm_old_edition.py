@@ -142,6 +142,11 @@ class OldEdition(unittest.TestCase):
         row, = self.rows()
         self.assertIn("No such file", row["detail"])
 
+    def test_a_file_of_the_edition_that_cannot_be_read_is_refused(self):
+        self.assertIsNone(audit.other_edition(self.root))
+        (self.edition / "README.md").chmod(0)
+        self.assertIn("first README.md", audit.other_edition(self.root) or "")
+
     def test_a_folder_without_a_receipt_that_can_be_read_is_no_edition(self):
         text = self.receipt.read_bytes()
 

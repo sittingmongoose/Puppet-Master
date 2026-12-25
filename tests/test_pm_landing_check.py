@@ -4363,8 +4363,11 @@ class RunExport(unittest.TestCase):
         self.assertEqual(events, [("start", "validate-evidence"), ("end", "validate-evidence")])
 
     def landing_that_shares_runs_in(self, folder):
+        edition = Path(f"{folder}-edition")
+        edition.mkdir()
+        (edition / "VALIDATOR_RECEIPT.json").write_text("{}")
         return {**os.environ, "PM_LANDING_CHECK_SHARED_RUNS_DIR": str(folder),
-                "PM_LANDING_READINESS_REPO": str(self.root), "PM_LANDING_READINESS_SNAPSHOT": f"{folder}/no-edition"}
+                "PM_LANDING_READINESS_REPO": str(self.root), "PM_LANDING_READINESS_SNAPSHOT": str(edition)}
 
     def test_an_export_reads_the_run_that_already_answered_until_an_input_changes(self):
         with tempfile.TemporaryDirectory() as outside:
