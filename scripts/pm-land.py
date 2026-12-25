@@ -1477,10 +1477,9 @@ def require_landable(folder, record):
                       f"{folder / 'shards.json'}, regenerate the shards on the branch and check it again")
     if code in (0, 1):
         return None
-    concepts = record.get("kind") == CONCEPTS_ONLY
-    if code == 2 and not concepts:
+    if code == 2 and record.get("kind") != CONCEPTS_ONLY:
         return require_ruling(folder, record)
-    stopped = "".join(f"; {reason}" for reason in (stopping_concepts_checks(folder, record) if concepts else ()))
+    stopped = "".join(f"; {reason}" for reason in stopping_concepts_checks(folder, record))
     way_out = (f"No ruling covers a Concepts-only landing: read the reports in {folder}, repair the branch and check it again"
                if code == 2 else
                f"The check could not run, which says nothing about the branch: read the reports and the .stderr files in {folder} "

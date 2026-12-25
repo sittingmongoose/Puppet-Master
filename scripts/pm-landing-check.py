@@ -1542,8 +1542,8 @@ def offered_page_checks(root: Path) -> set[str]:
         program = ast.parse((root / "scripts/pm-plans-verify.py").read_text(encoding="utf-8"))
     except (OSError, SyntaxError, ValueError):
         return set()
-    texts = {node.value for node in ast.walk(program) if isinstance(node, ast.Constant) and isinstance(node.value, str)}
-    return {name for name, command in page_subchecks().items() if command in texts}
+    constants = {node.value for node in ast.walk(program) if isinstance(node, ast.Constant)}
+    return {name for name, command in page_subchecks().items() if command in constants}
 
 
 def page_in_run_gates(report: dict[str, Any], name: str) -> tuple[dict[str, Any] | None, tuple[Any, ...]]:

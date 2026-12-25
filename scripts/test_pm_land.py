@@ -1451,6 +1451,21 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
                     report, f"{report.name} no longer matches the SHA-256 its receipt records")
         self.lease_after_verify()
 
+    def test_the_last_look_of_a_single_landing_reads_no_exports(self):
+        export = self.folder / "subchecks" / "exports" / "validate-audit-closure.json"
+        export.parent.mkdir(parents=True)
+        export.write_text("{}", encoding="utf-8")
+        self.make_record(0, export_reports=[{"path": str(export), "sha256": land.file_hash(export)}])
+
+        def verify_then_remove(host, *args, **kwargs):
+            answer = self.local_verify(host, *args, **kwargs)
+            export.unlink()
+            return answer
+
+        with patch.object(land, "ssh", side_effect=verify_then_remove), redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(land.verify_receipt(self.path, self.head, self.base), 0)
+        self.assertIn(f"PUBLISH_LEASE={self.base}", output.getvalue())
+
     def test_verify_takes_a_receipt_named_through_a_parent_folder(self):
         recorded, self.path = self.path, self.folder / ".." / self.folder.name / self.path.name
         self.lease_after_verify()
@@ -1559,6 +1574,36 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         self.make_blocked_record()
         self.rule(())
         self.assert_no_lease("does not name the blocking rows")
+        record = land.read_json(self.path)
+        for rows in (None, [], "row one", {"row one": 1}, [1], ["row one", None], [{"key": "row one"}]):
+            with self.subTest(rows=rows):
+                land.write_json(self.folder / "landing-check.json", {"blocking_rows": rows})
+                with self.assertRaisesRegex(land.Refusal, "does not name the blocking rows"):
+                    land.require_landable(self.folder, record)
+
+    def test_every_row_of_a_ruling_needs_a_key_and_a_reason_in_words(self):
+        row = {"key": "row one", "reason": "gone with the next edition"}
+        self.assertEqual(land.ruled_rows({"blocking_rows": [row, row]}), {"row one": 2})
+        for rows in (None, "row one", 1, {}, row, ["row one"], [row, None]):
+            with self.subTest(rows=rows), self.assertRaisesRegex(land.Refusal, "is not a list of rows"):
+                land.ruled_rows({"blocking_rows": rows})
+        for part in ({"key": None}, {"key": 1}, {"key": ["row one"]}, {"reason": None}, {"reason": 1}, {"reason": ["gone"]},
+                     {"reason": ""}, {"reason": " \n"}):
+            with self.subTest(part=part), self.assertRaisesRegex(land.Refusal, "a row has no key or no reason"):
+                land.ruled_rows({"blocking_rows": [row, {**row, **part}]})
+
+    def test_a_refusal_names_twenty_rows_and_counts_the_rest(self):
+        rows = [f"row {number:02}" for number in range(25)]
+        self.assertEqual(land.named_keys(land.Counter(rows[:20])), "; ".join(rows[:20]))
+        self.assertEqual(land.named_keys(land.Counter(rows)), "; ".join(rows[:20]) + "; and 5 more")
+
+    def test_only_a_full_check_that_ended_with_two_names_blocking_rows_of_a_concepts_landing(self):
+        for code, rows, named in ((2, ["row two", "row one"], ["the full check's blocking rows: row one; row two"]),
+                                  (2, [], []), (2, None, []), (3, ["row one"], [])):
+            with self.subTest(code=code, rows=rows):
+                land.write_json(self.folder / "landing-check.json", {"blocking_rows": rows})
+                self.assertEqual(land.stopping_concepts_checks(
+                    self.folder, {"kind": land.CONCEPTS_ONLY, "concepts_comparison": {}, "exit_code": code}), named)
 
     def test_verify_after_cleanup_is_read_only_for_a_ruled_checker_exit_two(self):
         self.make_record(2)
@@ -7885,7 +7930,7 @@ class BatchVerifyTests(unittest.TestCase):
         with (patch.object(land, "LOCK_DIR", self.lock),
               patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 0, "", "")),
               patch.object(land, "publication_preflight", side_effect=damage)):
-            with self.assertRaisesRegex(land.Refusal, "export .* no longer matches"):
+            with self.assertRaisesRegex(land.Refusal, "export .* no longer matches .* it changed during verification"):
                 land.verify_receipt(self.path, None, None, self.base)
 
     def test_verify_batch_start_prints_excused_snapshot_lag_and_blocks_third_kind(self):
@@ -8086,7 +8131,7 @@ class ConceptsLandingTests(unittest.TestCase):
                 calls.append("shards")
                 land.write_json(stdout, {"status": "pass" if not shard else "fail"})
                 return shard, 1
-            if tuple(args) == land.PATH_LINT:
+            if tuple(args) == ("python3", "-B", "scripts/pm-plans-verify.py", "lint-path-refs"):
                 calls.append("paths")
                 land.write_json(stdout, {"check": "lint-path-refs", "status": "pass" if not lint else "fail",
                                          "failures": [] if not lint else [{"error": "missing_ref"}]})
@@ -8146,6 +8191,7 @@ class ConceptsLandingTests(unittest.TestCase):
         with patch.object(land, "ssh", side_effect=self.local_verify):
             self.assertEqual(self.publish(self.base, self.head, receipt=self.path), 0)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
+        self.assertNotIn("ruling", land.read_json(land.lease_record_path(self.base, self.head)))
 
     def test_a_concepts_landing_published_without_its_receipt_option_is_judged_the_same(self):
         self.topic("Concepts/page.html")
@@ -8309,6 +8355,36 @@ class ConceptsLandingTests(unittest.TestCase):
         land.write_json(self.folder / "concepts-check.json", light)
         with self.assertRaisesRegex(land.Refusal, "SHA-256|four page checks"):
             self.verify(self.head, self.base)
+
+    def test_a_report_that_does_not_record_the_four_page_checks_with_their_exit_codes_is_refused_by_that_name(self):
+        self.topic("Concepts/page.html")
+        self.concept_receipt()
+        path = self.folder / "concepts-check.json"
+        report = land.read_json(path)
+        first, *others = land.PAGE_CHECKS
+        pages = report["page_checks"]
+
+        def judge(recorded):
+            land.write_json(path, {**report, "page_checks": recorded})
+            land.validate_concepts_report(self.folder, {"report": str(path), "report_sha256": land.file_hash(path),
+                                                        "exit_code": 0}, self.head, self.base, 0)
+
+        judge(pages)
+        for recorded in (None, "pass", 4, [], list(land.PAGE_CHECKS), {}, {name: pages[name] for name in others},
+                         {**pages, "a-fifth": pages[first]}, {**pages, first: "pass"}, {**pages, first: None},
+                         *({**pages, first: {**pages[first], "exit_code": code}} for code in (None, "0", False, 0.0))):
+            with self.subTest(recorded=recorded), self.assertRaisesRegex(land.Refusal, "does not record the four page checks"):
+                judge(recorded)
+
+    def test_the_exit_code_of_the_short_form_for_every_answer_of_its_checks(self):
+        for shard, lint, results, expected in (
+                (0, 0, ("pass", "pass"), 0), (1, 0, ("pass", "pass"), 2), (0, 1, ("pass", "pass"), 2),
+                (0, 0, ("pass", "fail"), 2), (1, 1, ("fail", "fail"), 2), (0, 0, ("fail", "could not run"), 3),
+                (1, 1, ("could not run", "pass"), 3), *((code, 0, ("pass", "pass"), 3) for code in (2, 3, 124, -9)),
+                *((0, code, ("pass", "pass"), 3) for code in (2, 3, 124, -9))):
+            with self.subTest(shard=shard, lint=lint, results=results):
+                pages = {name: {"result": result} for name, result in zip(land.PAGE_CHECKS, results)}
+                self.assertEqual(land.concepts_exit(shard, lint, pages), expected)
 
     def test_a_page_report_changed_under_a_full_comparison_is_refused_where_the_check_ends(self):
         self.topic("Concepts/page.html")

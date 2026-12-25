@@ -588,7 +588,7 @@ def classify_validator_result(
 RED_WITHOUT_FINDINGS_ERROR = "validator_failed_without_reported_failures"
 SAYS_NOTHING_OF_A_FAULT = frozenset({
     "schema_id", "check", "status", "failures", "returncode", "command_exit_code", "generated_at_utc",
-    "stderr", "stdout_excerpt", "stderr_excerpt", "elapsed_ms", "reused_run", *RUN_COST_FIELDS,
+    "stderr", "stdout_excerpt", "stderr_excerpt", "elapsed_ms", *RUN_COST_FIELDS,
 })
 
 

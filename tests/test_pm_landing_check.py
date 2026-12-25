@@ -2486,6 +2486,42 @@ class PageChecks(OneSubcheckLanding):
                     self.answer(entry)
                     self.assert_could_not_run("its answer is incomplete or contradicts itself: ")
 
+    def test_a_page_check_is_read_from_its_own_block_and_gives_its_own_reason(self):
+        green = {"status": "pass", "failures": 0, "failure_samples": []}
+        block = {"check": self.SUBCHECK, "status": "fail", "failures": [self.NEW]}
+        entry = {"status": "fail", "failures": 1, "failure_samples": [self.NEW]}
+        other = {"check": "validate_settings_layering", "status": "fail", "failures": [self.OLD]}
+
+        def unanswered(told, *listed):
+            return self.module.pages_without_answer({"checks": {self.SUBCHECK: told}, "failures": list(listed)}, set())
+
+        for told, *listed in ((entry, block), (entry, block, other), (entry, other, block), (entry, "a sentence", None, block),
+                              (green,), (green, other), (green, "a sentence", None)):
+            with self.subTest(entry=told, listed=listed):
+                self.assertEqual(unanswered(told, *listed), [])
+        for told, changed in ((entry, {"failures": None}), (entry, {"failures": 1}), (entry, {"failures": {"error": "one"}}),
+                              ({**entry, "failure_samples": 1}, {}), ({**entry, "failure_samples": True}, {})):
+            with self.subTest(entry=told, changed=changed):
+                said, = unanswered(told, {**block, **changed})
+                self.assertIn("its answer is incomplete or contradicts itself", said)
+        rows = [self.NEW, {"error": "size_diff"}, {"actual": "no error"}, {"error": "validator_no_output"}]
+        self.assertEqual(unanswered({**entry, "failures": 4, "failure_samples": rows}, {**block, "failures": rows}),
+                         [f"{self.SUBCHECK}: validator_no_output"])
+
+    def test_only_run_gates_has_page_checks(self):
+        for name in self.PAGES:
+            self.assertTrue(self.module.is_page_check("run-gates", name))
+            self.assertFalse(self.module.is_page_check("audit-governance", name))
+        self.assertFalse(self.module.is_page_check("run-gates", "validate_settings_layering"))
+
+    def test_the_list_of_new_findings_says_which_ones_block(self):
+        self.SUBCHECK = "validate_settings_layering"
+        for finding, code, tag in (("scripts/tool.py draws the button twice", 2, "blocking"), (self.NEW, 1, "new")):
+            with self.subTest(finding):
+                self.assertEqual(self.judged([], [finding])[0], code)
+                first = self.compare()[1].split("New since the baseline: 1\n")[1].splitlines()[0]
+                self.assertRegex(first, rf"\[{tag} *\] run-gates/{self.SUBCHECK} ")
+
     def test_a_page_check_that_answers_clearly_is_judged(self):
         self.recorded_then_touched()
         many = [f"finding {number}" for number in range(50)]
@@ -2528,6 +2564,8 @@ class PageChecks(OneSubcheckLanding):
             with self.subTest(source=source):
                 program.write_text(source, encoding="utf-8")
                 self.assertEqual(self.module.offered_page_checks(self.repo), offered)
+        program.write_bytes(b"NAME = 'validate-pm7-build'  # \xff\n")
+        self.assertEqual(self.module.offered_page_checks(self.repo), set())
 
     def test_run_gates_offers_every_page_check_under_the_names_both_programs_use(self):
         self.assertEqual(self.module.offered_page_checks(ROOT), set(self.PAGES))
@@ -3901,6 +3939,10 @@ class ExportKeyedSubchecks(LandingRun):
                 got, out = self.compare("--json")
                 exported, = json.loads(out)["exports"]["subchecks"]
                 self.assertEqual((got, exported["case"], exported["classes"]), (code, "keyed", {said: 60}))
+                self.record()
+                got, out = self.compare("--json")
+                exported, = json.loads(out)["exports"]["subchecks"]
+                self.assertEqual((got, exported["case"], exported["classes"]), (0, "keyed", {"in a baseline bucket": 60}))
 
     def land_readiness(self, rows, export="unreadable"):
         before = [registry_row(n) for n in range(124)]

@@ -497,6 +497,9 @@ class AggregateCommandMappingTests(unittest.TestCase):
                 self.assertEqual(answer(document), document)
                 self.assertEqual(pm_plans_verify.compact_gate_report(answer(document)),
                                  {"status": document["status"], "failures": count, "failure_samples": samples})
+        cost = {"returncode": 0, "elapsed_seconds": 1.5, "cpu_seconds": 1.0, "peak_memory_mb": 40, "reused_run": False}
+        self.assertEqual(pm_plans_verify.compact_gate_report({"status": "pass", "failures": [], "ids": 4, **cost}),
+                         {"status": "pass", "failures": 0, "failure_samples": [], **cost})
 
     def test_what_the_program_adds_to_a_report_stands_before_the_cut_of_every_list(self) -> None:
         for count in (0, 1, 50, 60):
@@ -1332,12 +1335,14 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
                                        "validator_status": "fail", "report": said})
 
     def test_two_runs_with_the_same_fault_say_the_same(self):
-        def at(moment):
+        def at(moment, **said):
             return pm_plans_verify.with_a_finding_for_red(
-                {"status": "fail", "why": "one", "generated_at_utc": moment, "elapsed_seconds": moment, "cpu_seconds": moment,
-                 "peak_memory_mb": moment, "stderr": moment, "stdout_excerpt": moment, "stderr_excerpt": moment})["failures"]
-        self.assertEqual(at("1"), at("2"))
-        self.assertEqual(at("1")[0]["report"], {"why": "one"})
+                {"schema_id": "pm.plans_verify.report.v1", "check": "some-check", "status": "fail", "failures": [], **said,
+                 **dict.fromkeys(("generated_at_utc", "elapsed_seconds", "elapsed_ms", "cpu_seconds", "peak_memory_mb", "reused_run",
+                                  "returncode", "command_exit_code", "stderr", "stdout_excerpt", "stderr_excerpt"), moment)})["failures"]
+        self.assertEqual(at("1", why="one"), at("2", why="one"))
+        self.assertEqual(at("1", why="one"), [{"error": self.ERROR, "validator_status": "fail", "report": {"why": "one"}}])
+        self.assertEqual(at("1"), [{"error": self.ERROR, "validator_status": "fail"}])
 
     def test_findings_beside_a_green_status_and_a_red_exit_code_are_kept(self):
         own, kept = self.parsed({"status": "pass", "failures": ["a"]})["failures"]
