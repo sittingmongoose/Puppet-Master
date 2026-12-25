@@ -1869,11 +1869,15 @@ const modeSpread = (img, rect) => {
 	{ const m = make(null); m.list.style.minHeight = m.sec.style.containIntrinsicSize = '900px'; m.size(m.sec, null);
 		assert.deepEqual([m.list.style.minHeight, m.sec.style.containIntrinsicSize], ['900px', '900px'], 'a list nobody has measured keeps the one view it was drawn with');
 		m.size(m.sec, held); assert.equal(m.layout().height, LIST, 'and gets its real one as soon as it is measured'); }
+	for (const [name, ...steps] of [['drawn whole', (m) => m.fill('b')], ['drawn in parts', (m) => m.fill('b', { from: 0, to: 17 }), (m) => m.add('b', m.pending.get('b').rest, 99)]]) {
+		const m = make(null), sizes = [], note = () => sizes.push(m.sec.style.containIntrinsicSize); m.sec.style.containIntrinsicSize = '900px';
+		for (const step of [(at) => at.size(at.sec, null), ...steps, (at) => at.size(at.sec, null)]) { step(m); note(); }
+		assert.deepEqual([sizes.slice(0, -2).filter((size) => size !== '900px'), sizes.slice(-2), m.pending.size], [[], ['auto 900px', 'auto 900px'], 0], `${name} before anybody measured it: once its rows are in, the browser keeps the height it has seen, so the section never stands one view high again; a waiting one keeps no height of its own`); }
 	for (const [name, first, then] of [['drawn whole', null, null], ['drawn for a jump into its middle, then finished', { from: 20, to: 42 }, null]]) {
 		let known = held; const m = make(() => known), drawn = () => [m.layout().height, parseFloat(m.sec.style.containIntrinsicSize.replace('auto ', ''))];
 		m.size(m.sec, held); if (first) m.fill('b', first);
 		known = null; m.fill('b', then);
-		assert.deepEqual([m.pending.size, ...drawn()], [0, LIST, held.inner], `${name} just after a change of look took its height away: the section keeps the height it stands at until the new one is measured, so finishing it moves nothing`);
+		assert.deepEqual([m.pending.size, ...drawn(), m.sec.style.containIntrinsicSize.startsWith('auto ')], [0, LIST, held.inner, true], `${name} just after a change of look took its height away: the section keeps the height it stands at until the new one is measured, so finishing it moves nothing`);
 	}
 	{ const log = [], through = new Function('HEIGHTS', 'o55fsFillTo', `${cut('function o55fsFillThrough(', '\n')}\nreturn o55fsFillThrough;`)({ ask: (id) => log.push(`ask ${id}`) }, (id) => log.push(`fill ${id}`));
 		through('far'); through(null);

@@ -119,10 +119,9 @@ function o55fsSpacer(rows) {
   return d;
 }
 function o55fsSize(sec, held) {
-  if (!held) return;
   const p = o55fs.pending.get(sec.dataset.sectionId), r = p && p.rest;
-  sec.style.containIntrinsicSize = `${p ? '' : 'auto '}${held.inner}px`;
-  if (!p) return;
+  sec.style.containIntrinsicSize = (p ? '' : 'auto ') + (held ? held.inner + 'px' : sec.style.containIntrinsicSize.replace('auto ', ''));
+  if (!held || !p) return;
   const list = r ? r.list : sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
   if (list && (!r || o55fsHasRows(r.nodes))) list.style.minHeight = held.list + 'px';
   if (r && r.head) r.head.spacer.style.height = held.rows[r.head.spacer.getAttribute(O55FS_HEAD)] - held.rows[0] + 'px';
