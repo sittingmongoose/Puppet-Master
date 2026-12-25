@@ -19,7 +19,7 @@ if str(SCRIPTS) not in sys.path:
 import pm_event_authority_closure_fixture as closure_fixture  # noqa: E402
 import pm_pnc019_currentness as currentness  # noqa: E402
 from pm_readiness_audit import (  # noqa: E402
-    AUDIT_REL, SNAPSHOT_ENV, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
+    AUDIT_REL, SNAPSHOT_ENV, SNAPSHOT_REPO_ENV,
 )
 from pm_shared_runs import SHARED_RUNS_DIR_ENV, landing_shares_runs_of  # noqa: E402
 from pm_tree_reads import RAW_CAPTURE_LINK, changed_raw_captures, raw_capture_inputs  # noqa: E402
@@ -94,8 +94,7 @@ class Pnc019CurrentnessTests(unittest.TestCase):
         cls.addClassCleanup(shared_runs.cleanup)
         edition = ROOT / AUDIT_REL
         named = mock.patch.dict(os.environ, {
-            SHARED_RUNS_DIR_ENV: shared_runs.name, SNAPSHOT_REPO_ENV: str(ROOT), SNAPSHOT_ENV: str(edition),
-            SNAPSHOT_WALK_ENV: "1"})
+            SHARED_RUNS_DIR_ENV: shared_runs.name, SNAPSHOT_REPO_ENV: str(ROOT), SNAPSHOT_ENV: str(edition)})
         named.start()
         cls.addClassCleanup(named.stop)
         cls.addClassCleanup(cls.require_unchanged_raw_captures, raw_capture_inputs(ROOT))

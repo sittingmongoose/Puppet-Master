@@ -173,7 +173,7 @@ try:
     from pm_evidence_paths import relative_parts
     from pm_readiness_audit import (
         AUDIT_REL as READINESS_AUDIT_REL,
-        SNAPSHOT_CAPABILITY, SNAPSHOT_ENV, SNAPSHOT_ENV_NAMES, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
+        SNAPSHOT_CAPABILITY, SNAPSHOT_ENV, SNAPSHOT_ENV_NAMES, SNAPSHOT_REPO_ENV,
         other_edition,
     )
     from pm_shared_runs import (
@@ -2978,7 +2978,6 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         audit_inputs = snapshot_inputs
         child_env[SNAPSHOT_ENV] = str(snapshot)
         child_env[SNAPSHOT_REPO_ENV] = str(root)
-        child_env[SNAPSHOT_WALK_ENV] = "1" if live_edition.is_dir() and not live_edition.is_symlink() else "0"
     require_live_edition("before dispatch")
     captures = raw_capture_inputs(root) if SHARED_RUNS_DIR_ENV in child_env else None
 

@@ -18,20 +18,34 @@ CHECKSUM = re.compile(r"[0-9a-f]{64}")
 SNAPSHOT_CAPABILITY = "landing-readiness-snapshot-v1"
 SNAPSHOT_ENV = "PM_LANDING_READINESS_SNAPSHOT"
 SNAPSHOT_REPO_ENV = "PM_LANDING_READINESS_REPO"
-SNAPSHOT_WALK_ENV = "PM_LANDING_READINESS_WALK"
-SNAPSHOT_ENV_NAMES = (SNAPSHOT_ENV, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV)
-
-
-def snapshot_for(root: Path, env: Mapping[str, str] = os.environ) -> Path | None:
-    # Some validators exercise an independent tree in a self-test. They must read their fixture.
-    path = env.get(SNAPSHOT_ENV)
-    if path and str(root) == env.get(SNAPSHOT_REPO_ENV):
-        return Path(path)
-    return None
+SNAPSHOT_ENV_NAMES = (SNAPSHOT_ENV, SNAPSHOT_REPO_ENV)
 
 
 class OtherEdition(ValueError):
     pass
+
+
+def snapshot_for(root: Path, env: Mapping[str, str] = os.environ) -> Path | None:
+    name = env.get(SNAPSHOT_ENV, "").strip()
+    if not name or str(root) != env.get(SNAPSHOT_REPO_ENV):
+        return None
+    return _handed_in(name, _state_of(Path(name, EDITION_RECEIPT)))
+
+
+@functools.lru_cache(maxsize=16)
+def _handed_in(name: str, state: tuple[int, ...] | None) -> Path:
+    handed_in = Path(name).resolve()
+    if not os.access(handed_in, os.R_OK | os.X_OK) or not _receipt(handed_in)[0]:
+        raise OtherEdition(f"{SNAPSHOT_ENV} names {handed_in}, which is no folder with a {EDITION_RECEIPT} that can be read")
+    return handed_in
+
+
+def _receipt(folder: Path) -> tuple[bytes, str]:
+    try:
+        text = (folder / EDITION_RECEIPT).read_bytes()
+    except OSError as problem:
+        return b"", str(problem.strerror)
+    return text, hashlib.sha256(text).hexdigest()
 
 
 def _state_of(path: Path) -> tuple[int, ...] | None:
@@ -70,37 +84,40 @@ def other_edition(root: Path, edition: Path | None = None) -> str | None:
     named = _named_edition(root)
     if named is None or not os.path.lexists(folder):
         return None
-    held = _held(folder / EDITION_RECEIPT)
+    receipt, held = _receipt(folder)
     if held != named:
         return (f"{folder} holds another certificate edition than this tree: its {EDITION_RECEIPT} is {held[:12]}, "
                 f"{CERTIFICATE_REL} names {named[:12]}; {INSTALL}")
-    listed = json.loads((folder / EDITION_RECEIPT).read_bytes()).get("artifact_hashes", {})
+    listed = json.loads(receipt).get("artifact_hashes", {})
     wanted = {path.removeprefix(AUDIT_REL + "/"): checksum for path, checksum in listed.items()} | {EDITION_RECEIPT: named}
-    there = {path.relative_to(folder).as_posix() for path in folder.rglob("*") if path.is_symlink() or not path.is_dir()}
+    try:
+        there = {(at / name).relative_to(folder).as_posix() for at, _, files in folder.walk(on_error=_stop) for name in files}
+    except OSError as problem:
+        return f"{folder} cannot be read whole: {problem}; {INSTALL}"
     wrong = sorted(name for name in wanted.keys() | there if name not in wanted or _held(folder / name) != wanted[name])
     if wrong:
         return f"{folder} is not whole: {len(wrong)} of its files changed, are missing or do not belong to it, first {wrong[0]}; {INSTALL}"
     return None
 
 
-def ask_first(root: Path) -> None:
+def _stop(problem: OSError) -> None:
+    raise problem
+
+
+def ask_first(root: Path) -> Path:
     handed_in = snapshot_for(root)
     problem = other_edition(root) if handed_in is None else None
-    if handed_in is not None and os.path.lexists(handed_in) and not (handed_in / EDITION_RECEIPT).is_file():
-        problem = f"{SNAPSHOT_ENV} names {handed_in}, which holds no {EDITION_RECEIPT}"
     if problem is not None:
         raise OtherEdition(problem)
-
-
-def edition_path(root: Path, path: Path) -> Path:
-    ask_first(root)
-    return (snapshot_for(root) or root / AUDIT_REL) / path.relative_to(root / AUDIT_REL)
+    return handed_in or root / AUDIT_REL
 
 
 def audit_input(root: Path, relative: str) -> Path:
     """Resolve an edition input while leaving canonical source reads in the repository."""
-    path = root / relative
-    return edition_path(root, path) if relative.startswith(AUDIT_REL + "/") else path
+    name = os.path.normpath(relative)
+    if name != AUDIT_REL and not name.startswith(f"{AUDIT_REL}/"):
+        return root / relative
+    return ask_first(root) / Path(name).relative_to(AUDIT_REL)
 
 
 def logical_path(root: Path, path: Path) -> Path:
@@ -111,32 +128,20 @@ def logical_path(root: Path, path: Path) -> Path:
 
 
 def tree_paths(root: Path, start: Path) -> Iterator[Path]:
-    """Walk the tree in its usual order, substituting the pinned edition at its logical location."""
+    """Walk the tree in its usual order without the edition: only who names it gets it."""
     edition = root / AUDIT_REL
-    if edition.is_relative_to(start):
-        ask_first(root)
-    snapshot = snapshot_for(root)
-    if snapshot is None:
-        yield from start.rglob("*")
+    if start.is_relative_to(edition):
+        yield from audit_input(root, start.relative_to(root).as_posix()).rglob("*")
         return
-
-    walk_edition = os.environ.get(SNAPSHOT_WALK_ENV) == "1"
 
     def walk(directory: Path) -> Iterator[Path]:
         try:
-            children = list(directory.iterdir())
+            children = [path for path in directory.iterdir() if path != edition]
         except OSError:
             return
-        if directory == edition.parent and edition not in children and walk_edition:
-            children.append(edition)
+        yield from children
         for path in children:
-            yield path
-        for path in children:
-            if path == edition:
-                if walk_edition:
-                    yield from snapshot.rglob("*")
-            elif not path.is_symlink() and path.is_dir():
+            if not path.is_symlink() and path.is_dir():
                 yield from walk(path)
 
-    if start.is_dir():
-        yield from walk(start)
+    yield from walk(start)

@@ -28,7 +28,6 @@ ASKS = {
     "pm-landing-check.py": "other_edition(root, source)",
     "pm-plan-index.py": "        ask_first(ROOT)\n",
     "pm-plans-verify.py": "        ask_first(ROOT)\n",
-    "pm-runtime-packet-source-refs.py": "    ask_first(ROOT)\n",
     "pm-testing-session-event-admission.py": "    ask_first(ROOT)\n",
     "pm_coordination_events.py": "    ask_first(ROOT)\n",
     "pm_event_evidence_adapter.py": "other_edition(root,output)",
@@ -37,6 +36,11 @@ ASKS = {
 }
 STOPS_AT_THE_ROWS = {
     "pm-pnc019-certification-harness.py": "pnc019_event_authority_clearance_failures(ROOT",
+}
+WALKS_PLANS_BY_ITSELF = {
+    "pm-plans-verify.py": "relative_parts[0] in USAGE_SOURCE_CONFIDENCE_EXCLUDED_PLAN_DIRS",
+    "pm_ea_form_copies.py": "any(part.startswith('.') for part in path.parts)",
+    "pm_goal_test_demo_r1.py": "_CONTENT.setdefault(sha(path.read_bytes()), path)",
 }
 READS_NO_INSTALLED_EDITION = {
     "pm-event-token-dispositions.py": "'--edition', type=Path, required=True",
@@ -160,7 +164,8 @@ class OldEdition(unittest.TestCase):
     def test_a_file_that_does_not_belong_to_the_edition_counts_too(self):
         (self.edition / "adjudication/empty").mkdir()
         self.assertIsNone(audit.other_edition(self.root))
-        for name, put in (("extra.md", lambda path: path.write_text("Charlotte\n")), ("adjudication/link", lambda path: path.symlink_to(self.root))):
+        for name, put in (("extra.md", lambda path: path.write_text("Charlotte\n")), ("adjudication/link", lambda path: path.symlink_to(self.root)),
+                          ("adjudication/empty/to-nothing", lambda path: path.symlink_to("nowhere"))):
             with self.subTest(name):
                 put(self.edition / name)
                 self.assertIn(f"first {name}", audit.other_edition(self.root) or "")
@@ -174,33 +179,122 @@ class OldEdition(unittest.TestCase):
         (away / "README.md").write_text("another\n")
         self.assertIn("first README.md", audit.other_edition(self.root) or "")
         shutil.rmtree(away)
-        self.assertIn("is missing", audit.other_edition(self.root) or "")
+        self.assertIn("holds another certificate edition than this tree", audit.other_edition(self.root) or "")
 
-    def test_an_empty_name_or_a_folder_without_a_receipt_hands_nothing_in(self):
+    def test_a_folder_that_cannot_be_read_whole_is_refused(self):
+        inner = self.edition / "adjudication"
+        for folder, mode in ((self.edition, 0o111), (inner, 0)):
+            with self.subTest(folder):
+                (folder / "extra.md").write_text("yesterday\n")
+                folder.chmod(mode)
+                try:
+                    self.assertIn("cannot be read whole", audit.other_edition(self.root) or "")
+                finally:
+                    folder.chmod(0o755)
+                self.assertIn("extra.md", audit.other_edition(self.root) or "")
+                (folder / "extra.md").unlink()
+        self.assertIsNone(audit.other_edition(self.root))
+
+    def test_a_receipt_that_changes_in_the_middle_of_the_check_is_refused(self):
+        read = audit._receipt
+        for change in (lambda: self.plant_an_old_one(), lambda: self.receipt.unlink()):
+            with self.subTest(change), mock.patch.object(audit, "_receipt", side_effect=lambda folder: (read(folder), change())[0]):
+                self.assertIn(f"first {audit.EDITION_RECEIPT}", audit.other_edition(self.root) or "")
+            self.setUp()
+
+    def handed_in(self, name, root=None):
+        return mock.patch.dict(os.environ, {audit.SNAPSHOT_ENV: str(name), audit.SNAPSHOT_REPO_ENV: str(root or self.root)})
+
+    def test_a_blank_name_hands_nothing_in(self):
+        for name in ("", " ", "\n"):
+            with self.subTest(name), self.handed_in(name):
+                self.assertEqual(audit.ask_first(self.root), self.edition)
         self.plant_an_old_one()
-        empty = self.root.parent / "empty"
+        for name in ("", " ", "\n"):
+            with self.subTest(name), self.handed_in(name), self.assertRaisesRegex(audit.OtherEdition, "holds another certificate edition"):
+                audit.ask_first(self.root)
+
+    def test_a_name_of_something_that_is_no_edition_stops_whoever_asks(self):
+        new, empty = self.root.parent / "new", self.root.parent / "empty"
         empty.mkdir()
-        for named, said in (("", "holds another certificate edition"), (str(empty), "holds no VALIDATOR_RECEIPT.json")):
-            with self.subTest(named), mock.patch.dict(os.environ, {audit.SNAPSHOT_ENV: named, audit.SNAPSHOT_REPO_ENV: str(self.root)}):
-                with self.assertRaisesRegex(audit.OtherEdition, said):
-                    audit.ask_first(self.root)
+        shutil.copytree(self.edition, new)
+        spoils = {"nothing there": lambda: self.root.parent / "vanished", "an empty folder": lambda: empty, "a file": lambda: new / "README.md",
+                  "a receipt that cannot be read": lambda: ((new / audit.EDITION_RECEIPT).chmod(0), new)[1], "a folder that cannot be listed": lambda: (new.chmod(0o111), new)[1]}
+        for what, spoil in spoils.items():
+            for asked in (audit.ask_first, audit.snapshot_for, lambda root: audit.audit_input(root, f"{audit.AUDIT_REL}/README.md")):
+                with self.subTest(what), self.handed_in(spoil()), self.assertRaisesRegex(audit.OtherEdition, "is no folder with a VALIDATOR_RECEIPT.json that can be read"):
+                    asked(self.root)
+            new.chmod(0o755)
+            (new / audit.EDITION_RECEIPT).chmod(0o600)
+        with self.handed_in(new):
+            self.assertEqual(audit.ask_first(self.root), new)
 
-    def test_whoever_walks_over_the_folder_asks_first_and_whoever_walks_beside_it_does_not(self):
-        plans, beside = self.root / "Plans", self.root / "Plans/.implementation_readiness"
-        self.assertIn(self.receipt, audit.tree_paths(self.root, plans))
+    def test_a_folder_that_vanishes_while_a_program_runs_stops_it(self):
+        new = self.root.parent / "new"
+        shutil.copytree(self.edition, new)
+        with self.handed_in(new):
+            self.assertEqual(audit.ask_first(self.root), new)
+            shutil.rmtree(new)
+            with self.assertRaisesRegex(audit.OtherEdition, "is no folder with a"):
+                audit.ask_first(self.root)
+
+    def test_a_relative_name_and_one_with_blanks_around_it_mean_the_folder(self):
+        verify = program("pm-plans-verify.py")
+        new = self.root.parent / "new"
+        shutil.copytree(self.edition, new)
         self.plant_an_old_one()
-        for start in (self.root, plans, self.edition):
+        with contextlib.chdir(new.parent), mock.patch.object(verify, "ROOT", self.root):
+            for name in ("new", "./new/", f" {new}\n"):
+                with self.subTest(name), self.handed_in(name):
+                    self.assertEqual(audit.ask_first(self.root), new)
+                    opened, failure = verify.exact_path(f"{audit.AUDIT_REL}/README.md")
+                    self.assertEqual((opened, failure, verify.rel(opened)), (new / "README.md", None, f"{audit.AUDIT_REL}/README.md"))
+
+    def test_every_way_to_write_the_name_of_the_folder_asks(self):
+        self.assertEqual(audit.audit_input(self.root, audit.AUDIT_REL), self.edition)
+        self.assertEqual(audit.audit_input(self.root, f"{audit.AUDIT_REL}-old/README.md"), self.root / f"{audit.AUDIT_REL}-old/README.md")
+        self.plant_an_old_one()
+        for name in (audit.AUDIT_REL, f"{audit.AUDIT_REL}/README.md", f"./{audit.AUDIT_REL}/README.md", f"Plans//{audit.AUDIT_REL.removeprefix('Plans/')}/"):
+            with self.subTest(name), self.assertRaisesRegex(audit.OtherEdition, "holds another certificate edition"):
+                audit.audit_input(self.root, name)
+
+    def test_whoever_walks_never_finds_the_edition_and_whoever_names_it_asks_first(self):
+        plans, inner, beside = self.root / "Plans", self.edition / "adjudication", Path(f"{self.edition}-old")
+        beside.mkdir()
+        (beside / "kept.md").write_text("kept\n")
+        new = self.root.parent / "new"
+        shutil.copytree(self.edition, new)
+        self.assertEqual({path.relative_to(self.edition) for path in audit.tree_paths(self.root, self.edition)}, {path.relative_to(self.edition) for path in self.edition.rglob("*")})
+        self.plant_an_old_one()
+        for start in (self.root, plans, self.edition.parent, beside):
+            found = [path for path in start.rglob("*") if not path.is_relative_to(self.edition)]
+            for handed_in in ("", new):
+                with self.subTest(start), self.handed_in(handed_in):
+                    self.assertCountEqual(list(audit.tree_paths(self.root, start)), found)
+        self.assertIn(beside / "kept.md", found)
+        for start in (self.edition, inner):
             with self.subTest(start), self.assertRaisesRegex(audit.OtherEdition, "holds another certificate edition"):
                 list(audit.tree_paths(self.root, start))
-        self.assertEqual(list(audit.tree_paths(self.root, beside)), list(beside.rglob("*")))
+        with self.handed_in(new):
+            self.assertCountEqual(audit.tree_paths(self.root, inner), (new / "adjudication").rglob("*"))
 
-    def test_a_plan_check_that_walks_or_opens_the_folder_tells_one_row(self):
+    def test_a_walk_leaves_out_an_edition_that_is_a_link_and_follows_no_other(self):
+        away = self.root.parent / "away"
+        self.edition.rename(away)
+        self.edition.symlink_to(away)
+        link = self.root / "Plans/link"
+        link.symlink_to(away)
+        found = list(audit.tree_paths(self.root, self.root / "Plans"))
+        self.assertIn(link, found)
+        self.assertFalse([path for path in found if path.is_relative_to(self.edition) or link in path.parents])
+
+    def test_a_plan_check_that_opens_the_folder_tells_one_row_and_one_that_walks_never_meets_it(self):
         verify = program("pm-plans-verify.py")
         opened = lambda args: verify.report_status("open", [], path=verify.exact_path(f"{audit.AUDIT_REL}/README.md"))
-        walked = lambda args: verify.report_status("walk", [], files=len(verify.plan_text_files()))
+        walked = lambda args: verify.report_status("walk", [{"error": "met", "path": str(path)} for path in verify.plan_text_files() if path.is_relative_to(self.edition)])
         ran = lambda: (verify.main(), json.loads(said.getvalue()))
-        for command in (opened, walked):
-            for spoil, code in ((lambda: None, 0), (self.plant_an_old_one, 1)):
+        for command, stops in ((opened, 1), (walked, 0)):
+            for spoil, code in ((lambda: None, 0), (self.plant_an_old_one, stops)):
                 spoil()
                 with mock.patch.multiple(verify, ROOT=self.root, PLANS=self.root / "Plans", DEFAULT_PLAN_MIGRATION_RUN=self.root / "Plans/run"), mock.patch.dict(verify.COMMANDS, {"lint-contractrefs": command}), \
                         mock.patch.object(sys, "argv", ["pm-plans-verify.py", "lint-contractrefs"]), contextlib.redirect_stdout(io.StringIO()) as said:
@@ -269,6 +363,8 @@ class OldEdition(unittest.TestCase):
                 adapter.configure({"ROOT": self.root}, outdir=None, command="validate")
             with self.assertRaisesRegex(adapter.EvidencePathError, "holds another certificate edition"):
                 adapter.configure({"ROOT": self.root}, outdir=str(self.edition), command="validate")
+            with mock.patch.dict(os.environ, PM_EVENT_AUDIT_OUT=str(self.edition)), self.assertRaisesRegex(adapter.EvidencePathError, "holds another certificate edition"):
+                adapter.configure({"ROOT": self.root}, outdir=None, command="validate")
             made = self.root.parent / "made"
             shutil.copytree(self.edition, made)
             adapter.configure({"ROOT": self.root}, outdir=str(made), command="validate")
@@ -282,13 +378,15 @@ class OldEdition(unittest.TestCase):
                     with mock.patch.object(module, "ROOT", self.root), self.assertRaisesRegex(audit.OtherEdition, "holds another certificate edition"):
                         module.validate(**asked)
 
-    def test_the_list_of_live_plan_files_is_not_made_beside_an_old_one(self):
+    def test_the_list_of_live_plan_files_is_the_same_beside_an_old_one(self):
         sources = program("pm-runtime-packet-source-refs.py")
+        (self.root / "Plans/One.md").write_text("one\n")
         with mock.patch.object(sources, "ROOT", self.root):
-            self.assertIn(self.receipt, sources.live_root_plan_files())
-            self.plant_an_old_one()
-            with self.assertRaisesRegex(audit.OtherEdition, "holds another certificate edition"):
-                sources.live_root_plan_files()
+            before = sources.live_root_plan_files()
+            self.assertIn(self.root / "Plans/One.md", before)
+            self.assertFalse([path for path in before if path.is_relative_to(self.edition)])
+            (self.edition / "README.md").write_text("corrected-runtime-packet:stale\n")
+            self.assertEqual(sources.live_root_plan_files(), before)
 
     def test_the_certification_run_is_red_beside_an_old_one(self):
         self.assertEqual(currentness.pnc019_event_authority_clearance_failures(self.root), [])
@@ -310,11 +408,26 @@ class OldEdition(unittest.TestCase):
             self.assertIn("event_authority_currentness_artifact_drift", json.dumps(currentness.pnc019_event_authority_clearance_failures(self.root)))
 
     def test_every_program_that_names_the_folder_asks_first(self):
-        names = re.compile(r"\(ROOT / \"Plans\"\)\.rglob\(\"\*\"\)|event-authority-2026-08-13-currentness|\bAUDIT_REL\b|\bREADINESS_AUDIT_REL\b|(?:from |import |module_name = \")pm_pnc019_currentness\b")
+        names = re.compile(r"event-authority-2026-08-13-currentness|\bAUDIT_REL\b|\bREADINESS_AUDIT_REL\b|(?:from |import |module_name = \")pm_pnc019_currentness\b")
         found = {path.name: text for path in SCRIPTS.glob("*.py") if not path.name.startswith("test_") and names.search(text := path.read_text(encoding="utf-8"))}
         known = {**ASKS, **STOPS_AT_THE_ROWS, **READS_NO_INSTALLED_EDITION}
         self.assertEqual(set(found), set(known))
         for name, words in known.items():
+            with self.subTest(name):
+                self.assertIn(words, found[name])
+
+    def test_every_program_that_walks_over_all_plans_takes_the_one_walk_or_cannot_meet_the_edition(self):
+        walks = re.compile(r"(?:Plans['\"]\)|\bPLANS|\bplans)\.r?glob\(([^)]*)\)|os\.walk\(ROOT / 'Plans'\)")
+        named = json.loads(self.receipt.read_text())["artifact_hashes"]
+        self.assertFalse([path for path in named if path.endswith(".schema.json")])
+        found = {}
+        for path in SCRIPTS.glob("*.py"):
+            text = path.read_text(encoding="utf-8")
+            if not path.name.startswith("test_") and [walk for walk in walks.finditer(text) if "rglob" in walk[0] or "os.walk" in walk[0] or "**" in walk[0]
+                                                      if (walk[1] or "").strip("'\"") != "*.schema.json"]:
+                found[path.name] = text
+        self.assertEqual(set(found), set(WALKS_PLANS_BY_ITSELF))
+        for name, words in WALKS_PLANS_BY_ITSELF.items():
             with self.subTest(name):
                 self.assertIn(words, found[name])
 

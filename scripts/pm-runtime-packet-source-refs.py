@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
-from pm_readiness_audit import ask_first
+from pm_readiness_audit import tree_paths
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,9 +99,8 @@ def build_index(archive_path: Path) -> dict[str, Any]:
 
 
 def live_root_plan_files() -> list[Path]:
-    ask_first(ROOT)
     return sorted(
-        path for path in (ROOT / "Plans").rglob("*")
+        path for path in tree_paths(ROOT, ROOT / "Plans")
         if path.is_file()
         and path.suffix in {".md", ".json"}
         and not any(part in EXCLUDED_PARTS for part in path.relative_to(ROOT / "Plans").parts)
