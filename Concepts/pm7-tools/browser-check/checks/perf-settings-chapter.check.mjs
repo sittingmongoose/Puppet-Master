@@ -760,11 +760,6 @@ async function restoreAllRow(t, f, surface) {
 	} finally { await f.evaluate(() => window.__pscRestore?.stop()); }
 }
 
-/* F's L1 (sol-review-fo196u): native Tab order is resolved against the controls that exist, so focus put back without
-   scrolling next to a section the first screen left unfilled must not pass over that section. In the moment Code & Tools
-   is committed, before any frame or idle time, focus goes to the last control of the section before BOUNDARY (then Tab)
-   or the first control of the section after it (then Shift+Tab); either key must land in BOUNDARY, as on main. Logged,
-   not judged: key -> focus moved (on a page that fills on the key, that is the fill). */
 const BOUNDARY = 'editor-terminal';
 const ARM_FOCUS = ([dir, boundary]) => {
 	const root = document.getElementById('pm-settings-root');
@@ -780,8 +775,10 @@ const ARM_FOCUS = ([dir, boundary]) => {
 		const link = root.querySelector('.domain-link.active');
 		if (!link || link.dataset.domain !== 'code') return;
 		const secs = [...root.querySelectorAll('#settings-document [data-section-id]')];
-		const i = secs.findIndex((s) => s.dataset.sectionId === boundary);
+		const waiting = secs.findIndex((s, k) => k > 0 && !!listOf(s) && listOf(s).getAttribute('data-o55-fill') === 'pending' && tabbable(secs[dir === 'forward' ? k - 1 : k + 1]).length > 0);
+		const i = waiting > 0 ? waiting : secs.findIndex((s) => s.dataset.sectionId === boundary);
 		if (i < 1 || i + 1 >= secs.length) return;
+		F.boundary = secs[i].dataset.sectionId;
 		mo.disconnect();
 		const from = dir === 'forward' ? tabbable(secs[i - 1]).at(-1) : tabbable(secs[i + 1])[0];
 		const list = listOf(secs[i]);
@@ -816,11 +813,12 @@ async function restoredFocusRow(t, f, surface, dir) {
 	await t.page.waitForTimeout(150);
 	const r = await f.evaluate(COLLECT_FOCUS);
 	const ms = (x) => (x && r.key ? Math.round(x - r.key) : null);
-	t.log(`${surface} ${key}: focus put back on "${r.fromLabel}" (${r.fromSection || '-'}) at the commit, ${r.pendingAtFocus} row lists pending, ${BOUNDARY} ${r.boundaryPending ? 'pending' : 'drawn'}; the key landed on "${r.toLabel}" (${r.toSection || '-'}); key -> focus moved ${ms(r.moved) ?? '-'} ms; ${BOUNDARY} filled ${r.filled ? `${ms(r.filled)} ms after the key` : r.boundaryPending ? 'not yet' : '(drawn at once)'}`);
-	await t.check(`${surface} ${key}: could judge: focus was put back next to ${BOUNDARY} at the commit, before the key`, r.set && r.at > 0 && r.key > r.at,
-		r.set ? `the key came ${Math.round(r.at - r.key)} ms before the focus` : `no control next to ${BOUNDARY} (from "${r.fromSection || 'none'}")`);
-	if (r.boundaryPending) await t.check(`${surface} ${key}: could judge: ${BOUNDARY} was still unfilled when the key came`, !(r.filled && r.filled < r.key), `filled ${Math.round(r.key - r.filled)} ms before the key`);
-	await t.check(`${surface} ${key} from restored focus lands in ${BOUNDARY}, the section next to it`, r.toSection === BOUNDARY, `landed on "${r.toLabel}" in ${r.toSection || 'no section'}`);
+	const boundary = r.boundary || BOUNDARY;
+	t.log(`${surface} ${key}: focus put back on "${r.fromLabel}" (${r.fromSection || '-'}) at the commit, ${r.pendingAtFocus} row lists pending, ${boundary} ${r.boundaryPending ? 'pending' : 'drawn'}; the key landed on "${r.toLabel}" (${r.toSection || '-'}); key -> focus moved ${ms(r.moved) ?? '-'} ms; ${boundary} filled ${r.filled ? `${ms(r.filled)} ms after the key` : r.boundaryPending ? 'not yet' : '(drawn at once)'}`);
+	await t.check(`${surface} ${key}: could judge: focus was put back next to ${boundary} at the commit, before the key`, r.set && r.at > 0 && r.key > r.at,
+		r.set ? `the key came ${Math.round(r.at - r.key)} ms before the focus` : `no control next to ${boundary} (from "${r.fromSection || 'none'}")`);
+	if (r.boundaryPending) await t.check(`${surface} ${key}: could judge: ${boundary} was still unfilled when the key came`, !(r.filled && r.filled < r.key), `filled ${Math.round(r.key - r.filled)} ms before the key`);
+	await t.check(`${surface} ${key} from restored focus lands in ${boundary}, the section next to it`, r.toSection === boundary, `landed on "${r.toLabel}" in ${r.toSection || 'no section'}`);
 }
 
 /* R92 P1: search lands at Spelling with the later More options groups still pending. Observe the real opening
