@@ -1575,7 +1575,7 @@ status: accepted
 owner_doc: Plans/Settings_System.md
 canonical_text: |-
   The inventory layering object, not legacy scope, is the reviewed per-row authority: home, may_differ_by, computer_key, combine, conditional careful_order, atomic_group and not_offered. home is everywhere, computer, device, project or thing. may_differ_by never contains both computer and device. A Computer key is tagged server or execution_host, not an ambiguous raw ID; Device uses client_id and Project uses actual project_id. Execution Environment is exact resource context under a Computer, never a level. One PM native Client/local Server display name is linked by ClientRecord.local_server_id, not identity collapse. Every live row is classified in order: owner thing fields remain owner-held; host programs/folders/ports/hardware/network are Computer-only; paths about a Project's files are Project-only; screen/keys/speakers are Everywhere/Device; same-for-you behavior is Everywhere-only; other shared behavior/defaults are Everywhere/Computer/Project. No keyword-only census or automatic relocation of keys is sufficient.
-  Named exceptions: general.visual.theme and general.visual.theme-mode are one atomic theme_pair offered Everywhere/Device/Project, always from one level and revision. general.visual.reduce-animations is Everywhere/Device/Project, with true more careful than false: OR the applicable own requests (or the factory default when all are absent) with the OS preference, including before first paint. Computer does not add a second motion rung. general.interaction.scope-labels is Everywhere-only, default false. ai.usage.usage-retention is Everywhere-only, default 90 days with daily totals kept. Project-relative compose/Dockerfile/artifact paths and branching.worktrees.worktree-base-dir stay Project-only; branch/protected-branch defaults and planning.testing.cap-* policy are shared, while installed capabilities are owner status. Program/proxy/port/Projects-folder values are tagged execution_host Computer values, never copied Project values. Ordinary most_specific resolves Default → Everywhere → Computer (Device on screen rows) → optional Project → existing owner/chat/run/tab rungs with Managed above all; unset is absent and falls through.
+  Named exceptions: general.visual.theme and general.visual.theme-mode are one atomic theme_pair offered Everywhere/Device/Project, always from one level and revision. general.interaction.quiet-hours-start and general.interaction.quiet-hours-end are one atomic quiet_hours_window in the same way, offered Everywhere/Device (SSYS-081). general.visual.reduce-animations is Everywhere/Device/Project, with true more careful than false: OR the applicable own requests (or the factory default when all are absent) with the OS preference, including before first paint. Computer does not add a second motion rung. general.interaction.scope-labels is Everywhere-only, default false. ai.usage.usage-retention is Everywhere-only, default 90 days with daily totals kept. Project-relative compose/Dockerfile/artifact paths and branching.worktrees.worktree-base-dir stay Project-only; branch/protected-branch defaults and planning.testing.cap-* policy are shared, while installed capabilities are owner status. Program/proxy/port/Projects-folder values are tagged execution_host Computer values, never copied Project values. Ordinary most_specific resolves Default → Everywhere → Computer (Device on screen rows) → optional Project → existing owner/chat/run/tab rungs with Managed above all; unset is absent and falls through.
   Only a declared safety list uses more_careful: safety.rules.permission-preset, safety.protection.filesafe-integration and the three existing scalar answers safety.rules.default-tool-permission, safety.approvals.doom-loop-action, safety.protection.external-dir-action, plus safety.rules.computer-use. The proposal’s four ask-or-allow wording is not an inventory of four pre-existing scalar IDs: there is no fourth scalar or generic internet-use ID at the starting pin. safety.rules.per-tool-permissions and safety.protection.web-tool-permissions remain per_item maps with the existing Permissions matching/deny semantics, not ordered scalar values or an invented internet toggle. PS-144 defines the per-answer Computer/Project protective combination under Permissions; the ordinary map object has no scalar careful_order. careful_order is required only for more_careful and lists actual row values from most to least careful: read_only, plan, regular, full for built-in profiles; deny, ask, allow for ternary permission answers; on before off for protection; true before false for Reduce motion. Custom profiles are not numerically ordered: when Computer and Project own choices both exist and either is custom, use Computer own and explain it. Everywhere/factory supplies fallback, never an additional protective comparison: compare only simultaneous Computer-own and Project-own safety choices; otherwise use the most specific offered own value or factory default. Everywhere is a default that a Project can loosen, subject to PS-144 repository-origin acceptance and mandatory/parent/managed ceilings. Resolution alone never accepts repository-origin loosening. Permission rule specificity remains Permissions-owned. Numeric capacity rows use computer_ceiling: min(requested Project/narrower value, Computer own cap), with no Computer own cap meaning no added ceiling; owner fixed limits still hold. per_item invokes the existing domain merge by stable name/ID and never invents structured field merges. ai.models.model-alias (Model nicknames, DL-479) is a per_item map keyed by the normalized nickname under Models_System §6.7: a project's line wins for that nickname and nicknames set only Everywhere still apply in the project.
   Every unoffered level has exactly one closed not_offered reason: names_a_program, names_a_folder, about_hardware, about_the_network, about_this_project, about_the_screen, not_about_the_screen, set_inside_a_thing, same_for_you or managed. The panel says why in plain words. Unknown classification, missing careful_order or incomplete reasons fail validation rather than offering an unsafe level. The seven canonical additions below replace the earlier proposal spellings. Plans/settings_inventory.json owns their reviewed classification and actual census; 1010 is the starting count, and those seven additions gave 1017 rows before the placement additions below, preserving 12 categories and 38 manager keys.
   Canonical new rows are code.execution.projects-folder and code.execution.no-project-chats-folder, Computer-only with computer_key=execution_host and execution_host_home_relative defaults Projects and Puppet Master Chats; general.interaction.no-project-default-computer, Everywhere/Computer with computer_key=server and default local_if_claimed_else_main; safety.rules.cross-project-read-policy, Everywhere/Computer with computer_key=server and default ask_once_per_chat; safety.rules.allow-project-reading, Project-only default true; safety.rules.incoming-chat-messages, Project-only default ask_me; and safety.rules.computer-use, an Everywhere default with Computer and Project own values, computer_key=execution_host, combine=more_careful, careful_order deny, ask, allow and default ask. This permission answer is independent of desktop capability/readiness and exact per-chat/per-app/disclosure admission; an allow value alone never authorizes screen use. Host-relative paths resolve only against that actual Host's home; they are never portable copied paths. Earlier assistant.* spellings are source lineage, not extra rows or write aliases. The permission answers map once to Permissions-owned runtime keys; registration, defaults and readiness grant no read, incoming-message, tool or screen-use authority.
@@ -1687,7 +1687,7 @@ canonical_text: >-
   paths/network.
 
   CAS is per setting within exact level/key; independent settings can commit, the same-setting stale edit refuses
-  stale_setting_revision, and the theme_pair is one group. No clock-order last-wins merge is admitted. Stale preview
+  stale_setting_revision, and the theme_pair is one group, and so is the quiet_hours_window (SSYS-081). No clock-order last-wins merge is admitted. Stale preview
   needs a fresh read/preview. History records source, actor, initiating device, actual writer/level/key, UTC time,
   revision/hash, redacted before/after summaries, mode/authority and batch. Undo is available while the recorded
   values/revisions still match; otherwise Set it back is an explicit compensation naming the later edit. Batch
@@ -6184,3 +6184,119 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Settings_System.md#SSYS-024, ContractName:Plans/Settings_System.md#SSYS-044, ContractName:Plans/Settings_System.md#SSYS-059, ContractName:Plans/Settings_System.md#SSYS-061, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/Permissions_System.md#PS-144, ContractName:Plans/Multi-Account.md#MA-039, ContractName:Plans/Models_System.md#MS-135
+
+### SSYS-081 - Quiet Hours
+
+```yaml
+plan_unit_id: SSYS-081
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Settings_System.md
+canonical_text: >-
+  Quiet hours is a tab of Notifications & Sounds with eight settings, and two more stand at the destinations In this app and System / tray. So these
+  are ten settings, each saved with the settings transaction:
+  general.interaction.quiet-hours is off until the person turns it on; quiet-hours-start is 22:30 and quiet-hours-end
+  is 08:00; quiet-hours-weekends is Same schedule; quiet-hours-held is Deliver later; quiet-hours-urgent-repeat is
+  Every 10 minutes; and under More options quiet-hours-agents is Follow quiet hours and quiet-hours-time-zone is Same as this
+  device.
+  During quiet hours the choice of each destination decides: Hold everything, Let urgent alerts through, or Always
+  deliver. A destination outside the app keeps it as quiet_hours_policy in its own record (SP-222): hold, urgent_only or always. Add
+  destination sends it with cmd.notifications.destination.create, and the choice in its details sends
+  cmd.notifications.destination.update. A new destination starts at Let urgent alerts through, and so does one that was saved
+  before this choice existed. In this app and System / tray have no such record. Their choice is
+  general.interaction.quiet-hours-in-app and general.interaction.quiet-hours-system, and each device can have its own. An alert is urgent when its event is marked Urgent, and always when its severity is blocked or escalated.
+  An alert that is held still stands in the list of alerts inside the app at once, without a sound and without a
+  pop-up. So nothing that blocks work is ever hidden (FinalGUISpec section on attention).
+  Deliver later sends the held alerts when quiet hours end, in the order they came. One that somebody dealt with
+  since is not sent any more. Skip leaves them in the list only. An urgent alert is never skipped: where the
+  destination holds it, it is sent at the end also when Skip is chosen.
+  A held alert is a delivery of CV-298 that was not sent yet. Its receipt on the server says held and has the end of quiet hours
+  as its next retry time, and what it says is made from its event when it is sent. So it arrives
+  after a restart too, and at once when quiet hours ended in between or are turned off. A destination holds at most 100.
+  From then on the older ones that are not urgent are sent as one last line: and so many more, see the list in the app. No
+  alert leaves that list because of it.
+  An urgent alert that got through is sent again at the chosen interval until somebody opens it, dismisses it or
+  deals with it on any device. Never sends it once. The interval counts during quiet hours only. Outside them
+  an urgent or blocked alert always repeats, as it does today. general.interaction.alert-quiet-window is only for warnings
+  that are not urgent.
+  Notification agents are the agents that raise an alert again when nobody responds. With Follow quiet hours what they raise
+  is held like any other alert, unless it is urgent. With Ignore quiet hours it goes out at once to each destination that
+  does not hold everything.
+  The pop-ups and sounds of a device are decided on that device with its own values. A destination outside the app, such as
+  Slack or the phone alerts, has one sender, the server, and always uses the values set Everywhere. So a laptop with other
+  hours never changes when the phone rings, and no alert is sent twice.
+  Same as this device is the clock of the device for its own pop-ups. For a destination outside the app it is the clock of
+  the paired device that the person used last (last_seen_at_utc and time_zone of its client_record). Same as your server is the clock
+  of the server for both. The page shows next to the choice which clock counts now. When a clock changes, the time that it
+  shows counts.
+  A window over midnight belongs to the day on which it starts. Quiet all weekend lasts from the start on Friday to
+  the end on Monday. No quiet hours on weekends leaves out the windows that start on Saturday or Sunday.
+  Start and end are one group, quiet_hours_window. Both always come from the same level, and they are saved, changed and reset
+  together. When the two are the same, quiet hours never begin, and the page says so under End.
+  Not yet: client_record holds no time zone. SP-3208 is the step that brings it. The choice Time zone can be made and is saved
+  all the same, and it counts for the pop-ups of the device from the start. Until that step is done, the clock of the server counts
+  for a destination outside the app with both choices, and the page says that next to the choice.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SSYS-015, UCC-103, CV-298, SP-3208]
+unblocks: []
+acceptance_criteria:
+  - "Quiet hours are on with their first values and a Goal completes at 23:10: no destination gets it, the list in the app has it at 23:10, and it arrives at 08:00. Wrong: it is gone, or it is not in the list before 08:00."
+  - "An agent is blocked at 02:00 and Phone alerts lets urgent alerts through: it rings at 02:00, 02:10 and 02:20, is opened on the PC at 02:25 and does not ring at 02:30. Wrong: it goes on, or it rang once."
+  - "Slack is added and nothing is changed in the form: its choice is Let urgent alerts through, and it is still that after a restart. The person sets it to Hold everything in its details: a blocked alert at 02:00 arrives at 08:00. Wrong: the choice is on the page only and no request carries it."
+  - "In this app is set to Hold everything on the laptop only: the laptop shows no pop-up at night, and the PC shows the urgent ones. Wrong: one of the two built-in destinations has no choice, or it changes both devices."
+  - "Skip is chosen and a destination holds everything: at 08:00 it gets the blocked alert and not the completed Goal. Wrong: both are gone."
+  - "The server restarts at 03:00: the held alerts arrive at 08:00. Wrong: they are lost."
+  - "The same alert was dealt with at 07:00: it is not sent at 08:00. Wrong: it is sent as new."
+  - "The laptop has quiet hours from 20:00 of its own and Everywhere says 22:30: at 21:00 the laptop is silent and Slack gets the alert once. Wrong: Slack is silent, or gets it from both."
+  - "Before SP-3208 is done: Same as this device is chosen, Slack is quiet by the clock of the server, and the page says so. Wrong: the page says that the phone counts and Slack follows another clock."
+  - "The person travels and the phone is six hours behind the server, with Same as this device: Slack is quiet by the clock of the phone. With Same as your server it follows the server. Wrong: the choice changes nothing."
+  - "An agent raises an unanswered alert at 01:00: with Follow it waits, with Ignore it goes out to a destination that lets urgent alerts through. Wrong: both choices do the same."
+  - "250 alerts wait for Slack: 100 arrive and one line names the other 150, and all 250 stand in the app. Wrong: 250 messages at 08:00, or 150 that nobody hears of."
+  - "The laptop has its own start and end, and Reset is pressed at the start: both are the ones of Everywhere again. Wrong: the start is reset and the end of the laptop stays."
+  - "It is noon and an agent is blocked: the alert repeats as before quiet hours existed. Wrong: it is silent for 15 minutes because of alert-quiet-window."
+  - "Start and End are both 22:30: quiet hours never begin, and the page says so. Wrong: they last the whole day."
+  - "No quiet hours on weekends: the window that starts on Friday at 22:30 still lasts until Saturday 08:00, and none starts on Saturday. Wrong: it ends at midnight."
+  - "Nobody touched the tab: quiet hours are off and every alert arrives at once. Wrong: the first night is silent."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: alert_lost_or_silent_without_a_word
+reasoning_tier: standard
+context_scope: quiet_hours
+implementation_surfaces:
+  - Plans/Settings_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q1; the advised way"
+preserved_exact_tokens:
+  - "SSYS-081"
+  - "general.interaction.quiet-hours"
+  - "general.interaction.quiet-hours-start"
+  - "general.interaction.quiet-hours-end"
+  - "general.interaction.quiet-hours-weekends"
+  - "general.interaction.quiet-hours-held"
+  - "general.interaction.quiet-hours-in-app"
+  - "general.interaction.quiet-hours-system"
+  - "general.interaction.quiet-hours-agents"
+  - "general.interaction.quiet-hours-time-zone"
+  - "general.interaction.quiet-hours-urgent-repeat"
+  - "quiet_hours_policy"
+  - "cmd.notifications.destination.create"
+  - "cmd.notifications.destination.update"
+  - "quiet_hours_window"
+  - "time_zone"
+  - "SP-3208"
+negative_constraints:
+  - "Do not hide an alert from the list inside the app."
+  - "Do not turn quiet hours on for the person."
+owner_hints:
+  - Plans/Settings_System.md
+```
+
+ContractRef: ContractName:Plans/Settings_System.md#SSYS-015, ContractName:Plans/UI_Command_Catalog.md#UCC-103, ContractName:Plans/FinalGUISpec.md#F3-717, ContractName:Plans/Contracts_V0.md#CV-298, ContractName:Plans/storage-plan.md#SP-222, ContractName:Plans/storage-plan.md#SP-3208

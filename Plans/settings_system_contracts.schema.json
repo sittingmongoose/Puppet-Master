@@ -5131,7 +5131,17 @@
               "planning.testing.cap-step-release",
               "code.editing.lsp-server-catalog",
               "code.editing.formatter-catalog",
-              "code.editing.agent-tool-order"
+              "code.editing.agent-tool-order",
+              "general.interaction.quiet-hours",
+              "general.interaction.quiet-hours-start",
+              "general.interaction.quiet-hours-end",
+              "general.interaction.quiet-hours-weekends",
+              "general.interaction.quiet-hours-held",
+              "general.interaction.quiet-hours-in-app",
+              "general.interaction.quiet-hours-system",
+              "general.interaction.quiet-hours-agents",
+              "general.interaction.quiet-hours-time-zone",
+              "general.interaction.quiet-hours-urgent-repeat"
             ]
           },
           "additionalProperties": {
@@ -5989,7 +5999,17 @@
               "planning.testing.cap-step-release",
               "code.editing.lsp-server-catalog",
               "code.editing.formatter-catalog",
-              "code.editing.agent-tool-order"
+              "code.editing.agent-tool-order",
+              "general.interaction.quiet-hours",
+              "general.interaction.quiet-hours-start",
+              "general.interaction.quiet-hours-end",
+              "general.interaction.quiet-hours-weekends",
+              "general.interaction.quiet-hours-held",
+              "general.interaction.quiet-hours-in-app",
+              "general.interaction.quiet-hours-system",
+              "general.interaction.quiet-hours-agents",
+              "general.interaction.quiet-hours-time-zone",
+              "general.interaction.quiet-hours-urgent-repeat"
             ]
           }
         },
@@ -6830,7 +6850,17 @@
               "planning.testing.cap-step-release",
               "code.editing.lsp-server-catalog",
               "code.editing.formatter-catalog",
-              "code.editing.agent-tool-order"
+              "code.editing.agent-tool-order",
+              "general.interaction.quiet-hours",
+              "general.interaction.quiet-hours-start",
+              "general.interaction.quiet-hours-end",
+              "general.interaction.quiet-hours-weekends",
+              "general.interaction.quiet-hours-held",
+              "general.interaction.quiet-hours-in-app",
+              "general.interaction.quiet-hours-system",
+              "general.interaction.quiet-hours-agents",
+              "general.interaction.quiet-hours-time-zone",
+              "general.interaction.quiet-hours-urgent-repeat"
             ]
           },
           "additionalProperties": {
@@ -7745,7 +7775,17 @@
               "planning.testing.cap-step-release",
               "code.editing.lsp-server-catalog",
               "code.editing.formatter-catalog",
-              "code.editing.agent-tool-order"
+              "code.editing.agent-tool-order",
+              "general.interaction.quiet-hours",
+              "general.interaction.quiet-hours-start",
+              "general.interaction.quiet-hours-end",
+              "general.interaction.quiet-hours-weekends",
+              "general.interaction.quiet-hours-held",
+              "general.interaction.quiet-hours-in-app",
+              "general.interaction.quiet-hours-system",
+              "general.interaction.quiet-hours-agents",
+              "general.interaction.quiet-hours-time-zone",
+              "general.interaction.quiet-hours-urgent-repeat"
             ]
           },
           "additionalProperties": {
@@ -8603,7 +8643,17 @@
               "planning.testing.cap-step-release",
               "code.editing.lsp-server-catalog",
               "code.editing.formatter-catalog",
-              "code.editing.agent-tool-order"
+              "code.editing.agent-tool-order",
+              "general.interaction.quiet-hours",
+              "general.interaction.quiet-hours-start",
+              "general.interaction.quiet-hours-end",
+              "general.interaction.quiet-hours-weekends",
+              "general.interaction.quiet-hours-held",
+              "general.interaction.quiet-hours-in-app",
+              "general.interaction.quiet-hours-system",
+              "general.interaction.quiet-hours-agents",
+              "general.interaction.quiet-hours-time-zone",
+              "general.interaction.quiet-hours-urgent-repeat"
             ]
           }
         },
@@ -9444,7 +9494,17 @@
               "planning.testing.cap-step-release",
               "code.editing.lsp-server-catalog",
               "code.editing.formatter-catalog",
-              "code.editing.agent-tool-order"
+              "code.editing.agent-tool-order",
+              "general.interaction.quiet-hours",
+              "general.interaction.quiet-hours-start",
+              "general.interaction.quiet-hours-end",
+              "general.interaction.quiet-hours-weekends",
+              "general.interaction.quiet-hours-held",
+              "general.interaction.quiet-hours-in-app",
+              "general.interaction.quiet-hours-system",
+              "general.interaction.quiet-hours-agents",
+              "general.interaction.quiet-hours-time-zone",
+              "general.interaction.quiet-hours-urgent-repeat"
             ]
           },
           "additionalProperties": {

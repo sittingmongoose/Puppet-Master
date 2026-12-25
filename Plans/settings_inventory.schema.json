@@ -456,7 +456,8 @@
         "atomic_group": {
           "enum": [
             null,
-            "theme_pair"
+            "theme_pair",
+            "quiet_hours_window"
           ]
         },
         "careful_order": {
