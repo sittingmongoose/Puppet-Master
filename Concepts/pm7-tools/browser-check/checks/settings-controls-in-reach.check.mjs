@@ -84,9 +84,14 @@ const OUT_OF_REACH = (ws) => {
 	const WORDS = '.setting-label, .setting-description, .pm51-row-label, .rf-policy-h';
 	const NAMES = '.setting-label, .pm51-row-label, .pm51-item-title, .pm51-acc-title';
 	const panel = document.getElementById('panel-settings');
+	const space = panel.querySelector(`[data-continuous-workspace-body="${ws}"]`);
+	if (space) {
+		for (const d of space.querySelectorAll('details.pm51-advanced')) d.open = true;
+		if (window.PM51.fillDisclosure) window.PM51.fillDisclosure(space);
+	}
 	const bounds = panel.getBoundingClientRect();
 	const shown = (el) => {
-		if (!el.getClientRects().length || el.closest('[inert], [aria-hidden="true"]')) return false;
+		if (!el.getClientRects().length || !el.checkVisibility() || el.closest('[inert], [aria-hidden="true"]')) return false;
 		const box = el.getBoundingClientRect();
 		if (box.width < 2 || box.height < 2) return false;
 		for (let at = el; at && at !== panel; at = at.parentElement) {
