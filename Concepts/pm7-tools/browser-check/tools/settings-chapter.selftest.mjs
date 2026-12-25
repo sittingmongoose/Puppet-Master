@@ -2180,7 +2180,7 @@ const modeSpread = (img, rect) => {
 	assert.equal(reports({ seen: [shown, shown, shown] }).ok, false);
 	assert.equal(reports({ seen: [shown, shown, shown, { ...shown, top: 0 }] }).ok, false, 'a view the wheel did not move proves nothing');
 
-	const { narrowVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const { narrowVerdict, rowTextVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
 	const never = { ch: 'code', where: 5.5, late: false, wheel: 5000, full: 5000, fullTheme: 'basic-dark', went: 5000, waiting: 9, after: 60, from: 0, theme: 'basic-dark', opened: ['general', 'code'] };
 	const narrow = (o) => narrowVerdict([{ ...never, asked: 720, panel: 720, ...o }], 'basic-dark normal')[0];
 	assert.equal(narrow({}).ok, true);
@@ -2188,6 +2188,11 @@ const modeSpread = (img, rect) => {
 	assert.equal(narrow({ asked: 1920, panel: 1025 }).ok, true);
 	assert.equal(narrow({ asked: 1920, panel: 720 }).ok, false);
 	assert.equal(narrow({ went: 4000 }).ok, false);
+
+	const words = (o) => rowTextVerdict([{ ...never, kind: 'Japanese', applied: true, ...o }], 'basic-dark normal')[0];
+	assert.equal(words({}).ok, true);
+	assert.equal(words({ applied: false }).ok, false, 'unchanged rows prove nothing');
+	assert.equal(words({ went: 4000 }).ok, false);
 
 	console.log('PASS FO-265 scroll rewrite: each new verdict fails on the fault and passes its neighbour');
 }

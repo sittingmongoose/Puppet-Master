@@ -2877,6 +2877,55 @@ export async function narrowRoute(t, surface, asked) {
 	}
 }
 
+export const ROW_TEXT = {
+	kinds: { 'unchanged English': '', '40% longer': ' and also everything else that belongs to it here', 'unbroken long word': ' Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichenverordnungsentwurf', Japanese: '。端末の表示と設定をここでまとめて変更できます。長い説明文が続きます。', 'right to left': ' هذا نص طويل من اليمين إلى اليسار لقياس ارتفاع الصف بدقة' },
+	cases: { code: [5.5, 'end'], general: [4] }
+};
+export function rowTextVerdict(list, label) {
+	return list.map((c) => {
+		const [row] = neverOpenedVerdict([c], label);
+		const off = !c.applied ? 'the changed text is not on the rows' : '';
+		return { name: row.name.replace(': FO-265 ', `: FO-265 with ${c.kind} row text, `), ok: !off && row.ok, detail: off || row.detail };
+	});
+}
+function changeRowText({ more, times, rtl }) {
+	const was = { label: window.PM51.rowLabel, help: window.PM51.rowHelp };
+	if (more) {
+		window.PM51.rowLabel = (s) => was.label(s) + more;
+		window.PM51.rowHelp = (s) => (was.help(s) || '') + more.repeat(times);
+	}
+	if (rtl) document.getElementById('pm-settings-root').dir = 'rtl';
+}
+export async function rowTextRoute(t, surface, kind) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		{
+			const more = ROW_TEXT.kinds[kind], change = { more, times: kind === 'unbroken long word' ? 2 : 3, rtl: kind === 'right to left' };
+			let guarded = false;
+			const load = async () => {
+				const f = await t.app.open({ sandbox: surface === 'sandbox' });
+				await f.evaluate(changeRowText, change);
+				await t.app.look(look, { save: true });
+				await f.evaluate(neverOpenedRecorder);
+				await f.locator('#tab-settings').click();
+				await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+				await t.settle();
+				await f.evaluate(scrollTraceRecorder);
+				if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+				return f;
+			};
+			const ran = await neverOpenedAgainstFinished(t, surface, look, load, ROW_TEXT.cases, `(() => { const k = ${JSON.stringify(change)}, labels = [...document.querySelectorAll('#settings-document .setting-row .setting-label')]; return { applied: k.more ? labels.some((n) => n.textContent.includes(k.more.trim())) : labels.length > 0 && (!k.rtl || document.getElementById('pm-settings-root').dir === 'rtl') }; })()`);
+			list.push(...ran.map((c) => ({ ...c, kind })));
+		}
+		t.log(`${look} ${surface} row text: ${JSON.stringify(list.map((c) => [c.kind, c.ch, c.where, c.wheel, c.full, c.went, c.waiting, c.applied]))}`);
+		for (const row of rowTextVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 export const HELD_REPORTS = { ch: 'general', from: 'code', views: 3, frames: 4, tries: 3, inset: 40, moved: 100 };
 export function heldReportsVerdict(list, label) {
 	return list.map((c) => {
@@ -3574,6 +3623,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const width of NARROW.widths) tests[`FO-265 a ${width} px wide view: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => narrowRoute(t, surface, width);
+	for (const kind of Object.keys(ROW_TEXT.kinds)) tests[`FO-265 row text ${kind}: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => rowTextRoute(t, surface, kind);
 	tests[`FO-265 the hidden copies are gone and the heap is reported beside main (${surface})`] = (t) => memoryRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
