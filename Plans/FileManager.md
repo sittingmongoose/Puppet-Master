@@ -269,7 +269,7 @@ persistence is the v2 Home layout record's (`Plans/storage-plan.md#SP-330`). The
 - **Editable content:** Opened files are editable (not read-only preview). User edits update one shared authoritative buffer per file path.
 - **Save:** Save writes the current buffer to the file path. On success, dirty state clears and the user sees explicit success feedback. On failure (disk full, permission denied, path deleted, read-only file, disconnected remote destination), the buffer stays dirty, last-saved state does not advance, and the user gets visible recovery actions such as `Retry` and optional `Save As`.
 - **Unsaved indicator:** Each tab shows unsaved state, and at least one other stable shell location must also surface that state so it remains visible when the tab strip is crowded.
-- Editor tab `/chrome` and secondary state-feedback surfaces show dirty, conflicted, read-only `/degraded`, change-marker, write-lock, stale-disk, changed-on-disk, transient `/save/reload` failure, and recovery attention as orthogonal facts rather than a `/vague` flat status. Save is explicit in MVP, save failure leaves dirty state intact with retry, `save-as`, and reason, and backend-owned `/recovery/history` refreshes buffers through events such as `BufferReverted` / `BufferReverted(path)`. OpenFile callers from `/chat/file-tree/quick-open` converge on the same file-open path, and changed-on-disk prompts include a `Show diff` path.
+- Editor tab `/chrome` and secondary state-feedback surfaces show dirty, conflicted, read-only `/degraded`, change-marker, write-lock, stale-disk, changed-on-disk, transient `/save/reload` failure, and recovery attention as orthogonal facts rather than a `/vague` flat status. Save is explicit unless the person chose an automatic save (F-163), save failure leaves dirty state intact with retry, `save-as`, and reason, and backend-owned `/recovery/history` refreshes buffers through events such as `BufferReverted` / `BufferReverted(path)`. OpenFile callers from `/chat/file-tree/quick-open` converge on the same file-open path, and changed-on-disk prompts include a `Show diff` path.
 
 ContractRef: ContractName:Plans/storage-plan.md, ContractName:Plans/FileSafe.md, ContractName:Plans/FinalGUISpec.md
 
@@ -360,7 +360,7 @@ ContractRef: ContractName:Plans/rewrite-tie-in-memo.md, ContractName:Plans/stora
 - **Font:** Monospace; size and family follow app theme or editor font setting.
 - **Encoding:** UTF-8 for editable text. If file cannot be decoded as UTF-8, open read-only with a clear message (e.g. "Cannot decode as UTF-8") and do not allow editing until the file is valid UTF-8 (e.g. user fixes externally and reverts).
 - **Line endings:** Preserve on save (keep CRLF/LF/CR).
-- **When content is written:** Only on explicit Save; no auto-save in MVP.
+- **When content is written:** Only on explicit Save, or automatically when the person chose that in `code.editing.autosave`, which starts with Off (F-163).
 - **Binary files:** Read-only with a clear reason: e.g. "Binary file -- cannot edit." Hex view out of scope for MVP.
 - **Read-only files:** OS or Git read-only: show read-only indicator and **reason** (e.g. "Read-only on disk"); block Save; Save As allowed. **Read-only reason in UI:** Whenever a file is read-only, the UI must indicate **why**: e.g. "Binary file", "File too large", "Read-only on disk", "Cannot decode as UTF-8" (§2.7), so users are not confused.
 
@@ -1560,7 +1560,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileManager.md
 canonical_text: >-
-  Editor save state keeps dirty, read-only, degraded, change-marker, write-lock, stale-disk, changed-on-disk, transient save/reload failure, and recovery attention as orthogonal facts; Save is explicit, save failure leaves dirty state intact with retry, save-as, and reason, and shared buffers remain authoritative.
+  Editor save state keeps dirty, read-only, degraded, change-marker, write-lock, stale-disk, changed-on-disk, transient save/reload failure, and recovery attention as orthogonal facts; Save is explicit unless the person chose an automatic save (F-163), save failure leaves dirty state intact with retry, save-as, and reason, and shared buffers remain authoritative.
 gui_related: true
 gui_classification_reason: This unit covers user-visible dirty/read-only/degraded/change-marker/write-lock/stale-disk facts and save behavior.
 split_recommended: true
@@ -1574,7 +1574,7 @@ acceptance_criteria:
 - "Where more than one editor holds the same file, the shared buffer stays the authoritative copy of the content."
 - "A save that fails leaves the buffer dirty and shows the reason with retry and save-as."
 - "Dirty, read-only, degraded, change-marker, write-lock, stale-disk and changed-on-disk are tracked as independent facts, so a write-lock on the file does not make the buffer dirty."
-- "Typing in the editor updates the one shared authoritative buffer for that file path without writing the target file, which changes only when Save writes the current buffer to the file path."
+- "Typing in the editor updates the one shared authoritative buffer for that file path without writing the target file, which changes only when Save, or the automatic save of F-163, writes the current buffer to the file path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -2063,7 +2063,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileManager.md
 canonical_text: >-
-  Editor text behavior includes per-buffer undo/redo, selection and clipboard, optional word wrap, monospace font, UTF-8 editable text, line-ending preservation, explicit Save only, binary/read-only file handling, and user-visible read-only reasons.
+  Editor text behavior includes per-buffer undo/redo, selection and clipboard, optional word wrap, monospace font, UTF-8 editable text, line-ending preservation, explicit Save with the automatic save of F-163 as a choice, binary/read-only file handling, and user-visible read-only reasons.
 gui_related: true
 gui_classification_reason: This unit covers visible text behavior, decode errors, binary/read-only states, and editor settings.
 split_recommended: false
@@ -2101,7 +2101,7 @@ preserved_exact_tokens:
 - File too large
 - read-only reason in UI
 negative_constraints:
-- No auto-save in MVP.
+- No automatic save unless the person chose one in code.editing.autosave (F-163).
 - Hex view is out of scope for MVP.
 compatibility_only_notes: []
 stale_retired_dispositions: []
@@ -7744,3 +7744,77 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Decision_Log.md#DL-2601, ContractName:Plans/DRY_Rules.md#DR-093, ContractName:Plans/assistant-chat-design.md#ACD-641, ContractName:Plans/assistant-chat-design.md#ACD-643, ContractName:Plans/rewrite-tie-in-memo.md#RTIM-033, ContractName:Plans/Automated_Testing_System.md#ATS-086
+
+## Screen buttons addendum (2026-12-24)
+
+### F-163 - Save Files Automatically
+
+```yaml
+plan_unit_id: F-163
+unit_type: requirement
+status: accepted
+owner_doc: Plans/FileManager.md
+canonical_text: >-
+  Save files automatically (code.editing.autosave) has four steps: Off, After 500 ms, After 1 second and On focus
+  change. It starts with Off. F3-651 says when each step saves, that a file without a name and a read-only one are never
+  saved by it, and that it is announced without a message on the screen.
+  An automatic save writes the same file as Save, with the same line endings and the same right to write.
+  It never overwrites a change from outside. Before each write the file on disk is compared with the state the editor
+  loaded or saved last, and the comparison and the write are one step that nothing else can come between. When an agent
+  or another program changed the file, nothing is written. The automatic save of this file pauses, and the one question
+  of F-026 is asked: Reload, Overwrite or Cancel, with Show diff. It stands as a line above the text and does not take the
+  keyboard away. Until it is answered both versions stay. After Cancel the pause goes on until the person saves or
+  reloads. A file that was deleted outside is not made again; the same line says so.
+  A file that is binary, too large or cannot be decoded is opened without editing (F-027), so there is nothing to save.
+  When a file can no longer be written while it is open, F-018 holds: the text stays unsaved, with the reason,
+  Retry and Save As. The automatic save shows that once and tries again only after the next change, not every second. While
+  an agent holds the write lock of the file it waits, and compares afterwards.
+  An automatic save does not touch Undo. It is no step of its own and cuts nothing off: Undo goes back past it to what was
+  there before, and the result counts as a change like any other.
+  It writes exactly what was typed. It starts no formatter and changes no character, so nothing moves under the person's
+  hands. What watches the file, such as a preview or the language server, sees it like every save.
+  Save itself works as before with every step. Turning a step on writes nothing at once. With Off, unsaved text is still
+  kept safe by general.startup.unsaved-capture.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [F-018, F-026, F-027, F3-651]
+unblocks: []
+acceptance_criteria:
+  - "Nobody touched the setting: 10 typed lines stay unsaved until Save, and are there after a crash. Wrong: they are in the file after a second."
+  - "After 1 second is on, an agent changes the file while the person types: the file keeps the agent's version, the text of the person stays in the editor, and one line asks. Wrong: one of the two is lost, or a window takes the next key."
+  - "The agent writes between the comparison and the write: it counts as changed and nothing is overwritten. Wrong: the agent's version is gone."
+  - "Three automatic saves while typing, then Undo four times: each Undo goes back one step of typing, past the saves. Wrong: Undo stops at the last save."
+  - "The disk becomes read-only: one line with the reason, and the text stays unsaved. Wrong: a new message every second, or the unsaved mark goes away."
+  - "A line with uneven spaces is saved automatically: the file has the same spaces and the cursor does not move. Wrong: a formatter tidied it."
+  - "The file is deleted by another program: it is not made again without a yes. Wrong: it is back after a second."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: automatic_save_overwrites_the_work_of_an_agent
+reasoning_tier: standard
+context_scope: editor_automatic_save
+implementation_surfaces:
+  - Plans/FileManager.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q8; the advised way"
+preserved_exact_tokens:
+  - "F-163"
+  - "code.editing.autosave"
+  - "general.startup.unsaved-capture"
+  - "Reload"
+  - "Overwrite"
+  - "Cancel"
+negative_constraints:
+  - "Do not overwrite a change from outside without a yes."
+  - "Do not start a formatter from an automatic save."
+owner_hints:
+  - Plans/FileManager.md
+```
+
+ContractRef: ContractName:Plans/FileManager.md#F-018, ContractName:Plans/FileManager.md#F-026, ContractName:Plans/FileManager.md#F-027, ContractName:Plans/FinalGUISpec.md#F3-651
