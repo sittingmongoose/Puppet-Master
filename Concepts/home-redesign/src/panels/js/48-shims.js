@@ -90,16 +90,16 @@ shims.demoFacades = function () {
    terminal is revealed (or one opened), as the page's own handler did. */
 var PROJECT_CWD = '~/tastebook/api';   // the concept's project root: the home layout's terminals start here
 var ctxRow = null;                     // the row the file context menu was opened on ({ path, folder }), from pm-ctx-open
-/* Copy relative path / Copy full path on that row: the value goes to the clipboard (O55.util.copyText falls back where
-   the clipboard is blocked) and the toast names it */
 function copyRowPath(ctx, row) {
   var value = /absolute/.test(String(ctx && ctx.arg || '')) ? PROJECT_CWD + '/' + row.path : row.path;
+  var U = window.O55 && window.O55.util, written;
   try {
-    var U = window.O55 && window.O55.util;
-    if (U && typeof U.copyText === 'function') U.copyText(value);
-    else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).catch(function () {});
-  } catch (_) {}
-  return { ok: true, toast: 'Copied ' + value };
+    written = U && typeof U.copyText === 'function' ? U.copyText(value) : navigator.clipboard.writeText(value).then(function () { return true; });
+  } catch (_) { written = Promise.resolve(false); }
+  written.then(null, function () { return false; }).then(function (ok) {
+    window.toast(ok ? 'Copied ' + value : 'Nothing was copied: this window may not use your clipboard. The path: ' + value, null, ok ? undefined : 'warning');
+  });
+  return { ok: true };
 }
 /* Open with on that row: Source editor opens it as Open does; the other ways name the row in their note */
 var OPEN_WITH_RE = /^cmd\.file\.open_with\s*->\s*(\S+)/;

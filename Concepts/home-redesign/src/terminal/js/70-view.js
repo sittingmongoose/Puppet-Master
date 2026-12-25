@@ -1161,8 +1161,8 @@
   };
   View.prototype.copyText = function (t) {
     if (!t) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function () {});
-    this.announce('Copied');
+    var self = this, refused = function () { self.announce('Nothing was copied: this window may not use your clipboard.'); };
+    try { navigator.clipboard.writeText(t).then(function () { self.announce('Copied'); }, refused); } catch (_) { refused(); }
   };
   View.prototype.menu = function (items, anchor, o) {
     if (this.api && this.api.menu) return this.api.menu(items, anchor, o);

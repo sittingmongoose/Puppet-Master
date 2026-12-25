@@ -1538,7 +1538,7 @@ function mountEditor(host, st, api) {
     }
     if (path) {
       if (rows.length) rows.push('-');
-      rows.push({ id: 'copy-path', label: 'Copy path', icon: 'link', run: function () { copyText(path); PMW.toast('Path copied'); } });
+      rows.push({ id: 'copy-path', label: 'Copy path', icon: 'link', run: function () { PMW.toast(copyText(path) ? 'Path copied' : 'Nothing was copied: this window may not use your clipboard.'); } });
     }
     return { id: 'ed-more', width: 260, align: 'end', rows: rows };
   }
@@ -3296,9 +3296,11 @@ function mountEditor(host, st, api) {
     root.appendChild(ta);
     var had = doc.activeElement;
     ta.select();
-    try { doc.execCommand('copy'); } catch (_) {}
+    var ok = false;
+    try { ok = doc.execCommand('copy'); } catch (_) {}
     ta.remove();
     if (had && had.focus) try { had.focus({ preventScroll: true }); } catch (_) {}
+    return ok;
   }
   scroller.addEventListener('copy', function (e) {
     var t = selectedText();
