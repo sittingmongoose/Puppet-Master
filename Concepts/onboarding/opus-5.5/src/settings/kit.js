@@ -472,15 +472,13 @@ closePopover = function (pop, restoreFocus = true) {
   if (pop && pop.classList && pop.classList.contains('pm51-popout')) { if (pmActive && pmActive.el === pop) popoutClose({ restoreFocus }); return; }
   return pm51OriginalClosePopover(pop, restoreFocus);
 };
-const pm51OriginalCloseOverlay = closeOverlay;
-closeOverlay = function () { popoutClose({ restoreFocus: false }); return pm51OriginalCloseOverlay.apply(this, arguments); };
+popupReaders.push(() => pmActive ? [{ el: pmActive.el, back: pmActive.returnFocus || pmActive.trigger, close: restore => popoutClose({ restoreFocus: restore }) }] : []);
 assistantPick = function (anchor, kind, current, onPick) {
   const items = kind === 'model'
     ? [{ value: 'Default', label: 'Default model', meta: 'Resolver', icon: 'brain' }, ...assistantModelRoutes().map(r => ({ value: r.value, label: r.label, meta: r.providerLabel, icon: 'brain' }))]
     : assistantPersonas().map(name => ({ value: name, label: name, icon: 'user' }));
   PM51.pick(anchor, { title: kind === 'model' ? 'Model & account' : 'Persona', current, items, search: true, onPick });
 };
-/* Document listeners (installed once, before any drawer registers its Escape handler). */
 (function installPopoutListeners() {
   const menuKeys = (entry, e) => {
     const items = [...entry.el.querySelectorAll('.pm51-menu-item:not([aria-disabled="true"])')]; if (!items.length) return false;
@@ -491,7 +489,6 @@ assistantPick = function (anchor, kind, current, onPick) {
   document.addEventListener('keydown', e => {
     const p = pmActive; if (!p) return;
     const inside = p.el.contains(e.target) || e.target === p.trigger || (p.anchor && p.anchor.contains && p.anchor.contains(e.target));
-    if (e.key === 'Escape') { popoutClose({ restoreFocus: true }); e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (!inside) return;
     if (p.kind === 'menu') {
       if (menuKeys(p, e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
@@ -666,8 +663,8 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
      still under the incoming spring instead of sliding away beside it. */
   const prev = over ? null : portalRoot().querySelector('.drawer-wrap.is-open:not([data-closing])');
   if (prev) prev.classList.add('pm51-handoff');
-  if (over) popoutClose({ restoreFocus: false }); else closeOverlay(false);
-  const under = over ? openSurfaces().pop() || null : null;
+  if (over) closePopups(); else closeOverlay(false);
+  const under = over ? topModal() : null;
   const wrap = document.createElement('div'); wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget; wrap._pmRedraw = redraw; wrap._pmUnder = under;
   if (prev) window.setTimeout(() => { prev.remove(); wrap.classList.remove('pm51-handoff-in'); }, motionReduced() ? 0 : 270);
   const secondary = onSecondary ? `<button type="button" class="btn" data-callback="${registerAction(() => { const r = onSecondary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(secondaryLabel || 'Continue')}</button>` : '';
@@ -688,11 +685,8 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
   </aside>`;
   wrap.querySelectorAll('.pm51-panel-body > *').forEach((n, i) => { n.classList.add('pm51-reveal'); n.style.setProperty('--pm51-i', String(i)); });
   const drawer = wrap.querySelector('.drawer');
-  const onTop = () => wrap === openSurfaces().pop();
-  const onEsc = e => { if (e.key !== 'Escape' || !wrap.isConnected || !window.PM7_SETTINGS_TOME.ownsEvent(e.target) || !onTop()) return; e.stopPropagation(); closeDrawerWrap(wrap); };
-  const cleanup = () => { document.removeEventListener('keydown', onEsc, true); wrap._pmCleanup = null; }; wrap._pmCleanup = cleanup;
-  wrap.addEventListener('mousedown', e => { if (e.target === wrap) closeDrawerWrap(wrap); });
-  portalRoot().append(wrap); if (under) under.inert = true; document.addEventListener('keydown', onEsc, true); void wrap.offsetWidth;
+  wrap.addEventListener('mousedown', e => { if (e.target === wrap) dismissTop(); });
+  portalRoot().append(wrap); if (under) under.inert = true; void wrap.offsetWidth;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!wrap.isConnected) return; wrap.classList.add('is-open');
     if (motionReduced()) wrap.classList.add('is-settled');

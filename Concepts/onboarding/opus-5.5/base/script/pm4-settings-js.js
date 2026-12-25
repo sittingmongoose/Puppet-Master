@@ -2796,7 +2796,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
   function restoreTransientFocus(candidate){
     requestAnimationFrame(()=>{
-      const top=openSurfaces().pop();
+      const top=topModal();
       const target=candidate&&candidate.isConnected&&window.PM7_SETTINGS_TOME.ownsEvent(candidate)?candidate:top?successorIn(top,candidate?._pmPlace):root.querySelector('[data-global-search],.domain-link,button,[tabindex]:not([tabindex="-1"])');
       if(target&&typeof target.focus==='function')try{target.focus({preventScroll:true});}catch(_e){target.focus();}
     });
@@ -4291,24 +4291,36 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     }
   }
 
-  function closeOverlay(restoreFocus=true,keep=null) {
-    closeSearch();
-    const pops=[...portalRoot().querySelectorAll('.popover')];
-    const overlays=[...portalRoot().querySelectorAll('.overlay')];
-    const drawers=[...portalRoot().querySelectorAll('.drawer-wrap')].filter(wrap=>wrap!==keep);
-    const leaving=[...pops,...overlays,...drawers];
-    const wanted=[...pops.map(pop=>pop._pmReturnFocus||menuAnchorEl),...overlays.map(overlay=>overlay._pmReturnFocus),...drawers.map(wrap=>wrap._pmReturnFocus)].filter(Boolean);
-    for(const pop of pops)closePopover(pop,false);
-    for(const overlay of overlays)removeOverlay(overlay);
-    for(const wrap of drawers)closeDrawerWrap(wrap,null,false);
-    if(restoreFocus&&wanted.length)restoreTransientFocus(wanted.find(target=>!leaving.some(surface=>surface.contains(target)))||null);
+  function closeOverlay(restoreFocus=true,keep=[]) {
+    const leaving=openSurfaces().filter(layer=>layer.el!==detailLayer()&&!keep.includes(layer.el));
+    for(const layer of leaving)layer.close(false);
+    const wanted=leaving.map(layer=>layer.back).filter(Boolean);
+    if(restoreFocus&&wanted.length)restoreTransientFocus(wanted.find(target=>!leaving.some(layer=>layer.el.contains(target)))||null);
   }
 
   function portalSurfaces() {return [...portalRoot().querySelectorAll('.overlay,.drawer-wrap:not([data-closing])')];}
 
   function detailLayer() {return detailInspectorVisible&&getDetailNodes().inspector||null;}
 
-  function openSurfaces() {return [detailLayer(),...portalSurfaces()].filter(Boolean);}
+  const popupReaders=[
+    ()=>[...portalRoot().querySelectorAll('.popover')].map(el=>({el,back:el._pmReturnFocus||menuAnchorEl,close:restore=>closePopover(el,restore)})),
+    ()=>searchEl?[{el:searchEl,close:restore=>{const asker=searchInputEl?._pmAsker;closeSearch();if(restore&&asker&&topModal())restoreTransientFocus(asker);}}]:[],
+  ];
+
+  function popupLayers() {return popupReaders.flatMap(read=>read());}
+
+  function closePopups(keep=null) {for(const layer of popupLayers())if(layer.el!==keep)layer.close(false);}
+
+  function surfaceLayer(el) {
+    if(el===detailLayer())return {el,close:closeDetailSetting};
+    return {el,back:el._pmReturnFocus,close:el.matches('.drawer-wrap')?restore=>closeDrawerWrap(el,null,restore):restore=>{removeOverlay(el);if(restore)restoreTransientFocus(el._pmReturnFocus);}};
+  }
+
+  function modalSurfaces() {return [detailLayer(),...portalSurfaces()].filter(Boolean);}
+
+  function topModal() {return modalSurfaces().at(-1)||null;}
+
+  function openSurfaces() {return [...modalSurfaces().map(surfaceLayer),...popupLayers()];}
 
   function syncDetailCover() {const {inspector}=getDetailNodes();if(inspector)inspector.inert=portalSurfaces().length>0;}
 
@@ -4319,20 +4331,26 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
 
   function dismissTop(restoreFocus=true) {
-    const top=openSurfaces().pop();
-    const coveringDetail=searchEl||portalRoot().querySelector('.popover')||(state.railOpen&&visibleChapterMenu());
-    if(top&&top===detailLayer()&&!coveringDetail){closeDetailSetting();return;}
-    if(!top?._pmUnder){closeOverlay(restoreFocus);return;}
-    for(const pop of portalRoot().querySelectorAll('.popover'))closePopover(pop,false);
-    if(top.matches('.drawer-wrap')){closeDrawerWrap(top,null,restoreFocus);return;}
-    removeOverlay(top);
-    if(restoreFocus)restoreTransientFocus(top._pmReturnFocus);
+    const top=openSurfaces().at(-1);
+    if(!top||(top.el===detailLayer()&&state.railOpen&&visibleChapterMenu()))return false;
+    (top.escape||top.close)(restoreFocus);
+    return true;
+  }
+
+  function dismissSurface(control) {
+    closePopups();
+    const surface=control?.closest('.overlay,.drawer-wrap');
+    if(surface)surfaceLayer(surface).close(true);else dismissTop();
   }
 
   function answerQuestion(overlay) {
-    const under=overlay._pmUnder;
-    if(under?.isConnected&&under._pmRedraw){dismissTop();under._pmRedraw(under);return;}
-    closeOverlay();
+    const under=overlay._pmUnder?.isConnected?overlay._pmUnder:null;
+    closePopups();
+    removeOverlay(overlay);
+    if(under?._pmRedraw){restoreTransientFocus(overlay._pmReturnFocus);under._pmRedraw(under);return;}
+    if(under)closeDrawerWrap(under,null,false);
+    const back=[overlay._pmReturnFocus,under?._pmReturnFocus].find(target=>target&&!under?.contains(target));
+    if(back)restoreTransientFocus(back);
   }
 
   function closeDrawerWrap(wrap,onDone,restoreFocus=true) {
@@ -4366,10 +4384,8 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       <div class="drawer-footer"><button class="btn" data-action="close-overlay">Close</button>${onPrimary?`<button class="btn primary" data-callback="${registerAction(()=>{const result=onPrimary(wrap);if(result!==false&&wrap.isConnected)closeDrawerWrap(wrap);})}">${escapeHtml(primaryLabel||'Apply')}</button>`:''}</div>
     </aside>`;
     const drawer=wrap.querySelector('.drawer');
-    const onEsc=e=>{if(e.key!=='Escape'||!wrap.isConnected||!window.PM7_SETTINGS_TOME.ownsEvent(e.target))return;e.stopPropagation();closeDrawerWrap(wrap);};
-    const cleanup=()=>{document.removeEventListener('keydown',onEsc,true);wrap._pmCleanup=null;};wrap._pmCleanup=cleanup;
-    wrap.addEventListener('mousedown',e=>{if(e.target===wrap)closeDrawerWrap(wrap);});
-    portalRoot().append(wrap);document.addEventListener('keydown',onEsc,true);void wrap.offsetWidth;
+    wrap.addEventListener('mousedown',e=>{if(e.target===wrap)dismissTop();});
+    portalRoot().append(wrap);void wrap.offsetWidth;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!wrap.isConnected)return;wrap.classList.add('is-open');if(motionReduced())wrap.classList.add('is-settled');else{window.PM7_MOTION_FINISH(drawer,'transition','transform',()=>{if(wrap.isConnected&&wrap.classList.contains('is-open'))wrap.classList.add('is-settled');});}wrap.querySelector('button')?.focus();}));
     return wrap;
   }
@@ -4381,8 +4397,10 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     }
     const input = root.querySelector('[data-global-search]');
     if (!input) return null;
+    const asker = document.activeElement === input ? input._pmAsker : captureTransientFocus();
     input.focus({ preventScroll: true });
     openSearch(input);
+    input._pmAsker = asker;
     return input;
   }
 
@@ -4910,7 +4928,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
 
   function openSearch(input) {
     if (!input || input.nodeType !== 1) return;
-    portalRoot().querySelectorAll('.popover').forEach(el => closePopover(el,false));
+    closePopups(searchEl);
     const query = String(input.value || '').trim().toLowerCase();
     const terms = query.split(/\s+/).filter(Boolean);
     const index = buildSearchIndex();
@@ -5208,8 +5226,8 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
   function openDialog({ title, subtitle = '', body = '', saveLabel = 'Save changes', cancelLabel = 'Cancel', wide = false, onSave = null, onOpen = null }) {
     const asker=captureTransientFocus(),returnTarget=asker?.closest('.overlay')?._pmReturnFocus||asker;
-    const under=[...portalRoot().querySelectorAll('.drawer-wrap:not([data-closing])')].pop()||null;
-    closeOverlay(false,under);
+    const drawers=[...portalRoot().querySelectorAll('.drawer-wrap:not([data-closing])')],under=drawers.at(-1)||null;
+    closeOverlay(false,drawers);
     const overlay=document.createElement('div');overlay.className='overlay';overlay._pmReturnFocus=returnTarget;overlay._pmUnder=under;
     /* FO-154: a plain confirm carries its message in the subtitle, so it has no body at all. An empty
        .dialog-body kept its 17px padding and drew a blank band between the head's rule and the footer's;
@@ -8136,7 +8154,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
 
       /* shared information and intentionally generic deep controls */
       case 'audit-single-owners': taskDrawer('Audit canonical resource ownership',[['Provider accounts','Providers & Accounts'],['Web and media routes','AI & Providers capability managers'],['MCP servers','Toolchain & Extensions'],['Memories','Context & Memory'],['Source control','Source Control'],['Notification sounds','Notifications & Sounds'],['Backups','Data, Backup & Retention']],{successMessage:'No duplicate editable resource owners were found.'});return;
-      case 'close-overlay': dismissTop();return;
+      case 'close-overlay': dismissSurface(el);return;
       case 'task-step-details': case 'generic-workflow-detail': case 'open-route-diagnostic': case 'open-browser-workflow': case 'open-persona-validation': case 'open-crew-member': case 'open-permission-audit': case 'open-transfer-category': {
         genericActionDrawer(action,el);return;
       }
@@ -8212,7 +8230,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
 
   function focusTrap(event) {
     if (event.key !== 'Tab') return;
-    const modal=openSurfaces().pop()?.querySelector('[role="dialog"]');if(!modal)return;
+    const modal=topModal()?.querySelector('[role="dialog"]');if(!modal)return;
     const focusable=controlsIn(modal);
     if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];
     if(event.shiftKey&&(document.activeElement===first||document.activeElement===modal)){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
@@ -8273,7 +8291,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
     document.addEventListener('keydown',event=>{
       const menu = event.key === 'Escape' && state.railOpen && root.closest('#panel-settings.active')
         ? visibleChapterMenu() : null;
-      if (!menu && !window.PM7_SETTINGS_TOME.ownsEvent(event.target)) return;
+      if (!menu && !window.PM7_SETTINGS_TOME.ownsEvent(event.target) && !(event.key === 'Escape' && popupLayers().length)) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         focusSettingsSearch();
@@ -8281,7 +8299,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
       }
       if (event.key === 'Escape') {
         hideTooltip();
-        dismissTop(!menu);
+        if (dismissTop(!menu)) { event.preventDefault(); event.stopPropagation(); }
         closeChapterDrawer();
         state.resourceRosterOpen = false;
         menu?.focus({ preventScroll: true });
@@ -8365,7 +8383,7 @@ publishPending:(key,projectId,binding)=>{
  snaps[projectId]=fixture;
  pending.delete(key);return {ok:true,project_id:projectId,count:Object.keys(staged.values).length,receipt:staged.receipt,fixtureMode:true};
 },
-discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeSearch();closeOverlay(false);detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
+discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeOverlay(false);detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
       returnToProviderInstallation:(providerId,action)=>{chooseSettingsWorkspace('providers');state.domain='ai';state.providerTab='installation';if(providerId)state.selectedProvider=providerId;renderApp({soft:true});return {providerId,action};},
       navigate,
       renderApp,

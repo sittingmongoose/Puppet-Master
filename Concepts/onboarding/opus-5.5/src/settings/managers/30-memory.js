@@ -396,9 +396,7 @@
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || !sheet || sheet.layer.hidden) return;
     e.stopPropagation(); e.preventDefault();
-    if (pmActive) { popoutClose({ restoreFocus: true }); return; }
-    if (sheet.portal.querySelector('.overlay, .drawer-wrap')) { closeOverlay(); return; }
-    closeSheet(true);
+    if (openSurfaces().some(layer => layer.el !== detailLayer())) dismissTop(true); else closeSheet(true);
   }, true);
   /* a page change, a pop-out or a hidden chat leaves no sheet floating over nothing */
   new MutationObserver(() => { if (sheet && !sheet.layer.hidden) placeSheet(); }).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-view'] });

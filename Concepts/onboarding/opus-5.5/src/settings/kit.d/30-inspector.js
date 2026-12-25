@@ -366,11 +366,10 @@ function o55DepthKeys(p, e) {
   const atEnd = e.target !== entry.searchInput || entry.searchInput.selectionStart === entry.searchInput.value.length;
   if (k === 'Enter' || (k === 'ArrowRight' && atEnd)) { stop(); o55DepthOpen(p, entry.active, true); }
 }
-/* Escape in the depths goes back to the list, ahead of the popup's own Escape (registered after this one) */
-document.addEventListener('keydown', e => {
-  const p = o55Pop; if (!p || e.key !== 'Escape' || !p.depth || !p.depth.el.contains(e.target)) return;
-  e.preventDefault(); e.stopImmediatePropagation(); o55DepthBack(p);
-}, true);
+popupReaders.push(() => {
+  const p = o55Pop; if (!p) return [];
+  return [{ el: p.box, back: p.trigger, close: restore => o55PopClose(restore), escape: () => { if (p.depth && p.depth.el.contains(document.activeElement)) o55DepthBack(p); else o55PopClose(true); } }];
+});
 function o55PopOpen(trigger, setting, pm, src) {
   if (o55Pop && o55Pop.trigger === trigger) { o55PopClose(true); return; }
   o55PopClose(false); PM51.closePopouts();
@@ -441,10 +440,6 @@ function o55PopOpen(trigger, setting, pm, src) {
   requestAnimationFrame(() => { if (o55Pop === p) entry.searchInput.focus({ preventScroll: true }); });
 }
 document.addEventListener('pointerdown', e => { const p = o55Pop; if (!p) return; if (p.box.contains(e.target) || p.trigger.contains(e.target)) return; o55PopClose(false); }, true);
-document.addEventListener('keydown', e => {
-  const p = o55Pop; if (!p || e.key !== 'Escape' || !(p.box.contains(e.target) || p.trigger.contains(e.target))) return;
-  e.preventDefault(); e.stopImmediatePropagation(); o55PopClose(true);
-}, true);
 /* a scroll that moves the trigger (the panel's body, the page) takes the popup along, as kit.js's lists go with their
    anchor, while the trigger stays wholly inside the panel body's visible box; once it leaves that box (the body clips
    it under the sticky head), the popup closes instead, as an outside press does, with no focus move, so it never rides
