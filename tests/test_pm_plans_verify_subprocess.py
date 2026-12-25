@@ -1430,6 +1430,50 @@ class Pm7FixtureValidatorTests(unittest.TestCase):
             self.assertTrue(pm_shared_runs.finished(report))
 
 
+class Pm7PageCheckGateTests(unittest.TestCase):
+    PAGE_CHECKS = {
+        "validate_pm7_build": "pm7-build-check.py",
+        "validate_pm7_canon": "pm7-canon-check.py",
+        "validate_pm7_demo_canon": "pm7-demo-canon-check.py",
+        "validate_pm7_onboarding_rulings": "pm7-onboarding-rulings-check.py",
+    }
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        (self.root / "scripts").mkdir()
+        for script in self.PAGE_CHECKS.values():
+            self.say(script, [])
+        patch = mock.patch.object(pm_plans_verify, "ROOT", self.root)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def say(self, script, failures):
+        said = json.dumps({"status": "fail" if failures else "pass", "failures": failures})
+        (self.root / "scripts" / script).write_text(
+            f"import sys\nprint({said!r})\nsys.exit({int(bool(failures))})\n", encoding="utf-8")
+
+    def page_gates(self):
+        reports = {}
+        for name, _, namespace in pm_plans_verify.run_gates_check_specs(60):
+            if name in self.PAGE_CHECKS:
+                command = pm_plans_verify._aggregate_subcheck_command_id(name)
+                reports[name] = pm_plans_verify.COMMANDS[command](namespace)["failures"]
+        return reports
+
+    def test_run_gates_runs_the_four_page_checks(self):
+        self.assertEqual(self.page_gates(), {name: [] for name in self.PAGE_CHECKS})
+
+    def test_a_red_page_check_turns_its_own_gate_red_and_no_other(self):
+        for red, script in self.PAGE_CHECKS.items():
+            with self.subTest(check=script):
+                self.say(script, ["Shared status vocabulary differs"])
+                self.assertEqual(self.page_gates(), {
+                    name: ["Shared status vocabulary differs"] if name == red else [] for name in self.PAGE_CHECKS})
+                self.say(script, [])
+
+
 class OutgrownReservationTests(unittest.TestCase):
     def said_about(self, peak_mb):
         import contextlib

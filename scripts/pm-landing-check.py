@@ -284,7 +284,7 @@ SAID_TO_THE_PERSON = ("[pm-plans-verify] holding back ", "[pm-plans-verify] outg
 # `audit_closure_reopened_rows_present`), which changes what that row says, never how many rows there
 # are. A command that is not listed here, such as one added later, has no export until someone reads it.
 # Read 2026-11-04 for the projects refresh (lane F-d, 102a7e99e8): validate-settings-layering and
-# validate-projects-refresh-contracts run like validate-new-contracts (`_projects_refresh_subcheck`:
+# validate-projects-refresh-contracts run like validate-new-contracts (`_json_report_subcheck`:
 # run_validator_subprocess, then parse_validator_json of the validator's whole JSON report), and neither
 # pm-settings-layering-check.py nor pm-projects-refresh-contracts.py truncates its failure list.
 # Read 2026-11-26: cmd_validate_audit_closure no longer truncates pm-audit-closure.py's errors at 200, so
@@ -297,7 +297,9 @@ EXPORT_COMMANDS = frozenset({
     "validate-filesafe-security-policy", "validate-forge-backup-acceptance",
     "validate-github-project-integration", "validate-goal-runtime-event-fixtures", "validate-gui-asset-policy",
     "validate-implementation-readiness", "validate-new-contracts", "validate-plan-graph",
-    "validate-plan-migration", "validate-plans-to-code-handoff-schema", "validate-pm7-gui-fixtures",
+    "validate-plan-migration", "validate-plans-to-code-handoff-schema", "validate-pm7-build",
+    "validate-pm7-canon", "validate-pm7-demo-canon", "validate-pm7-gui-fixtures",
+    "validate-pm7-onboarding-rulings",
     "validate-prd-planning-runtime-contracts", "validate-project-output-fixtures",
     "validate-projects-refresh-contracts", "validate-runtime-artifact-schemas", "validate-server-command-gap",
     "validate-settings-layering", "validate-testing-session-event-admission", "validate-touch-closure",

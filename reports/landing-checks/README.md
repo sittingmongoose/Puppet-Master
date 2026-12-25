@@ -427,7 +427,11 @@ fails until then.
 | `validate-plan-graph` | `validate_plan_graph` | `plan_graph` |
 | `validate-plan-migration` | `validate_plan_migration` | `plan_migration` |
 | `validate-plans-to-code-handoff-schema` | `validate_plans_to_code_handoff_schema` | `plans_to_code_handoff_schema` |
+| `validate-pm7-build` | `validate_pm7_build` | (not run) |
+| `validate-pm7-canon` | `validate_pm7_canon` | (not run) |
+| `validate-pm7-demo-canon` | `validate_pm7_demo_canon` | (not run) |
 | `validate-pm7-gui-fixtures` | `validate_pm7_gui_fixtures` | `pm7_gui_fixtures` |
+| `validate-pm7-onboarding-rulings` | `validate_pm7_onboarding_rulings` | (not run) |
 | `validate-prd-planning-runtime-contracts` | `validate_prd_planning_runtime_contracts` | `prd_planning_runtime_contracts` |
 | `validate-project-output-fixtures` | `validate_project_output_fixtures` | `project_output_fixtures` |
 | `validate-runtime-artifact-schemas` | `validate_runtime_artifact_schemas` | `runtime_artifact_schemas` |

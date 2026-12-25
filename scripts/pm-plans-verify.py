@@ -874,6 +874,10 @@ _AGGREGATE_NAME_TO_COMMAND = {
     "validate_project_output_fixtures": "validate-project-output-fixtures",
     "validate_usage_gui_fixtures": "validate-usage-gui-fixtures",
     "validate_pm7_gui_fixtures": "validate-pm7-gui-fixtures",
+    "validate_pm7_build": "validate-pm7-build",
+    "validate_pm7_canon": "validate-pm7-canon",
+    "validate_pm7_demo_canon": "validate-pm7-demo-canon",
+    "validate_pm7_onboarding_rulings": "validate-pm7-onboarding-rulings",
     "validate_usage_contract_drift": "validate-usage-contract-drift",
     "validate_gui_asset_policy": "validate-gui-asset-policy",
     "validate_web_capability_contracts": "validate-web-capability-contracts",
@@ -7136,7 +7140,7 @@ def cmd_validate_prd_planning_runtime_contracts(args: argparse.Namespace) -> dic
     )
 
 
-def _projects_refresh_subcheck(args: argparse.Namespace, command: str, script: str) -> dict[str, Any]:
+def _json_report_subcheck(args: argparse.Namespace, command: str, script: str) -> dict[str, Any]:
     validator = ROOT / 'scripts' / script
     timeout = int(getattr(args, 'subcheck_timeout_seconds', 0) or 0)
     proc, timeout_report = run_validator_subprocess(
@@ -7148,11 +7152,27 @@ def _projects_refresh_subcheck(args: argparse.Namespace, command: str, script: s
 
 
 def cmd_validate_settings_layering(args: argparse.Namespace) -> dict[str, Any]:
-    return _projects_refresh_subcheck(args, 'validate-settings-layering', 'pm-settings-layering-check.py')
+    return _json_report_subcheck(args, 'validate-settings-layering', 'pm-settings-layering-check.py')
 
 
 def cmd_validate_projects_refresh_contracts(args: argparse.Namespace) -> dict[str, Any]:
-    return _projects_refresh_subcheck(args, 'validate-projects-refresh-contracts', 'pm-projects-refresh-contracts.py')
+    return _json_report_subcheck(args, 'validate-projects-refresh-contracts', 'pm-projects-refresh-contracts.py')
+
+
+def cmd_validate_pm7_build(args: argparse.Namespace) -> dict[str, Any]:
+    return _json_report_subcheck(args, "validate-pm7-build", "pm7-build-check.py")
+
+
+def cmd_validate_pm7_canon(args: argparse.Namespace) -> dict[str, Any]:
+    return _json_report_subcheck(args, "validate-pm7-canon", "pm7-canon-check.py")
+
+
+def cmd_validate_pm7_demo_canon(args: argparse.Namespace) -> dict[str, Any]:
+    return _json_report_subcheck(args, "validate-pm7-demo-canon", "pm7-demo-canon-check.py")
+
+
+def cmd_validate_pm7_onboarding_rulings(args: argparse.Namespace) -> dict[str, Any]:
+    return _json_report_subcheck(args, "validate-pm7-onboarding-rulings", "pm7-onboarding-rulings-check.py")
 
 
 def cmd_validate_new_contracts(args: argparse.Namespace) -> dict[str, Any]:
@@ -7644,6 +7664,10 @@ def run_gates_check_specs(timeout_seconds: int) -> list[tuple[str, Any, argparse
         ("validate_project_output_fixtures", cmd_validate_project_output_fixtures, argparse.Namespace()),
         ("validate_usage_gui_fixtures", cmd_validate_usage_gui_fixtures, argparse.Namespace()),
         ("validate_pm7_gui_fixtures", cmd_validate_pm7_gui_fixtures, argparse.Namespace()),
+        ("validate_pm7_build", cmd_validate_pm7_build, argparse.Namespace(subcheck_timeout_seconds=timeout_seconds)),
+        ("validate_pm7_canon", cmd_validate_pm7_canon, argparse.Namespace(subcheck_timeout_seconds=timeout_seconds)),
+        ("validate_pm7_demo_canon", cmd_validate_pm7_demo_canon, argparse.Namespace(subcheck_timeout_seconds=timeout_seconds)),
+        ("validate_pm7_onboarding_rulings", cmd_validate_pm7_onboarding_rulings, argparse.Namespace(subcheck_timeout_seconds=timeout_seconds)),
         ("validate_usage_contract_drift", cmd_validate_usage_contract_drift, argparse.Namespace()),
         ("validate_gui_asset_policy", cmd_validate_gui_asset_policy, argparse.Namespace()),
         ("validate_web_capability_contracts", cmd_validate_web_capability_contracts, argparse.Namespace()),
@@ -7820,6 +7844,10 @@ COMMANDS = {
     "validate-project-output-fixtures": cmd_validate_project_output_fixtures,
     "validate-usage-gui-fixtures": cmd_validate_usage_gui_fixtures,
     "validate-pm7-gui-fixtures": cmd_validate_pm7_gui_fixtures,
+    "validate-pm7-build": cmd_validate_pm7_build,
+    "validate-pm7-canon": cmd_validate_pm7_canon,
+    "validate-pm7-demo-canon": cmd_validate_pm7_demo_canon,
+    "validate-pm7-onboarding-rulings": cmd_validate_pm7_onboarding_rulings,
     "validate-usage-contract-drift": cmd_validate_usage_contract_drift,
     "validate-gui-asset-policy": cmd_validate_gui_asset_policy,
     "validate-web-capability-contracts": cmd_validate_web_capability_contracts,
@@ -7842,6 +7870,10 @@ def main() -> int:
     # standalone validator is bounded the same way as inside run-gates/audit-governance.
     _SUBPROCESS_VALIDATORS = {
         "check-shards",
+        "validate-pm7-build",
+        "validate-pm7-canon",
+        "validate-pm7-demo-canon",
+        "validate-pm7-onboarding-rulings",
         "validate-prd-planning-runtime-contracts",
         "validate-new-contracts",
         "validate-settings-layering",
