@@ -15,6 +15,8 @@ const SYMBOL = STAGE + ' .orbit-node-symbol';
 const STATES = ['working','complete','waiting','failed','failed-running','paused','cancelled'];
 const statusFor = s => s==='complete'?'complete':s==='waiting'?'waiting':null;
 const AWAKE = 'pm-still=off';
+const NUMBER_BITS = 20, NUMBER_CELL = 12;
+let framesNumbered = 0;
 const list = (s, fallback) => s ? String(s).split(',') : fallback;
 const url = p => (/^[a-z][a-z0-9+.-]*:/i.test(p) ? p : pathToFileURL(p).href) + '?o55=off&' + AWAKE + '&fo120=' + Date.now();
 
@@ -230,16 +232,34 @@ async function structure(t, page, surface) {
   await t.emulate({reducedMotion:'no-preference',forcedColors:'none'});
 }
 
+async function numberTheFrames(f) {
+  await f.evaluate(([bits,size,before])=>{
+    const strip=document.createElement('div'),cells=Array.from({length:2+2*bits},(_,i)=>{
+      const cell=document.createElement('i');cell.style.cssText=`position:absolute;left:${i*size}px;top:0;width:${size}px;height:${size}px;background:#000`;strip.append(cell);return cell;
+    });
+    strip.id='fo120-frame-number';
+    strip.style.cssText=`position:fixed;left:0;top:0;width:${cells.length*size}px;height:${size}px;z-index:2147483647;pointer-events:none;contain:strict;will-change:transform`;
+    document.documentElement.append(strip);
+    let last=before;
+    window.__fo120.numberFrame=()=>{
+      last++;
+      const digits=Array.from({length:bits},(_,i)=>last>>i&1);
+      [1,0,...digits,...digits.map(d=>1-d)].forEach((d,i)=>{cells[i].style.background=d?'#fff':'#000';});
+      return last;
+    };
+  },[NUMBER_BITS,NUMBER_CELL,framesNumbered]);
+  return f.locator('#fo120-frame-number').boundingBox();
+}
+
 // Geometry supports the native film review; it is not a substitute for painted-frame motion evidence.
 async function watchClearance(f, start) {
   return f.evaluate(([sel,start])=>{
-    const pause=(w,now)=>{w.longestPause=Math.max(w.longestPause,now-w.lastFrame);w.lastFrame=now;};
-    if(!start){const w=window.__fo120.clearance;if(w){w.active=false;pause(w,performance.now());}return w;}
+    if(!start){const w=window.__fo120.clearance;if(w){w.active=false;w.loopStillRuns=[...document.querySelectorAll(sel+' .nx-p')].some(p=>{const s=getComputedStyle(p);return s.animationName!=='none'&&s.animationPlayState==='running';});}return w;}
     const wanted=document.querySelector(sel)?.querySelector('svg')?.dataset.nx;
-    const w=window.__fo120.clearance={active:true,lastFrame:performance.now(),longestPause:0,totalFrames:0,frames:0,missingFrames:0,changedGlyphFrames:0,minEdge:1e6,labelOverlap:0,bad:[]};
-    const sample=()=>{
+    const w=window.__fo120.clearance={active:true,drawn:[],totalFrames:0,frames:0,missingFrames:0,changedGlyphFrames:0,minEdge:1e6,labelOverlap:0,bad:[]};
+    const sample=now=>{
       if(!w.active)return;
-      w.totalFrames++;pause(w,performance.now());
+      w.totalFrames++;w.drawn.push([window.__fo120.numberFrame(),Math.round(now*100)/100]);
       const e=document.querySelector(sel), n=e?.closest('.orbit-node'), label=document.querySelector('.working-card[data-card="primary"] .orbit-core strong');
       if(n&&label){
         const nr=n.getBoundingClientRect(),lr=label.getBoundingClientRect();w.frames++;
@@ -261,6 +281,7 @@ async function motion(t,page,surface) {
   const f=await open(t,page,surface), observations=[];
   await t.emulate({reducedMotion:'no-preference',forcedColors:'none'});
   await f.evaluate(()=>{document.documentElement.dataset.motion='full';document.body.classList.remove('pm56-reduced');});
+  const numberBox=await numberTheFrames(f);
   const interval=async(tag,s,index=6,dense=0,reduced=false)=>{
     if(s==='complete'){await state(f,'working',await f.evaluate(()=>window.__fo120.savedSteps.length-1));await settled(f);}
     await t.mark(tag+' begins');const fixture=await state(f,s,index,dense);
@@ -270,7 +291,7 @@ async function motion(t,page,surface) {
     const node=loc.locator('..');
     await f.waitForFunction(key=>{const n=document.querySelector('.working-card[data-card="primary"] .orbit-node[data-k="'+key+'"]');if(!n)return false;const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));},await f.evaluate(()=>window.__fo120.nodeKey));
     await t.visible(node,tag+': outer tile is on screen and uncovered');
-    const row={tag,fixture,...r,captureBox:await loc.boundingBox(),nativeExpectation:!reduced&&['working','waiting','failed-running'].includes(s)?'motion':'still'};
+    const row={tag,fixture,...r,numberBox,captureBox:await loc.boundingBox(),nativeExpectation:!reduced&&['working','waiting','failed-running'].includes(s)?'motion':'still'};
     if(!statusFor(s))await t.check(tag+': original work glyph stays on the outer node',r.glyph===fixture.expectedGlyph,JSON.stringify({expected:fixture.expectedGlyph,actual:r.glyph}));
     if((s==='working'||s==='failed-running')&&!reduced)await t.check(tag+': full inner moving anatomy retained',r.parts.length>0&&r.parts.some(p=>p.name!=='none'),JSON.stringify(r.parts));
     if(row.nativeExpectation==='motion')await t.check(tag+': the symbol\'s own loop runs',r.parts.some(p=>p.name!=='none'&&p.play==='running'),JSON.stringify(r.parts));
@@ -279,8 +300,10 @@ async function motion(t,page,surface) {
     // The mandatory reader judges every native GPU-video frame after the run. Keep screenshot polling out of the
     // film: it would add capture load and sample only a fraction of the encoded frames.
     await f.waitForTimeout(row.nativeExpectation==='motion'?(s==='working'?2400:2800):1200);
-    row.clearance=await watchClearance(f,false);
-    await t.check(tag+': moving tubes stay inside the outer tile and clear of the label',row.clearance.frames>10&&row.clearance.missingFrames===0&&row.clearance.changedGlyphFrames===0&&row.clearance.minEdge>=0&&row.clearance.labelOverlap===0,JSON.stringify(row.clearance));
+    const {drawn,...clearance}=await watchClearance(f,false);
+    Object.assign(row,{drawn,clearance});framesNumbered=drawn.at(-1)?.[0]??framesNumbered;
+    await t.check(tag+': moving tubes stay inside the outer tile and clear of the label',clearance.frames>10&&clearance.missingFrames===0&&clearance.changedGlyphFrames===0&&clearance.minEdge>=0&&clearance.labelOverlap===0,JSON.stringify(clearance));
+    if(row.nativeExpectation==='motion')await t.check(tag+': the loop still runs at the end',clearance.loopStillRuns,JSON.stringify(clearance));
     await t.mark(tag+' ends');observations.push(row);
   };
   await t.mark('clip start');
