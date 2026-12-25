@@ -42,6 +42,7 @@ def _load_pnc019_currentness():
 
 
 _pnc019_currentness = _load_pnc019_currentness()
+from pm_readiness_audit import OtherEdition, ask_first  # noqa: E402
 from pm_tree_reads import UnchangedReads  # noqa: E402
 EVENT_FAMILY_BULK_REGISTRATION_ALLOWED = _pnc019_currentness.EVENT_FAMILY_BULK_REGISTRATION_ALLOWED
 EVENT_FAMILY_DENOMINATOR_STATUS = _pnc019_currentness.EVENT_FAMILY_DENOMINATOR_STATUS
@@ -10606,6 +10607,11 @@ def main() -> int:
     subparsers.add_parser("self-test", help="Run in-memory fixture checks for blocker closure gate semantics.").set_defaults(func=cmd_self_test)
     subparsers.add_parser("validate-case-l", help="Validate approved Case L non-event materialization without claiming buildability.").set_defaults(func=cmd_validate_case_l)
     args = parser.parse_args()
+    try:
+        ask_first(ROOT)
+    except OtherEdition as problem:
+        print(f"pm-implementation-readiness: refusing to {args.command}: {problem}", file=sys.stderr)
+        return 2
     return args.func(args)
 
 

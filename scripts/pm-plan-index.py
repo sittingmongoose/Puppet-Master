@@ -54,6 +54,7 @@ _pnc019_currentness = _load_pnc019_currentness()
 REQUIRED_PNC019_SOURCE_HASH_PATHS = _pnc019_currentness.REQUIRED_PNC019_SOURCE_HASH_PATHS
 pnc019_event_authority_clearance_failures = _pnc019_currentness.pnc019_event_authority_clearance_failures
 pnc019_source_hash_failures = _pnc019_currentness.pnc019_source_hash_failures
+from pm_readiness_audit import OtherEdition, ask_first  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1734,6 +1735,11 @@ def main() -> int:
     sub.add_parser("validate")
     args = parser.parse_args()
 
+    try:
+        ask_first(ROOT)
+    except OtherEdition as problem:
+        print(f"pm-plan-index: refusing to {args.command}: {problem}", file=sys.stderr)
+        return 2
     if args.command == "generate":
         refused = ignored_input_guard(args.allow_missing_inputs)
         if refused is not None:

@@ -208,6 +208,54 @@ class ReadinessInputs(F.LandingRun):
         self.assertEqual((self.repo / "baseline.json").read_bytes(), baseline)
         self.assertFalse(self.local.is_symlink())
 
+    def certify(self, text=None):
+        held = (self.source / "VALIDATOR_RECEIPT.json").read_bytes()
+        certificate = self.repo / "Plans/.implementation_readiness/pnc019_certification_receipt.json"
+        certificate.parent.mkdir(parents=True, exist_ok=True)
+        certificate.write_text(text or json.dumps({"source_hashes": {
+            f"{self.module.READINESS_AUDIT_REL}/VALIDATOR_RECEIPT.json": hashlib.sha256(held).hexdigest()}}))
+
+    def bind_the_artifact(self):
+        self.make_receipt = json.dumps({"artifact_hashes": {
+            f"{self.module.READINESS_AUDIT_REL}/{self.artifact}": hashlib.sha256((self.source / self.artifact).read_bytes()).hexdigest()}})
+        (self.source / "VALIDATOR_RECEIPT.json").write_text(self.make_receipt)
+        self.certify()
+
+    def test_the_edition_that_the_tree_names_is_compared_and_recorded(self):
+        self.bind_the_artifact()
+        self.record()
+        code, out = self.compare()
+        self.assertEqual(code, 0, out + self.stderr)
+
+    def test_an_old_edition_stops_the_comparison_and_the_recording(self):
+        self.bind_the_artifact()
+        self.record()
+        (self.source / "VALIDATOR_RECEIPT.json").write_text(self.make_receipt + "\n")
+        self.assert_refused_before_checks("holds another certificate edition than this tree")
+        before = (self.repo / "baseline.json").read_bytes()
+        code, out = self.run_main("--record-baseline", "--baseline", "baseline.json")
+        self.assertEqual(code, 3, out + self.stderr)
+        self.assertIn("holds another certificate edition than this tree", self.stderr)
+        self.assertEqual((self.timeouts, (self.repo / "baseline.json").read_bytes()), ([], before))
+
+    def test_one_changed_file_of_the_edition_stops_the_comparison(self):
+        self.bind_the_artifact()
+        self.record()
+        (self.source / self.artifact).write_text("altered! audit bytes\n")
+        self.assert_refused_before_checks(f"1 of its files changed or are missing, first {self.artifact}")
+
+    def test_a_new_edition_handed_in_by_name_belongs_to_the_certificate_that_comes_in(self):
+        self.bind_the_artifact()
+        self.record()
+        installed, self.source = self.source, Path(self.audit_scratch.name) / "new"
+        shutil.copytree(installed, self.source)
+        (self.source / "VALIDATOR_RECEIPT.json").write_text(self.make_receipt + "\n")
+        self.certify()
+        self.assert_refused_before_checks("holds another certificate edition than this tree")
+        self.timeouts.clear()
+        self.compare("--readiness-audit-root", str(self.source))
+        self.assertNotIn("another certificate edition", self.stderr)
+
     def test_changes_during_exports_stop_before_classifying_failures(self):
         self.record()
         def changing(*args, **kwargs):

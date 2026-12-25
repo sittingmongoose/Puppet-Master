@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from pm_evidence_paths import EvidencePathError, resolve_evidence_input, contained_path
+from pm_readiness_audit import other_edition
 
 LOGICAL='Plans/.audits/event-authority-2026-08-13-currentness'
 HISTORICAL='Plans/.audits/event-authority-2026-08-12/closed-world-census/CURRENT_SOURCE_INVENTORY.FRESH_20260812T0900.json'
@@ -24,6 +25,9 @@ def configure(namespace: dict, *, outdir: str | None, command: str) -> None:
         output=Path(chosen).expanduser().resolve(strict=False)
     elif command=='validate':
         output=resolve_evidence_input(root,LOGICAL)
+        problem=other_edition(root,output)
+        if problem is not None:
+            raise EvidencePathError(problem)
     else:
         raise EvidencePathError('generation requires an explicit --outdir outside the repository')
     if command=='generate':

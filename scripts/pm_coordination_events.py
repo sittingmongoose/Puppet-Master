@@ -36,6 +36,7 @@ if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
 from pm_pnc019_currentness import event_authority_denominator_status  # noqa: E402 - the denominator state comes from the installed edition
+from pm_readiness_audit import ask_first  # noqa: E402
 
 from pm_coordination_guard_bridge import gate_code, gate_items
 from pm_registry_rows import registry_schema_errors
@@ -2031,6 +2032,7 @@ def timestamp_profile_failures(*, root: Path = ROOT) -> list[dict[str, Any]]:
 
 def validate(*, root: Path = ROOT) -> dict[str, Any]:
     """Run every static check; the report claims no admission and no native proof."""
+    ask_first(ROOT)
     failures: list[dict[str, Any]] = []
     sections = (
         ("payload_schema", payload_schema_failures),

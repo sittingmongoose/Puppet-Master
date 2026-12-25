@@ -22,6 +22,7 @@ from referencing import Registry, Resource
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from pm_pnc019_currentness import event_authority_denominator_status  # noqa: E402 - the denominator state comes from the installed edition
+from pm_readiness_audit import ask_first  # noqa: E402
 from pm_contract_formats import FormatChecker
 import pm_event_payload_route as body_route
 import pm_ds_retained as retained
@@ -952,6 +953,7 @@ class CandidateReplayOracle(ReplayOracle):
 
 
 def validate(*, payloads_only=False):
+    ask_first(ROOT)
     context = contract_context()
     admission, payloads, owner, _, _ = context
     failures = []

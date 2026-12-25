@@ -174,6 +174,7 @@ try:
     from pm_readiness_audit import (
         AUDIT_REL as READINESS_AUDIT_REL,
         SNAPSHOT_CAPABILITY, SNAPSHOT_ENV, SNAPSHOT_ENV_NAMES, SNAPSHOT_REPO_ENV, SNAPSHOT_WALK_ENV,
+        other_edition,
     )
     from pm_shared_runs import (
         NOT_SHARED_LINE, RUN_COST_FIELDS, SHARED_RUNS_DIR_ENV, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb,
@@ -2810,6 +2811,9 @@ def main() -> int:
     try:
         source_identity = readiness_source_identity(source_path, allow_missing=allow_missing_source)
         source = source_identity[0]
+        problem = other_edition(root, source)
+        if problem is not None:
+            raise RuntimeError(problem)
         # One scratch directory for the run's worker slots, outside the repository.
         try:
             args.slots_root = Path(tempfile.mkdtemp(prefix="pm-landing-check-slots-"))

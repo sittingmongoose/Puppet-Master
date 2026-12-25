@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import functools
+import hashlib
+import json
 import os
 from pathlib import Path
 from typing import Iterator, Mapping
 
 AUDIT_REL = "Plans/.audits/event-authority-2026-08-13-currentness"
+CERTIFICATE_REL = "Plans/.implementation_readiness/pnc019_certification_receipt.json"
+EDITION_RECEIPT = "VALIDATOR_RECEIPT.json"
+INSTALL = "move that folder aside and run: python3 -B scripts/pm-land.py copy-inputs"
 SNAPSHOT_CAPABILITY = "landing-readiness-snapshot-v1"
 SNAPSHOT_ENV = "PM_LANDING_READINESS_SNAPSHOT"
 SNAPSHOT_REPO_ENV = "PM_LANDING_READINESS_REPO"
@@ -22,12 +28,61 @@ def snapshot_for(root: Path, env: Mapping[str, str] = os.environ) -> Path | None
     return None
 
 
+class OtherEdition(ValueError):
+    pass
+
+
+def _state_of(path: Path) -> tuple[int, ...] | None:
+    try:
+        seen = path.stat()
+    except OSError:
+        return None
+    return seen.st_dev, seen.st_ino, seen.st_size, seen.st_mtime_ns, seen.st_ctime_ns
+
+
+@functools.lru_cache(maxsize=256)
+def _checksum(path: Path, state: tuple[int, ...]) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _held(path: Path) -> str:
+    state = _state_of(path)
+    return "missing" if state is None or not path.is_file() else _checksum(path, state)
+
+
+def other_edition(root: Path, edition: Path | None = None) -> str | None:
+    folder = root / AUDIT_REL if edition is None else edition
+    try:
+        named = json.loads((root / CERTIFICATE_REL).read_bytes())["source_hashes"][f"{AUDIT_REL}/{EDITION_RECEIPT}"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    held = _held(folder / EDITION_RECEIPT)
+    if held == "missing":
+        return None
+    if held != named:
+        return (f"{folder} holds another certificate edition than this tree: its {EDITION_RECEIPT} is {held[:8]}, "
+                f"{CERTIFICATE_REL} names {str(named)[:8]}; {INSTALL}")
+    parts = json.loads((folder / EDITION_RECEIPT).read_bytes()).get("artifact_hashes", {})
+    changed = sorted(path.removeprefix(AUDIT_REL + "/") for path, wanted in parts.items()
+                     if _held(folder / path.removeprefix(AUDIT_REL + "/")) != wanted)
+    if changed:
+        return f"{folder} is not whole: {len(changed)} of its files changed or are missing, first {changed[0]}; {INSTALL}"
+    return None
+
+
+def ask_first(root: Path) -> None:
+    problem = None if snapshot_for(root) else other_edition(root)
+    if problem is not None:
+        raise OtherEdition(problem)
+
+
 def audit_input(root: Path, relative: str) -> Path:
     """Resolve an edition input while leaving canonical source reads in the repository."""
     if relative.startswith(AUDIT_REL + "/"):
         snapshot = snapshot_for(root)
         if snapshot is not None:
             return snapshot / relative.removeprefix(AUDIT_REL + "/")
+        ask_first(root)
     return root / relative
 
 
