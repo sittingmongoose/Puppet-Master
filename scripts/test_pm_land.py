@@ -8000,9 +8000,12 @@ class ConceptsLandingTests(unittest.TestCase):
         self.concept_receipt()
         report = self.folder / f"{land.PAGE_CHECKS[2]}.json"
         kept = report.read_text(encoding="utf-8")
-        report.write_text(self.RED, encoding="utf-8")
-        with self.assertRaisesRegex(land.Refusal, "disagrees with the receipt"):
-            self.verify(self.head, self.base)
+        for swapped in (self.RED, self.GREEN + "\n"):
+            with self.subTest(swapped=swapped):
+                self.assertNotEqual(swapped, kept)
+                report.write_text(swapped, encoding="utf-8")
+                with self.assertRaisesRegex(land.Refusal, "disagrees with the receipt"):
+                    self.verify(self.head, self.base)
         report.write_text(kept, encoding="utf-8")
         self.assertEqual(self.verify(self.head, self.base), 0)
         light = land.read_json(self.folder / "concepts-check.json")
