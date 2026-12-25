@@ -94012,6 +94012,61 @@
       "event_test_requirements": [
         "Assert cmd.artifacts.cleanup.keep records a dispatch receipt and emits no unregistered event."
       ]
+    },
+    "catalog.artifacts_location_change": {
+      "ui_element_id": "catalog.artifacts_location_change",
+      "ui_location": "Settings > History > Artifacts > Storage locations > Add location, Remove",
+      "ui_command_id": "cmd.artifacts.location.change",
+      "handler_location": "handlers::artifacts::location_change",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Adds or removes one folder that new artifacts of a kind go to",
+        "Unavailable with a projected disabled reason unless: a person sent it, the record of storage locations exists (SP-3208), and for add the folder is on the computer of the server and can be written",
+        "The answers that change nothing follow Plans/Runtime_Artifacts_Panel.md#RAP-154",
+        "cmd.artifacts.location.change must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.artifacts.location.change must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.artifacts.location.change; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.artifacts_location_change.availability",
+      "disabled_reason_projection": "state.commands.artifacts_location_change.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.artifacts.location.change has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.artifacts.location.change.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.artifacts_location_change exposes a stable role/name/description matching cmd.artifacts.location.change.",
+        "keyboard_access": "catalog.artifacts_location_change is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.artifacts_location_change preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.artifacts_location_change surfaces state.commands.artifacts_location_change.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.artifacts_location_change.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.artifacts.location.change reaches handlers::artifacts::location_change with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_location_change.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.artifacts_location_change.availability and disabled copy reads state.commands.artifacts_location_change.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_location_change.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.artifacts.location.change has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_location_change.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.artifacts.location.change records a dispatch receipt and emits no unregistered event."
+      ]
     }
   }
 }

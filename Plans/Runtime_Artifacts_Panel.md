@@ -4842,3 +4842,85 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-010, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-052, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-153, ContractName:Plans/storage-plan.md#SP-3208, ContractName:Plans/UI_Command_Catalog.md#UCC-255
+
+### RAP-154 - Keep New Artifacts In Another Folder
+
+```yaml
+plan_unit_id: RAP-154
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Runtime_Artifacts_Panel.md
+canonical_text: >-
+  Storage locations shows the place where the content of artifacts is kept: the usual store, and each folder that the person
+  added. Add location asks for a name, a folder and what goes there: Recordings (browser_recording), Screenshots (screenshot
+  and before_after_snapshot), Test results (validation_test and evidence), and Other files (every other type that has
+  content), one or more of them. It sends cmd.artifacts.location.change with operation add.
+  From then on the content of new artifacts of these kinds is written there. What exists already stays where it is.
+  The folder is on the computer that runs the server, inside no project and not inside the store. It is tested first: it must
+  exist and take a file. Puppet Master makes a folder of its own in it that only its user can open, and marks it with the
+  identity of its store. A folder with the mark of another store is refused.
+  One kind has one folder. The request carries the revision of the list of locations that the person saw, 0 before the first
+  one, and when the list changed since, nothing is written. When a chosen kind has a folder already, the form names it, and after a yes the new folder takes
+  the kind over for what comes from now on.
+  Only the content goes there, in the same pack files as in the store (SP-337). The row of the artifact, its time, its pin
+  and its proof stay in the store. A small content that stands in its record stays in the record. Content that is there
+  already is not written a second time.
+  The content is whole and safe on the disk before the row names it, as in the store. When the folder cannot be reached or is
+  full, the new artifact goes to the usual store and stays there. The page says so in one line at that location, and the work
+  does not stop.
+  An artifact in a folder that cannot be reached keeps its row, which says: This folder can't be reached, with its name.
+  Open and Download are greyed out with unreachable. It never counts as gone, and nothing is cleaned up in that folder until
+  it is back. A backup takes the content of every location. When one cannot be reached, the backup is incomplete and names it.
+  Remove ends the use for new artifacts. What is there stays there and opens as before, and the line says: Takes nothing new.
+  It leaves the list by itself when nothing is left in it. Remove deletes nothing.
+  Only a person adds or removes a location. The folder for results inside a project (media.io.artifacts-location) is another
+  thing and does not change.
+  In viewer mode and when storage cannot be written the buttons are greyed out with storage_read_only.
+  Not yet: no stored record names a second folder, and a content reference cannot say in which one it is. SP-3208 is the
+  step that brings artifact_location_record. Until it is done, Add location is greyed out with handler_unavailable.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [RAP-010, RAP-052, SP-337, SP-3208]
+unblocks: []
+acceptance_criteria:
+  - "Before SP-3208 is done: Add location is greyed out and says why. Wrong: the folder is in the list and recordings still go to the usual store."
+  - "Large recordings with /mnt/media/puppet-master for Recordings: the next recording is there, the older ones open from the usual store, and a screenshot goes to the usual store. Wrong: older ones are moved, or everything goes there."
+  - "No location was ever added and two windows add one for Recordings at the same time: one is in the list, and the other answers stale_projection and shows it. Wrong: both are there with the same kind."
+  - "The disk is unplugged and a run records a video: the run ends as usual, the video is in the usual store, and the page says so. Wrong: the run fails or the video is lost."
+  - "The disk is unplugged and an older recording is opened: its row names the folder that can't be reached, and it opens when the disk is back. Wrong: Content gone, or the row is cleaned up."
+  - "A backup starts while the disk is unplugged: it is marked incomplete and names the location. Wrong: it is shown as whole."
+  - "Remove at Large recordings: its 12 recordings still open and the next one goes to the usual store. Wrong: they are deleted or cannot be found."
+  - "A folder that another Puppet Master marked: it is refused with the reason. Wrong: both write into it."
+  - "An assistant sends the command: permission_required, and nothing changes."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: artifact_lost_with_an_unplugged_disk
+reasoning_tier: standard
+context_scope: artifact_storage_location
+implementation_surfaces:
+  - Plans/Runtime_Artifacts_Panel.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q9; the advised way"
+preserved_exact_tokens:
+  - "RAP-154"
+  - "cmd.artifacts.location.change"
+  - "artifact_location_record"
+  - "handler_unavailable"
+  - "SP-3208"
+  - "Add location"
+  - "Takes nothing new"
+negative_constraints:
+  - "Do not move or delete an artifact because a location was added or removed."
+  - "Do not show an artifact as gone because its folder cannot be reached."
+owner_hints:
+  - Plans/Runtime_Artifacts_Panel.md
+```
+
+ContractRef: ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-010, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-052, ContractName:Plans/storage-plan.md#SP-337, ContractName:Plans/storage-plan.md#SP-3208, ContractName:Plans/UI_Command_Catalog.md#UCC-258

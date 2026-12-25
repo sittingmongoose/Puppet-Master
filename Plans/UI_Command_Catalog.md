@@ -23052,3 +23052,53 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-100, ContractName:Plans/Orchestrator_Page.md#OP-027
+
+### UCC-258 - Command To Add Or Remove A Storage Location
+
+```yaml
+plan_unit_id: UCC-258
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/UI_Command_Catalog.md
+canonical_text: >-
+  The table below this unit registers the command of RAP-154, which says what the person sees.
+  It answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that nothing changed names its
+  reason, and a repeat with the same idempotency_key gives the first answer again and changes nothing.
+  It is handler_unavailable until SP-3208 is done and its handler exists. It writes no new kind of event record.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [UCC-252, RAP-154]
+unblocks: []
+acceptance_criteria:
+  - "Add is sent twice with one idempotency_key: one location is in the list. Wrong: two."
+  - "Add takes a kind that has a folder and names no take_over_kinds: nothing changes and the answer names the kind. Wrong: the kind moves without a yes."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: button_without_a_registered_command
+reasoning_tier: standard
+context_scope: artifact_location_command
+implementation_surfaces:
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q9; the advised way"
+preserved_exact_tokens:
+  - "UCC-258"
+  - "cmd.artifacts.location.change"
+negative_constraints:
+  - "Do not take a kind over without its name in take_over_kinds."
+owner_hints:
+  - Plans/UI_Command_Catalog.md
+```
+
+| Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
+|---|---|---|---|---|---|---|---|---|
+| `cmd.artifacts.location.change` | Change Storage Location | Adds or removes one folder that new artifacts of a kind go to | `{ operation, location_id?, name?, folder?, kinds[]?, take_over_kinds[]?, expected_revision, idempotency_key }`; operation = add or remove; add has name, folder and kinds; kinds holds one or more of recordings, screenshots, test_results and other_files; take_over_kinds names the kinds that had another folder and that the person said yes to; remove has location_id; expected_revision is the revision of the whole list of locations, 0 while there is none; the answer has location_id and revision | a person sent it, the record of storage locations exists (SP-3208), and for add the folder is on the computer of the server and can be written | `permission_required`, `storage_read_only`, `stale_projection`, `unreachable` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-154` | `handlers::artifacts::location_change` |
+
+ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-252, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-154
