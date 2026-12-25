@@ -9366,6 +9366,7 @@ preserved_exact_tokens:
   - "catalog.permissions_rules_import"
   - "catalog.history_export"
   - "catalog.artifacts_keep_for"
+  - "catalog.history_import"
   - "catalog.source_control_history_open"
   - "catalog.source_control_graph_focus_canonical"
   - "catalog.jujutsu_history_open"
@@ -9417,6 +9418,7 @@ owner_hints:
 | Settings > Permissions > Import and export > Import rules | `cmd.permissions.rules.import` | `catalog.permissions_rules_import` | new | `Plans/Permissions_System.md#PS-174` |
 | Settings > History > Timeline > More options > Export | `cmd.history.export` | `catalog.history_export` | new | `Plans/UI_Command_Catalog.md#UCC-257` |
 | Settings > History > Artifacts > an artifact > Keep for | `cmd.artifacts.keep_for` | `catalog.artifacts_keep_for` | new | `Plans/Runtime_Artifacts_Panel.md#RAP-153` |
+| Settings > History > Timeline > More options > Import | `cmd.history.import` | `catalog.history_import` | new | `Plans/UI_Command_Catalog.md#UCC-254` |
 | Source Control > Open full graph | `cmd.source_control.history.open` | `catalog.source_control_history_open` | from before, place added | `Plans/Source_Control_System.md#SCS-108` |
 | Source Control > Open full graph, with a commit chosen | `cmd.source_control.graph.focus` | `catalog.source_control_graph_focus_canonical` | from before, place added | `Plans/Source_Control_System.md#SCS-108` |
 | Source Control > Open full graph, in a Jujutsu project | `cmd.jujutsu.history.open` | `catalog.jujutsu_history_open` | from before, place added | `Plans/Source_Control_System.md#SCS-108` |

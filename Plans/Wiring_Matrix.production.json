@@ -93792,6 +93792,61 @@
       "event_test_requirements": [
         "Assert cmd.artifacts.keep_for records a dispatch receipt and emits no unregistered event."
       ]
+    },
+    "catalog.history_import": {
+      "ui_element_id": "catalog.history_import",
+      "ui_location": "Settings > History > Timeline > More options > Import",
+      "ui_command_id": "cmd.history.import",
+      "handler_location": "handlers::history::import",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Reads a history archive, shows what would change, and adds it after a yes",
+        "Unavailable with a projected disabled reason unless: the record of import jobs exists (SP-3208) and the archive can be read; for apply, storage can be written and the preview still fits the archive and the history",
+        "The answers that change nothing follow Plans/UI_Command_Catalog.md#UCC-254",
+        "cmd.history.import must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.history.import must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.history.import; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.history_import.availability",
+      "disabled_reason_projection": "state.commands.history_import.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.history.import has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.history.import.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.history_import exposes a stable role/name/description matching cmd.history.import.",
+        "keyboard_access": "catalog.history_import is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.history_import preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.history_import surfaces state.commands.history_import.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.history_import.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.history.import reaches handlers::history::import with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.history_import.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.history_import.availability and disabled copy reads state.commands.history_import.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.history_import.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.history.import has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.history_import.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.history.import records a dispatch receipt and emits no unregistered event."
+      ]
     }
   }
 }
