@@ -2388,3 +2388,91 @@ const modeSpread = (img, rect) => {
 
 	console.log('PASS FO-265 scroll rewrite: each new verdict fails on the fault and passes its neighbour');
 }
+
+{
+	const { flingFilm, flingVerdict, FLING_FILM, lateCards, lateCardVerdict, listFinishVerdict, rosterPlace } = await import('../checks/perf-settings-chapter.check.mjs');
+	const view = { width: 1920, height: 1080 }, box = { x: 627, y: 143, width: 685, height: 912 }, W = FLING_FILM.width, H = FLING_FILM.height, wheel = 1_000_000;
+	const all = Array.from({ length: FLING_FILM.bands }, (_, k) => k), without = (...gone) => all.filter((k) => !gone.includes(k));
+	const frame = (phase, inked = all, ground = () => 45) => {
+		const data = Buffer.alloc(W * H * 4);
+		for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+			const i = (y * W + x) * 4, band = Math.floor((y - 84) / 27), inDoc = x >= 313 && x < 656 && y >= 71 && y < 527;
+			const ink = inDoc && inked.includes(band) && (y + phase) % 9 < 2 && (x + phase) % 9 < 6;
+			const g = ink ? 210 : inDoc ? ground(band) : 20;
+			data[i] = data[i + 1] = data[i + 2] = g; data[i + 3] = 255;
+		}
+		return encodePng({ width: W, height: H, data });
+	};
+	const at = (from, n, png) => Array.from({ length: n }, (_, k) => [from + k * 16.7, png]);
+	const mask = (inked) => all.map((k) => (inked.includes(k) ? 1 : 0));
+	const run = (seq, opts) => flingFilm(seq.map(([dt, png]) => ({ wall: wheel + dt, png })), { box, view, wheel, ...opts });
+	const moveOk = (px) => flingVerdict({ committed: true, pending: 3, targetPending: true, wheel: 1200, wheelPending: 3, wheelTargetPending: true, sampled: true, start: 0, top: 2900, moved: 2900, height: 880, targetInView: true, empty: [] }, px)[3].ok;
+	const SRC = frame(0), top = [0, 1, 2, 3], END = frame(4, top), BLANK = frame(4, []);
+	const endFilm = [...at(-83.5, 5, SRC), ...at(16.7, 20, END)];
+	const endDom = (settledAt, settled = mask(top)) => ({ dom: { source: mask(all), settled, settledAt, max: 1000 } });
+	assert.equal(run(endFilm, endDom(1000)).atEnd, true);
+	assert.equal(moveOk(run(endFilm, endDom(1000))), true, 'at the real end the strips that hold text are judged, however few');
+	assert.equal(moveOk(run(endFilm, endDom(771))), false, '229 px short of the real end one occupied quarter still fails');
+	assert.equal(moveOk(run(endFilm, endDom(997))), true, 'a wheel landing within its 3 px tolerance is at the end');
+	assert.equal(moveOk(run(endFilm, endDom(996))), false, '4 px short is not the end');
+	assert.equal(moveOk(run(endFilm, endDom(1000, mask([])))), false, 'a real end with no strip holding text cannot pass');
+	assert.equal(moveOk(run([...at(-83.5, 5, SRC), ...at(16.7, 1, BLANK), ...at(33.4, 20, END)], endDom(1000))), false, 'one empty frame at the real end fails');
+
+	const DST = frame(4), held = without(4, 10), mid = { dom: { source: mask(all), settled: mask(held), settledAt: 500, max: 1000 } };
+	const rim = (png) => run([...at(-83.5, 5, SRC), ...at(16.7, 4, png), ...at(83.5, 20, DST)], mid);
+	const late = rim(frame(4, held));
+	assert.equal(late.bad.length, 0, 'a strip with no text or control is not a blank');
+	assert.deepEqual(late.late, { ms: 66.8, strips: { 4: 66.8, 10: 66.8 } }, 'and it is listed with how long it was missing');
+	assert.ok(rim(frame(4, without(2, 4, 10))).bad.length > 0, 'a strip with text missing is still a blank');
+	const wide = run([...at(-83.5, 5, SRC), ...at(16.7, 4, frame(4, without(4, 5, 6))), ...at(83.5, 20, DST)], { dom: { source: mask(all), settled: mask(without(4, 5, 6)), settledAt: 500, max: 1000 } });
+	assert.equal(wide.bad.length, 0, 'the quarter rule reads only the strips that hold something');
+	assert.deepEqual(Object.keys(wide.late.strips), ['4', '5', '6']);
+	const shifted = frame(4, held, (band) => (band >= 8 ? 90 : 45));
+	assert.equal(run([...at(-83.5, 5, SRC), ...at(16.7, 4, shifted), ...at(83.5, 20, DST)], { ...mid, jump: true }).bad.length, 0, 'a frame nearer the finished view than the source view is judged by the finished page');
+	const stale = frame(0, without(4), (band) => (band >= 8 ? 75 : 45));
+	assert.ok(run([...at(-83.5, 5, SRC), ...at(16.7, 4, stale), ...at(83.5, 20, DST)], { ...mid, jump: true }).bad.length > 0, 'a frame nearer the source view is still judged by the source view');
+
+	const label = 'basic-dark normal';
+	const card = { name: 'Publisher', x0: 60, y0: 120, x1: 620, y1: 520 };
+	const rimmed = (rimLit) => {
+		const png = decodePng(frame(4, all));
+		for (let y = 71; y < 527; y++) for (let x = 313; x < 656; x++) {
+			const off = Math.min(...[card.y0, card.y1].map((edge) => Math.abs(y - Math.round((box.y + edge) * 0.5))), ...[card.x0, card.x1].map((edge) => Math.abs(x - Math.round((box.x + edge) * 0.5))));
+			if (off <= 3) png.data.set(rimLit && off === 0 ? [255, 255, 255, 255] : [45, 45, 45, 255], (y * W + x) * 4);
+		}
+		return encodePng(png);
+	};
+	const RIM = rimmed(true), BARE = rimmed(false);
+	const rimHeld = (frames) => run([...at(-83.5, 5, SRC), ...at(16.7, frames, BARE), ...at(16.7 * (frames + 1), 30, RIM)], { dom: { source: mask(all), settled: mask(all), settledAt: 500, max: 1000, cards: [card] } });
+	const prompt = rimHeld(0), slow = rimHeld(6);
+	assert.equal(prompt.cards.Publisher, 0, 'a rim drawn with the landing is on time');
+	assert.ok(slow.cards.Publisher >= 80, `a rim held back is timed from the landing: ${slow.cards.Publisher}`);
+	const film = (ms, name = 'Publisher') => ({ read: true, cards: { [name]: ms }, strips: 0 });
+	const verdict = (mine, main) => lateCardVerdict(mine, main, label);
+	assert.equal(lateCards([{ px: slow }]).cards.Publisher, slow.cards.Publisher);
+	assert.equal(verdict([film(0)], []).ok, true, 'nothing late needs no comparison');
+	assert.equal(verdict([film(400)], []).ok, false, 'late without a main reading fails');
+	assert.equal(verdict([film(400)], [lateCards([])]).ok, false, 'an unread main film fails');
+	assert.equal(verdict([film(400)], [film(100), film(150)]).ok, false, 'later than main by more than its spread fails');
+	assert.equal(verdict([film(200)], [film(100), film(150)]).ok, true, 'within the spread main shows between its own runs passes');
+	assert.equal(verdict([film(400)], [film(400), film(400)]).ok, true, 'both pages late alike passes');
+	assert.equal(verdict([film(400)], [film(0), film(0)]).ok, false, 'late only on this page fails');
+	const other = verdict([film(400, 'Only here')], [film(0)]);
+	assert.equal(other.ok, true);
+	assert.match(other.detail, /Only here only on this page \(400 ms\); Publisher only on main/, 'a card one page shows is listed, never skipped silently');
+	assert.equal(verdict([], [film(0)]).ok, false, 'no film of the page cannot pass');
+
+	const sample = (landed, y, seen, waiting) => ({ height: 9000, waiting, landed, places: new Map([['row', y]]), inView: new Map([['row', seen]]) });
+	const finish = (...samples) => listFinishVerdict([{ ch: 'code', where: 2.5, late: false, samples }], label)[0].ok;
+	assert.equal(finish(sample(false, 100, 100, 9), sample(true, 100, 130, 0)), true, 'as drawn in the view is compared only from the landing on');
+	assert.equal(finish(sample(false, 100, 100, 9), sample(true, 100, 100, 4), sample(true, 100, 102, 0)), false, 'a view that moves 2 px after the landing fails');
+	assert.equal(finish(sample(false, 100, 100, 9), sample(false, 102, 100, 4), sample(true, 102, 100, 0)), false, 'a list growing 2 px before the landing fails');
+	assert.equal(finish(sample(false, 100, 100, 9), sample(true, 100, 100, 4), sample(true, 102, 102, 0)), false, 'a list growing 2 px after the landing fails');
+	assert.equal(finish(sample(false, 100, 100, 9), sample(false, 100, 100, 0)), false, 'a wheel that never lands fails');
+
+	assert.equal(rosterPlace({ top: 9700, view: 900, max: 10000, rosterTop: 9500, rosterHeight: 500 }), 9100, 'near the page\'s end the roster sits lower, with a view of room below');
+	assert.equal(rosterPlace({ top: 4000, view: 900, max: 10000, rosterTop: 4200, rosterHeight: 500 }), 4000, 'a centered roster with room stays');
+	assert.equal(rosterPlace({ top: 10000, view: 900, max: 10000, rosterTop: 10400, rosterHeight: 400 }), null, 'a roster only in the last view has no such place');
+
+	console.log('PASS FO-265 scroll-check corrections: real end, strips with text, landing, roster place');
+}

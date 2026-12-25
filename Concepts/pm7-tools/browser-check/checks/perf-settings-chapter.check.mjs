@@ -341,7 +341,7 @@ export function hoverVerdict(rows) {
    Compare the chapter's pre-input frames with the source view, then compare against the destination from input time.
    FO-248P: a frame after the input still identical to the source view (under FLING_FILM.held of its pixels changed) is
    the view held while the page works, not a blank (flingFilm). */
-export const FLING_FILM = { bands: 16, inset: 24, edge: 24, floor: 0.01, blank: 0.008, keep: 0.3, held: 0.002, width: 960, height: 540, entrance: { ms: 220, shift: 4, fade: 0.1, resample: 0.5, empty: 0.001, line: 0.6 } };
+export const FLING_FILM = { bands: 16, inset: 24, edge: 24, floor: 0.01, blank: 0.008, keep: 0.3, held: 0.002, endTolerance: 3, rim: 4, width: 960, height: 540, entrance: { ms: 220, shift: 4, fade: 0.1, resample: 0.5, empty: 0.001, line: 0.6 } };
 export async function filmFling(client) {
 	const frames = [];
 	const on = (ev) => {
@@ -367,6 +367,18 @@ export function filmBands(img, rect, bands = FLING_FILM.bands, T = FLING_FILM.ed
 	}
 	return out;
 }
+export function rimDetail(img, box, sx, sy, card, T = FLING_FILM.edge) {
+	const w = img.width, d = img.data, lum = (x, y) => { const i = (y * w + x) * 4; return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; };
+	const x0 = Math.round((box.x + card.x0) * sx), x1 = Math.round((box.x + card.x1) * sx), y0 = Math.round((box.y + card.y0) * sy), y1 = Math.round((box.y + card.y1) * sy), h = Math.round(FLING_FILM.rim * sx);
+	const left = Math.max(0, Math.round(box.x * sx)), top = Math.max(0, Math.round(box.y * sy)), right = Math.min(w, Math.round((box.x + box.width) * sx)) - 1, bottom = Math.min(img.height, Math.round((box.y + box.height) * sy)) - 1;
+	let n = 0, edges = 0;
+	for (const [a, b, c, e] of [[x0 - h, x1 + h, y0 - h, y0 + h], [x0 - h, x1 + h, y1 - h, y1 + h], [x0 - h, x0 + h, y0 + h, y1 - h], [x1 - h, x1 + h, y0 + h, y1 - h]])
+		for (let y = Math.max(top, c); y < Math.min(bottom, e); y++) for (let x = Math.max(left, a); x < Math.min(right, b); x++) {
+			const l = lum(x, y);
+			n++; if (Math.abs(l - lum(x + 1, y)) >= T || Math.abs(l - lum(x, y + 1)) >= T) edges++;
+		}
+	return n ? edges / n : 0;
+}
 export function domBands({ bands, inset, line, sourceTop }) {
 	const sc = document.querySelector('#pm-settings-root #settings-document');
 	if (!sc) return Promise.resolve(null);
@@ -391,9 +403,10 @@ export function domBands({ bands, inset, line, sourceTop }) {
 		return out;
 	};
 	const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-	const settled = read(), was = sc.scrollTop, goal = Math.max(0, Math.min(sourceTop, sc.scrollHeight - sc.clientHeight));
+	const seen = () => { const v = sc.getBoundingClientRect(); return [...sc.querySelectorAll('.o55-group')].flatMap((n) => { const r = n.getBoundingClientRect(), name = n.querySelector('h1, h2, h3, h4')?.textContent.trim(); return name && n.checkVisibility() && r.bottom > v.top && r.top < v.bottom ? [{ name, x0: r.left - v.left, y0: r.top - v.top, x1: r.right - v.left, y1: r.bottom - v.top }] : []; }); };
+	const cards = seen(), settled = read(), was = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight, goal = Math.max(0, Math.min(sourceTop, max));
 	sc.scrollTo({ top: goal, behavior: 'instant' });
-	return frame().then(() => { const at = sc.scrollTop, source = Math.abs(at - goal) <= 1 ? read() : null; sc.scrollTo({ top: was, behavior: 'instant' }); return frame().then(() => ({ source: source && [...source], settled: [...settled], sourceWho: source && source.who, settledWho: settled.who, sourceTop: goal, readAt: at, settledAt: was })); });
+	return frame().then(() => { const at = sc.scrollTop, source = Math.abs(at - goal) <= 1 ? read() : null; sc.scrollTo({ top: was, behavior: 'instant' }); return frame().then(() => ({ source: source && [...source], settled: [...settled], sourceWho: source && source.who, settledWho: settled.who, sourceTop: goal, readAt: at, settledAt: was, max, cards })); });
 }
 /* Frames are sorted {wall, png} pairs. The box and viewport are in top-page CSS pixels. Wheel and commit
    are the input and Code chapter commit times on the capture clock (epoch ms). */
@@ -410,7 +423,15 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 	const rect = { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(imgs[0].width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(imgs[0].height, Math.round((box.y + box.height - i) * sy)) };
 	const rows = frames.map((f, k) => ({ i: k, dt: +(f.wall - wheel).toFixed(1), bands: filmBands(imgs[k], rect), quarters: filmBands(imgs[k], rect, 4) }));
 	const lastRow = rows.at(-1), settled = lastRow.bands, judged = settled.filter((v) => v >= FLING_FILM.floor).length;
-	const judgedQuarters = lastRow.quarters.filter((v) => v >= FLING_FILM.floor).length;
+	const finished = dom && dom.settled, quarterSize = FLING_FILM.bands / lastRow.quarters.length;
+	const quarterDetail = (r, q, content) => {
+		const held = r.bands.slice(q * quarterSize, (q + 1) * quarterSize).filter((v, k) => !content || content[q * quarterSize + k]);
+		return held.length && held.length < quarterSize ? held.reduce((n, v) => n + v, 0) / held.length : r.quarters[q];
+	};
+	const judgedQuarters = lastRow.quarters.filter((v, q) => quarterDetail(lastRow, q, finished) >= FLING_FILM.floor).length;
+	const atEnd = !!finished && dom.max > 0 && dom.settledAt >= dom.max - FLING_FILM.endTolerance;
+	const textStrips = finished ? settled.filter((v, k) => finished[k] && v >= FLING_FILM.floor).length : 0;
+	const judgeable = atEnd ? textStrips >= 1 : judgedQuarters >= 2;
 	const before = rows.findLast((r) => frames[r.i].wall < wheel && r.bands.some((v) => v >= FLING_FILM.floor));
 	const after = rows.filter((r) => frames[r.i].wall >= wheel);
 	const watched = rows.filter((r) => frames[r.i].wall >= Math.min(commit, wheel));
@@ -456,12 +477,29 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 		return false;
 	};
 	const change = src ? diff(last) : 0;
+	const marks = new Map();
+	const edgeMarks = (img) => {
+		if (!marks.has(img)) {
+			const d = img.data, w = img.width, lum = (p) => 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2], out = [];
+			for (let y = rect.y0; y < rect.y1 - 1; y++) for (let x = rect.x0; x < rect.x1 - 1; x++) {
+				const p = (y * w + x) * 4, l = lum(p);
+				out.push(Math.abs(l - lum(p + 4)) >= FLING_FILM.edge || Math.abs(l - lum(p + w * 4)) >= FLING_FILM.edge ? 1 : 0);
+			}
+			marks.set(img, out);
+		}
+		return marks.get(img);
+	};
+	const alike = (a, b) => { const x = edgeMarks(a), y = edgeMarks(b); let both = 0, any = 0; for (let k = 0; k < x.length; k++) { both += x[k] & y[k]; any += x[k] | y[k]; } return any ? both / any : 0; };
 	for (const r of watched) {
 		const wall = frames[r.i].wall, reference = wall < wheel ? before || lastRow : lastRow;
-		const content = dom && dom[reference === before || (jump && change > 0 && differs(imgs[r.i], last) >= change / 2) ? 'source' : 'settled'];
-		r.bad = (r.quarters.some((v, k) => reference.quarters[k] >= FLING_FILM.floor && v < reference.quarters[k] * FLING_FILM.keep)
-			|| r.bands.some((v, k) => (!content || content[k]) && reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
-			&& !(src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
+		const stillSource = reference !== before && jump && change > 0 && differs(imgs[r.i], last) >= change / 2 && (!src || alike(imgs[r.i], src) > alike(imgs[r.i], last));
+		const content = dom && dom[reference === before || stillSource ? 'source' : 'settled'];
+		const short = (v, k) => reference.bands[k] >= FLING_FILM.floor && v < reference.bands[k] * FLING_FILM.keep;
+		const heldSource = !!src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held;
+		r.bad = (r.quarters.some((v, q) => { const want = quarterDetail(reference, q, content), got = quarterDetail(r, q, content); return want >= FLING_FILM.floor && got < want * FLING_FILM.keep; })
+			|| r.bands.some((v, k) => (!content || content[k]) && short(v, k) && v < FLING_FILM.blank))
+			&& !heldSource;
+		r.late = content && !heldSource && !stillSource && reference === lastRow ? r.bands.flatMap((v, k) => (!content[k] && short(v, k) ? [k] : [])) : [];
 	}
 	const moved = src ? diff(last) : 0;
 	const viewOf = (ref) => ref === src ? 'source' : ref === last ? 'settled' : moved > 0 && diff(ref) >= moved / 2 ? 'settled' : 'source';
@@ -488,6 +526,20 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 	}
 	const dest = src && moved > 0 ? after.find((r) => r.bad || diff(imgs[r.i]) >= moved / 2) || null : null;
 	const shown = src && moved > 0 ? after.find((r) => !r.bad && diff(imgs[r.i]) >= moved / 2) || null : null;
+	const arrived = dest ? after.filter((r) => r.i >= dest.i) : [], late = { ms: 0, strips: {} };
+	for (let k = 0; k < FLING_FILM.bands; k++) {
+		const missing = arrived.findLastIndex((r) => r.late.includes(k));
+		if (missing < 0) continue;
+		const ms = +(arrived[Math.min(arrived.length - 1, missing + 1)].dt - dest.dt).toFixed(1);
+		late.strips[k] = ms; late.ms = Math.max(late.ms, ms);
+	}
+	const cards = {};
+	for (const card of (arrived.length && dom && dom.cards) || []) {
+		const want = rimDetail(last, box, sx, sy, card);
+		if (want < FLING_FILM.floor) continue;
+		const missing = arrived.findLastIndex((r) => rimDetail(imgs[r.i], box, sx, sy, card) < want * FLING_FILM.keep);
+		cards[card.name] = missing < 0 ? 0 : +(arrived[Math.min(arrived.length - 1, missing + 1)].dt - dest.dt).toFixed(1);
+	}
 	/* The marker prompts frames at vsync, but CDP can omit display frames. Keep the three-capture-median
 	   gate around arrival. Even in an accepted gap, a blank shorter than about two capture intervals can
 	   go unwitnessed. The shortest real blank was one display frame (batch-21 RTX, frame 892). */
@@ -499,7 +551,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 	const resolved = median > 0 && spanGap != null && spanGap <= 3 * median;
 	const estimate = (gap) => Math.max(0, Math.round(gap / median) - 1);
 	const unwitnessed = median > 0 ? watched.reduce((n, r) => n + (r.i ? estimate(r.dt - rows[r.i - 1].dt) : 0), 0) : null;
-	return { frames: frames.length, scale: +sx.toFixed(3), rect, settled, moved: +moved.toFixed(4), judged, judgedQuarters, source: before ? before.bands : null,
+	return { frames: frames.length, scale: +sx.toFixed(3), rect, settled, moved: +moved.toFixed(4), judged, judgedQuarters, atEnd, scroll: finished ? { at: dom.settledAt, max: dom.max } : null, textStrips, judgeable, late, cards: dest && dom && dom.cards ? cards : null, source: before ? before.bands : null,
 		after: after.length, dest, shown: shown && { i: shown.i, dt: shown.dt }, median, spanGap: spanGap == null ? null : +spanGap.toFixed(1), resolved, unwitnessed,
 		timeline: rows.filter((r) => r.dt > -250 && r.dt < 500).map((r) => `${r.dt}:${r.bands.map((v) => Math.round(v * 1000)).join('/')}${r.bad ? '!' : r.entering ? '~' : ''}`).join(' '),
 		bad: watched.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })), entering: watched.filter((r) => r.entering).length, maxGap: gaps.length ? Math.max(...gaps) : null };
@@ -546,8 +598,8 @@ export function flingVerdict(r, film, route = 'terminal') {
 			detail: r.sampled ? `moved ${r.moved} px of a ${r.height} px view; ${R.target} in view ${!!r.targetInView}` : `no scroll-frame sample with ${R.target} in view (${r.framesBefore || 0} scroll frames past one viewport without it)` },
 		{ name: R.empty, ok: !!r.sampled && Array.isArray(r.empty) && r.empty.length === 0, detail: (r.empty || []).join(',') || 'no scroll-frame sample' },
 		{ name: `no blank or unfilled frames from the Code chapter commit through the ${input} and settle (screencast pixels)`,
-			ok: f.frames > 0 && f.judgedQuarters >= 2 && f.moved > 0 && !!f.dest && f.resolved === true && !f.dest.bad && f.bad.length === 0,
-			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no ${input} time, view or document box)` : `${f.frames} frames (${f.after} after the ${input}, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from commit${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}. An accepted gap can hide a blank shorter than about two capture intervals. The shortest observed real blank was one display frame.` }
+			ok: f.frames > 0 && f.judgeable === true && f.moved > 0 && !!f.dest && f.resolved === true && !f.dest.bad && f.bad.length === 0,
+			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no ${input} time, view or document box)` : `${f.frames} frames (${f.after} after the ${input}, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters${f.scroll ? `; at rest the page is scrolled to ${f.scroll.at} of ${f.scroll.max} px` : ''}${f.atEnd ? `; the page is at its real end, so its ${f.textStrips} strips with text or a control are judged in place of the quarter count` : ''}; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from commit${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}. An accepted gap can hide a blank shorter than about two capture intervals. The shortest observed real blank was one display frame.` }
 	].concat(R.input === 'wheel' ? [{ each: true, name: `FO-265 the wheel's move is on screen within ${FLING_PRESENT_MS} ms of its delivery (screencast: the first frame that shows it)`,
 		ok: !!f.shown && !f.unread && f.shown.dt <= FLING_PRESENT_MS,
 		detail: (!f.frames ? 'no screencast frames' : f.unread ? 'not read' : f.shown ? `first frame that shows the move at ${f.shown.dt} ms after the wheel (frame ${f.shown.i}, capture median ${f.median} ms)` : 'no frame shows the move') + (r.handler != null ? `; the page handled the first scroll event after it in ${r.handler} ms` : '') }] : []);
@@ -556,6 +608,33 @@ export function flingVerdict(r, film, route = 'terminal') {
    between the commit and a real wheel, within the same five-attempt budget. All attempts must witness travel
    and filled rows. At least one must actually exercise the pending target. */
 export const FLING_RETRY = { attempts: 5 };
+export const LATE_FILMS = 4;
+export function lateCards(attempts) {
+	const read = attempts.filter((a) => a.px && a.px.cards), cards = {};
+	for (const a of read) for (const [name, ms] of Object.entries(a.px.cards)) cards[name] = Math.max(cards[name] ?? 0, ms);
+	return { read: read.length > 0, cards, strips: read.reduce((n, a) => Math.max(n, a.px.late ? a.px.late.ms : 0), 0) };
+}
+export function lateCardVerdict(ours, mains, label) {
+	const films = (list) => list.filter((x) => x && x.read), mine = films(ours), main = films(mains);
+	const times = (list, name) => list.flatMap((x) => (name in x.cards ? [x.cards[name]] : []));
+	const names = (list) => [...new Set(list.flatMap((x) => Object.keys(x.cards)))];
+	const late = names(mine).filter((name) => Math.max(...times(mine, name)) > 0), spread = [], both = [], alone = [], red = [];
+	for (const name of names(main)) spread.push(`${name}: ${Math.min(...times(main, name))} to ${Math.max(...times(main, name))} ms`);
+	for (const name of names(mine)) {
+		const here = Math.max(...times(mine, name)), there = times(main, name);
+		if (!there.length) { if (here > 0 || main.length) alone.push(`${name} only on this page (${here} ms)`); continue; }
+		const most = Math.max(...there), allowed = +(most - Math.min(...there)).toFixed(1);
+		const over = here - most > allowed;
+		if (here > 0 || most > 0) both.push(`${name}: ${here} ms, main ${most} ms, main's spread ${allowed} ms${over ? ' LATER' : ''}`);
+		if (over) red.push(name);
+	}
+	for (const name of names(main)) if (!names(mine).includes(name)) alone.push(`${name} only on main (${Math.max(...times(main, name))} ms)`);
+	const strips = Math.max(0, ...mine.map((x) => x.strips));
+	const why = !mine.length ? 'no film of this page could be read' : late.length && !main.length ? 'the main page to compare with was not given, did not paint the look or its films could not be read (--set main=)' : '';
+	return { name: `${label}: no card's rim (a late glass edge) is painted later after the landing than on main`, ok: !why && !red.length,
+		spread: spread.join('; '),
+		detail: why || `${late.length ? `${mine.length} film(s) of this page, ${main.length} of main; ${[...both, ...alone].join('; ')}` : 'no card rim was late after the landing'}; longest late strip without text on this page ${strips} ms` };
+}
 const CAPTURE_GAPS = 'capture gaps (host load or renderer stall)';
 const execFileAsync = promisify(execFile);
 
@@ -1587,17 +1666,20 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 			const view=t.page.viewportSize()||await t.page.evaluate(()=>({width:innerWidth,height:innerHeight}));
 			const dom=await f.evaluate(domBands,{bands:FLING_FILM.bands,inset:FLING_FILM.inset,line:FLING_FILM.entrance.line,sourceTop:r.sourceTop??r.start??0}).catch(()=>null);
 			const px=flingFilm(frames,{box:docBox,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom,jump:flingJump(r)});
-			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?dom.settledAt:'?'}); first visible content in band 0 at the source view: ${dom&&dom.sourceWho?dom.sourceWho[0]||'none':'unread'}, settled: ${dom&&dom.settledWho?dom.settledWho[0]||'none':'unread'}`);
+			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?`${dom.settledAt} of ${dom.max}`:'?'}); first visible content in band 0 at the source view: ${dom&&dom.sourceWho?dom.sourceWho[0]||'none':'unread'}, settled: ${dom&&dom.settledWho?dom.settledWho[0]||'none':'unread'}`);
+			t.log(`${look} ${surface} ${route} attempt ${k} card rims, ms from the landed frame: ${JSON.stringify(px.cards)}`);
 			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[docBox.x,docBox.y,docBox.width,docBox.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled, ~ held as the chapter entrance): ${px.timeline||'none'}`);
 			return {r,px};
 		} finally {await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{});if(film&&!frames.length)await film.stop().catch(()=>{});await client.detach().catch(()=>{});await f.evaluate(()=>window.__pscFling.stop());}
 	};
 	const attempts=await retryFling(attempt,FLING_RETRY.attempts,route);
 	for (const a of attempts) t.log(`${look} ${surface} ${route} fling attempt ${a.k}/${FLING_RETRY.attempts}: ${flingAttemptLine(a)}`);
+	if (hooks.measureOnly) return lateCards(attempts);
 	for (const row of flingRetryVerdict(attempts,route)) {
 		const cpu = row.kind === CAPTURE_GAPS ? await captureCpuDetail(t.run?.chromeHost) : '';
 		await t.check(`${look} ${surface}: ${row.name}`, row.ok, [row.detail, cpu].filter(Boolean).join('; '));
 	}
+	return lateCards(attempts);
 }
 
 /* FO-248P (R143 medium, exported for tools/settings-chapter.selftest.mjs): a held PageDown down a fresh Code & Tools. Each
@@ -1957,10 +2039,27 @@ export async function flingRoute(t, surface, route, opts = {}) {
 		composited = true;
 		await t.check(`${surface}: the settings document is asked to scroll on the compositor (will-change ${wc})`, /scroll-position/.test(wc), wc);
 	}};
+	const ours = [];
 	for (const look of looks) {
 		await setLookBySetting(t,f,look);
 		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
-		await runFlingLook(t, f, look, surface, route, hooks);
+		ours.push([look, await runFlingLook(t, f, look, surface, route, hooks)]);
+	}
+	for (const [look, first] of ours) {
+		const film = async (path, name) => {
+			const other = await openOtherPage(t, surface, path, look);
+			if (opts.composite) await other.addStyleTag({content:FLING_COMPOSITE});
+			await setLookBySetting(t,other,look);
+			return (await guardPaintedLook(t,other,look,`${name} ${surface}`)) ? runFlingLook(t, other, name, surface, route, {measureOnly:true}) : null;
+		};
+		const mine = [first], mains = [];
+		for (let k = 0; Object.values(first.cards).some((ms) => ms > 0) && t.args.main && k < LATE_FILMS; k++) {
+			mains.push(await film(t.args.main, `main ${look}`));
+			if (k < LATE_FILMS - 1) mine.push(await film(t.args.page, `again ${look}`));
+		}
+		const row = lateCardVerdict(mine, mains, `${look} ${surface}`);
+		t.log(`${row.name}: main's own runs: ${row.spread || 'not filmed'}`);
+		await t.check(row.name, row.ok, row.detail);
 	}
 }
 export const JUMP_STILL = { cases: [['code', 'ai', 3], ['general', 'code', 3.5], ['general', 'code', 4], ['code', 'general', 2.5]], tol: 2, soon: 150, settle: 1200, wait: 200, frames: 30, least: 6, span: 600 };
@@ -2501,6 +2600,10 @@ export function layoutTop(node, scroller) {
 	for (let n = node; n && n !== scroller; n = n.parentElement) { const { transform } = getComputedStyle(n); if (transform !== 'none') slide += new DOMMatrixReadOnly(transform).m42; }
 	return node.getBoundingClientRect().top - slide;
 }
+export function rosterPlace({ top, view, max, rosterTop, rosterHeight, show = 40 }) {
+	const place = Math.min(top, max - view), seen = Math.min(place + view, rosterTop + rosterHeight) - Math.max(place, rosterTop);
+	return place >= 0 && seen >= Math.min(show, rosterHeight) ? place : null;
+}
 export function listFinishVerdict(list, label) {
 	return list.map((c) => {
 		const first = c.samples[0], last = c.samples[c.samples.length - 1], size = c.where === 'end' ? 'past the end' : `of ${c.where} views`;
@@ -2510,9 +2613,9 @@ export function listFinishVerdict(list, label) {
 			const was = c.samples[n];
 			if (c.where === 'end' || c.late) see(now.height - was.height, `the page's scroll height at fill ${n + 1}`);
 			for (const [id, y] of now.places) if (was.places.has(id)) see(y - was.places.get(id), `${id} at fill ${n + 1}`);
-			for (const [id, y] of now.inView || []) if (was.inView?.has(id)) see(y - was.inView.get(id), `${id}, as drawn in the view, at fill ${n + 1}`);
+			if (was.landed !== false && now.landed !== false) for (const [id, y] of now.inView || []) if (was.inView?.has(id)) see(y - was.inView.get(id), `${id}, as drawn in the view, at fill ${n + 1}`);
 		});
-		const why = !first ? 'no sample was taken after the wheel' : last.waiting ? `${last.waiting} lists still waited at the end` : c.late ? (first.waiting ? 'the page that should be complete still had lists to draw' : '') : !first.waiting ? 'nothing was left to draw after the wheel, so nothing was finished' : c.samples.length < 2 ? 'no list was finished' : '';
+		const why = !first ? 'no sample was taken after the wheel' : last.landed === false ? 'the wheel never landed' : last.waiting ? `${last.waiting} lists still waited at the end` : c.late ? (first.waiting ? 'the page that should be complete still had lists to draw' : '') : !first.waiting ? 'nothing was left to draw after the wheel, so nothing was finished' : c.samples.length < 2 ? 'no list was finished' : '';
 		return { name: `${label}: FO-265 after a wheel ${size} into ${c.late ? 'a complete' : 'a fresh'} ${c.ch}, finishing its lists moves nothing`,
 			ok: !why && Math.abs(worst.px) <= LIST_FINISH.tol, detail: why || `${c.samples.length - 1} fills, ${last.places.size} sections and rows compared; furthest moved: ${worst.what}, ${Math.round(worst.px * 10) / 10} px` };
 	});
@@ -2520,22 +2623,24 @@ export function listFinishVerdict(list, label) {
 function listFinishRecorder(layoutTopSource) {
 	const layoutTop = new Function(`return ${layoutTopSource}`)();
 	const root = document.getElementById('pm-settings-root'), sc = root.querySelector('#settings-document'), R = window.__pscFinish = { samples: [], waiting: -1, stop: false };
-	const task = new MessageChannel(); let key = '', armed = false;
+	const task = new MessageChannel(), start = sc.scrollTop; let key = '', armed = false;
 	window.addEventListener('wheel', (e) => { if (e.isTrusted) requestAnimationFrame(() => { armed = true; }); }, { capture: true, passive: true, once: true });
 	const marks = () => [...sc.querySelectorAll(':is([data-o55-fill], [data-o55-fill-head])')].filter((n) => !n.closest('details:not([open])')).length;
 	task.port1.onmessage = () => {
 		if (R.stop || !sc.isConnected) return;
 		if (armed) {
 			R.waiting = marks();
-			const now = `${R.waiting}/${sc.querySelectorAll('.setting-row').length}`;
-			if (now !== key) {
-				key = now;
-				const view = sc.getBoundingClientRect(), from = view.top - sc.scrollTop, places = [], inView = [];
-				for (const n of sc.querySelectorAll('[data-section-id], .setting-row[id]')) { if (!n.checkVisibility({ contentVisibilityAuto: true })) continue; const b = n.getBoundingClientRect(), id = n.id || n.dataset.sectionId; if (!b.height) continue; places.push([id, Math.round((layoutTop(n, sc) - from) * 10) / 10]); if (b.bottom > view.top && b.top < view.bottom) inView.push([id, Math.round((b.top - from) * 10) / 10]); }
-				R.samples.push({ height: sc.scrollHeight, waiting: R.waiting, places, inView });
-			}
+			R.landed = R.landed || sc.scrollTop - start > sc.clientHeight / 2;
+			const now = `${R.waiting}/${sc.querySelectorAll('.setting-row').length}/${R.landed}`;
+			if (now !== key) { key = now; R.take(); }
 		}
 		requestAnimationFrame(() => task.port2.postMessage(0));
+	};
+	R.take = () => {
+		const view = sc.getBoundingClientRect(), from = view.top - sc.scrollTop, places = [], inView = [];
+		const entering = (n) => { for (let m = n; m && m !== sc; m = m.parentElement) if (m.classList.contains('will-reveal') || (m.classList.contains('is-revealed') && m.getAnimations().some((a) => a.playState === 'running'))) return true; return false; };
+		for (const n of sc.querySelectorAll('[data-section-id], .setting-row[id]')) { if (!n.checkVisibility({ contentVisibilityAuto: true })) continue; const b = n.getBoundingClientRect(), id = n.id || n.dataset.sectionId; if (!b.height) continue; places.push([id, Math.round((layoutTop(n, sc) - from) * 10) / 10]); if (b.bottom > view.top && b.top < view.bottom && !entering(n)) inView.push([id, Math.round((b.top - from) * 10) / 10]); }
+		R.samples.push({ height: sc.scrollHeight, waiting: R.waiting, landed: R.landed, places, inView });
 	};
 	requestAnimationFrame(() => task.port2.postMessage(0));
 	return true;
@@ -2556,9 +2661,9 @@ export async function listFinishRoute(t, surface) {
 			const box = await f.locator('#settings-document').boundingBox();
 			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
 			await t.page.mouse.wheel(0, Math.round(box.height * (where === 'end' ? 200 : where)));
-			await f.waitForFunction(() => window.__pscFinish.waiting === 0, null, { timeout: LIST_FINISH.wait }).catch(() => {});
+			await f.waitForFunction(() => window.__pscFinish.waiting === 0 && window.__pscFinish.landed, null, { timeout: LIST_FINISH.wait }).catch(() => {});
 			await t.page.waitForTimeout(400);
-			const samples = await f.evaluate(() => { window.__pscFinish.stop = true; return window.__pscFinish.samples; });
+			const samples = await f.evaluate(() => { const R = window.__pscFinish; R.take(); R.stop = true; return R.samples; });
 			list.push({ ch, where, late, samples: samples.map((s) => ({ ...s, places: new Map(s.places), inView: new Map(s.inView) })) });
 		}
 		t.log(`${look} ${surface} lists finished: ${JSON.stringify(list.map((c) => [c.ch, c.where, c.late ? 'complete' : 'fresh', c.samples.map((s) => [s.waiting, s.height])]))}`);
@@ -3730,21 +3835,24 @@ export async function rosterWheelRoute(t, surface) {
 			if (!cold) break;
 			await t.page.waitForTimeout(700);
 		}
-		const set = await f.evaluate(() => {
+		const set = await f.evaluate((rosterPlaceSource) => {
 			const d = document.querySelector('#pm-settings-root #settings-document');
 			const l = d && [...d.querySelectorAll('.roster-list')].find((x) => { const cs = getComputedStyle(x); return x.scrollHeight > x.clientHeight + 4 && x.getBoundingClientRect().height > 80 && /^(auto|scroll|overlay)$/.test(cs.overflowY) && cs.overscrollBehaviorY !== 'auto'; });
 			if (!l) return null;
-			l.scrollIntoView({block:'center', behavior:'instant'}); l.scrollTop = l.scrollHeight;
+			l.scrollIntoView({block:'center', behavior:'instant'});
+			const at = new Function(`return ${rosterPlaceSource}`)()({top:d.scrollTop, view:d.clientHeight, max:d.scrollHeight - d.clientHeight, rosterTop:l.getBoundingClientRect().top - d.getBoundingClientRect().top + d.scrollTop, rosterHeight:l.getBoundingClientRect().height});
+			if (at != null) d.scrollTo({top:at, behavior:'instant'});
+			l.scrollTop = l.scrollHeight;
 			l.setAttribute('data-psc-roster-wheel', '');
 			const R = window.__pscRosterWheel = {seen:false};
 			window.addEventListener('wheel', (e) => { if (!R.seen && e.isTrusted) { R.seen = true; R.cancelable = e.cancelable; R.inRoster = l.contains(e.target); } }, {capture:true, passive:true, once:true});
 			return {view:d.clientHeight, room:d.scrollHeight - d.clientHeight - d.scrollTop, overscroll:getComputedStyle(l).overscrollBehaviorY};
-		});
+		}, String(rosterPlace));
 		if (!set) { await t.check(`${surface} ${chapter}: a roster that scrolls and contains its overscroll is on the page`, false, 'none found'); continue; }
 		await t.page.waitForTimeout(500);
 		const before = await f.evaluate(() => { const l = document.querySelector('[data-psc-roster-wheel]'), d = document.querySelector('#pm-settings-root #settings-document'); return {doc:d.scrollTop, roster:l.scrollTop, end:l.scrollHeight - l.clientHeight}; });
-		const b = await f.locator('[data-psc-roster-wheel]').boundingBox();
-		await t.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+		const b = await f.locator('[data-psc-roster-wheel]').boundingBox(), v = await f.locator('#settings-document').boundingBox();
+		await t.page.mouse.move(b.x + b.width / 2, (Math.max(b.y, v.y) + Math.min(b.y + b.height, v.y + v.height)) / 2);
 		await t.page.mouse.wheel(0, set.view);
 		await t.page.waitForTimeout(900);
 		const after = await f.evaluate(() => { const l = document.querySelector('[data-psc-roster-wheel]'), d = document.querySelector('#pm-settings-root #settings-document'); const r = {doc:d.scrollTop, roster:l.scrollTop, ...window.__pscRosterWheel}; l.removeAttribute('data-psc-roster-wheel'); return r; });
