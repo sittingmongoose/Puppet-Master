@@ -15716,7 +15716,7 @@
       "label":
         "Formatters",
       "desc":
-        "Per-language formatter list (21 built in): turn each on or off, change its command, environment, and which file types it handles.",
+        "Per-language formatter list (21 built in): turn each on or off, change its command, environment, and which file types it handles, and choose when it also tidies your own files: on save, on paste, and only changed lines.",
       "type": "list",
       "default": "Built-in catalog",
       "scope": [
