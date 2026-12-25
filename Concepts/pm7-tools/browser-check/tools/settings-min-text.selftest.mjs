@@ -36,24 +36,29 @@ test('the retired-entry judgment reads the matrix, not the knobs that were typed
 	assert.match(src, /const heldHere = fullLineMatrix\(looks, sizes\) \?/);
 });
 
-test('a retired word is drawn only by an element that says it is something else', () => {
+const drawnAs = (about = {}) => ({ word: 'Never', settings: [], actions: [], stands: false, name: '', where: 'other', tag: 'button', ...about });
+
+test('a retired word is drawn only by a setting that stands on the page, an entered action or a named value', () => {
 	const cells = { c: { 'a › b': [['button|Never']], 'a › c': [['button|Never']] } };
 	const listed = new Map([['a › b', 'x.gone'], ['a › c', 'y.gone']].map(([state, id]) => [JSON.stringify([state, 'button|Never']), { id }]));
 	const words = retiredRecording(cells, new Set(), listed, new Map());
-	const faults = (says, ...settings) => retiredWordsDrawn(words, [{ word: 'Never', says, settings, where: 'other', tag: 'button' }]);
+	const faults = (about) => retiredWordsDrawn(words, [drawnAs(about)], new Set(['open-thing', 'pick']));
 	assert.deepEqual(retiredWordsDrawn(words, []), []);
-	assert.equal(faults('').length, 1, 'says nothing about what it is');
-	assert.deepEqual(faults('open-thing'), []);
-	assert.deepEqual(faults('z.other', 'z.other'), []);
-	assert.equal(faults('x.gone', 'x.gone').length, 1, 'the retired control');
-	assert.equal(faults('pick', 'z.other', 'y.gone').length, 1, 'the other row with the same words retires its control too');
+	assert.equal(faults({}).length, 1, 'says nothing about what it is');
+	assert.deepEqual(faults({ actions: ['open-thing'] }), []);
+	assert.match(faults({ actions: ['made-up'] })[0], /action not entered: made-up/);
+	assert.deepEqual(faults({ settings: ['z.other'], stands: true }), []);
+	assert.equal(faults({ settings: ['z.nowhere'] }).length, 1, 'a setting the page does not have');
+	assert.deepEqual(faults({ name: 'last rotation' }), []);
+	assert.equal(faults({ settings: ['x.gone'], stands: true }).length, 1, 'the retired control');
+	assert.equal(faults({ actions: ['pick'], settings: ['z.other', 'y.gone'], stands: true }).length, 1, 'the other row with the same words retires its control too');
 });
 
 test('a retired row may name its control by action, and a row naming neither is a wrong entry', () => {
 	const cells = { c: { 'm › t': [['button|Never']] } };
 	const controls = retiredControlsOf({ actions: { 'button|Never': 'share' } });
 	const words = retiredRecording(cells, new Set(['m › t']), new Map(), new Map([['m › t', controls]]));
-	const faults = (action) => retiredWordsDrawn(words, [{ word: 'Never', says: action, settings: [], actions: [action], where: 'other', tag: 'button' }]);
+	const faults = (action) => retiredWordsDrawn(words, [drawnAs({ actions: [action] })], new Set(['share', 'another']));
 	assert.equal(faults('share').length, 1, 'the retired action');
 	assert.deepEqual(faults('another'), []);
 	assert.deepEqual(unnamedRetiredRows(cells.c['m › t'], controls), []);
@@ -64,7 +69,7 @@ test('every retired word at fault is named', () => {
 	const cells = { c: { 'm › t': ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Tidy up'].map((w) => [`span|${w}`]) } };
 	const controls = new Map([['m › t', Object.fromEntries(cells.c['m › t'].map(([row]) => [row, 'x.gone']))]]);
 	const words = retiredRecording(cells, new Set(['m › t']), new Map(), controls);
-	const hits = [...words.keys()].flatMap((word) => Array.from({ length: 5 }, (_, i) => ({ word, says: '', settings: [], where: `s${i}`, tag: 'span' })));
+	const hits = [...words.keys()].flatMap((word) => Array.from({ length: 5 }, (_, i) => drawnAs({ word, where: `s${i}`, tag: 'span' })));
 	const faults = retiredWordsDrawn(words, hits);
 	assert.equal(faults.length, 8);
 	assert.ok(faults.some((f) => f.startsWith('"Tidy up"')) && faults[0].includes('and 2 more'), faults.join(' | '));
@@ -98,18 +103,20 @@ test('retired words are read without regard to capitals or soft hyphens', async 
 	}
 });
 
+const SHAPE = { row: '.pair', value: '.pair > :nth-child(2)', name: ':scope > :nth-child(1)' };
+
 test('every name of an element counts, and each hit carries what the element says it is', async () => {
-	const panel = element('div', '', [element('button', 'Never', [], { title: 'Tidy up', 'data-setting-id': 'x.gone' }), element('button', 'Never', [], { 'data-action': 'pick' })]);
+	const panel = element('div', '', [element('button', 'Never', [], { title: 'Tidy up', 'data-setting-id': 'x.here' }), element('button', 'Never', [], { 'data-action': 'pick', 'data-value': 'Never' })]);
 	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
+	globalThis.window = { PM51: { setting: (id) => (id === 'x.here' ? {} : null) } };
 	try {
-		const hits = await DRAWN_WORDS([['Never', 'Tidy up'], '', []]);
-		assert.deepEqual(hits.map((h) => `${h.word}|${h.says}|${h.settings.join(',')}`), ['Never|x.gone|x.gone', 'Tidy up|x.gone|x.gone', 'Never|pick|']);
+		const hits = await DRAWN_WORDS([['Never', 'Tidy up'], '', [SHAPE]]);
+		assert.deepEqual(hits.map((h) => `${h.word}|${h.stands}|${h.settings.join(',')}|${h.actions.join(',')}`), ['Never|true|x.here|', 'Tidy up|true|x.here|', 'Never|false||pick']);
 	} finally {
 		delete globalThis.document;
+		delete globalThis.window;
 	}
 });
-
-const SHAPE = { row: '.pair', value: '.pair > :nth-child(2)', name: ':scope > :nth-child(1)' };
 
 const inValueHalf = (value, name, tag) => {
 	const row = element('div', '', [name, value]);
@@ -132,7 +139,7 @@ test('the value half of a name and value pair is named by its name, the name hal
 	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
 	try {
 		const hits = await DRAWN_WORDS([['Never'], '', [SHAPE]]);
-		assert.deepEqual(hits.map((h) => h.says), ['last rotation', '', '', '', 'paired']);
+		assert.deepEqual(hits.map((h) => h.name), ['last rotation', '', '', '', 'paired']);
 	} finally {
 		delete globalThis.document;
 	}
