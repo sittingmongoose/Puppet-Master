@@ -1351,8 +1351,10 @@
   }
   reg('orch.copyRunId', function () {
     var id = focusedId();
-    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(id); } catch (e) {}
-    return { toast: 'Copied focused_run_id ' + id };
+    window.O55.util.copyText(id).then(function (ok) {
+      window.toast(ok ? 'Copied focused_run_id ' + id : 'Nothing was copied: this window may not use your clipboard. focused_run_id is ' + id, null, ok ? undefined : 'warning');
+    });
+    return { ok: true };
   });
   reg('orch.pause', function () { return histGuard() || D().run.pause(); });
   reg('orch.resume', function () { return histGuard() || D().run.resume(); });

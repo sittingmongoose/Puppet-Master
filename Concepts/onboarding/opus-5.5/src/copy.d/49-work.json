@@ -162,6 +162,7 @@
       "sent": "Sent “{reply}” to {title}",
       "answered": "Answered {title}",
       "copied": "Copied: {command}",
+      "copyRefused": "Nothing was copied: this window may not use your clipboard. The command: {command}",
       "terminal": "Opened the terminal for {title}",
       "port": "Opened http://localhost:{port} in a Browser tab",
       "owner": "Showing {name}",

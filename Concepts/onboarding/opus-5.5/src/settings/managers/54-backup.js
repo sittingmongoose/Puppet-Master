@@ -215,7 +215,7 @@
         if (s) Object.assign(s, next); else E.schedules.push(Object.assign({ id: uid('backup-schedule', name) }, next));
         refresh();
       },
-      secondaryLabel: s ? 'Delete' : '', onSecondary: s ? () => { PM51.confirm(`Delete ${s.name}?`, 'Backups it already made are kept.', 'Delete', () => { E.schedules = E.schedules.filter(x => x.id !== s.id); refresh(); }, true); return true; } : null
+      secondaryLabel: s ? 'Delete' : '', onSecondary: s ? () => { PM51.confirm(`Delete ${s.name}?`, 'Backups it already made are kept.', 'Delete', () => { E.schedules = E.schedules.filter(x => x.id !== s.id); refresh(); }, true); return false; } : null
     });
   }
   function destDialog(d) {

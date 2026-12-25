@@ -66,7 +66,7 @@
       title: `Puppet Master ${x.version}`, subtitle: `Installed ${x.installed}`, pill: PM51.pill(x.result === 'Current' ? 'Current' : x.result === 'Available for rollback' ? 'Can roll back' : x.result, x.result === 'Current' ? 'ready' : 'off'),
       body: PM51.panelSection('What changed', `<p class="pm51-ps-text">${h(x.notes || 'No notes for this version.')}</p>`)
         + PM51.panelSection('Details', PM51.kv([['Version', x.version], ['Installed', x.installed], ['Source', U.source], ['Signature', 'Verified'], ['Restore point', x.result === 'Current' ? 'Kept until the next install' : 'Available']])),
-      primaryLabel: x.result === 'Available for rollback' ? `Roll back to ${x.version}` : '', onPrimary: x.result === 'Available for rollback' ? () => { rollback(index); return true; } : null
+      primaryLabel: x.result === 'Available for rollback' ? `Roll back to ${x.version}` : '', onPrimary: x.result === 'Available for rollback' ? () => { rollback(index); return false; } : null
     });
   }
   function rollback(index) {

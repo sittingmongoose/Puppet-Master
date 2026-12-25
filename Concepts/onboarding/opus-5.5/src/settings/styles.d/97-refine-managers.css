@@ -36,7 +36,7 @@
    The times and the buttons were as wide as their words, so nothing lined up from one row to the next, and each row
    ended in a bare ">". The rows have no "?" button, so they run to the card's edge, under "Check Again". */
 #panel-settings .pm51-mgr .pm51-rows > .pm51-row.pm51-doctor-row > .pm51-row-control {
-  display: grid; grid-template-columns: 156px 136px 78px; align-items: center; column-gap: 10px; padding-right: 0; flex-wrap: nowrap;
+  display: grid; grid-template-columns: minmax(0, 156px) minmax(0, 136px) 78px; align-items: center; column-gap: 10px; padding-right: 0; flex-wrap: nowrap;
 }
 #panel-settings .pm51-doctor-row > .pm51-row-control > .pm51-doctor-checked { grid-column: 1; justify-self: start; white-space: nowrap; }
 #panel-settings .pm51-doctor-row > .pm51-row-control > .pm51-btn { grid-column: 2; justify-self: stretch; justify-content: center; white-space: nowrap; }

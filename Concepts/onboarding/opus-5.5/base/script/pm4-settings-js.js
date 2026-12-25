@@ -4282,21 +4282,46 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     }
   }
 
-  function closeOverlay(restoreFocus=true) {
+  function closeOverlay(restoreFocus=true,keep=null) {
     closeSearch();
-    let returnTarget=null;
     const pops=[...portalRoot().querySelectorAll('.popover')];
-    for(const pop of pops){returnTarget=returnTarget||pop._pmReturnFocus||menuAnchorEl;closePopover(pop,false);}
     const overlays=[...portalRoot().querySelectorAll('.overlay')];
-    for(const overlay of overlays){returnTarget=returnTarget||overlay._pmReturnFocus;overlay._pmCleanup?.();overlay.remove();}
-    const drawers=[...portalRoot().querySelectorAll('.drawer-wrap')];
-    for(const wrap of drawers){returnTarget=returnTarget||wrap._pmReturnFocus;closeDrawerWrap(wrap,null,false);}
-    if(restoreFocus&&returnTarget)restoreTransientFocus(returnTarget);
+    const drawers=[...portalRoot().querySelectorAll('.drawer-wrap')].filter(wrap=>wrap!==keep);
+    const leaving=[...pops,...overlays,...drawers];
+    const wanted=[...pops.map(pop=>pop._pmReturnFocus||menuAnchorEl),...overlays.map(overlay=>overlay._pmReturnFocus),...drawers.map(wrap=>wrap._pmReturnFocus)].filter(Boolean);
+    for(const pop of pops)closePopover(pop,false);
+    for(const overlay of overlays)removeOverlay(overlay);
+    for(const wrap of drawers)closeDrawerWrap(wrap,null,false);
+    if(restoreFocus&&wanted.length)restoreTransientFocus(wanted.find(target=>!leaving.some(surface=>surface.contains(target)))||null);
+  }
+
+  function openSurfaces() {return [...portalRoot().querySelectorAll('.overlay,.drawer-wrap:not([data-closing])')];}
+
+  function removeOverlay(overlay) {
+    overlay._pmCleanup?.();
+    if(overlay._pmUnder)overlay._pmUnder.inert=false;
+    overlay.remove();
+  }
+
+  function dismissTop(restoreFocus=true) {
+    const top=openSurfaces().pop();
+    if(!top?._pmUnder){closeOverlay(restoreFocus);return;}
+    for(const pop of portalRoot().querySelectorAll('.popover'))closePopover(pop,false);
+    if(top.matches('.drawer-wrap')){closeDrawerWrap(top,null,restoreFocus);return;}
+    removeOverlay(top);
+    if(restoreFocus)restoreTransientFocus(top._pmReturnFocus);
+  }
+
+  function answerQuestion(overlay) {
+    const under=overlay._pmUnder;
+    if(under?.isConnected&&under._pmRedraw){dismissTop();under._pmRedraw(under);return;}
+    closeOverlay();
   }
 
   function closeDrawerWrap(wrap,onDone,restoreFocus=true) {
     if(!wrap){onDone?.();return;}
     wrap._pmCleanup?.();
+    if(wrap._pmUnder)wrap._pmUnder.inert=false;
     const returnTarget=wrap._pmReturnFocus;
     if(!wrap.isConnected){if(restoreFocus)restoreTransientFocus(returnTarget);onDone?.();return;}
     if(wrap.dataset.closing==='1')return;
@@ -5166,8 +5191,10 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     window.setTimeout(step, 120);
   }
   function openDialog({ title, subtitle = '', body = '', saveLabel = 'Save changes', cancelLabel = 'Cancel', wide = false, onSave = null, onOpen = null }) {
-    const returnTarget=captureTransientFocus();closeOverlay(false);
-    const overlay=document.createElement('div');overlay.className='overlay';overlay._pmReturnFocus=returnTarget;
+    const asker=captureTransientFocus(),returnTarget=asker?.closest('.overlay')?._pmReturnFocus||asker;
+    const under=[...portalRoot().querySelectorAll('.drawer-wrap:not([data-closing])')].pop()||null;
+    closeOverlay(false,under);
+    const overlay=document.createElement('div');overlay.className='overlay';overlay._pmReturnFocus=returnTarget;overlay._pmUnder=under;
     /* FO-154: a plain confirm carries its message in the subtitle, so it has no body at all. An empty
        .dialog-body kept its 17px padding and drew a blank band between the head's rule and the footer's;
        with nothing to show, the body is not rendered (and no-body drops the head's rule so the footer's
@@ -5177,9 +5204,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       <div class="dialog-head"><div class="dialog-head-copy"><div class="dialog-title">${escapeHtml(title)}</div>${subtitle?`<div class="dialog-sub">${escapeHtml(subtitle)}</div>`:''}</div><button class="icon-btn" data-action="close-overlay" aria-label="Close">${icon('close')}</button></div>
       <form class="dialog-form">${hasBody?`<div class="dialog-body">${body}</div>`:''}<div class="dialog-footer"><button type="button" class="btn" data-action="close-overlay">${escapeHtml(cancelLabel)}</button>${onSave?`<button type="submit" class="btn primary">${escapeHtml(saveLabel)}</button>`:''}</div></form>
     </section>`;
-    portalRoot().append(overlay);overlay.addEventListener('mousedown',e=>{if(e.target===overlay)closeOverlay();});
+    portalRoot().append(overlay);if(under)under.inert=true;overlay.addEventListener('mousedown',e=>{if(e.target===overlay)dismissTop();});
     const form=overlay.querySelector('form');
-    if(onSave)form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries()),result=onSave(data,form);if(result!==false&&overlay.isConnected)closeOverlay();});
+    if(onSave)form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries()),result=onSave(data,form);if(result!==false&&overlay.isConnected)answerQuestion(overlay);});
     requestAnimationFrame(()=>{const target=overlay.querySelector('[data-autofocus], input, select, textarea, button');if(target)target.focus();if(onOpen)onOpen(overlay);});
     return overlay;
   }
@@ -7300,7 +7327,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
         items.push(
           { label: 'Show advanced controls', icon: 'sliders', onClick: () => showToast('Advanced controls', 'Expert and advanced rows stay available in their owning sections.', 'info') },
           { label: 'Reset this section', icon: 'refresh', onClick: () => showToast('Reset requires confirmation', 'No settings were changed by this concept simulation.', 'warning') },
-          { label: 'Copy deep link', icon: 'link', onClick: () => { navigator.clipboard?.writeText(location.href); showToast('Deep link copied', 'The current destination is encoded in the URL.'); } }
+          { label: 'Copy deep link', icon: 'link', onClick: () => { window.O55.util.copyText(location.href).then(ok => showToast(ok ? 'Deep link copied' : 'Nothing was copied: this window may not use your clipboard.', ok ? 'The current destination is encoded in the URL.' : location.href, ok ? 'success' : 'warning')); } }
         );
         openMenu(el, items, 'Page options');
         return;
@@ -8093,7 +8120,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
 
       /* shared information and intentionally generic deep controls */
       case 'audit-single-owners': taskDrawer('Audit canonical resource ownership',[['Provider accounts','Providers & Accounts'],['Web and media routes','AI & Providers capability managers'],['MCP servers','Toolchain & Extensions'],['Memories','Context & Memory'],['Source control','Source Control'],['Notification sounds','Notifications & Sounds'],['Backups','Data, Backup & Retention']],{successMessage:'No duplicate editable resource owners were found.'});return;
-      case 'close-overlay': closeOverlay();return;
+      case 'close-overlay': dismissTop();return;
       case 'task-step-details': case 'generic-workflow-detail': case 'open-route-diagnostic': case 'open-browser-workflow': case 'open-persona-validation': case 'open-crew-member': case 'open-permission-audit': case 'open-transfer-category': {
         genericActionDrawer(action,el);return;
       }
@@ -8169,7 +8196,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
 
   function focusTrap(event) {
     if (event.key !== 'Tab') return;
-    const modal=portalRoot().querySelector('.overlay [role="dialog"],.drawer-wrap [role="dialog"]');if(!modal)return;
+    const modal=openSurfaces().pop()?.querySelector('[role="dialog"]');if(!modal)return;
     const focusable=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
     if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];
     if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
@@ -8238,7 +8265,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
       }
       if (event.key === 'Escape') {
         hideTooltip();
-        closeOverlay(!menu);
+        dismissTop(!menu);
         closeChapterDrawer();
         state.resourceRosterOpen = false;
         menu?.focus({ preventScroll: true });

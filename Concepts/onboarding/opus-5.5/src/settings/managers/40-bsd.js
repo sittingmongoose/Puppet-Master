@@ -240,13 +240,13 @@
       opts.primaryLabel = 'Reconfirm now';
       opts.onPrimary = () => { PM51.toast('Reconfirmation requested', 'The advisor checks this against the newest work at its next review. It stays held until then. Example only: no advisor runs in this preview.', 'info'); return false; };
       opts.secondaryLabel = 'Dismiss';
-      opts.onSecondary = () => { confirmDismiss(f.id); return true; };
+      opts.onSecondary = () => { confirmDismiss(f.id); return false; };
     } else if (f.state === 'emitted') {
       opts.primaryLabel = 'Open in chat';
       /* said in the person's words, not the command's name (lane-aimore 10) */
       opts.onPrimary = () => { PM51.unavailable('Open in chat', 'The advice card is in the chat of the run that raised it. This preview has no record of that chat to open.'); return false; };
       opts.secondaryLabel = 'Dismiss';
-      opts.onSecondary = () => { confirmDismiss(f.id); return true; };
+      opts.onSecondary = () => { confirmDismiss(f.id); return false; };
     }
     PM51.panel(opts);
   }

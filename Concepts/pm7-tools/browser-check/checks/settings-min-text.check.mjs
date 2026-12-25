@@ -308,9 +308,36 @@ export const DRAWN_WORDS = async ([words, openers]) => {
 	const norm = (s) => (s || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim().slice(0, 90).toLowerCase();
 	const want = new Map();
 	for (const word of words) want.set(norm(word), [...want.get(norm(word)) || [], word]);
-	const settingOf = (el) => {
-		const s = el && el.closest('[data-setting], [id^="setting-"]');
-		return s ? s.getAttribute('data-setting') || s.id.replace(/^setting-/, '') : '';
+	const CONTROL = 'button, a, input, select, label, summary, [role="button"], [role="menuitem"], [role="option"], [role="radio"], [role="switch"], [role="tab"], [role="combobox"], [data-action], .setting-row, [data-setting], [data-setting-id], [id^="setting-"]';
+	const settingOf = (el) => el.getAttribute('data-setting') || el.getAttribute('data-setting-id') || (el.id.startsWith('setting-') ? el.id.slice('setting-'.length) : '');
+	const settingsSaid = (el) => {
+		const ids = [];
+		for (let at = el; at; at = at.parentElement) {
+			const select = at.classList.contains('pm51-dd') && at.querySelector('select[data-setting]');
+			ids.push(...[settingOf(at), select ? select.getAttribute('data-setting') : ''].filter(Boolean));
+		}
+		return ids;
+	};
+	const actionsSaid = (el) => {
+		const actions = [];
+		const control = el.closest(CONTROL);
+		for (let at = el; at; at = at === control ? null : at.parentElement) if (at.getAttribute('data-action')) actions.push(at.getAttribute('data-action'));
+		return actions;
+	};
+	const pairName = (el) => {
+		const value = el.closest('.pm51-kv-row > :nth-child(2), dd');
+		if (!value) return '';
+		let name = value.matches('dd') ? value.previousElementSibling : value.parentElement.firstElementChild;
+		while (name && value.matches('dd') && !name.matches('dt')) name = name.previousElementSibling;
+		return name ? norm(name.textContent) : '';
+	};
+	const saysWhatItIs = (el) => {
+		const control = el.closest(CONTROL);
+		for (let at = el; at; at = at === control ? null : at.parentElement) {
+			const said = settingOf(at) || at.getAttribute('data-action') || at.getAttribute('data-value');
+			if (said) return said;
+		}
+		return control ? '' : pairName(el);
 	};
 	const namesOf = (el) => [
 		norm([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')),
@@ -326,12 +353,12 @@ export const DRAWN_WORDS = async ([words, openers]) => {
 		for (const el of [root, ...root.querySelectorAll('*')]) {
 			if (seen.has(el) || el.matches('script, style, template')) continue;
 			seen.add(el);
-			const name = el.textContent.length > 600 ? undefined : namesOf(el).find((n) => want.has(n));
-			for (const word of want.get(name) || []) found.push({ el, word });
+			const names = el.textContent.length > 600 ? [] : [...new Set(namesOf(el))].filter((n) => want.has(n));
+			for (const word of names.flatMap((n) => want.get(n))) found.push({ el, word });
 		}
 		for (const { el, word } of found) {
 			if (found.some((x) => x.word === word && x.el !== el && el.contains(x.el))) continue;
-			hits.push({ word, setting: settingOf(el) || settingOf(trigger), tag: el.tagName.toLowerCase(), menu: !!trigger });
+			hits.push({ word, settings: [...settingsSaid(el), ...(trigger ? settingsSaid(trigger) : [])], actions: [...actionsSaid(el), ...(trigger ? actionsSaid(trigger) : [])], says: saysWhatItIs(el), tag: el.tagName.toLowerCase() });
 		}
 	};
 	for (const root of document.querySelectorAll('#panel-settings, #pm-settings-portals, .pm51-popout, .drawer-wrap, .overlay')) scan(root, null);
@@ -672,21 +699,24 @@ const rowRuleKey = (where, row) => JSON.stringify([where, row]);
 
 const wordsOf = (row) => row.slice(row.indexOf('|') + 1);
 
-const placeAt = (state, setting, tag) => `${state} [${tag}${setting ? ` ${setting}` : ''}]`;
+const actionControl = (action) => `action:${action}`;
+export const retiredControlsOf = ({ controls = {}, actions = {} }) => ({
+	...Object.fromEntries(Object.entries(actions).map(([row, action]) => [row, actionControl(action)])),
+	...controls,
+});
+export const unnamedRetiredRows = (rows, controls) => rows.map(([row]) => row).filter((row) => !controls[row]);
+const ACTIONS_DRAWN = ([actions]) => actions.filter((action) => document.querySelector(`[data-action="${CSS.escape(action)}"]`));
 
-const timesIn = (list, item) => list.filter((x) => x === item).length;
-
-export function retiredRecording(cells, retiredStates, listedRetired, elsewhereByState) {
+export function retiredRecording(cells, retiredStates, listedRetired, controlsByState) {
 	const words = new Map();
 	for (const states of Object.values(cells)) {
 		for (const [state, rows] of Object.entries(states)) {
 			for (const [row] of rows) {
 				const listed = listedRetired.get(rowRuleKey(state, row));
 				if (!listed && !retiredStates.has(state)) continue;
-				const entered = words.get(wordsOf(row)) || [];
-				const named = ((listed ? listed.elsewhere : elsewhereByState.get(state)?.[row]) || []).map((p) => placeAt(p.state, p.setting, p.tag));
-				for (const place of named) if (timesIn(named, place) > timesIn(entered, place)) entered.push(place);
-				words.set(wordsOf(row), entered);
+				const retired = words.get(wordsOf(row)) || new Set();
+				retired.add(listed ? listed.id : controlsByState.get(state)[row]);
+				words.set(wordsOf(row), retired);
 			}
 		}
 	}
@@ -695,16 +725,15 @@ export function retiredRecording(cells, retiredStates, listedRetired, elsewhereB
 
 export function retiredWordsDrawn(words, hits) {
 	const some = (places) => `${places.slice(0, 3).join(', ')}${places.length > 3 ? ` and ${places.length - 3} more` : ''}`;
-	return [...words].flatMap(([word, entered]) => {
-		const notDrawn = [...entered];
-		const notEntered = [];
+	return [...words].flatMap(([word, retired]) => {
+		const own = [];
+		const nameless = [];
 		for (const hit of hits.filter((h) => h.word === word)) {
-			const place = placeAt(hit.where, hit.setting, hit.tag);
-			const at = notDrawn.indexOf(place);
-			if (at < 0) notEntered.push(place);
-			else notDrawn.splice(at, 1);
+			const control = [...hit.settings, ...(hit.actions || []).map(actionControl)].find((id) => retired.has(id));
+			if (control) own.push(`${hit.where} [${hit.tag} ${control}]`);
+			else if (!hit.says && !hit.settings.length) nameless.push(`${hit.where} [${hit.tag}]`);
 		}
-		const faults = [notEntered.length && `drawn, not entered: ${some(notEntered)}`, notDrawn.length && `entered, not drawn: ${some(notDrawn)}`].filter(Boolean);
+		const faults = [own.length && `drawn by the retired control: ${some(own)}`, nameless.length && `drawn by an element that does not say what it is: ${some(nameless)}`].filter(Boolean);
 		return faults.length ? [`"${word}" ${faults.join('; ')}`] : [];
 	});
 }
@@ -874,8 +903,8 @@ for (const surface of ['normal', 'sandbox']) {
 		const rowRenames = new Map();
 		const movedRows = new Map();
 		const retiredControls = new Set();
+		const retiredActions = new Set();
 		const stateControls = new Map();
-		const stateElsewhere = new Map();
 		let retiredWords = new Map();
 		/* one baseline entry exactly as the baseline stores it: the state the cell records, then the row key */
 		const listedRetired = new Map();
@@ -889,9 +918,9 @@ for (const surface of ['normal', 'sandbox']) {
 			const map = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
 			for (const r of map.retired || []) {
 				retiredStates.add(r.state);
-				stateControls.set(r.state, r.controls || {});
-				stateElsewhere.set(r.state, r.elsewhere || {});
+				stateControls.set(r.state, retiredControlsOf(r));
 				for (const setting of Object.values(r.controls || {})) retiredControls.add(setting);
+				for (const [row, action] of Object.entries(r.actions || {})) if (!r.controls?.[row]) retiredActions.add(action);
 			}
 			for (const r of map.rowRenames || []) rowRenames.set(rowRuleKey(r.state, r.from), r.to);
 			for (const r of map.lineCounts || []) {
@@ -904,7 +933,7 @@ for (const surface of ['normal', 'sandbox']) {
 				const next = {};
 				for (const [k, rows] of Object.entries(baseline.cells[id])) {
 					if (retiredStates.has(k)) {
-						for (const [row] of rows) if (!stateControls.get(k)[row]) mapErrors.push(`${id}: retired state ${k} records ${row} and names no setting for it`);
+						for (const row of unnamedRetiredRows(rows, stateControls.get(k))) mapErrors.push(`${id}: retired state ${k} records ${row} and names no setting or action for it`);
 						continue;
 					}
 					let k2 = k;
@@ -935,7 +964,7 @@ for (const surface of ['normal', 'sandbox']) {
 			}
 		}
 		if (baseline) {
-			retiredWords = retiredRecording(recorded, retiredStates, listedRetired, stateElsewhere);
+			retiredWords = retiredRecording(recorded, retiredStates, listedRetired, stateControls);
 			t.log(`retired words from the recording: ${[...retiredWords.keys()].map((w) => `"${w}"`).join(', ') || 'none'}`);
 			t.log(`line baseline ${baselinePath}; key map ${mapPath || 'none'} (${renamed} state keys renamed, ${retiredStates.size} retired); supplement ${suppPath || 'none'} (${supplemented} states); retired list ${retPath || 'none'} (${listedRetired.size} entries)`);
 			await t.check(`${surface}: the key map and supplement apply cleanly`, mapErrors.length === 0, mapErrors.slice(0, 4).join(' | ') || `${renamed} renamed, ${supplemented} supplemented`);
@@ -1003,6 +1032,7 @@ for (const surface of ['normal', 'sandbox']) {
 					const states = await walkSettings(t, f, async (where, ws) => {
 						await f.evaluate(LAYOUT_ALL);
 						for (const x of await f.evaluate(SETTING_ROWS, [controlIds])) if (x.row || x.controls) controlsDrawn.set(x.id, where);
+						for (const action of await f.evaluate(ACTIONS_DRAWN, [[...retiredActions]])) controlsDrawn.set(actionControl(action), where);
 						const r = await f.evaluate(LINES, [ratio, [...(wants.get(where) || [])], ws]);
 						if (retiredWords.size) wordHits.push(...(await f.evaluate(DRAWN_WORDS, [[...retiredWords.keys()], MENU_OPENERS])).map((hit) => ({ ...hit, where })));
 						return { where, rows: r.rows };
@@ -1130,11 +1160,11 @@ for (const surface of ['normal', 'sandbox']) {
 							await t.check(`${id}: the recorded words of every retired row are drawn nowhere else (${retiredWords.size} texts)`, bad.length === 0,
 								bad.join(' | ') || [...retiredWords.keys()].join(', '));
 						}
-						if (controlIds.length) {
+						if (controlIds.length || retiredActions.size) {
 							const drawn = [...controlsDrawn].map(([setting, where]) => `${setting} is drawn in ${where}`);
 							const kept = controlIds.filter((setting) => !pageRetired.has(setting)).map((setting) => `${setting} is not a setting the page retires`);
-							await t.check(`${id}: every retired row's control is drawn nowhere (${controlIds.length} settings)`, drawn.length === 0 && kept.length === 0,
-								[...drawn, ...kept].join(' | ') || controlIds.join(', '));
+							await t.check(`${id}: every retired row's control is drawn nowhere (${controlIds.length} settings${retiredActions.size ? `, ${retiredActions.size} actions` : ''})`, drawn.length === 0 && kept.length === 0,
+								[...drawn, ...kept].join(' | ') || [...controlIds, ...retiredActions].join(', '));
 						}
 						if (listedHere) {
 							const unproven = [

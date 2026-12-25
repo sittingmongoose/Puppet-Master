@@ -36,12 +36,14 @@ function o55gArt(n) {
 }
 
 const o55Wizards = [];
+const o55NotifyBeforeWizards = o55Notify;
+o55Notify = function () { o55NotifyBeforeWizards.apply(this, arguments); o55Wizards.forEach(w => w.reword()); };
 PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft = {}, start = 0, finishLabel = 'Finish', onFinish }) => {
   let cur = Math.max(0, Math.min(start, steps.length - 1));
   let wrap = null, win = null, dir = 1, moving = false, queued = 0;
   const recaps = {};
   const reduced = () => motionReduced();
-  const api = { draft, step: () => cur, next: () => move(1), back: () => move(-1), go: i => { const to = Math.max(0, Math.min(i, steps.length - 1)); dir = to >= cur ? 1 : -1; cur = to; paint(); } };
+  const api = { draft, step: () => cur, next: () => move(1), back: () => move(-1), go: i => { const to = Math.max(0, Math.min(i, steps.length - 1)); dir = to >= cur ? 1 : -1; cur = to; paint(); }, reword: () => { const s = steps[cur], box = s.words && win && win.querySelector('.o55g-layer .o55g-words'); if (box) box.innerHTML = s.words(draft); } };
   const say = msg => { const box = win && win.querySelector('.o55g-error'); if (box) { box.textContent = msg; box.hidden = !msg; if (msg && !reduced()) box.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 260, easing: 'ease-out' }); } };
   function collect() { const s = steps[cur]; if (s.collect) s.collect(wrap, draft); }
   function valid() { const s = steps[cur]; const why = s.check ? s.check(draft) : ''; say(why || ''); return !why; }
@@ -109,7 +111,7 @@ PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft
       + `<p class="o55g-eyebrow o55g-st" style="--i:0">${h(eyebrow || title)}</p>`
       + `<h2 class="o55g-title o55g-st" style="--i:1" tabindex="-1">${h(heading)}</h2>`
       + (lead ? `<p class="o55g-lead o55g-st" style="--i:2">${h(lead)}</p>` : '')
-      + `<div class="o55g-main o55g-st" style="--i:3">${s.render(draft, api)}</div>`
+      + `<div class="o55g-main o55g-st" style="--i:3">${s.render(draft, api)}${s.words ? `<div class="o55g-words">${s.words(draft)}</div>` : ''}</div>`
       + `<p class="o55g-error" role="alert" hidden></p></div>`;
     layer.scrollTop = 0;
     layer.querySelectorAll('.pm51-panel-card').forEach(c => { if (c.querySelector(':scope > .pm51-pc-body > .o55g-cards')) c.classList.add('o55g-group'); });

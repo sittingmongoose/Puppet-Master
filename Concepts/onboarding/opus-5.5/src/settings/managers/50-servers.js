@@ -313,7 +313,6 @@
     ((state.sourceControl || {}).forges || []).forEach(f => { if (forgeKeyId(f) === id) out.push(`${f.name} (Git)`); });
     return out;
   }
-  function copyText(text, what) { const done = () => PM51.toast(`${what} copied`, text.length > 90 ? text.slice(0, 88) + '…' : text); try { navigator.clipboard.writeText(text).then(done, done); } catch (_e) { done(); } }
   const copyBox = (text, what) => `<div class="o55-key-line"><code class="o55-key-code">${h(text)}</code>${PM51.btn({ label: 'Copy', small: true, icon: 'copy', action: 'pm51-servers-copy-text', data: { text, what: what || 'Text' } })}</div>`;
   const NAS_SSH = { Synology: 'Control Panel › Terminal & SNMP › Terminal › Enable SSH service', TrueNAS: 'System Settings › Services › SSH', QNAP: 'Control Panel › Network & File Services › Telnet / SSH', Unraid: 'Settings › Management Access' };
   const FORGE_KEYS = { GitHub: 'Settings › SSH and GPG keys › New SSH key', 'GitHub Enterprise': 'Settings › SSH and GPG keys › New SSH key', 'GitLab.com': 'Preferences › SSH Keys › Add new key', 'GitLab Self-Managed': 'Preferences › SSH Keys › Add new key', Bitbucket: 'Personal settings › SSH keys › Add key', 'Azure DevOps': 'User settings › SSH public keys › New key', Forgejo: 'Settings › SSH / GPG Keys › Add key', Gitea: 'Settings › SSH / GPG Keys › Add key' };
@@ -1214,7 +1213,7 @@
       title: d.name, subtitle: `${d.platform} · ${d.role}`, icon: d.platform === 'Web' ? 'browser' : 'system', status: d.state, facts: [{ label: 'Trust', value: d.trust || 'Member' }, { label: 'Last seen', value: d.lastSeen }, { label: 'Role', value: d.role }],
       body: PM51.panelSection('Device', PM51.kv([['Platform', d.platform], ['Role', d.role], ['Trust', d.trust || 'Member'], ['Last seen', d.lastSeen], ['Connection', d.state]]))
         + PM51.panelSection('Actions', `<div class="pm51-servers-actions">${PM51.btn({ label: 'Rename Device', small: true, icon: 'edit', action: 'pm51-servers-device-rename', data: { id } })}${PM51.btn({ label: 'Review Access', small: true, icon: 'shield', action: 'pm51-servers-device-access', data: { id } })}${PM51.btn({ label: 'Check device', small: true, icon: 'test', action: 'pm51-servers-device-check', data: { id } })}${PM51.btn({ label: 'Revoke Device', small: true, danger: true, icon: 'trash', action: 'pm51-servers-device-revoke', data: { id } })}</div>`),
-      primaryLabel: 'Done', onPrimary: () => {}
+      primaryLabel: 'Done', onPrimary: () => {}, redraw: () => devicePanel(id)
     });
   }
   function railSteps(steps, doneCount, inProgress) {
@@ -1391,7 +1390,7 @@
   PM51.on('servers-attach-key', el => { const s = serverById(ds(el, 'id')); if (s) attachServerKey(s); });
   PM51.on('servers-ssh-key', el => attachSshKey(Number(ds(el, 'index'))));
   PM51.on('servers-key-add', () => keyWizard({}));
-  PM51.on('servers-copy-text', el => copyText(ds(el, 'text'), ds(el, 'what') || 'Text'));
+  PM51.on('servers-copy-text', el => { const text = ds(el, 'text'); PM51.copyOut(text, ds(el, 'what') || 'Text', text.length > 90 ? text.slice(0, 88) + '…' : text); });
   /* wizard answers: a card picks and moves on, or redraws its step when it reveals more to fill in */
   const redraw = w => { const at = w.step(); window.setTimeout(() => { if (w.step() === at) w.go(at); }, 0); };
   PM51.on('servers-key-mode', el => {
@@ -1469,7 +1468,7 @@
 
   /* devices */
   PM51.on('servers-pair', openPairing);
-  PM51.on('servers-pair-copy', () => { const link = sp().pairing.link; try { const p = navigator.clipboard && navigator.clipboard.writeText(link); if (p && p.catch) p.catch(() => {}); } catch (_e) {} PM51.toast('Link copied', link, 'info'); });
+  PM51.on('servers-pair-copy', () => { const link = sp().pairing.link; PM51.copyOut(link, 'Link', link); });
   PM51.on('servers-pair-new', () => { const S = sp(); S.pairing.code = newCode(); S.pairing.expiresIn = '10:00'; saveState(); const holder = portalRoot().querySelector('[data-pairing-dialog]'); if (holder) holder.innerHTML = pairingBody(); });
   PM51.on('servers-device', el => devicePanel(ds(el, 'id')));
   /* A device's own actions (Rename, Review Access, Check device, Revoke) open in place of its panel; when one closes,
@@ -1489,7 +1488,7 @@
   }
   PM51.on('servers-device-rename', el => {
     const d = sp().devices.find(x => x.id === ds(el, 'id')); if (!d) return;
-    backToDevice(d.id, openDialog({ title: `Rename ${d.name}`, body: PM51.form([{ label: 'Name', name: 'name', value: d.name, autofocus: true }]), saveLabel: 'Save', onSave: data => { const name = String(data.name || '').trim(); if (!name) return false; d.name = name; refresh(); } }));
+    openDialog({ title: `Rename ${d.name}`, body: PM51.form([{ label: 'Name', name: 'name', value: d.name, autofocus: true }]), saveLabel: 'Save', onSave: data => { const name = String(data.name || '').trim(); if (!name) return false; d.name = name; refresh(); } });
   });
   PM51.on('servers-device-access', el => {
     const d = sp().devices.find(x => x.id === ds(el, 'id')); if (!d) return;
@@ -1507,7 +1506,6 @@
   PM51.on('servers-device-revoke', el => {
     const S = sp(), d = S.devices.find(x => x.id === ds(el, 'id')); if (!d) return;
     PM51.confirm(`Revoke ${d.name}?`, 'The device loses access right away. It can pair again later with a new code.', 'Revoke Device', () => { S.devices = S.devices.filter(x => x.id !== d.id); closeOverlay(); refresh(); }, true);
-    const asked = [...portalRoot().querySelectorAll('.overlay')].pop(); backToDevice(d.id, asked);
   });
   PM51.on('servers-revoke-all', () => PM51.confirm('Revoke all devices?', 'Every device, including this one, must pair again with a new code.', 'Revoke all devices', () => { const S = sp(); S.devices = []; S.pairing.code = ''; refresh(); }, true));
   PM51.on('servers-approve', el => { const S = sp(), p = S.pending.find(x => x.id === ds(el, 'id')); if (!p) return; S.pending = S.pending.filter(x => x.id !== p.id); S.devices.push({ id: p.id, name: p.name, platform: p.platform, role: 'Client', state: 'Connected', lastSeen: 'Now', trust: 'Member' }); refresh(); });

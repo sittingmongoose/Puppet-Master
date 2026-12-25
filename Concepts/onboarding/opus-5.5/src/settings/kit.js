@@ -634,6 +634,18 @@ refreshSettingRow = function (id) {
   }
   if (inspecting && PM51.syncInspector) PM51.syncInspector();
 };
+const pm51RefreshPageRow = refreshSettingRow;
+refreshSettingRow = function (id) {
+  const out = pm51RefreshPageRow.apply(this, arguments);
+  const copies = portalRoot().querySelectorAll(`.drawer-wrap:not([data-closing]) [id="setting-${cssEscape(id)}"] > .setting-control`);
+  const found = copies.length ? findSettingGlobal(id) : null;
+  if (!found) return out;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = renderSettingRow(found.setting, found.section, found.workspace);
+  const fresh = tpl.content.querySelector('.setting-control');
+  if (fresh) copies.forEach(control => PM51.swapRow(control, fresh.cloneNode(true)));
+  return out;
+};
 
 /* A programmatic `select.value = …; dispatchEvent(change)` must keep the trigger label in step. */
 document.addEventListener('change', e => {
@@ -648,14 +660,15 @@ const PANEL_SIZES = { narrow: 420, default: 480, wide: 600 };
 /* Hero sheet: identity header (icon tile, eyebrow, title, summary, status token, facts, progress
    rail), body cards that reveal in a stagger once the spring is under way, sticky footer. The
    drawer spring / backdrop fade / material close are the engine's and stay untouched. */
-openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow = '', icon: ic = '', summary = '', facts = null, steps = null, tone = '', body = '', primaryLabel = '', onPrimary = null, secondaryLabel = '', onSecondary = null, width = 0, size = '', cls = '', closeLabel = 'Close', danger = false, mode = '' }) {
+openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow = '', icon: ic = '', summary = '', facts = null, steps = null, tone = '', body = '', primaryLabel = '', onPrimary = null, secondaryLabel = '', onSecondary = null, width = 0, size = '', cls = '', closeLabel = 'Close', over = false, danger = false, mode = '', redraw = null }) {
   const returnTarget = captureTransientFocus();
   /* A sheet opened from another sheet (route Set Up -> sign-in, command -> dry run): the outgoing one stays
      still under the incoming spring instead of sliding away beside it. */
-  const prev = portalRoot().querySelector('.drawer-wrap.is-open:not([data-closing])');
+  const prev = over ? null : portalRoot().querySelector('.drawer-wrap.is-open:not([data-closing])');
   if (prev) prev.classList.add('pm51-handoff');
-  closeOverlay(false);
-  const wrap = document.createElement('div'); wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget;
+  if (over) popoutClose({ restoreFocus: false }); else closeOverlay(false);
+  const under = over ? openSurfaces().pop() || null : null;
+  const wrap = document.createElement('div'); wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget; wrap._pmRedraw = redraw; wrap._pmUnder = under;
   if (prev) window.setTimeout(() => { prev.remove(); wrap.classList.remove('pm51-handoff-in'); }, motionReduced() ? 0 : 270);
   const secondary = onSecondary ? `<button type="button" class="btn" data-callback="${registerAction(() => { const r = onSecondary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(secondaryLabel || 'Continue')}</button>` : '';
   const primary = onPrimary ? `<button type="button" class="btn ${danger ? 'danger' : 'primary'}" data-callback="${registerAction(() => { const r = onPrimary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(primaryLabel || 'Apply')}</button>` : '';
@@ -675,10 +688,11 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
   </aside>`;
   wrap.querySelectorAll('.pm51-panel-body > *').forEach((n, i) => { n.classList.add('pm51-reveal'); n.style.setProperty('--pm51-i', String(i)); });
   const drawer = wrap.querySelector('.drawer');
-  const onEsc = e => { if (e.key !== 'Escape' || !wrap.isConnected || !window.PM7_SETTINGS_TOME.ownsEvent(e.target)) return; e.stopPropagation(); closeDrawerWrap(wrap); };
+  const onTop = () => wrap === openSurfaces().pop();
+  const onEsc = e => { if (e.key !== 'Escape' || !wrap.isConnected || !window.PM7_SETTINGS_TOME.ownsEvent(e.target) || !onTop()) return; e.stopPropagation(); closeDrawerWrap(wrap); };
   const cleanup = () => { document.removeEventListener('keydown', onEsc, true); wrap._pmCleanup = null; }; wrap._pmCleanup = cleanup;
   wrap.addEventListener('mousedown', e => { if (e.target === wrap) closeDrawerWrap(wrap); });
-  portalRoot().append(wrap); document.addEventListener('keydown', onEsc, true); void wrap.offsetWidth;
+  portalRoot().append(wrap); if (under) under.inert = true; document.addEventListener('keydown', onEsc, true); void wrap.offsetWidth;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!wrap.isConnected) return; wrap.classList.add('is-open');
     if (motionReduced()) wrap.classList.add('is-settled');

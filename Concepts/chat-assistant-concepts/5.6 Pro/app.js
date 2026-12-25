@@ -459,21 +459,24 @@
      pages without a secure context still need it), and an honest failure
      toast third: never claim a copy that did not happen. */
   function copyText(text, okTitle='Copied', okDetail=''){
-    const done = ()=>toast(okTitle, okDetail);
-    const fallback = ()=>{
-      try{
-        const ta=document.createElement('textarea');
-        ta.value=text; ta.setAttribute('readonly','');
-        ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
-        document.body.appendChild(ta); ta.select();
-        const ok=document.execCommand&&document.execCommand('copy');
-        ta.remove();
-        if(ok) done(); else toast('Copy unavailable','This browser blocked clipboard access. Select the text and copy manually.');
-      }catch(err){ toast('Copy unavailable','This browser blocked clipboard access. Select the text and copy manually.'); }
-    };
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else fallback();
+    return new Promise(resolve=>{
+      const done = ()=>{ toast(okTitle, okDetail); resolve(true); };
+      const refuse = ()=>{ toast('Copy unavailable','This browser blocked clipboard access. Select the text and copy manually.'); resolve(false); };
+      const fallback = ()=>{
+        try{
+          const ta=document.createElement('textarea');
+          ta.value=text; ta.setAttribute('readonly','');
+          ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0';
+          document.body.appendChild(ta); ta.select();
+          const ok=document.execCommand&&document.execCommand('copy');
+          ta.remove();
+          if(ok) done(); else refuse();
+        }catch(err){ refuse(); }
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else fallback();
+    });
   }
 
   function activeThread() { return state.threads.find(t => t.id === state.selectedThread) || state.threads[0]; }
@@ -5154,7 +5157,7 @@ suggested path                    migration 0043, reversible</div></div></sectio
     if(a==='open-work-doc'){openEditor(btn.dataset.id);return;}
     if(a==='toggle-message'){state.messageExpanded[btn.dataset.id]=!state.messageExpanded[btn.dataset.id];renderApp();return;}
     if(a==='message-details'){state.messageDetails[btn.dataset.id]=!state.messageDetails[btn.dataset.id];btn.blur();renderApp();return;}
-    if(a==='copy-message'){const msg=activeThread().messages.find(x=>x.id===btn.dataset.id);copyText(msg?(msg.body||msg.title||msg.detail||''):'','Message copied','The visible message text was copied without thread mutation.');state.copyFlashId=btn.dataset.id;btn.blur();renderApp();if(copyFlashTimer)clearTimeout(copyFlashTimer);copyFlashTimer=setTimeout(()=>{state.copyFlashId=null;copyFlashTimer=null;renderApp();},1200);return;}
+    if(a==='copy-message'){const msg=activeThread().messages.find(x=>x.id===btn.dataset.id);const copiedId=btn.dataset.id;btn.blur();copyText(msg?(msg.body||msg.title||msg.detail||''):'','Message copied','The visible message text was copied without thread mutation.').then(ok=>{if(!ok)return;state.copyFlashId=copiedId;renderApp();if(copyFlashTimer)clearTimeout(copyFlashTimer);copyFlashTimer=setTimeout(()=>{state.copyFlashId=null;copyFlashTimer=null;renderApp();},1200);});return;}
     if(a==='edit-message'){toast('Edit and branch','A new child branch would open with the user message editable.');return;}
     if(a==='work-terminal-open'){
       const cardUi=btn.dataset.cardUi;
