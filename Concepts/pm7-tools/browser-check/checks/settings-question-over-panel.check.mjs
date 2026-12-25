@@ -244,8 +244,8 @@ const DISMISS = {
 async function checkOverPanel(walk, path, step) {
 	const { t } = walk;
 	const problems = [];
-	await fresh(walk);
 	for (const [name, dismiss] of Object.entries(DISMISS)) {
+		await fresh(walk);
 		if (!(await readyToAsk(walk, path, step))) return { problems: ['the way to it could not be walked again'], asked: false };
 		const before = await walk.f.evaluate(() => window.__q.snapshot());
 		if (!before) return { problems: [], asked: false, fromPage: true };
