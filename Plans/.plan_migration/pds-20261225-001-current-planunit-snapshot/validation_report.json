@@ -1,22 +1,22 @@
 {
   "checks": {
-    "anchor_alias_rows": 16739,
+    "anchor_alias_rows": 16752,
     "batch_report_doc_entries": 97,
     "batch_report_rows": 10,
-    "coverage_rows": 16739,
+    "coverage_rows": 16752,
     "coverage_status_counts": {
-      "already_standardized_existing_planunits": 16739
+      "already_standardized_existing_planunits": 16752
     },
     "doc_count": 97,
-    "live_plan_unit_count": 9796,
+    "live_plan_unit_count": 9804,
     "source_preserving_unit_count": 0,
     "source_preserving_unit_ids": [],
-    "span_count": 16739,
-    "unique_live_plan_unit_count": 9796
+    "span_count": 16752,
+    "unique_live_plan_unit_count": 9804
   },
   "failures": [],
-  "generated_at_utc": "2026-12-24T03:30:37Z",
-  "run_id": "pds-20261224-001-current-planunit-snapshot",
+  "generated_at_utc": "2026-12-25T03:37:48Z",
+  "run_id": "pds-20261225-001-current-planunit-snapshot",
   "schema_id": "pm.plan_migration.validation_report.v1",
   "status": "pass",
   "warnings": []
