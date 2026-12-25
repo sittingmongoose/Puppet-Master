@@ -5585,6 +5585,9 @@ class TargetBudgetNegotiation(LandingRun):
         scripts.mkdir()
         (scripts / "pm-plan-migration.py").write_text(
             """print('{"status": "pass", "failures": []}')""", encoding="utf-8")
+        edition = self.repo / M.READINESS_AUDIT_REL
+        edition.mkdir(parents=True)
+        (edition / "VALIDATOR_RECEIPT.json").write_text("{}", encoding="utf-8")
         caller = threading.get_ident()
         real_run_check = self.module.run_check
         for source, cli_jobs, reason in ((OLD_TARGET_VERIFIER, False, "--jobs"),

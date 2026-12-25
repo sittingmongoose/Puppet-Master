@@ -334,7 +334,8 @@ class ReadinessInputs(F.LandingRun):
         def watched(name, root, run_dir, timeout, jobs, env, supports_jobs):
             handed.append(self.module.SNAPSHOT_ENV in env)
             return check(name, root, run_dir, timeout, jobs, env, supports_jobs)
-        with mock.patch.object(self.module, "run_check", watched):
+        left_behind = dict.fromkeys(self.module.SNAPSHOT_ENV_NAMES, str(self.repo / "elsewhere"))
+        with mock.patch.object(self.module, "run_check", watched), mock.patch.dict(os.environ, left_behind):
             code, out = self.compare()
         self.assertEqual(code, 0, out + self.stderr)
         return handed
