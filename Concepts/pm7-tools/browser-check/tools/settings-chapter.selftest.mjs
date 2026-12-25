@@ -2238,6 +2238,25 @@ const modeSpread = (img, rect) => {
 		m.boxes.set(inside, 351); m.body.querySelectorAll = () => [m.section, inside]; m.end.style = {}; m.PLACE.sizeEnd(); assert.equal(m.height(), `${VIEW - last + 48}px`, says); }
 	{ const m = page({ mounted: true, held: null, waiting: 3, drawn: 56 }); assert.equal(m.height(), undefined, 'nor does a list that waits at an unknown height');
 		m.HEIGHTS.standing.set('last', { last: LAST }); m.boxes.set(m.section, LAST); m.PLACE.sizeEnd(); assert.equal(m.height(), `${ENDS}px`); }
+	const held = place.slice(place.indexOf('function o55pWrite('), place.indexOf('const o55pReserveEl')) + place.slice(place.indexOf('function o55pLetGo('), place.indexOf('const o55pBoxHeights')), told = place.slice(place.indexOf("root.addEventListener('scroll', e => {"), place.indexOf('const o55pJump'));
+	const reader = ({ at = 1000, row = 1100, long = 5000 } = {}) => {
+		const m = { above: row, long, at, hear: null }, el = {}, sc = { clientHeight: VIEW, get scrollHeight() { return m.long; }, get scrollTop() { return m.at = Math.max(0, Math.min(m.at, m.long - VIEW)); }, scrollTo: ({ top }) => { m.at = Math.max(0, Math.min(top, m.long - VIEW)); }, querySelector: () => null };
+		m.PLACE = { mode: 'hold', own: at, anchor: at < 1 ? { top: true } : { el, offset: row - at, near: [] }, user() { this.mode = 'user'; this.anchor = null; } };
+		new Function('PLACE', 'root', 'o55pScroller', 'o55pShown', 'o55pResolve', 'o55pTop', 'o55pWatch', 'o55pReserveEl', 'o55pReserveH', 'o55pSetReserve', `let o55pScrollAt = 0;\n${held}\n${told}`)(m.PLACE, { addEventListener: (type, fn) => { m.hear = () => fn({ target: sc }); } }, () => sc, () => true, () => el, () => m.above - sc.scrollTop, () => {}, () => null, () => 0, () => {});
+		m.seen = () => [m.PLACE.mode, sc.scrollTop, m.above - sc.scrollTop]; return m;
+	};
+	for (const [what, ask] of [['a size report', (m) => m.PLACE.correct()], ['a scroll event', (m) => m.hear()]]) {
+		{ const m = reader(); m.at = 1300; ask(m); m.PLACE.correct(); assert.deepEqual(m.seen(), ['user', 1300, -200], `${what} in the middle of the reader's scroll: the place lets go, and the page isn't scrolled back`); }
+		{ const m = reader(); m.at = 1300; m.above += 40; ask(m); m.PLACE.correct(); assert.deepEqual(m.seen(), ['user', 1300, -160], `${what}, with a size change in the same frame: the scroll still counts`); }
+		{ const m = reader({ at: 0 }); m.at = 300; ask(m); m.PLACE.correct(); assert.deepEqual(m.seen().slice(0, 2), ['user', 300], `${what} while the reader scrolls away from the top: it isn't pulled back there`); }
+		{ const m = reader(); m.above += 40; ask(m); m.PLACE.correct(); assert.deepEqual(m.seen(), ['hold', 1040, 100], `${what} after a real size change above, nobody scrolled: the row keeps its place`); }
+		{ const m = reader(); m.at = 4100; ask(m); m.PLACE.correct(); assert.deepEqual(m.seen(), ['user', 4100, -3000], `${what} while the reader scrolls to the page's end: it isn't taken back either`); }
+		{ const m = reader({ at: 4100, row: 4200 }); m.long -= 300; ask(m); m.PLACE.correct(); m.long += 300; m.PLACE.correct(); assert.deepEqual(m.seen(), ['hold', 4100, 100], `${what} after a list below got shorter for a moment and the browser had to move the page up: the row comes back to its place`); }
+		{ const m = reader({ at: 4100, row: 4200 }); m.above -= 300; m.long -= 300; ask(m); m.PLACE.correct(); assert.deepEqual(m.seen(), ['hold', 3800, 100], `${what} after the page got shorter and the browser had to move its end up: that is no scroll of the reader, and the row keeps its place`);
+			m.above += 40; m.long += 40; m.PLACE.correct(); assert.deepEqual(m.seen(), ['hold', 3840, 100], `${what}: and keeps it when the page grows again`); }
+		{ const m = reader(); m.above += 40; m.at += 40; ask(m); m.above += 25; m.PLACE.correct(); assert.deepEqual(m.seen(), ['hold', 1065, 100], `${what} after someone moved the page along with the row: the place holds on, from the new position`); }
+	}
+	console.log('PASS FO-265 the reader\'s place: a size report and a scroll event ask one question before they hold it, so a key\'s scroll is never taken back, and a real size change still is');
 	const kit = read('kit.js');
 	assert.match(read('kit.d/10-values.js'), /\n  const est = HEIGHTS\.section\(section, workspace\)\?\.inner \?\? HEIGHTS\.standIn\(\);\n  return `<section [^>]*style="contain-intrinsic-size:auto \$\{est\}px">/, 'a section is drawn at the height the owner knows, and one view high while nobody knows it');
 	assert.match(kit, /\nestimatedWorkspaceHeight = workspace => HEIGHTS\.known\(workspace\)\?\.height \?\? HEIGHTS\.standIn\(\);\n/, 'a page not drawn yet stands at the height the owner knows, and one view high while nobody knows it, so no later page\'s heading shows in the view and then jumps away');

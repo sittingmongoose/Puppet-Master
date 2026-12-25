@@ -178,11 +178,21 @@ function o55pSetReserve(sc, h) {
   if (!r) { r = document.createElement('div'); r.className = 'o55-top-reserve'; r.setAttribute('aria-hidden', 'true'); doc.insertBefore(r, doc.firstChild); }
   r.style.height = Math.round(h * 100) / 100 + 'px';
 }
+function o55pLetGo(sc) {
+  if (PLACE.mode !== 'hold' || !PLACE.anchor || PLACE.own == null) return;
+  const at = sc.scrollTop, a = PLACE.anchor, stands = (is, was) => Math.abs(is - was) < 1;
+  if (stands(at, PLACE.own)) return;
+  const cutShort = PLACE.own > at && stands(at, sc.scrollHeight - sc.clientHeight), el = a.top ? null : o55pResolve(a, sc);
+  if (cutShort || (a.top ? at < 1 : el && stands(o55pTop(el, sc), a.offset))) PLACE.own = at;
+  else PLACE.user();
+}
 /* take back whatever moved the anchor; runs in the ResizeObserver (layout done, frame not yet painted) */
 PLACE.correct = function () {
-  const a = this.anchor, sc = o55pScroller();
-  if (this.mode !== 'hold' || !a || !o55pShown(sc)) return;
-  if (a.top) { if (sc.scrollTop !== 0 && this.own === 0) o55pWrite(sc, 0); return; }
+  const sc = o55pScroller();
+  if (!o55pShown(sc)) return;
+  o55pLetGo(sc);
+  const a = this.anchor;
+  if (this.mode !== 'hold' || !a || a.top) return;
   let el = o55pResolve(a, sc), want = a.offset;
   if (!el) {
     const n = a.near.find(r => o55pResolve(r, sc));
@@ -364,10 +374,7 @@ root.addEventListener('scroll', e => {
   /* the reader has scrolled the top reserve out of view: it goes, and the browser's anchoring keeps the page still */
   const reserve = PLACE.mode !== 'hold' && o55pReserveEl(sc);
   if (reserve && reserve.getBoundingClientRect().bottom < sc.getBoundingClientRect().top - 1) reserve.remove();
-  if (PLACE.mode !== 'hold' || !PLACE.anchor || Math.abs(sc.scrollTop - (PLACE.own == null ? sc.scrollTop : PLACE.own)) < 1) return;
-  const a = PLACE.anchor, el = a.top ? null : o55pResolve(a, sc);
-  if (a.top ? sc.scrollTop < 1 : el && Math.abs(o55pTop(el, sc) - a.offset) < 1) { PLACE.own = sc.scrollTop; return; }
-  PLACE.user();
+  o55pLetGo(sc);
 }, { capture: true, passive: true });
 
 /* ---------- navigation owns the scroll ----------------------------------------------------------------------------- */
