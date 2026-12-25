@@ -1329,7 +1329,7 @@ def page_command(name):
     return (*PLANS_VERIFY, name)
 
 
-def page_answer(document, codes=(), counts=()):
+def page_answer(document, codes=(), counts=(), rows_kept=PAGE_ROWS_IN_RUN_GATES):
     if not isinstance(document, dict) or not isinstance(document.get("failures"), list):
         return COULD_NOT_RUN
     failures = document["failures"]
@@ -1337,7 +1337,7 @@ def page_answer(document, codes=(), counts=()):
     codes = [*codes, *([document["returncode"]] if "returncode" in document else [])]
     agrees = (document.get("status") == status
               and all(type(code) is int and code == exit_code for code in codes)
-              and all(type(count) is int and len(failures) == min(count, PAGE_ROWS_IN_RUN_GATES) for count in counts))
+              and all(type(count) is int and len(failures) == min(count, rows_kept or count) for count in counts))
     unanswered = any(isinstance(failure, dict) and failure.get("error") in PAGE_NO_ANSWER_ERRORS for failure in failures)
     return status if agrees and not unanswered else COULD_NOT_RUN
 

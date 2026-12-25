@@ -631,9 +631,10 @@ def parse_validator_json(
                         f"its failures are a {type(report['failures']).__name__}, not a list")
     if proc.returncode != 0 and report.get("status") == "pass":
         report["status"] = "fail"
-        report.setdefault("failures", []).append(
-            {"error": "validator_failed_without_reported_failures", "returncode": proc.returncode, **extra_failure_fields}
-        )
+        report["failures"] = [
+            {"error": "validator_failed_without_reported_failures", "returncode": proc.returncode, **extra_failure_fields},
+            *report.get("failures", []),
+        ]
     if proc.stderr:
         report.setdefault("stderr", proc.stderr[-_EXCERPT_LIMIT:])
     return report

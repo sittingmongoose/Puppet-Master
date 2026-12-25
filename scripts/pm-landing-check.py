@@ -341,6 +341,8 @@ DEFAULT_START_SETTLE_SECONDS = 10.0
 # the tree under-reported the landing and let --record-baseline write the kill down as a finding.
 INFRASTRUCTURE_ERRORS = {"subprocess_timeout", "subcheck_timeout", "validator_killed_by_signal"}
 KILLED_ERROR = "validator_killed_by_signal"
+EXPORT_WITHOUT_ANSWER = frozenset({
+    "export_killed", "export_timeout", "export_unreadable", "page_without_answer", "rows_mismatch"})
 # The bound handed to the aggregate checks. lint-contractrefs alone takes about 199 s in the shared
 # checkout on the network mount, with 0 failures when run on its own at e44b9186fb; the old 180 s
 # bound killed it in both aggregates at the terminal.workgroup_moved landing of 2026-09-24.
@@ -1546,12 +1548,17 @@ def offered_page_checks(root: Path) -> set[str]:
 
 def page_in_run_gates(report: dict[str, Any], name: str) -> tuple[dict[str, Any] | None, tuple[Any, ...]]:
     entry, listed = report["checks"][name], report.get("failures")
-    blocks = [block for block in (listed if isinstance(listed, list) else [])
-              if isinstance(block, dict) and block.get("check") == name]
-    if not isinstance(entry, dict) or len(blocks) != (0 if entry.get("status") == "pass" else 1):
+    if not isinstance(entry, dict) or not isinstance(listed, list):
         return None, ()
-    rows = blocks[0].get("failures") if blocks else entry.get("failure_samples", [])
-    return {**entry, "failures": rows}, (entry.get("failures"),)
+    blocks = [block for block in listed if isinstance(block, dict) and block.get("check") == name]
+    samples = entry.get("failure_samples")
+    if not blocks and entry.get("status") == "pass":
+        return {**entry, "failures": samples}, (entry.get("failures"),)
+    if len(blocks) != 1 or blocks[0].get("status") != entry.get("status"):
+        return None, ()
+    rows = blocks[0].get("failures")
+    shown = isinstance(rows, list) and isinstance(samples, list) and bool(samples) and rows[:len(samples)] == samples
+    return {**entry, "failures": rows if shown else None}, (entry.get("failures"),)
 
 
 def pages_without_answer(report: dict[str, Any], offered: Collection[str]) -> list[str]:
@@ -1571,6 +1578,12 @@ def pages_without_answer(report: dict[str, Any], offered: Collection[str]) -> li
             wrong_form = f"its answer is incomplete or contradicts itself: {json.dumps(told[name], sort_keys=True)[:200]}"
             unanswered.append(f"{name}: {', '.join(errors) or wrong_form}")
     return unanswered
+
+
+def pages_could_not_run(unanswered: list[str]) -> int:
+    print("pm-landing-check: these page checks could not run, so nothing is known about the pages. This says "
+          f"nothing about the branch: check again. {'; '.join(unanswered)}", file=sys.stderr)
+    return 3
 
 
 def blocking_items(
@@ -2498,9 +2511,11 @@ def run_export(root: Path, argv: list[str], timeout_seconds: int,
     if shared is None:
         return run_export_process(root, argv, timeout_seconds, env, slot_pool, lambda: None)
     unread: list[dict[str, Any]] = []
+    returncodes: list[int] = []
 
     def run(about_to_start: Callable[[], None]) -> dict[str, Any]:
         result = run_export_process(root, argv, timeout_seconds, env, slot_pool, about_to_start)
+        returncodes.extend(result["returncodes"])
         if result["report"] is None:
             unread.append(result)
             return {}
@@ -2509,7 +2524,7 @@ def run_export(root: Path, argv: list[str], timeout_seconds: int,
     report, reused = shared.report([sys.executable, *argv], env, run)
     if unread:
         return unread[0]
-    return {"report": report, "timed_out": False, "error": None,
+    return {"report": report, "timed_out": False, "error": None, "returncodes": returncodes,
             "elapsed_seconds": report.get("elapsed_seconds"), "reused_run": reused}
 
 
@@ -2539,7 +2554,7 @@ def run_export_process(root: Path, argv: list[str], timeout_seconds: int, env: d
                     proc.communicate(timeout=5)
                 except Exception:  # noqa: BLE001 - the group is killed; nothing more to read.
                     pass
-                return {"report": None, "timed_out": True, "error": None,
+                return {"report": None, "timed_out": True, "error": None, "returncodes": [],
                         "elapsed_seconds": round(time.monotonic() - started, 1)}
             elapsed = round(time.monotonic() - started, 1)
             written = report_file.is_file() and report_file.stat().st_size > 0
@@ -2547,13 +2562,14 @@ def run_export_process(root: Path, argv: list[str], timeout_seconds: int, env: d
     try:
         report = json.loads(payload)
     except Exception as exc:  # noqa: BLE001 - an unreadable export only means the truncated rule applies.
-        return {"report": None, "timed_out": False, "elapsed_seconds": elapsed,
+        return {"report": None, "timed_out": False, "elapsed_seconds": elapsed, "returncodes": [proc.returncode],
                 "error": f"its report is not JSON ({exc}); returncode {proc.returncode}; "
                          f"stderr tail: {(err or '')[-300:].strip()}"}
     if not isinstance(report, dict) or not isinstance(report.get("failures"), list):
-        return {"report": None, "timed_out": False, "elapsed_seconds": elapsed,
+        return {"report": None, "timed_out": False, "elapsed_seconds": elapsed, "returncodes": [proc.returncode],
                 "error": "its report holds no list of failures"}
-    return {"report": report, "timed_out": False, "error": None, "elapsed_seconds": elapsed}
+    return {"report": report, "timed_out": False, "error": None, "elapsed_seconds": elapsed,
+            "returncodes": [proc.returncode]}
 
 
 def keep_export(keep_dir: Path, name: str, argv: list[str], result: dict[str, Any]) -> None:
@@ -2640,6 +2656,7 @@ def key_from_exports(
                     continue
             planned.setdefault(tuple(argv), []).append(row)
 
+    land = _load_pm_land()
     exported: dict[tuple[str, str], list[dict[str, Any]]] = {}
     commands = Counter(argv[0] for argv in planned)
     for argv in sorted(planned):
@@ -2664,6 +2681,11 @@ def key_from_exports(
             elif not isinstance(failures, list):
                 row["case"] = "export_unreadable"
                 row["reason"] = f"its export ({argv[0]}) could not be read: {result.get('error')}"
+            elif is_page_check(row["check"], row["subcheck"]) and land.page_answer(
+                    report, result.get("returncodes", ()), (row["reported"],), rows_kept=None) == land.COULD_NOT_RUN:
+                row["case"], row["exported"] = "page_without_answer", len(failures)
+                row["reason"] = (f"its export ({argv[0]}) holds {len(failures)} rows for the printed total of "
+                                 f"{row['reported']} with status {report.get('status')!r}, and is no answer")
             elif len(failures) != row["reported"]:
                 row["case"], row["exported"] = "total_mismatch", len(failures)
                 row["reason"] = (f"its export ({argv[0]}) holds {len(failures)} rows, but the printed total is "
@@ -3103,9 +3125,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     ).stdout.strip()
 
     if unanswered:
-        print("pm-landing-check: these page checks could not run, so nothing is known about the pages. This says "
-              f"nothing about the branch: check again. {'; '.join(unanswered)}", file=sys.stderr)
-        return 3
+        return pages_could_not_run(unanswered)
     infrastructure, items = split_infrastructure(items)
     for row in infrastructure:
         row["limit_seconds"] = args.subcheck_timeout_seconds
@@ -3145,6 +3165,10 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         args.subcheck_timeout_seconds, keep_dir, items, context=rename_context, env=child_env,
         slot_pool=export_pool, export_commands=export_commands, no_export_commands=no_export_commands,
         snapshot_run_dir=snapshot_run_dir)
+    unanswered = [f"{row['subcheck']}: {row['reason']}" for row in export_rows
+                  if is_page_check(row["check"], row["subcheck"]) and row["case"] in EXPORT_WITHOUT_ANSWER]
+    if unanswered:
+        return pages_could_not_run(unanswered)
     require_same_readiness_audit_inputs(audit_inputs, readiness_audit_inputs(root),
                                       "changed during the exports")
     if captures is not None:

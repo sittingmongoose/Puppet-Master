@@ -497,6 +497,16 @@ class AggregateCommandMappingTests(unittest.TestCase):
                 self.assertEqual(pm_plans_verify.compact_gate_report(answer(document)),
                                  {"status": document["status"], "failures": count, "failure_samples": samples})
 
+    def test_what_the_program_adds_to_a_report_stands_before_the_cut_of_every_list(self) -> None:
+        for count in (0, 1, 50, 60):
+            rows = [f"finding {number}" for number in range(count)]
+            with self.subTest(count=count):
+                report = pm_plans_verify.parse_validator_json("some-check", subprocess.CompletedProcess(
+                    [], 1, json.dumps({"status": "pass", "failures": rows}), ""))
+                own, *others = report["failures"]
+                self.assertEqual((own, others, report["status"]), (
+                    {"error": "validator_failed_without_reported_failures", "returncode": 1}, rows, "fail"))
+
     def test_a_page_check_reports_the_exit_code_of_its_script_and_run_gates_passes_it_on(self) -> None:
         import argparse
 

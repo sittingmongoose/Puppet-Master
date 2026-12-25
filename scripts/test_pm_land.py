@@ -1427,20 +1427,28 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
             land.publish_main(self.shared, lease, self.head)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), lease)
 
-    def test_verify_of_a_single_landing_refuses_a_report_that_changes_while_it_runs(self):
-        report = self.folder / "landing-check.json"
-        kept = report.read_bytes()
+    def refuse_a_file_that_changes_during_verify(self, changed, reason):
+        kept = changed.read_bytes()
 
         def verify_then_change(host, *args, **kwargs):
             answer = self.local_verify(host, *args, **kwargs)
-            report.write_bytes(kept + b"\n")
+            changed.write_bytes(kept + b"\n")
             return answer
 
         with (patch.object(land, "ssh", side_effect=verify_then_change), redirect_stdout(io.StringIO()) as output,
-              self.assertRaisesRegex(land.Refusal, "no longer matches the SHA-256 its receipt records")):
+              self.assertRaisesRegex(land.Refusal, reason)):
             land.verify_receipt(self.path, self.head, self.base)
         self.assertNotIn("PUBLISH_LEASE", output.getvalue())
-        report.write_bytes(kept)
+        changed.write_bytes(kept)
+
+    def test_verify_of_a_single_landing_refuses_a_report_that_changes_while_it_runs(self):
+        rows = self.folder / "rows.json"
+        land.write_json(rows, {"rows": []})
+        self.make_record(0, row_report=str(rows), row_report_sha256=land.file_hash(rows))
+        for report in (self.folder / "landing-check.json", rows):
+            with self.subTest(report.name):
+                self.refuse_a_file_that_changes_during_verify(
+                    report, f"{report.name} no longer matches the SHA-256 its receipt records")
         self.lease_after_verify()
 
     def test_verify_takes_a_receipt_named_through_a_parent_folder(self):
@@ -8151,6 +8159,24 @@ class ConceptsLandingTests(unittest.TestCase):
             self.assertEqual(self.publish(self.base, self.head), 0)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
 
+    def test_publish_takes_its_receipt_named_through_a_parent_folder(self):
+        self.topic("Concepts/page.html")
+        self.concept_receipt()
+        self.git(self.shared, "merge", "--ff-only", self.branch)
+        with patch.object(land, "ssh", side_effect=self.local_verify):
+            self.assertEqual(self.publish(self.base, self.head,
+                                          receipt=self.folder / ".." / self.folder.name / self.path.name), 0)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
+
+    def test_verify_refuses_a_page_report_that_changes_while_it_runs_in_the_short_form_and_beside_a_full_check(self):
+        self.topic("Concepts/page.html")
+        for full in (None, 0):
+            self.concept_receipt(full=full)
+            for name in land.PAGE_CHECKS:
+                with self.subTest(full=full, page=name):
+                    LandingFixture.refuse_a_file_that_changes_during_verify(
+                        self, self.folder / f"{name}.json", "page_checks disagrees with the receipt")
+
     def test_light_failure_is_a_blocker_and_publish_stops(self):
         self.topic("Concepts/page.html")
         record = self.concept_receipt(lint=1)
@@ -8240,10 +8266,13 @@ class ConceptsLandingTests(unittest.TestCase):
         for listed, count, expected in ((0, 0, "pass"), (1, 1, "fail"), (50, 50, "fail"), (50, 60, "fail"),
                                         (0, 1, "could not run"), (1, 0, "could not run"), (1, 2, "could not run"),
                                         (49, 60, "could not run"), (0, -1, "could not run"), (0, None, "could not run"),
-                                        (0, False, "could not run"), (1, True, "could not run"), (1, "1", "could not run")):
+                                        (0, False, "could not run"), (1, True, "could not run"), (1, "1", "could not run"),
+                                        (0, 0.0, "could not run"), (1, 1.0, "could not run")):
             with self.subTest(listed=listed, count=count):
                 document = {"status": "fail" if listed else "pass", "failures": rows[:listed]}
                 self.assertEqual(land.page_answer(document, counts=(count,)), expected)
+                complete = "could not run" if (listed, count) == (50, 60) else expected
+                self.assertEqual(land.page_answer(document, counts=(count,), rows_kept=None), complete)
 
     def assert_unanswered_page_stops(self, text):
         self.topic("Concepts/page.html")

@@ -1896,8 +1896,9 @@ class LandingRun(unittest.TestCase):
             for subcheck, value in (spec or {}).items():
                 rows, reported = value if isinstance(value, tuple) else (value, len(value))
                 if reported:
-                    blocks.append({"check": subcheck, "failures": list(rows)[:cap]})
-                totals[subcheck] = {"status": "fail" if reported else "pass", "failures": reported}
+                    blocks.append({"check": subcheck, "status": "fail", "failures": list(rows)[:cap]})
+                totals[subcheck] = {"status": "fail" if reported else "pass", "failures": reported,
+                                    "failure_samples": list(rows)[:10]}
             report = {"check": name, "status": "fail" if blocks else "pass", "failures": blocks}
             if name == "run-gates":
                 report["checks"] = totals
@@ -2363,7 +2364,10 @@ class PageChecks(OneSubcheckLanding):
         code, report, _refs = self.landing(before, after, touched="scripts/tool.py", **how)
         return code, report["blocking_rows"]
 
-    def answer(self, entry, *blocks):
+    def without(self, document, field):
+        return {name: value for name, value in document.items() if name != field}
+
+    def answer(self, entry, *blocks, **changed):
         self.stub(gates={})
         plain = self.module.run_check
 
@@ -2371,7 +2375,9 @@ class PageChecks(OneSubcheckLanding):
             report = plain(name, *args, **kwargs)
             if name == "run-gates":
                 report["checks"][self.SUBCHECK] = entry
-                report["failures"] = [{"check": self.SUBCHECK, "failures": rows} for rows in blocks]
+                status = entry.get("status") if isinstance(entry, dict) else None
+                report["failures"] = changed.get(
+                    "listed", [{"check": self.SUBCHECK, "status": status, "failures": rows} for rows in blocks])
             return report
 
         self.module.run_check = run_check
@@ -2447,13 +2453,28 @@ class PageChecks(OneSubcheckLanding):
     def test_a_page_check_that_contradicts_itself_could_not_run(self):
         self.recorded_then_touched()
         for self.SUBCHECK in self.PAGES:
+            entry = {"status": "fail", "failures": 1, "failure_samples": [self.NEW]}
+            block = {"check": self.SUBCHECK, "status": "fail", "failures": [self.NEW]}
+            green = {"status": "pass", "failures": 0, "failure_samples": []}
+            for told, listed in (
+                (entry, [{**block, "status": "pass"}]), (entry, [{**block, "status": "WRONG"}]), (entry, [self.without(block, "status")]),
+                (entry, None), (entry, {}), (entry, "bad"), (green, None), (green, {}), (green, ""), (green, "corrupt"),
+                (self.without(green, "failure_samples"), []), (self.without(entry, "failure_samples"), [block]),
+                *(({**entry, "failure_samples": wrong}, [block]) for wrong in ("bad", None, [], {}, [self.OLD], [self.NEW, self.NEW])),
+            ):
+                with self.subTest(page=self.SUBCHECK, entry=told, listed=listed):
+                    self.answer(told, listed=listed)
+                    self.assert_could_not_run("its answer is incomplete or contradicts itself: {")
+            self.answer(entry, listed=[block])
+            self.assertEqual(self.compare("--json")[0], 2)
             for status, count, *blocks in (("fail", 0, []), ("pass", 1), ("pass", 1, [self.NEW]), (None, 0, []),
                                            ("skipped", 0, []), ("pass", 0, []), ("fail", 1), ("fail", 1, []), ("fail", 0, [self.NEW]),
                                            ("fail", 2, [self.NEW]), ("fail", 1, [self.NEW], [self.NEW]), ("pass", -1),
                                            ("pass", None), ("pass", "0"), ("fail", True, [self.NEW]), ("fail", 3, "bad"),
                                            ("fail", 1, None), ("fail", 1, {"error": "one"}), ("fail", 1, 1)):
                 with self.subTest(page=self.SUBCHECK, status=status, count=count, blocks=blocks):
-                    self.answer({"status": status, "failures": count}, *blocks)
+                    rows = blocks[0] if blocks and isinstance(blocks[0], list) else []
+                    self.answer({"status": status, "failures": count, "failure_samples": rows}, *blocks)
                     self.assert_could_not_run("its answer is incomplete or contradicts itself: {")
             for entry in (None, [], "pass", 0, {}, {"status": "pass"}, {"failures": 0},
                           {"status": "pass", "failures": 0, "failure_samples": None},
@@ -2467,10 +2488,10 @@ class PageChecks(OneSubcheckLanding):
     def test_a_page_check_that_answers_clearly_is_judged(self):
         self.recorded_then_touched()
         many = [f"finding {number}" for number in range(50)]
-        for code, entry, *blocks in ((0, {"status": "pass", "failures": 0}),
+        for code, entry, *blocks in ((0, {"status": "pass", "failures": 0, "failure_samples": []}),
                                      (0, {"status": "pass", "failures": 0, "failure_samples": [], "returncode": 0}),
-                                     (2, {"status": "fail", "failures": 1}, [self.NEW]),
-                                     (2, {"status": "fail", "failures": 60, "returncode": 1}, many)):
+                                     (2, {"status": "fail", "failures": 1, "failure_samples": [self.NEW]}, [self.NEW]),
+                                     (2, {"status": "fail", "failures": 60, "failure_samples": many[:10], "returncode": 1}, many)):
             with self.subTest(entry=entry):
                 self.answer(entry, *blocks)
                 self.assertEqual(self.compare("--json")[0], code)
@@ -2492,6 +2513,10 @@ class PageChecks(OneSubcheckLanding):
                 self.assert_could_not_run("run-gates reported nothing about it")
         self.stub(gates={name: [] for name in self.PAGES})
         self.assertEqual(self.compare("--json")[0], 0)
+        for table in (None, [], list(self.PAGES), " ".join(self.PAGES), 1):
+            with self.subTest(table=table):
+                self.assertEqual(self.module.pages_without_answer({"checks": table, "failures": []}, set(self.PAGES)),
+                                 [f"{name}: run-gates reported nothing about it" for name in self.PAGES])
 
     def test_the_offered_page_checks_are_the_names_the_program_holds_however_it_quotes_them(self):
         program = Path(self.repo, "scripts/pm-plans-verify.py")
@@ -2522,7 +2547,8 @@ class EveryRoadReadsAPageCheckAlike(OneSubcheckLanding):
     GREEN = {"status": "pass", "failures": []}
     MANY = {"status": "fail", "failures": [f"finding {number}" for number in range(60)]}
     ANSWERS = (
-        (0, 0, GREEN), (2, 1, RED), (2, 1, MANY),
+        (0, 0, GREEN), (2, 1, RED), (2, 1, MANY), (3, 0, MANY), (3, 2, MANY),
+        *((3, 1, {"status": "pass", "failures": [f"finding {number}" for number in range(count)]}) for count in (1, 49, 50, 60)),
         *((3, 0, wrong) for wrong in ({}, [], None, "pass", 0, {"status": "pass"}, {**GREEN, "failures": ""},
                                       {**GREEN, "failures": None}, {**GREEN, "failures": {}}, {**GREEN, "failures": 0},
                                       {**GREEN, "failures": ["one"]}, {**GREEN, "status": "PASS"}, RED)),
@@ -3729,10 +3755,49 @@ class ExportKeyedSubchecks(LandingRun):
             if rows == "unreadable":
                 return {"report": None, "timed_out": False, "error": "its report is not JSON (stand-in)",
                         "elapsed_seconds": 0.1}
-            return {"report": {"check": argv[0], "status": "fail" if rows else "pass",
-                               "failures": [dict(row) for row in rows]},
-                    "timed_out": False, "error": None, "elapsed_seconds": 0.1}
+            answer, returncodes = rows if isinstance(rows, tuple) else (
+                {"check": argv[0], "status": "fail" if rows else "pass", "failures": [dict(row) for row in rows]}, [])
+            return {"report": answer, "timed_out": False, "error": None, "elapsed_seconds": 0.1, "returncodes": returncodes}
         self.module.run_export = run_export
+
+    def test_an_export_that_is_no_answer_ends_a_page_check_as_exit_three_and_leaves_another_check_to_its_sample(self):
+        rows = [{"error": "size_diff", "actual": f"button {number}"} for number in range(60)]
+        red = {"status": "fail", "failures": rows, "returncode": 1}
+        killed, late = ({"error": "validator_killed_by_signal"}, {"error": "subcheck_timeout"})
+        sampled, keyed = 2, 1
+        for name, export, page, other in (
+            ("complete", (red, [1]), 2, keyed), ("of an earlier run", (red, []), 2, keyed),
+            ("without the exit code of its script", ({"status": "fail", "failures": rows}, []), 2, keyed),
+            ("green with rows", ({**red, "status": "pass"}, []), 3, keyed),
+            ("green with rows and exit 0", ({**red, "status": "pass", "returncode": 0}, [0]), 3, keyed),
+            ("its script ended with 0", ({**red, "returncode": 0}, [1]), 3, keyed),
+            ("its script ended with 2", ({**red, "returncode": 2}, [1]), 3, keyed),
+            ("it ended with 0", (red, [0]), 3, keyed), ("it ended with 2", (red, [2]), 3, keyed),
+            ("one row fewer", ({**red, "failures": rows[1:]}, [1]), 3, sampled),
+            ("one row more", ({**red, "failures": [*rows, rows[0]]}, [1]), 3, sampled),
+            ("other rows", ({**red, "failures": [{"error": "size_diff", "actual": n, "by": n} for n in range(60)]}, [1]), 3, sampled),
+            ("killed", ({**red, "failures": [*rows[:59], killed]}, [1]), 3, sampled),
+            ("out of time", ({**red, "failures": [*rows[:59], late]}, [1]), 3, sampled),
+            ("no output", ({**red, "failures": [*rows[:50], {"error": "validator_no_output"}, *rows[51:]]}, [1]), 3, None),
+            ("unreadable", "unreadable", 3, sampled), ("timeout", "timeout", 3, sampled),
+        ):
+            for subcheck, expected in (("validate_pm7_canon", page), ("validate_settings_layering", other)):
+                if expected is None:
+                    continue
+                with self.subTest(name, subcheck=subcheck):
+                    self.setUp()
+                    self.stub(gates={subcheck: []})
+                    self.record()
+                    self.touch("scripts/tool.py")
+                    self.stub(gates={subcheck: (rows, 60)})
+                    self.exports[subcheck.replace("_", "-")] = export
+                    code, out = self.compare("--json")
+                    recorded = Path(self.repo, "recorded.json")
+                    baseline = self.run_main("--record-baseline", "--baseline", "recorded.json")[0]
+                    self.assertEqual((code, baseline, recorded.exists()), (expected, 3, False) if expected == 3 else (expected, 0, True))
+                    if expected == 3:
+                        self.assertEqual(out, "")
+                        self.assertIn(f"check again. {subcheck}: its export (validate-pm7-canon) ", self.stderr)
 
     def land_ea_anchors(self, rows, export=None, argv=()):
         """main's one missing_ref in both copies of the plan-graph validator at the baseline; on the branch,

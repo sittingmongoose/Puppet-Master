@@ -500,6 +500,9 @@ and why, ending "the truncated rule applies":
   JSON or holds no list of failures. This is not an infrastructure result: the subcheck itself
   finished, so its total and its printed rows are known, and only the keying falls back.
 
+A page check never falls back from an export that ran. A mismatch, a timeout, a kill, a report that cannot be
+read or one that contradicts itself means that the page check could not run: exit 3, and no baseline is recorded.
+
 **How the export runs.** `python3 scripts/pm-plans-verify.py <command> --report <file> <arguments>`
 from the root, in a process group of its own and marked `PM_PLANS_VERIFY_AGGREGATE_CHILD=1` as the
 aggregates mark their children, so that a validator it starts stays in that group. It is killed with
