@@ -16330,7 +16330,7 @@
         "After 1 second",
         "On focus change"
       ],
-      "default": "After 1 second",
+      "default": "Off",
       "scope": [
         "global"
       ],
