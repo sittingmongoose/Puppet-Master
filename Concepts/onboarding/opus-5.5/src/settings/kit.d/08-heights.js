@@ -265,15 +265,17 @@ const o55hMark = (sc, top) => [...sc.querySelectorAll('.workspace-separator, [da
 function o55hWay(sc, by) {
   const waiting = o55hWaiting();
   if (!waiting.length) return [];
-  const zoom = o55pZoom(), view = sc.getBoundingClientRect(), down = by > 0, boxes = waiting.map(workspace => [workspace, o55hBody(workspace).getBoundingClientRect()]);
-  return down ? boxes.filter(([, box]) => box.bottom >= view.top).map(([workspace, box]) => [workspace, (box.top - view.bottom) / zoom, box.height / zoom])
-    : boxes.filter(([, box]) => box.top < view.top).map(([workspace, box]) => [workspace, (view.top - box.bottom) / zoom, box.height / zoom]).reverse();
+  const zoom = o55pZoom(), view = sc.getBoundingClientRect(), end = by === Infinity, boxes = waiting.map(workspace => [workspace, o55hBody(workspace).getBoundingClientRect()]);
+  const foot = end ? sc.querySelector('.settings-end-space').getBoundingClientRect().top : view.top;
+  return by > 0 && !end ? boxes.filter(([, box]) => box.bottom >= view.top).map(([workspace, box]) => [workspace, (box.top - view.bottom) / zoom, box.height / zoom])
+    : boxes.filter(([, box]) => end || box.top < foot).map(([workspace, box]) => [workspace, (foot - box.bottom) / zoom, box.height / zoom]).reverse();
 }
-function o55hCross(way, by, learn) {
-  const learned = [];
+HEIGHTS.edge = sc => 2 * (sc.clientHeight || window.innerHeight || 900);
+function o55hCross(sc, way, by, learn) {
+  const learned = [], far = by === Infinity ? HEIGHTS.edge(sc) : Math.abs(by);
   let grown = 0;
   for (const [workspace, away, height] of way) {
-    if (away + grown > Math.abs(by)) break;
+    if (away + grown > far) break;
     const page = learn(workspace);
     if (!page) return null;
     learned.push([workspace, page]);
@@ -285,12 +287,12 @@ HEIGHTS.through = (sc, by) => {
   const way = o55hWay(sc, by);
   if (!way.length) return 0;
   const now = o55hNow(), mark = o55hMark(sc, sc.getBoundingClientRect().top), from = mark.getBoundingClientRect().top;
-  HEIGHTS.place(o55hCross(way, by, workspace => HEIGHTS.learn(workspace, now)));
+  HEIGHTS.place(o55hCross(sc, way, by, workspace => HEIGHTS.learn(workspace, now)));
   return (mark.getBoundingClientRect().top - from) / o55pZoom();
 };
 HEIGHTS.reach = (sc, by, land) => {
   const way = o55hWay(sc, by), now = o55hNow();
-  if (o55hCross(way, by, workspace => o55hReady(workspace, now))) return false;
+  if (o55hCross(sc, way, by, workspace => o55hReady(workspace, now))) return false;
   o55hUrgent(o55hGoOn, HEIGHTS.going = { sc, by, land, way, ...now, pages: new Map() });
   return true;
 };
@@ -300,11 +302,12 @@ function o55hGoOn(going) {
   if (HEIGHTS.going !== going) return;
   const until = performance.now() + O55H_TASK, late = () => performance.now() >= until, now = o55hNow();
   if (!o55hStands(going, now)) return HEIGHTS.land();
-  const known = o55hCross(going.way, going.by, workspace => {
-    while (!going.pages.get(workspace) && !late()) going.pages.set(workspace, o55hPiece(workspace, now, O55H_SHARES));
+  let measured = false;
+  const known = o55hCross(going.sc, going.way, going.by, workspace => {
+    while (!going.pages.get(workspace) && !late()) { measured = true; going.pages.set(workspace, o55hPiece(workspace, now, O55H_SHARES)); }
     return going.pages.get(workspace);
   });
-  if (known && !late()) HEIGHTS.land(); else o55hUrgent(o55hGoOn, going);
+  if (known && !measured) HEIGHTS.land(); else o55hUrgent(o55hGoOn, going);
 }
 HEIGHTS.land = () => {
   const going = HEIGHTS.going;

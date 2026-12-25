@@ -231,7 +231,7 @@ PLACE.sizeEnd = function (sc, end) {
   const set = parseFloat(end.style.height), cur = Number.isFinite(set) ? set : 0;
   let next = want;
   /* shrinking by more than the room below the screen would pull the page up under the reader */
-  if (want < cur) next = Math.max(want, cur - Math.max(0, sc.scrollHeight - ch - sc.scrollTop));
+  if (want < cur) { this.correct(); next = Math.max(want, cur - Math.max(0, sc.scrollHeight - ch - sc.scrollTop)); }
   end.__o55Want = want;
   if (Number.isFinite(set) && Math.abs(next - cur) < .5) return;
   const followEnd = this.endScroller === sc && next > cur && sc.scrollHeight - sc.clientHeight - sc.scrollTop <= 2;

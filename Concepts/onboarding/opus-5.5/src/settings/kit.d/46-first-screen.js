@@ -665,7 +665,7 @@ function o55fsMountEdge(sc, end) {
   const bodies = [...sc.querySelectorAll('[data-continuous-workspace-body]')];
   if (end) bodies.reverse();
   let h = 0;
-  const need = 2 * (sc.clientHeight || window.innerHeight || 900);
+  const need = HEIGHTS.edge(sc);
   for (const b of bodies) {
     if (h >= need) break;
     const body = b.dataset.workspaceMounted === 'false' ? mountContinuousWorkspace(b.dataset.continuousWorkspaceBody) : b;

@@ -1924,7 +1924,7 @@ const modeSpread = (img, rect) => {
 		const bodies = new Map(domains.flatMap((d) => d.workspaces).map((w) => [w.id, { id: w.id, dataset: { workspaceMounted: 'false' }, style: { minHeight: '' }, drawn: 0, parts: [], querySelectorAll: () => bodies.get(w.id).parts, getBoundingClientRect: () => at(w.id) }]));
 		const height = (id) => bodies.get(id).dataset.workspaceMounted === 'false' ? parseFloat(bodies.get(id).style.minHeight) || 0 : bodies.get(id).drawn;
 		const at = (id) => { let y = -M.scroll; for (const w of here().workspaces) { y += HEAD; if (w.id === id) return { top: y, bottom: y + height(id), height: height(id), width: 800 }; y += height(w.id); } return null; };
-		const sc = { getBoundingClientRect: () => ({ top: 0, bottom: VIEW, height: VIEW, width: 800 }), querySelector: () => null,
+		const sc = { getBoundingClientRect: () => ({ top: 0, bottom: VIEW, height: VIEW, width: 800 }), querySelector: (q) => (q === '.settings-end-space' ? { getBoundingClientRect: () => ({ top: at(here().workspaces.at(-1).id).bottom }) } : null),
 			querySelectorAll: () => here().workspaces.map((w) => ({ getBoundingClientRect: () => { const b = at(w.id); return { top: b.top - HEAD, bottom: b.top, height: HEAD, width: 800 }; } })) };
 		const root = { querySelector: (q) => { if (q === '#settings-document') return sc.gone ? null : Object.assign(sc, { clientHeight: M.view, isConnected: true }); const id = (q.match(/body="([^"]+)"/) || [])[1]; return id && here().workspaces.some((w) => w.id === id) ? bodies.get(id) : null; }, addEventListener: (type, fn) => { on[type] = fn; } };
 		const PM51 = {}, o55fs = { get seq() { return M.seq; }, unsized: false, pending: new Set() }, ends = [];
@@ -2074,6 +2074,13 @@ const modeSpread = (img, rect) => {
 		assert.deepEqual(m.log, ['one', 'two', 'three'], 'it measures the pages it crosses down to the new view\'s foot, not the one after');
 		m.log.length = 0; m.HEIGHTS.through(m.sc, 3000); assert.deepEqual(m.log, [], 'the same way again costs nothing');
 		m.HEIGHTS.through(m.sc, 1e9); assert.deepEqual(m.log, ['four', 'five'], 'a wheel past the end measures all of it'); }
+	const first = readFileSync(new URL('46-first-screen.js', KIT), 'utf8'), draws = (m) => new Function('HEIGHTS', 'mountContinuousWorkspace', `${first.match(/\nfunction o55fsMountEdge\([\s\S]*?\n\}\n/)[0]}\nreturn o55fsMountEdge;`)(m.HEIGHTS, (id) => { m.mount(id); })(
+		{ clientHeight: VIEW, querySelectorAll: () => m.workspaces.map(({ id }) => ({ dataset: { workspaceMounted: 'false', continuousWorkspaceBody: id }, closest: () => ({ offsetHeight: HEAD + m.height(id) }) })) }, true);
+	for (const [five, crossed] of [[800, ['five', 'four']], [2 * VIEW - HEAD, ['five', 'four']], [2 * VIEW - HEAD + 1, ['five']]]) { const m = make(); m.M.view = VIEW; m.M.real.five = five; m.open('here'); m.paint(); m.log.length = 0; m.HEIGHTS.through(m.sc, Infinity);
+		assert.deepEqual([m.log, m.height('three')], [crossed, 0], `End measures from the end upwards what its landing draws, two views, and nothing of what it jumps over (last page ${five} px)`);
+		m.log.length = 0; m.HEIGHTS.through(m.sc, Infinity); assert.deepEqual(m.log, [], 'the same way again costs nothing');
+		draws(m); assert.deepEqual([m.log.filter((what) => !what.startsWith('mount ')), m.log[0]], [[], 'mount five'], 'and what the landing then draws is no more than was measured'); }
+	{ const m = make(); m.M.view = VIEW; m.open('here'); m.paint(); m.M.scroll = 5 * HEAD; m.log.length = 0; m.HEIGHTS.through(m.sc, Infinity); assert.deepEqual(m.log, ['five', 'four'], 'also where the reader already stands at the end of a page nobody has measured'); }
 	{ const m = make(); m.open('here'); m.mount('four'); m.M.scroll = 3 * HEAD + 200; m.log.length = 0;
 		const row = m.bodies.get('four').getBoundingClientRect().top, added = m.HEIGHTS.through(m.sc, -1000);
 		assert.deepEqual([m.log, added, m.bodies.get('four').getBoundingClientRect().top - row], [['four', 'three'], 3000, 3000], 'a wheel up measures the page that reaches above the view and those it crosses, and says how far they push the view down'); }
@@ -2099,6 +2106,12 @@ const modeSpread = (img, rect) => {
 	{ const asked = [], m = going(3000, { scheduler: asked }), most = []; m.M.piece = 30; while (m.tasks.length) { const was = m.did(); m.task(); most.push(m.did() - was); }
 		assert.deepEqual([most, m.log, m.landed.length], [[3, 3, 3, 0], ['one', 'two', 'three'], 1], 'short pieces share a task until its 80 ms are over, and what is left then, the landing too, gets the next one');
 		assert.deepEqual([...new Set(asked)], ['user-blocking'], 'the browser is told that the reader waits for it, so no background work comes in between'); }
+	{ const m = going(3000), most = []; m.M.piece = 10; while (m.tasks.length) { const was = m.did(); m.task(); most.push([m.did() - was, m.landed.length]); }
+		assert.deepEqual(most, [[8, 0], [1, 0], [0, 1]], 'the landing never shares a task with a measurement, however short, for it draws the view itself'); }
+	{ const m = going(Infinity); assert.deepEqual([m.later, m.did()], [true, 0], 'End waits the same way'); while (m.tasks.length && !m.landed.length) m.task();
+		assert.deepEqual([m.landed, m.log], [[[Infinity, 0, 0]], ['five', 'four']], 'for what its landing draws, and lands on it with nothing left to measure');
+		m.rest(); assert.deepEqual([m.workspaces.map((w) => m.height(w.id)), m.ready.length], [Object.values(REAL), 1], 'what lies above is measured after that, as ever'); }
+	{ const m = going(Infinity); m.task(); m.input.wheel({ isTrusted: true, deltaY: 100 }); assert.equal(m.landed.length, 0, 'a wheel down leaves End waiting'); m.HEIGHTS.going.by += 100; m.input.wheel({ isTrusted: true, deltaY: -100 }); assert.deepEqual([m.landed.map(([way]) => way), m.log], [[Infinity], ['five', 'four']], 'one up lands it first'); }
 	{ const m = going(3000); m.task(); m.task(); const idle = m.idle.length; m.rest(); assert.deepEqual([m.log.length, idle], [0, 1], 'the measuring ahead rests in that time'); while (m.tasks.length) m.task(); assert.equal(m.idle.length, 1, 'and goes on after the landing'); m.rest(); assert.equal(m.ready.length, 1); }
 	for (const [what, type, event] of [['a key', 'keydown', {}], ['a press', 'pointerdown', {}], ['a touch', 'touchstart', {}], ['a wheel back', 'wheel', { deltaY: -100 }], ['a sideways wheel', 'wheel', { deltaY: 0 }]]) { const m = going(3000); m.task(); m.task(); m.task();
 		m.input[type]({ isTrusted: false, ...event }); assert.equal(m.landed.length, 0, `${what} made by a script changes nothing`);
@@ -2264,11 +2277,11 @@ const modeSpread = (img, rect) => {
 	const LAST = 330, VIEW = 900, REST = 20000, ENDS = VIEW - LAST + 48;
 	const page = ({ mounted, held, waiting = 0, drawn = null }) => {
 		const section = { parentElement: { closest: () => null }, closest: () => null }, body = { dataset: { continuousWorkspaceBody: 'last', workspaceMounted: String(mounted) }, querySelectorAll: () => drawn == null ? [] : [section] };
-		const end = { style: {} }, sc = { scrollTop: 0, clientHeight: VIEW, get scrollHeight() { return REST + (parseFloat(end.style.height) || 0); }, querySelectorAll: () => [{}, { querySelector: () => body }], querySelector: () => end };
-		const PLACE = {}, HEIGHTS = { standing: new Map(held == null ? [] : [['last', { last: held }]]) }, o55fs = { pending: { size: waiting } };
+		const end = { style: {} }, sc = { scrollTop: 0, clientHeight: VIEW, rest: REST, get scrollHeight() { return sc.rest + (parseFloat(end.style.height) || 0); }, querySelectorAll: () => [{}, { querySelector: () => body }], querySelector: () => end };
+		const PLACE = { correct() {} }, HEIGHTS = { standing: new Map(held == null ? [] : [['last', { last: held }]]) }, o55fs = { pending: { size: waiting } };
 		const boxes = new Function('PLACE', 'HEIGHTS', 'o55fs', 'o55pScroller', 'o55pWrite', `${open}\n${own}\nreturn o55pBoxHeights;`)(PLACE, HEIGHTS, o55fs, () => sc, () => {});
 		boxes.set(sc, VIEW); boxes.set(body, 5000); if (drawn != null) boxes.set(section, drawn);
-		PLACE.sizeEnd(); return { end, PLACE, HEIGHTS, body, boxes, section, o55fs, height: () => end.style.height };
+		PLACE.sizeEnd(); return { sc, end, PLACE, HEIGHTS, body, boxes, section, o55fs, height: () => end.style.height };
 	};
 	assert.equal(page({ mounted: false, held: LAST }).height(), `${ENDS}px`, 'the end space comes from the last section\'s real height before that page is drawn');
 	assert.equal(page({ mounted: true, held: LAST, drawn: LAST }).height(), `${ENDS}px`, 'and is the same once it is drawn');
@@ -2284,6 +2297,9 @@ const modeSpread = (img, rect) => {
 		m.boxes.set(inside, 351); m.body.querySelectorAll = () => [m.section, inside]; m.end.style = {}; m.PLACE.sizeEnd(); assert.equal(m.height(), `${VIEW - last + 48}px`, says); }
 	{ const m = page({ mounted: true, held: null, waiting: 3, drawn: 56 }); assert.equal(m.height(), undefined, 'nor does a list that waits at an unknown height');
 		m.HEIGHTS.standing.set('last', { last: LAST }); m.boxes.set(m.section, LAST); m.PLACE.sizeEnd(); assert.equal(m.height(), `${ENDS}px`); }
+	for (const [below, size] of [[0, ENDS], [60, ENDS - 60], [500, ENDS - 100]]) { const m = page({ mounted: true, held: LAST, drawn: LAST }), end = () => m.sc.scrollHeight - VIEW; m.sc.scrollTop = end() - below; m.boxes.set(m.section, LAST + 100);
+		m.sc.rest += 4000; let owed = 4000; m.PLACE.correct = () => { m.sc.scrollTop += owed; owed = 0; }; m.PLACE.sizeEnd();
+		assert.deepEqual([m.height(), end() - m.sc.scrollTop], [`${size}px`, below - ENDS + size], `a page above that gets its height is no room below the screen: the place takes that back first, and the end space shrinks by no more than the ${below} px the reader has below`); }
 	const held = place.slice(place.indexOf('function o55pWrite('), place.indexOf('const o55pReserveEl')) + place.slice(place.indexOf('function o55pLetGo('), place.indexOf('const o55pBoxHeights')), told = place.slice(place.indexOf("root.addEventListener('scroll', e => {"), place.indexOf('const o55pJump'));
 	const reader = ({ at = 1000, row = 1100, long = 5000 } = {}) => {
 		const m = { above: row, long, at, hear: null }, el = {}, sc = { clientHeight: VIEW, get scrollHeight() { return m.long; }, get scrollTop() { return m.at = Math.max(0, Math.min(m.at, m.long - VIEW)); }, scrollTo: ({ top }) => { m.at = Math.max(0, Math.min(top, m.long - VIEW)); }, querySelector: () => null };
