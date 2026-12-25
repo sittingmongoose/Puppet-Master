@@ -3605,7 +3605,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
         </div>
       </div>
       <div class="detail-scrim" data-action="close-details" style="display:none"></div>
-      <aside class="detail-inspector" aria-label="Setting explanation" aria-hidden="true" style="display:none"></aside>
+      <aside class="detail-inspector" tabindex="-1" aria-label="Setting explanation" aria-hidden="true" style="display:none"></aside>
     </div>`;
   }
 
@@ -3932,7 +3932,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
 
   function renderDetailInspector(setting, section, workspace) {
-    return `<aside class="detail-inspector" aria-label="Setting explanation">${renderDetailInspectorBody(setting, section, workspace)}</aside>`;
+    return `<aside class="detail-inspector" tabindex="-1" aria-label="Setting explanation">${renderDetailInspectorBody(setting, section, workspace)}</aside>`;
   }
 
   function detailBlock(title, text) { return text ? `<div class="detail-block"><div class="detail-block-title">${escapeHtml(title)}</div><p>${escapeHtml(text)}</p></div>` : ''; }
@@ -4360,7 +4360,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   function openDrawer({ title, subtitle = '', body = '', primaryLabel = '', onPrimary = null }) {
     const returnTarget=captureTransientFocus();closeOverlay(false);
     const wrap=document.createElement('div');wrap.className='drawer-wrap';wrap._pmReturnFocus=returnTarget;
-    wrap.innerHTML=`<aside class="drawer" role="dialog" aria-modal="true" aria-label="${escAttr(title)}">
+    wrap.innerHTML=`<aside class="drawer" tabindex="-1" role="dialog" aria-modal="true" aria-label="${escAttr(title)}">
       <div class="dialog-head"><div class="dialog-head-copy"><div class="dialog-title">${escapeHtml(title)}</div>${subtitle?`<div class="dialog-sub">${escapeHtml(subtitle)}</div>`:''}</div><button class="icon-btn" data-action="close-overlay" aria-label="Close">${icon('close')}</button></div>
       <div class="drawer-body">${body}</div>
       <div class="drawer-footer"><button class="btn" data-action="close-overlay">Close</button>${onPrimary?`<button class="btn primary" data-callback="${registerAction(()=>{const result=onPrimary(wrap);if(result!==false&&wrap.isConnected)closeDrawerWrap(wrap);})}">${escapeHtml(primaryLabel||'Apply')}</button>`:''}</div>
@@ -5216,7 +5216,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
        with nothing to show, the body is not rendered (and no-body drops the head's rule so the footer's
        own rule stays the single divider). */
     const hasBody=String(body==null?'':body).trim()!=='';
-    overlay.innerHTML=`<section class="dialog ${wide?'wide':''}${hasBody?'':' no-body'}" role="dialog" aria-modal="true" aria-label="${escAttr(title)}">
+    overlay.innerHTML=`<section class="dialog ${wide?'wide':''}${hasBody?'':' no-body'}" tabindex="-1" role="dialog" aria-modal="true" aria-label="${escAttr(title)}">
       <div class="dialog-head"><div class="dialog-head-copy"><div class="dialog-title">${escapeHtml(title)}</div>${subtitle?`<div class="dialog-sub">${escapeHtml(subtitle)}</div>`:''}</div><button class="icon-btn" data-action="close-overlay" aria-label="Close">${icon('close')}</button></div>
       <form class="dialog-form">${hasBody?`<div class="dialog-body">${body}</div>`:''}<div class="dialog-footer"><button type="button" class="btn" data-action="close-overlay">${escapeHtml(cancelLabel)}</button>${onSave?`<button type="submit" class="btn primary">${escapeHtml(saveLabel)}</button>`:''}</div></form>
     </section>`;
@@ -8215,7 +8215,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
     const modal=openSurfaces().pop()?.querySelector('[role="dialog"]');if(!modal)return;
     const focusable=controlsIn(modal);
     if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];
-    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    if(event.shiftKey&&(document.activeElement===first||document.activeElement===modal)){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
   }
 
   function bindEvents() {
