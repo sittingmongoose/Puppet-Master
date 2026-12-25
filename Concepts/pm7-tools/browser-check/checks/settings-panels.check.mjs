@@ -245,6 +245,35 @@ export const tests = {
 		const second = await state();
 		await t.check('the next Escape closes the sheet', !second.sheet, JSON.stringify(second));
 	},
+	'choosing Nothing more shows the delay the agent now has': async (t) => {
+		const f = await openSettings(t);
+		await go(f, 'general', 'notifications', 'events');
+		await f.evaluate(() => document.querySelector('[data-continuous-workspace-body="notifications"] [data-action="pm51-notifications-add-agent"]').click());
+		await f.waitForSelector(`${DRAWER}.is-open select[data-part="after"]`, { state: 'attached', timeout: 8000 });
+		await frames(f, 420);
+		const delay = () => f.evaluate((d) => {
+			const after = document.querySelector(`${d} select[data-part="after"]`);
+			return { after: after.value, shown: after.closest('.pm51-dd')?.querySelector('.pm51-dd-value')?.textContent.trim(), id: after.dataset.id };
+		}, DRAWER);
+		const choose = async (part, value) => {
+			await f.evaluate(([d, p, v]) => {
+				const select = document.querySelector(`${d} select[data-part="${p}"]`);
+				select.value = v;
+				select.dispatchEvent(new Event('change', { bubbles: true }));
+			}, [DRAWER, part, value]);
+			await frames(f, 420);
+		};
+		await choose('to', 'repeat');
+		await choose('after', '5 minutes');
+		await choose('to', 'none');
+		const panel = await delay();
+		await closeAll(t, f);
+		await go(f, 'general', 'notifications', 'events');
+		await f.evaluate((id) => document.querySelector(`[data-continuous-workspace-body="notifications"] [data-action="pm51-notifications-group"][data-id="${id}"]`).click(), panel.id);
+		await frames(f, 420);
+		const again = await delay();
+		await t.check('the open panel shows what opening it again shows', panel.after === again.after && panel.shown === again.shown, JSON.stringify({ panel, again }));
+	},
 	'every saved change made in a panel shows on the page behind and in the panel when it is opened again': async (t) => {
 		const f = await openSettings(t);
 		await f.evaluate(() => {

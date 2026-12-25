@@ -648,19 +648,22 @@
   const nameTaken = (name, except) => events().some(e => e !== except && e.name.toLowerCase() === String(name).toLowerCase());
   const groupFacts = g => [{ label: 'Watches', value: g.events.length ? `${g.events.length} ${g.events.length === 1 ? 'alert' : 'alerts'}` : 'Nothing yet' }, { label: 'Sends to', value: g.destinations.length ? g.destinations.join(', ') : 'Nowhere yet' }, { label: 'Escalation', value: escText(g) }];
   const syncGroupSheet = (el, g) => { const w = el.closest('.drawer-wrap'); if (!w) return; const facts = groupFacts(g); w.querySelectorAll('.pm51-hero-facts dd').forEach((dd, i) => { if (facts[i]) dd.textContent = facts[i].value; }); const st = w.querySelector('.pm51-hero-status'); if (st) st.innerHTML = PM51.status(g.status === 'active' ? 'On' : 'Off', g.status === 'active' ? 'ready' : 'off'); };
-  function groupPanel(id) {
-    const g = (N().agents || []).find(x => x.id === id); if (!g) return;
-    const p = escParts(g);
+  function groupBody(g) {
+    const id = g.id, p = escParts(g);
     const then = [{ value: 'none', label: 'Nothing more' }, { value: 'repeat', label: 'Repeat the alert' }, ...destsSorted().map(d => ({ value: d.name, label: `Also send to ${d.name}`, meta: typeLabel(d), group: 'Your destinations' }))];
-    PM51.panel({
-      icon: 'users', eyebrow: 'Notification agent', title: g.name, status: { label: g.status === 'active' ? 'On' : 'Off', tone: g.status === 'active' ? 'ready' : 'off' },
-      facts: groupFacts(g),
-      body: PM51.panelSection('Name', PM51.field('Name', PM51.input(g.name, { action: 'pm51-notifications-group-name', data: { id }, label: 'Agent name', placeholder: 'e.g. Release watcher' })) + PM51.rows([{ label: 'Agent is on', control: PM51.toggle(g.status === 'active', { action: 'pm51-notifications-group-toggle', data: { id }, label: 'Agent is on' }) }]), undefined, { icon: 'edit' })
+    return PM51.panelSection('Name', PM51.field('Name', PM51.input(g.name, { action: 'pm51-notifications-group-name', data: { id }, label: 'Agent name', placeholder: 'e.g. Release watcher' })) + PM51.rows([{ label: 'Agent is on', control: PM51.toggle(g.status === 'active', { action: 'pm51-notifications-group-toggle', data: { id }, label: 'Agent is on' }) }]), undefined, { icon: 'edit' })
         + PM51.panelSection('Watches these alerts', events().length ? PM51.rows(events().map(e => ({ label: e.name, help: e.priority || 'Normal', control: PM51.toggle(g.events.includes(e.name), { action: 'pm51-notifications-group-event', data: { id, event: e.name }, label: `Watch ${e.name}` }) }))) : PM51.note('Add alerts under Events first.'), 'When one of them fires, the agent takes over.', { icon: 'eye' })
         + PM51.panelSection('Sends them to', PM51.rows(destsSorted().map(d => ({ label: d.name, help: typeLabel(d), control: PM51.toggle(g.destinations.includes(d.name), { action: 'pm51-notifications-group-dest', data: { id, dest: d.name }, label: `Send to ${d.name}` }) }))), undefined, { icon: 'route' })
         + PM51.panelSection('If nobody responds', PM51.field('Then', PM51.dropdown(p.to, then, { action: 'pm51-notifications-group-escalation', data: { id, part: 'to' }, label: 'Then' }))
           + PM51.field('After', PM51.dropdown(p.after, DELAYS, { action: 'pm51-notifications-group-escalation', data: { id, part: 'after' }, label: 'After' })), undefined, { icon: 'clock' })
-        + PM51.panelSection('Remove', `<div class="pm51-notif-inline">${PM51.btn({ label: 'Remove agent', icon: 'trash', danger: true, small: true, action: 'pm51-notifications-group-remove', data: { id } })}</div>`, 'Its alerts keep going to their own destinations.', { icon: 'trash' }),
+        + PM51.panelSection('Remove', `<div class="pm51-notif-inline">${PM51.btn({ label: 'Remove agent', icon: 'trash', danger: true, small: true, action: 'pm51-notifications-group-remove', data: { id } })}</div>`, 'Its alerts keep going to their own destinations.', { icon: 'trash' });
+  }
+  function groupPanel(id) {
+    const g = (N().agents || []).find(x => x.id === id); if (!g) return;
+    PM51.panel({
+      icon: 'users', eyebrow: 'Notification agent', title: g.name, status: { label: g.status === 'active' ? 'On' : 'Off', tone: g.status === 'active' ? 'ready' : 'off' },
+      facts: groupFacts(g),
+      body: groupBody(g),
       primaryLabel: 'Done', onPrimary: () => save()
     });
   }
@@ -1054,7 +1057,9 @@
   PM51.onChange('notifications-group-escalation', el => {
     const g = (N().agents || []).find(x => x.id === ds(el, 'id')); if (!g) return;
     const p = escParts(g); p[ds(el, 'part') === 'after' ? 'after' : 'to'] = el.value; g.escalation = escStore(p); save();
-    const dd = el.closest('.drawer-wrap')?.querySelectorAll('.pm51-hero-facts dd')[2]; if (dd) dd.textContent = escText(g);
+    const w = el.closest('.drawer-wrap'); if (!w) return;
+    PM51.redraw(w.querySelector('.pm51-panel-body'), groupBody(g));
+    syncGroupSheet(w, g);
   });
   const groupOf = el => (N().agents || []).find(x => x.id === ds(el, 'id'));
   const toggleIn = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
