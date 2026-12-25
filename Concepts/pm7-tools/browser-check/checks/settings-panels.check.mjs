@@ -279,8 +279,9 @@ export const tests = {
 						openers.add(opener.action);
 						const first = await snapshot(f, DRAWER);
 						await closeAll(t, f);
+						const pageBefore = await snapshot(f, `[data-continuous-workspace-body="${ws}"]`);
 						if (!(await reopen())) continue;
-						const sameThing = first === (await snapshot(f, DRAWER));
+						const sameThing = first === (await snapshot(f, DRAWER)) && pageBefore === (await snapshot(f, `[data-continuous-workspace-body="${ws}"]`));
 						if (!sameThing) t.log(`${opener.action} opens something new each time; only the page is compared for it`);
 						for (const control of await changers(f)) {
 							if (done.has(control.action)) continue;

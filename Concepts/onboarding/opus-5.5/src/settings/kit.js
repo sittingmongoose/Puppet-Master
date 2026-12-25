@@ -683,6 +683,7 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
     <div class="pm51-panel-body">${body}</div>
     <footer class="pm51-panel-foot"><button type="button" class="btn" data-action="close-overlay">${h(closeLabel)}</button><span class="pm51-panel-foot-spacer"></span>${secondary}${primary}</footer>
   </aside>`;
+  o55cKeep(wrap.innerHTML);
   wrap.querySelectorAll('.pm51-panel-body > *').forEach((n, i) => { n.classList.add('pm51-reveal'); n.style.setProperty('--pm51-i', String(i)); });
   const drawer = wrap.querySelector('.drawer');
   wrap.addEventListener('mousedown', e => { if (e.target === wrap) dismissTop(); });

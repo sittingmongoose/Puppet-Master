@@ -297,6 +297,7 @@ PM51.swapRow = (el, next) => {
    its own transition never ran: the whole page shook. A body that is already mounted is patched now, like the page and
    a row: only what differs changes, and a section that is new still arrives as before. */
 PM51.patchInner = (live, html) => {
+  o55cKeep(html);
   if (o55cMode || !live.firstElementChild) { live.innerHTML = html; return; }
   const tpl = document.createElement('template'); tpl.innerHTML = html;
   o55cMode = 'body';
