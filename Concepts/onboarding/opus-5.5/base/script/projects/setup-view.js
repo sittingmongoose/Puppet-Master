@@ -597,7 +597,7 @@
       // a service with no code to type: its own page, opened again or copied to another browser (4.15)
       if (methods.indexOf('device') < 0) {
         const url = (rec.address || 'https://' + (rec.host || '')).replace(/\/+$/, '') + '/login/oauth/authorize?client=puppet-master';
-        put(box, line(null, [w('np.signin.pageLead'), code(url)], { icon: 'globe', after: [link(w('np.signin.openPage'), () => PJX.toast(w('np.signin.openPage'), url, 'info'), { key: key + ':openpage', cmd: 'cmd.auth_profile.open_official_page' }), link(w('np.signin.copyPage'), () => { try { W.navigator.clipboard.writeText(url); } catch (e) { /* no clipboard */ } PJX.toast(w('np.signin.copied'), url, 'success'); }, { key: key + ':copypage' })] }));
+        put(box, line(null, [w('np.signin.pageLead'), code(url)], { icon: 'globe', after: [link(w('np.signin.openPage'), () => PJX.toast(w('np.signin.openPage'), url, 'info'), { key: key + ':openpage', cmd: 'cmd.auth_profile.open_official_page' }), link(w('np.signin.copyPage'), () => { W.O55.util.copyText(url).then(ok => PJX.toast(w(ok ? 'np.signin.copied' : 'np.signin.copyRefused'), url, ok ? 'success' : 'warning')); }, { key: key + ':copypage' })] }));
       }
     }
     // sign-up turned off on this server: no sign-up link, the administrator instead (4.16)

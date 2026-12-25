@@ -64,9 +64,10 @@ function copyText(text, done) {
     ta.value = text;
     (PMW.overlay ? PMW.overlay() : D.body).appendChild(ta);
     ta.select();
-    try { D.execCommand('copy'); } catch (_) {}
+    var ok = false;
+    try { ok = D.execCommand('copy'); } catch (_) {}
     ta.remove();
-    PMW.toast(done);
+    PMW.toast(ok ? done : 'Nothing was copied: this window may not use your clipboard.');
   }
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { PMW.toast(done); }, fallback); return; }

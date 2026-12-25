@@ -896,7 +896,7 @@
     'np.signin.perm.gitea.create': 'For a new Project: Read and write for repository and user, and organization to make it in an organization.',
     'np.signin.perm.gitea.existing': 'For this Project: Read and write for repository, Read for user.',
     'np.signin.codeExpiresMin': '{service}’s code works for {n} minutes. A new one is made if it runs out.',
-    'np.signin.pageLead': 'Its sign-in page: ', 'np.signin.openPage': 'Open the page', 'np.signin.copyPage': 'Copy address', 'np.signin.copied': 'Address copied',
+    'np.signin.pageLead': 'Its sign-in page: ', 'np.signin.openPage': 'Open the page', 'np.signin.copyPage': 'Copy address', 'np.signin.copied': 'Address copied', 'np.signin.copyRefused': 'Nothing was copied: this window may not use your clipboard.',
     'np.signin.noSignup': 'Sign-up is turned off on {host}. Ask its administrator for an account, then sign in here.',
     'np.details.publicReal': 'Public', 'np.details.cap.reach.limited': 'Your choice is Public. {org}’s profile is limited, so in practice only people signed in to {host} can see it.',
     'np.details.cap.reach.private': 'Your choice is Public. {org}’s profile is private, so in practice only members of {org} can see it.',

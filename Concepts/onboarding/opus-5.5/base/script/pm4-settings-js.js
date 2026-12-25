@@ -7300,7 +7300,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
         items.push(
           { label: 'Show advanced controls', icon: 'sliders', onClick: () => showToast('Advanced controls', 'Expert and advanced rows stay available in their owning sections.', 'info') },
           { label: 'Reset this section', icon: 'refresh', onClick: () => showToast('Reset requires confirmation', 'No settings were changed by this concept simulation.', 'warning') },
-          { label: 'Copy deep link', icon: 'link', onClick: () => { navigator.clipboard?.writeText(location.href); showToast('Deep link copied', 'The current destination is encoded in the URL.'); } }
+          { label: 'Copy deep link', icon: 'link', onClick: () => { window.O55.util.copyText(location.href).then(ok => showToast(ok ? 'Deep link copied' : 'Nothing was copied: this window may not use your clipboard.', ok ? 'The current destination is encoded in the URL.' : location.href, ok ? 'success' : 'warning')); } }
         );
         openMenu(el, items, 'Page options');
         return;
