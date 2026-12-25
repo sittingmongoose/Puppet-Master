@@ -7,7 +7,11 @@ const SANDBOX_FOCUS = /Permissions policy violation: focus-without-user-activati
 const HELPERS = () => {
 	const q = (window.__q = {});
 	const portal = () => window.PM7_SETTINGS_TOME.portal();
-	const shown = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+	const shown = (el) => el.getClientRects().length > 0 && el.checkVisibility({ visibilityProperty: true });
+	q.unfold = () => {
+		const d = q.drawer();
+		if (d) for (const fold of d.querySelectorAll('details:not([open])')) fold.open = true;
+	};
 	q.drawer = () => [...portal().querySelectorAll('.drawer-wrap:not([data-closing])')].pop() || null;
 	q.overlay = () => [...portal().querySelectorAll('.overlay')].pop() || null;
 	q.menu = () => [...document.querySelectorAll('.pm51-popout, .popover')].filter(shown).pop() || null;
@@ -178,6 +182,7 @@ async function press(walk, step, page) {
 	if (!hit) return false;
 	await frames(f, 30);
 	if ((await state()) === before && step.where !== 'page') await frames(f, 260);
+	await f.evaluate(() => window.__q.unfold());
 	return true;
 }
 
@@ -191,7 +196,14 @@ async function replay(walk, path) {
 	return true;
 }
 
-const look = (f) => f.evaluate(() => ({ drawer: !!window.__q.drawer(), overlay: !!window.__q.overlay(), menu: !!window.__q.menu(), settings: window.__q.onSettings(), signature: window.__q.signature() }));
+const look = (f) => f.evaluate(() => {
+	const q = window.__q;
+	const overlay = q.overlay();
+	const title = overlay && overlay.querySelector('.dialog-title');
+	const drawer = q.drawer();
+	const eyebrow = drawer && drawer.querySelector('.pm51-hero-eyebrow, .o55g-brandname');
+	return { drawer: !!drawer, overlay: !!overlay, menu: !!q.menu(), settings: q.onSettings(), signature: q.signature(), title: title ? title.textContent.trim() : null, panel: eyebrow ? eyebrow.textContent : '' };
+});
 
 async function readyToAsk(walk, path, step) {
 	if (!(await replay(walk, path))) return false;
@@ -270,17 +282,21 @@ async function discover(walk) {
 	const fromPage = new Map();
 	const queue = [];
 	let presses = 0;
+	const keep = () => {
+		if (walk.t.args.found) questionsTo(String(walk.t.args.found), { asked, fromPage, pages: pages.length, presses, panels: panels.size });
+	};
 	const note = async (path, step) => {
 		const now = await look(walk.f);
 		if (now.overlay) {
-			const { title, panel } = await walk.f.evaluate(() => ({
-				title: window.__q.overlay().querySelector('.dialog-title').textContent.trim(),
-				panel: ((window.__q.drawer() && window.__q.drawer().querySelector('.pm51-hero-eyebrow, .o55g-brandname')) || {}).textContent || '',
-			}));
+			const { title, panel } = now;
+			if (title === null) return;
 			const id = `${now.drawer ? panel : path.page.ws}|${step.key.split('|')[0]}|${title.replace(/ .*/, '')}`;
 			const found = { path, step, title };
-			if (now.drawer) { if (!asked.has(id)) asked.set(id, found); }
-			else if (!fromPage.has(id)) fromPage.set(id, found);
+			const list = now.drawer ? asked : fromPage;
+			if (!list.has(id)) {
+				list.set(id, found);
+				keep();
+			}
 			return;
 		}
 		if (now.drawer && !panels.has(now.signature)) {
@@ -324,6 +340,7 @@ async function discover(walk) {
 		}
 	}
 	const explored = new Set();
+	const offered = new Set();
 	let walked = 0;
 	while (queue.length) {
 		const path = queue.shift();
@@ -332,10 +349,11 @@ async function discover(walk) {
 		if (explored.has(signature)) continue;
 		explored.add(signature);
 		if (walked++ % 5 === 0) walk.t.log(`panel ${walked}, ${queue.length} waiting, ${presses} presses, ${asked.size} asked from panels: ${signature.slice(0, 60)}`);
+		const panelStep = signature.split('#').slice(0, 2).join('#');
 		let dirty = true;
 		const kinds = new Set();
 		for (const { key, kind } of keys) {
-			if (kinds.has(kind)) continue;
+			if (kinds.has(kind) || offered.has(`${panelStep}#${kind}`)) continue;
 			kinds.add(kind);
 			const step = { where: 'drawer', key, type: false };
 			const typedStep = { ...step, type: true };
@@ -348,6 +366,7 @@ async function discover(walk) {
 			}
 			dirty = true;
 			if (!pressed) continue;
+			offered.add(`${panelStep}#${kind}`);
 			presses++;
 			const now = await look(walk.f);
 			if (now.menu) {
@@ -420,7 +439,70 @@ async function checkAnswer(walk, path, step) {
 	return { problems, refused };
 }
 
+const HAND_COPY_ASKERS = {
+	'a panel with typed text': (f) => f.evaluate(() => window.PM51.panel({ title: 'Mine', body: '<input data-mine>' + window.PM51.btn({ label: 'Copy', action: 'pm51-servers-copy-text', data: { text: 'ssh-ed25519 AAAA', what: 'Public key' } }) })),
+	'the pairing dialog': (f) => f.evaluate(() => {
+		const b = document.createElement('button');
+		b.setAttribute('data-action', 'pm51-servers-pair');
+		document.getElementById('pm-settings-root').appendChild(b);
+		b.click();
+		b.remove();
+	}),
+};
+
+const HAND_COPY = '.drawer-wrap:not([data-closing]):has([data-doctor-copybox])';
+
+const HAND_COPY_WAYS = {
+	x: (t, f) => f.locator(`${HAND_COPY} .pm51-panel-close`).click(),
+	done: (t, f) => f.locator(`${HAND_COPY} .pm51-panel-foot .btn`).first().click(),
+	escape: (t) => t.page.keyboard.press('Escape'),
+	'press beside': (t, f) => f.evaluate((sel) => window.PM7_SETTINGS_TOME.portal().querySelector(sel).dispatchEvent(new MouseEvent('mousedown', { bubbles: true })), HAND_COPY),
+};
+
+const handCopyState = (f) => f.evaluate(() => {
+	const open = [...window.PM7_SETTINGS_TOME.portal().querySelectorAll('.overlay, .drawer-wrap:not([data-closing])')];
+	const copy = open.find((w) => w.querySelector('[data-doctor-copybox]'));
+	const asker = open.find((w) => w.__asked);
+	const mine = asker && asker.querySelector('[data-mine]');
+	return {
+		copy: !!copy,
+		asker: !!asker,
+		inert: !!asker && asker.inert,
+		typed: mine ? mine.value : null,
+		atButton: !!asker && asker.contains(document.activeElement) && /copy/i.test(document.activeElement.textContent),
+	};
+});
+
 export const tests = {
+	'the copy-by-hand panel leaves what it lies over as it was': async (t) => {
+		for (const [from, show] of Object.entries(HAND_COPY_ASKERS)) {
+			for (const [way, leave] of Object.entries(HAND_COPY_WAYS)) {
+				await t.viewport(1440, 900);
+				const f = await t.app.open({ sandbox: true, settleMs: 600 });
+				await f.locator('#tab-settings').click();
+				await f.waitForSelector('#pm-settings-root .domain-link[data-domain]', { timeout: 15000 });
+				await show(f);
+				await frames(f, 500);
+				await f.evaluate(() => {
+					const top = [...window.PM7_SETTINGS_TOME.portal().querySelectorAll('.overlay, .drawer-wrap:not([data-closing])')].pop();
+					top.__asked = true;
+					const mine = top.querySelector('[data-mine]');
+					if (mine) mine.value = 'kept words';
+				});
+				await f.locator('[data-action="pm51-servers-copy-text"], [data-action="pm51-servers-pair-copy"]').last().click();
+				await f.waitForSelector('[data-doctor-copybox]', { timeout: 8000 });
+				await frames(f, 500);
+				const during = await handCopyState(f);
+				await leave(t, f);
+				await frames(f, 500);
+				const after = await handCopyState(f);
+				const name = `over ${from}, left by ${way}`;
+				await t.check(`${name}: what is under takes no input while the copy panel shows`, during.copy && during.asker && during.inert, JSON.stringify(during));
+				await t.check(`${name}: it is there afterwards as it was`, !after.copy && after.asker && !after.inert && after.typed === during.typed && after.atButton, JSON.stringify(after));
+			}
+		}
+		await t.noConsoleErrors('console (sandbox focus policy)', { allow: [SANDBOX_FOCUS] });
+	},
 	'a question asked from a panel lies over it': async (t) => {
 		const walk = { t, f: await openApp(t), reopened: 0 };
 		const found = t.args.questions ? questionsFrom(String(t.args.questions)) : await discover(walk);
@@ -429,11 +511,12 @@ export const tests = {
 		for (const [id, q] of found.asked) t.log(`asked from a panel: ${id} | ${q.title}`);
 		await t.check('the walk found questions asked from panels', found.asked.size >= 20, `${found.asked.size} found`);
 		await t.check('the walk found questions asked from the page', found.fromPage.size >= 5, `${found.fromPage.size} found`);
-		for (const [id, q] of found.asked) {
+		const chosen = (questions) => [...questions].filter(([, q]) => !t.args.title || q.title.includes(String(t.args.title)));
+		for (const [id, q] of chosen(found.asked)) {
 			const { problems, asked } = await checkOverPanel(walk, q.path, q.step);
 			await t.check(`from a panel: ${q.title} [${id.split('|')[0]}]`, asked && !problems.length, problems.join('; '));
 		}
-		for (const [id, q] of found.fromPage) {
+		for (const [id, q] of chosen(found.fromPage)) {
 			if (!(await replay(walk, q.path))) continue;
 			const open = await ask(walk, q.path, q.step);
 			if (!open.overlay) continue;
@@ -443,7 +526,7 @@ export const tests = {
 			await t.check(`from the page: ${q.title} [${id.split('|')[0]}]`, !back.overlay && !back.drawer, JSON.stringify(back));
 		}
 		let refusedCount = 0;
-		for (const [id, q] of found.asked) {
+		for (const [id, q] of chosen(found.asked)) {
 			const { problems, refused } = await checkAnswer(walk, q.path, q.step);
 			if (refused) refusedCount++;
 			await t.check(`answered: ${q.title} [${id.split('|')[0]}]${refused ? ' (refused once first)' : ''}`, !problems.length, problems.join('; '));
