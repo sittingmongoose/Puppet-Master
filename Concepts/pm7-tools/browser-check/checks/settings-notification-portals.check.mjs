@@ -25,6 +25,14 @@ async function box(t,f,label,w,h,close=true){
  else if(close){await t.page.keyboard.press('Escape');await t.settle();}
  return sheet;
 }
+const sheetCalled=(f,title)=>f.locator('#pm-settings-portals .drawer-wrap.is-open .drawer').filter({has:f.locator('.pm51-panel-head',{hasText:title})}).last();
+async function stillOpen(t,f,label,title){
+ await t.check(`${label}: the sheet under it, "${title}", is still open`,await sheetCalled(f,title).isVisible());
+}
+async function closeSheet(t,f,label,title){
+ const sheet=sheetCalled(f,title);await sheet.locator('.pm51-panel-close').first().click();await t.settle();
+ await t.check(`${label}: the sheet "${title}" closes`,!await sheet.isVisible());
+}
 async function checkLook(t,look){
   // A stationary pointer can enter a scheme tile when a resize moves Customize under it.
   // Its first Escape then correctly cancels the hover preview. Leave the tiles before testing close.
@@ -60,9 +68,10 @@ async function checkLook(t,look){
    // The Add alert sheet hands off to the custom-alert setup dialog without committing an alert.
    await tab('Events');await press(t,action('add-event'));await box(t,f,`${look} ${w} add-alert parent`,w,h,false);
    await press(t,f.locator('#pm-settings-portals [data-action="pm51-notifications-add-custom"]').first());await box(t,f,`${look} ${w} custom alert setup`,w,h);
-   await press(t,action('add-event'));await box(t,f,`${look} ${w} preset parent`,w,h,false);
+   await stillOpen(t,f,`${look} ${w} custom alert setup`,'Add an alert');await box(t,f,`${look} ${w} preset parent`,w,h,false);
    const preset=f.locator('#pm-settings-portals [data-action="pm51-notifications-add-catalog"]').first();
    await t.check(`${look} ${w}: an unused preset is reachable`,await preset.count()>0);await press(t,preset);await box(t,f,`${look} ${w} preset alert setup`,w,h);
+   await stillOpen(t,f,`${look} ${w} preset alert setup`,'Add an alert');await closeSheet(t,f,`${look} ${w} preset alert setup`,'Add an alert');
    await press(t,n.locator('[data-action="pm51-notifications-event"][data-event="nightly-report-ready"]').first());await box(t,f,`${look} ${w} custom event parent`,w,h,false);
    await press(t,f.locator('#pm-settings-portals [data-action="pm51-notifications-event-remove"]').first());await box(t,f,`${look} ${w} remove event confirmation`,w,h);await t.page.keyboard.press('Escape');await t.settle();
    // A seeded agent exposes its removal confirmation; cancel it through the header.
