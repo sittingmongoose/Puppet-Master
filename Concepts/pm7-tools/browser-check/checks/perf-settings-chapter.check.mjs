@@ -24,7 +24,8 @@
 // `--set settle=<ms>` waits after each look change (default 4000).
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
@@ -3229,6 +3230,154 @@ export async function afterChangeRoute(t, surface, kind, name) {
 	}
 }
 
+export const IDLE = { seconds: 60, warm: 300000, limit: 0, script: '<script id="pm4-settings-js">', handOn: 'Element.prototype.animate = function (frames, opts)', events: { UpdateLayoutTree: 'style', Layout: 'layout', Paint: 'paint' } };
+export function idleCost(events) {
+	const cost = { style: 0, layout: 0, paint: 0 };
+	for (const e of events) {
+		const kind = IDLE.events[e.name];
+		if (kind && (e.ph === 'X' || e.ph === 'B')) cost[kind] += 1;
+	}
+	return cost;
+}
+export function settingsScript(html) {
+	const lines = html.split('\n'), from = lines.findIndex((line) => line.includes(IDLE.script)), to = lines.findIndex((line, n) => n > from && line.trimStart().startsWith('</script>'));
+	if (from < 0 || to < 0) throw new Error('the page has no Settings script to tell Settings code by');
+	const head = lines.findIndex((line, n) => n > from && n < to && line.includes(IDLE.handOn)), margin = head < 0 ? '' : lines[head].slice(0, lines[head].length - lines[head].trimStart().length);
+	const tail = lines.findIndex((line, n) => n > head && line === `${margin}};`);
+	if (head < 0 || tail < 0 || tail > to) throw new Error('the Settings script has no animate wrapper where its source says one is');
+	return { from: from + 1, to: to + 1, handOn: { from: head + 1, to: tail + 1 } };
+}
+const stackOf = (e) => e.args?.beginData?.stackTrace || e.args?.data?.stackTrace || e.args?.stackTrace || [];
+export function settingsCost(events, inside, script) {
+	const within = (n, range) => n >= range.from && n <= range.to, ofSettings = (frame) => within(frame.lineNumber, script) && !within(frame.lineNumber, script.handOn);
+	const fromSettings = (e) => stackOf(e).some(ofSettings);
+	const cost = { recalcs: 0, forced: 0, causes: {} }, pending = new Map();
+	const count = (causes) => causes.forEach((cause) => { cost.causes[cause] = (cost.causes[cause] || 0) + 1; });
+	const said = (e) => { const d = e.args?.data || {}; return [d.nodeName || e.name, d.reason, d.changedClass, d.changedAttribute, d.changedPseudo].filter(Boolean).join(' | '); };
+	const where = (e) => `script line ${[...new Set(stackOf(e).filter(ofSettings).map((frame) => frame.lineNumber))].slice(0, 3).join(' ')}`;
+	for (const e of [...events].sort((a, b) => a.ts - b.ts)) {
+		const thread = `${e.pid}/${e.tid}`, causes = pending.get(thread) || pending.set(thread, new Set()).get(thread);
+		if (/^(StyleRecalc|ScheduleStyle|StyleInvalidator)InvalidationTracking$/.test(e.name) || e.name === 'ScheduleStyleRecalculation') {
+			if (inside.has(e.args?.data?.nodeId)) causes.add(`element in Settings: ${said(e)}`);
+			if (fromSettings(e)) causes.add(`Settings ${where(e)}`);
+		} else if (e.name === 'UpdateLayoutTree' && (e.ph === 'X' || e.ph === 'B')) {
+			if (fromSettings(e)) causes.add(`Settings ${where(e)}`);
+			if (causes.size) { cost.recalcs += 1; count(causes); causes.clear(); }
+		} else if (e.name === 'Layout' && (e.ph === 'X' || e.ph === 'B') && fromSettings(e)) {
+			cost.forced += 1; count([`layout forced by Settings ${where(e)}`]);
+		}
+	}
+	return cost;
+}
+const most = (causes) => Object.entries(causes).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([cause, n]) => `${n} ${cause}`).join('; ') || 'none';
+export function idleVerdict(list, label) {
+	return list.map((c) => {
+		const busy = ['head', 'main'].filter((page) => !c.warm[page].drained);
+		const why = busy.length ? `the warm-up queue had not emptied after ${IDLE.warm / 1000} s on ${busy.map((page) => `the ${page === 'head' ? 'page under test' : 'main page'} (${c.warm[page].queued} steps queued, waiting for ${c.warm[page].waiting || 'a running step'})`).join(' and ')}`
+			: !c.measured ? `no ${HEIGHTS_PASS.event}, so the measuring had not finished` : !(c.head.total.style + c.head.total.layout + c.head.total.paint > 0) ? 'the trace recorded nothing' : '';
+		const own = (x) => `${x.settings.recalcs} style recalcs and ${x.settings.forced} forced layouts`;
+		const total = (x) => `${x.total.style} style, ${x.total.layout} layout, ${x.total.paint} paint`;
+		return { name: `${label}: FO-265 ${IDLE.seconds} s at rest after the measuring, Settings causes no style recalc and forces no layout`,
+			ok: !why && c.head.settings.recalcs <= IDLE.limit && c.head.settings.forced <= IDLE.limit,
+			detail: why || `Settings caused ${own(c.head)} (main: ${own(c.main)}); its causes: ${most(c.head.settings.causes)}; all told ${total(c.head)}, main ${total(c.main)}; most frequent on the page: ${most(c.head.all)}; on main: ${most(c.main.all)}` };
+	});
+}
+export function idleStory(events) {
+	const from = events.reduce((least, e) => e.ts > 0 && e.ts < least ? e.ts : least, Infinity), second = (e) => Math.floor((e.ts - from) / 1e6);
+	const recalcs = Array(IDLE.seconds + 1).fill(0), elements = Array(IDLE.seconds + 1).fill(0), started = {}, animations = {};
+	for (const e of events) {
+		const data = e.args?.data || {}, at = Math.min(IDLE.seconds, Math.max(0, second(e)));
+		if (e.name === 'UpdateLayoutTree' && (e.ph === 'X' || e.ph === 'B')) { recalcs[at] += 1; elements[at] += e.args?.elementCount ?? 0; }
+		else if (/Style.*InvalidationTracking$/.test(e.name)) {
+			const key = [e.name.replace('InvalidationTracking', ''), data.nodeName, data.reason, data.changedClass, data.changedAttribute, data.changedPseudo, data.changedId].filter(Boolean).join(' | ');
+			const row = started[key] || (started[key] = { count: 0, first: at, last: at });
+			row.count += 1; row.last = at;
+		} else if (e.name === 'Animation' && (data.nodeName || data.compositeFailed !== undefined)) {
+			const id = e.id ?? e.id2?.local ?? data.id, row = animations[id] || (animations[id] = { at });
+			Object.assign(row, Object.fromEntries(['nodeName', 'name', 'displayName', 'compositeFailed', 'unsupportedProperties', 'state'].filter((k) => data[k] !== undefined).map((k) => [k, data[k]])));
+		}
+	}
+	return { recalcs, elements, started: Object.entries(started).sort((a, b) => b[1].count - a[1].count).slice(0, 30), animations: Object.values(animations).slice(0, 40) };
+}
+function watchInside() {
+	const panel = document.getElementById('panel-settings'), held = window.__pscInside = new Set();
+	const keep = (node) => { if (node.nodeType !== 1) return; held.add(node); node.querySelectorAll('*').forEach((child) => held.add(child)); };
+	keep(panel);
+	new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach(keep))).observe(panel, { childList: true, subtree: true });
+}
+async function insideSettings(t, f, events) {
+	const client = await t.page.context().newCDPSession(f).catch(() => t.page.context().newCDPSession(t.page)), inside = new Set();
+	await client.send('DOM.enable'); await client.send('DOM.getDocument', { depth: 0 });
+	for (const nodeId of new Set(events.map((e) => e.args?.data?.nodeId).filter(Boolean))) {
+		const found = await client.send('DOM.resolveNode', { backendNodeId: nodeId }).catch(() => null);
+		if (!found) continue;
+		const answer = await client.send('Runtime.callFunctionOn', { objectId: found.object.objectId, returnByValue: true, functionDeclaration: 'function () { return !!window.__pscInside?.has(this.nodeType === 1 ? this : this.parentElement); }' });
+		if (answer.result.value) inside.add(nodeId);
+	}
+	await client.detach().catch(() => {});
+	return inside;
+}
+const runningAnimations = () => document.getAnimations().filter((a) => a.playState === 'running').map((a) => ({ name: a.animationName || a.transitionProperty || a.id, target: a.effect?.target ? `${a.effect.target.tagName.toLowerCase()}.${String(a.effect.target.className).slice(0, 60)}` : null, endless: a.effect?.getTiming().iterations === Infinity }));
+async function tracedRest(t) {
+	const client = await t.page.context().newCDPSession(t.page), events = [];
+	client.on('Tracing.dataCollected', (e) => events.push(...e.value));
+	await client.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline.stack', 'disabled-by-default-devtools.timeline.invalidationTracking', 'blink.animations'] } });
+	await t.page.waitForTimeout(IDLE.seconds * 1000);
+	const done = new Promise((end) => client.once('Tracing.tracingComplete', end));
+	await client.send('Tracing.end'); await done; await client.detach().catch(() => {});
+	return events;
+}
+const warmEmpty = () => { const s = window.PM_WARM.state(); return s.queued === 0 && s.running === null; };
+async function warmedRest(t, f, name, script) {
+	const drained = await f.waitForFunction(warmEmpty, null, { timeout: IDLE.warm }).then(() => true).catch(() => false);
+	const start = await f.evaluate(() => { window.__pscWarmSeen = new Set(window.PM_WARM.log); return window.PM_WARM.state(); });
+	await f.evaluate(watchInside);
+	const before = await f.evaluate(runningAnimations), sinceLoad = await f.evaluate(() => Math.round(performance.now() / 1000));
+	const events = await tracedRest(t), story = idleStory(events);
+	const total = idleCost(events), settings = settingsCost(events, await insideSettings(t, f, events), script);
+	if (t.args.frames) writeFileSync(`${t.args.frames}/${name.replaceAll(' ', '-')}-trace.json.gz`, gzipSync(JSON.stringify(events)));
+	const after = await f.evaluate(runningAnimations);
+	t.log(`${name} at rest story: ${JSON.stringify({ sinceLoad, runningBefore: before, runningAfter: after, ...story })}`);
+	const end = await f.evaluate(() => ({ state: window.PM_WARM.state(), gained: window.PM_WARM.log.filter((row) => !window.__pscWarmSeen.has(row)) }));
+	t.log(`${name} warm-up: ${JSON.stringify({ drained, start, end: end.state, gained: end.gained })}`);
+	const all = Object.fromEntries(story.started.map(([cause, row]) => [cause, row.count]));
+	t.log(`${name} all told: ${total.style} style, ${total.layout} layout, ${total.paint} paint; most frequent: ${most(all)}; Settings caused ${settings.recalcs} recalcs and ${settings.forced} forced layouts: ${most(settings.causes)}`);
+	return { cost: { total, settings, all }, warm: { drained, queued: start.queued, waiting: start.waiting } };
+}
+async function openOtherPage(t, surface, path, look) {
+	const url = new URL(pathToFileURL(path).href);
+	url.searchParams.set('cb', String(Date.now())); url.searchParams.set('o55', 'off');
+	if (surface === 'sandbox') await t.openInSandbox(url.href, { settleMs: 300 }); else await t.goto(url.href, { settleMs: 300 });
+	const f = t.root === t.page ? t.page.mainFrame() : t.root;
+	await f.waitForFunction(() => document.documentElement.getAttribute('data-pmr-ready') === '1' && !!window.PM_THEME, null, { timeout: 60000 });
+	await t.app.look(look, { save: true });
+	await f.locator('#tab-settings').click();
+	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+	return f;
+}
+export async function idleRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	if (!t.args.main) { await t.check(`${surface}: the main page to compare with was given (--set main=)`, false); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const first = await t.app.open({ sandbox: surface === 'sandbox' });
+		await t.app.look(look, { save: true }); await first.locator('#tab-settings').click(); await t.settle();
+		await chapterLink(first, 'code').click();
+		const measured = await passAfter(first, 0);
+		await atRest(t, first);
+		const head = await warmedRest(t, first, `${look} ${surface} page under test`, settingsScript(readFileSync(t.args.page, 'utf8')));
+		const other = await openOtherPage(t, surface, t.args.main, look);
+		await chapterLink(other, 'code').click(); await atRest(t, other);
+		const main = await warmedRest(t, other, `${look} ${surface} main page`, settingsScript(readFileSync(t.args.main, 'utf8')));
+		const found = { measured, head: head.cost, main: main.cost, warm: { head: head.warm, main: main.warm } };
+		t.log(`${look} ${surface} at rest: ${JSON.stringify(found)}`);
+		for (const row of idleVerdict([found], `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 export const MEMORY = { looks: ALL, jumps: 13 };
 export function memoryVerdict(list, label) {
 	const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
@@ -3867,6 +4016,7 @@ for (const surface of ['normal', 'sandbox']) {
 	for (const kind of Object.keys(ROW_TEXT.kinds)) tests[`FO-265 row text ${kind}: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => rowTextRoute(t, surface, kind);
 	for (const name of Object.keys(AFTER_CHANGE.appearance)) tests[`FO-265 appearance, ${name}: a long wheel goes as far as on the finished page (${surface})`] = (t) => afterChangeRoute(t, surface, 'appearance', name);
 	for (const name of Object.keys(AFTER_CHANGE.widths)) tests[`FO-265 width, ${name}: a long wheel goes as far as on the finished page (${surface})`] = (t) => afterChangeRoute(t, surface, 'widths', name);
+	tests[`FO-265 at rest after the measuring, Settings causes no style recalc and forces no layout (${surface})`] = (t) => idleRoute(t, surface);
 	tests[`FO-265 the hidden copies are gone and the heap is reported beside main (${surface})`] = (t) => memoryRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
