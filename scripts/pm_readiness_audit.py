@@ -113,7 +113,6 @@ def ask_first(root: Path) -> Path:
 
 
 def audit_input(root: Path, relative: str) -> Path:
-    """Resolve an edition input while leaving canonical source reads in the repository."""
     name = os.path.normpath(relative)
     if name != AUDIT_REL and not name.startswith(f"{AUDIT_REL}/"):
         return root / relative
@@ -128,7 +127,6 @@ def logical_path(root: Path, path: Path) -> Path:
 
 
 def tree_paths(root: Path, start: Path) -> Iterator[Path]:
-    """Walk the tree in its usual order without the edition: only who names it gets it."""
     edition = root / AUDIT_REL
     if start.is_relative_to(edition):
         yield from audit_input(root, start.relative_to(root).as_posix()).rglob("*")
