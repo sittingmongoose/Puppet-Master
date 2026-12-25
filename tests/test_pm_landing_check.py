@@ -2675,6 +2675,7 @@ class ARedCheckWithoutFindings(LandingThroughTheRealVerifier):
         self.assertEqual(self.judged(self.GREEN, both)[:2], (1, [self.NAMED] * 2))
         line, _other = [line for line in self.compare()[1].splitlines() if line.startswith("  [new ")]
         self.assertIn(f'''  {self.SCRIPT}  {{"failed":{{"detail":"a","name":"explicit_invariants","status":"fail"}},''', line)
+        self.assertRegex(line.partition(f"  {self.SCRIPT}  ")[2], r"^.{87}\.\.\.$")
 
     def test_a_green_check_without_a_list_stays_green(self):
         self.assertEqual(self.judged(self.GREEN, self.GREEN), (0, [], []))
