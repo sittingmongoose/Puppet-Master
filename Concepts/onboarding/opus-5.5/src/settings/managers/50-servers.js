@@ -1490,15 +1490,22 @@
     const d = sp().devices.find(x => x.id === ds(el, 'id')); if (!d) return;
     openDialog({ title: `Rename ${d.name}`, body: PM51.form([{ label: 'Name', name: 'name', value: d.name, autofocus: true }]), saveLabel: 'Save', onSave: data => { const name = String(data.name || '').trim(); if (!name) return false; d.name = name; refresh(); } });
   });
+  const roleLine = d => (d.trust || 'Member') + ' role';
+  const accessBody = d => { const owner = d.trust === 'Owner'; return PM51.panelSection('Allowed', PM51.kv([['Open this workspace', 'Yes'], ['Run work', /runs work/i.test(d.role) ? 'Yes' : 'No'], ['Change servers', owner ? 'Yes' : 'No'], ['Pair or revoke devices', owner ? 'Yes' : 'No'], ['Restore backups', owner ? 'Yes' : 'No']]))
+      + PM51.panelSection('Role', PM51.field('Trust role', PM51.select(d.trust || 'Member', ['Owner', 'Member'], { action: 'pm51-servers-device-trust', data: { id: d.id }, label: 'Trust role' }), 'Owners can manage servers and other devices.')); };
   PM51.on('servers-device-access', el => {
     const d = sp().devices.find(x => x.id === ds(el, 'id')); if (!d) return;
-    const owner = d.trust === 'Owner';
-    backToDevice(d.id, PM51.panel({ title: `Access · ${d.name}`, subtitle: 'What this device is allowed to do.', icon: 'shield', eyebrow: (d.trust || 'Member') + ' role',
-      body: PM51.panelSection('Allowed', PM51.kv([['Open this workspace', 'Yes'], ['Run work', /runs work/i.test(d.role) ? 'Yes' : 'No'], ['Change servers', owner ? 'Yes' : 'No'], ['Pair or revoke devices', owner ? 'Yes' : 'No'], ['Restore backups', owner ? 'Yes' : 'No']]))
-        + PM51.panelSection('Role', PM51.field('Trust role', PM51.select(d.trust || 'Member', ['Owner', 'Member'], { action: 'pm51-servers-device-trust', data: { id: d.id }, label: 'Trust role' }), 'Owners can manage servers and other devices.')),
+    backToDevice(d.id, PM51.panel({ title: `Access · ${d.name}`, subtitle: 'What this device is allowed to do.', icon: 'shield', eyebrow: roleLine(d),
+      body: accessBody(d),
       primaryLabel: 'Done', onPrimary: () => refresh() }));
   });
-  PM51.onChange('servers-device-trust', el => { const d = sp().devices.find(x => x.id === ds(el, 'id')); if (d) { d.trust = el.value; saveState(); } });
+  PM51.onChange('servers-device-trust', el => {
+    const d = sp().devices.find(x => x.id === ds(el, 'id')); if (!d) return;
+    d.trust = el.value; saveState();
+    const panel = el.closest('.drawer-wrap');
+    panel.querySelector('.pm51-hero-eyebrow').textContent = roleLine(d);
+    PM51.redraw(panel.querySelector('.pm51-panel-body'), accessBody(d));
+  });
   PM51.on('servers-device-check', el => {
     const d = sp().devices.find(x => x.id === ds(el, 'id')); if (!d) return;
     backToDevice(d.id, PM51.check({ title: `Check device · ${d.name}`, steps: [{ title: 'Device reachable', desc: `Last seen ${d.lastSeen}` }, { title: 'Pairing still valid', desc: `Trust: ${d.trust || 'Member'}` }, { title: 'App version compatible', desc: d.platform }] }));

@@ -665,7 +665,7 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
   if (prev) prev.classList.add('pm51-handoff');
   if (over) closePopups(); else closeOverlay(false);
   const under = over ? topModal() : null;
-  const wrap = document.createElement('div'); wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget; wrap._pmRedraw = redraw; wrap._pmUnder = under;
+  const wrap = document.createElement('div'); wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget; wrap._pmRedraw = redraw; wrap._pmUnder = under; wrap._pmPage = pm51PageOf(returnTarget);
   if (prev) window.setTimeout(() => { prev.remove(); wrap.classList.remove('pm51-handoff-in'); }, motionReduced() ? 0 : 270);
   const secondary = onSecondary ? `<button type="button" class="btn" data-callback="${registerAction(() => { const r = onSecondary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(secondaryLabel || 'Continue')}</button>` : '';
   const primary = onPrimary ? `<button type="button" class="btn ${danger ? 'danger' : 'primary'}" data-callback="${registerAction(() => { const r = onPrimary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(primaryLabel || 'Apply')}</button>` : '';
@@ -818,6 +818,30 @@ PM51.refresh = function (wsId, { swap = true } = {}) {
   saveState();
 };
 PM51.refreshAll = () => { saveState(); renderApp({ soft: !state.home }); };
+const pm51Behind = { pages: new Set(), drawing: false };
+const pm51PageOf = el => el?.closest?.('.drawer-wrap')?._pmPage || el?.closest?.('[data-continuous-workspace-body]')?.dataset.continuousWorkspaceBody || null;
+function pm51DrawPagesBehind() {
+  const pages = [...pm51Behind.pages]; pm51Behind.pages.clear();
+  pm51Behind.drawing = true;
+  try {
+    for (const id of pages) if (root.querySelector(`[data-continuous-workspace-body="${cssEscape(id)}"][data-workspace-mounted="true"]`)) PM51.refresh(id, { swap: false });
+  } finally { pm51Behind.drawing = false; }
+}
+const pm51SaveState = saveState;
+saveState = function () {
+  pm51SaveState.apply(this, arguments);
+  const panels = pm51Behind.drawing ? [] : portalRoot().querySelectorAll('.drawer-wrap');
+  if (!panels.length) return;
+  for (const panel of panels) pm51Behind.pages.add(panel._pmPage || state.workspace);
+  if (window.event?.type !== 'input') queueMicrotask(pm51DrawPagesBehind);
+};
+const pm51CloseDrawerWrap = closeDrawerWrap;
+closeDrawerWrap = function () {
+  const result = pm51CloseDrawerWrap.apply(this, arguments);
+  if (pm51Behind.pages.size) queueMicrotask(pm51DrawPagesBehind);
+  return result;
+};
+document.addEventListener('change', () => { if (pm51Behind.pages.size) queueMicrotask(pm51DrawPagesBehind); });
 PM51.go = (domain, workspace, options) => navigate(domain, workspace, options || {});
 
 PM51.on('tab', el => { PM51.setTab(ds(el, 'manager'), ds(el, 'tab')); PM51.refresh(ds(el, 'manager')); });

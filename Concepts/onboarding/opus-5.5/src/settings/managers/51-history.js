@@ -170,14 +170,15 @@
   function renameSession(s) {
     openDialog({ title: 'Rename session', body: PM51.form([{ label: 'Name', name: 'title', value: s.title, autofocus: true }]), saveLabel: 'Save', onSave: data => { const t = String(data.title || '').trim(); if (!t) return false; s.title = t; refresh(); } });
   }
+  const keepValueOf = a => String(a.retention).toLowerCase() === 'keep' ? 'Keep indefinitely' : a.retention;
+  const artifactBody = a => { const id = a.id, keepValue = keepValueOf(a); return PM51.panelSection('Artifact', PM51.kv([['Type', a.type], ['Size', a.size], ['Made by', a.owner || 'This workspace'], ['Keep for', keepValue]]))
+      + PM51.panelSection('Keep for', PM51.field('Keep for', PM51.select(keepValue, KEEP_OPTIONS.includes(keepValue) ? KEEP_OPTIONS : [keepValue, ...KEEP_OPTIONS], { action: 'pm51-history-artifact-keep', data: { id }, label: 'Keep for' }), 'Applies to this artifact only.'))
+      + PM51.panelSection('Actions', `<div class="pm51-history-actions">${PM51.btn({ label: 'Open', small: true, icon: 'external', action: 'pm51-history-artifact-open', data: { id } })}${PM51.btn({ label: 'Download', small: true, icon: 'download', action: 'pm51-history-artifact-download', data: { id } })}${PM51.btn({ label: 'Delete', small: true, danger: true, icon: 'trash', action: 'pm51-history-artifact-delete', data: { id } })}</div>`); };
   function artifactPanel(id) {
     const P = ph(), a = P.artifacts.find(x => x.id === id); if (!a) return;
-    const keepValue = String(a.retention).toLowerCase() === 'keep' ? 'Keep indefinitely' : a.retention;
     PM51.panel({
       title: a.name, subtitle: `${a.type} · ${a.size}`, pill: PM51.pill('Ready'),
-      body: PM51.panelSection('Artifact', PM51.kv([['Type', a.type], ['Size', a.size], ['Made by', a.owner || 'This workspace'], ['Keep for', keepValue]]))
-        + PM51.panelSection('Keep for', PM51.field('Keep for', PM51.select(keepValue, KEEP_OPTIONS.includes(keepValue) ? KEEP_OPTIONS : [keepValue, ...KEEP_OPTIONS], { action: 'pm51-history-artifact-keep', data: { id }, label: 'Keep for' }), 'Applies to this artifact only.'))
-        + PM51.panelSection('Actions', `<div class="pm51-history-actions">${PM51.btn({ label: 'Open', small: true, icon: 'external', action: 'pm51-history-artifact-open', data: { id } })}${PM51.btn({ label: 'Download', small: true, icon: 'download', action: 'pm51-history-artifact-download', data: { id } })}${PM51.btn({ label: 'Delete', small: true, danger: true, icon: 'trash', action: 'pm51-history-artifact-delete', data: { id } })}</div>`),
+      body: artifactBody(a),
       primaryLabel: 'Done', onPrimary: () => refresh()
     });
   }
@@ -232,7 +233,7 @@
   });
   PM51.on('history-session-resume', el => { const P = ph(), s = P.sessions.find(x => x.id === ds(el, 'id')); if (!s) return; s.state = 'Active'; s.updated = 'Now'; refresh(); PM51.toast(`Resumed “${s.title}”`, 'Example data only. The real app reopens its Goals, chats, and editors.', 'info'); });
   PM51.on('history-artifact', el => artifactPanel(ds(el, 'id')));
-  PM51.onChange('history-artifact-keep', el => { const a = ph().artifacts.find(x => x.id === ds(el, 'id')); if (a) { a.retention = el.value === 'Keep indefinitely' ? 'Keep' : el.value; saveState(); } });
+  PM51.onChange('history-artifact-keep', el => { const a = ph().artifacts.find(x => x.id === ds(el, 'id')); if (a) { a.retention = el.value === 'Keep indefinitely' ? 'Keep' : el.value; saveState(); PM51.redraw(el.closest('.pm51-panel-body'), artifactBody(a)); } });
   PM51.on('history-artifact-open', el => { const a = ph().artifacts.find(x => x.id === ds(el, 'id')); if (a) PM51.toast('Opens in the workspace', `Example data only. ${a.name} would open in its viewer.`, 'info'); });
   PM51.on('history-artifact-download', el => { const a = ph().artifacts.find(x => x.id === ds(el, 'id')); if (a) PM51.toast('Download prepared', `Example data only. ${a.name} (${a.size}) would be saved to your Downloads folder.`, 'info'); });
   PM51.on('history-artifact-delete', el => { const P = ph(), a = P.artifacts.find(x => x.id === ds(el, 'id')); if (!a) return; PM51.confirm(`Delete ${a.name}?`, 'It waits under Recently removed for 7 days, then it is gone for good. You can bring it back until then.', 'Delete', () => { P.artifacts = P.artifacts.filter(x => x.id !== a.id); const s = PM51.s(); s.historyQuarantine = s.historyQuarantine || []; s.historyQuarantine.unshift({ title: a.name, meta: a.size, until: 'in 7 days', item: clone(a) }); closeOverlay(); refresh(); }, true); });
