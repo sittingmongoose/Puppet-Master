@@ -4307,6 +4307,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     const top=openSurfaces().pop();
     if(!top?._pmUnder){closeOverlay(restoreFocus);return;}
     for(const pop of portalRoot().querySelectorAll('.popover'))closePopover(pop,false);
+    if(top.matches('.drawer-wrap')){closeDrawerWrap(top,null,restoreFocus);return;}
     removeOverlay(top);
     if(restoreFocus)restoreTransientFocus(top._pmReturnFocus);
   }
@@ -4320,6 +4321,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   function closeDrawerWrap(wrap,onDone,restoreFocus=true) {
     if(!wrap){onDone?.();return;}
     wrap._pmCleanup?.();
+    if(wrap._pmUnder)wrap._pmUnder.inert=false;
     const returnTarget=wrap._pmReturnFocus;
     if(!wrap.isConnected){if(restoreFocus)restoreTransientFocus(returnTarget);onDone?.();return;}
     if(wrap.dataset.closing==='1')return;

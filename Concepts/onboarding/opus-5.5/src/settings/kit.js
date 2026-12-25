@@ -667,7 +667,8 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
   const prev = over ? null : portalRoot().querySelector('.drawer-wrap.is-open:not([data-closing])');
   if (prev) prev.classList.add('pm51-handoff');
   if (over) popoutClose({ restoreFocus: false }); else closeOverlay(false);
-  const wrap = document.createElement('div'); wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget; wrap._pmRedraw = redraw;
+  const under = over ? openSurfaces().pop() || null : null;
+  const wrap = document.createElement('div'); wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget; wrap._pmRedraw = redraw; wrap._pmUnder = under;
   if (prev) window.setTimeout(() => { prev.remove(); wrap.classList.remove('pm51-handoff-in'); }, motionReduced() ? 0 : 270);
   const secondary = onSecondary ? `<button type="button" class="btn" data-callback="${registerAction(() => { const r = onSecondary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(secondaryLabel || 'Continue')}</button>` : '';
   const primary = onPrimary ? `<button type="button" class="btn ${danger ? 'danger' : 'primary'}" data-callback="${registerAction(() => { const r = onPrimary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(primaryLabel || 'Apply')}</button>` : '';
@@ -683,7 +684,7 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
       ${statusHtml ? `<div class="pm51-hero-status">${statusHtml}</div>` : ''}${summary ? `<p class="pm51-hero-summary">${h(summary)}</p>` : ''}${factsHtml}${railHtml}
     </header>
     <div class="pm51-panel-body">${body}</div>
-    <footer class="pm51-panel-foot"><button type="button" class="btn" ${over ? `data-callback="${registerAction(() => closeDrawerWrap(wrap))}"` : 'data-action="close-overlay"'}>${h(closeLabel)}</button><span class="pm51-panel-foot-spacer"></span>${secondary}${primary}</footer>
+    <footer class="pm51-panel-foot"><button type="button" class="btn" data-action="close-overlay">${h(closeLabel)}</button><span class="pm51-panel-foot-spacer"></span>${secondary}${primary}</footer>
   </aside>`;
   wrap.querySelectorAll('.pm51-panel-body > *').forEach((n, i) => { n.classList.add('pm51-reveal'); n.style.setProperty('--pm51-i', String(i)); });
   const drawer = wrap.querySelector('.drawer');
@@ -691,7 +692,7 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
   const onEsc = e => { if (e.key !== 'Escape' || !wrap.isConnected || !window.PM7_SETTINGS_TOME.ownsEvent(e.target) || !onTop()) return; e.stopPropagation(); closeDrawerWrap(wrap); };
   const cleanup = () => { document.removeEventListener('keydown', onEsc, true); wrap._pmCleanup = null; }; wrap._pmCleanup = cleanup;
   wrap.addEventListener('mousedown', e => { if (e.target === wrap) closeDrawerWrap(wrap); });
-  portalRoot().append(wrap); document.addEventListener('keydown', onEsc, true); void wrap.offsetWidth;
+  portalRoot().append(wrap); if (under) under.inert = true; document.addEventListener('keydown', onEsc, true); void wrap.offsetWidth;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!wrap.isConnected) return; wrap.classList.add('is-open');
     if (motionReduced()) wrap.classList.add('is-settled');
