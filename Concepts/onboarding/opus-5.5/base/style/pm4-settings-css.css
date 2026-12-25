@@ -875,6 +875,7 @@
   opacity: 0; pointer-events: none;
   transition: opacity 240ms cubic-bezier(.4, 0, .2, 1);
 }
+#panel-settings .drawer-wrap ~ .overlay { z-index: 105; }
 #panel-settings .drawer-wrap.is-open { opacity: 1; pointer-events: auto; }
 #panel-settings .drawer-wrap.is-closing { transition-duration: 240ms; }
 #panel-settings .drawer {

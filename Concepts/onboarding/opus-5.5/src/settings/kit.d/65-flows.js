@@ -68,8 +68,7 @@ function o55Flow(found, flow) {
   }
   if (flow.kind === 'list' || flow.kind === 'order') {
     if (!store.items && !flow.itemsFrom) store.items = clone(flow.items || []);
-    const paint = w => {
-      const body = w.querySelector('.pm51-panel-body'); if (!body) return;
+    const listSection = () => {
       const shownItems = flow.itemsFrom ? o55FlowItemsFrom(flow).concat(clone(flow.items || [])) : store.items;
       const n = shownItems.length;
       const rows = shownItems.map((it, i) => ({ label: it.label, help: it.help, control: [
@@ -78,11 +77,15 @@ function o55Flow(found, flow) {
         it.action ? PM51.btn({ label: it.action, small: true, icon: it.icon || 'play', action: 'pm51-o55-flow-item', data: { id, i } }) : '',
         it.remove ? PM51.iconBtn({ icon: 'trash', label: `Remove ${it.label}`, action: 'pm51-o55-flow-remove', data: { id, i } }) : ''
       ].join('') }));
+      return PM51.panelSection(flow.listTitle || 'Now', n ? PM51.rows(rows) : PM51.note(flow.empty || 'Nothing here.', 'info'));
+    };
+    const paint = w => {
+      const body = w.querySelector('.pm51-panel-body'); if (!body) return;
       body.innerHTML = (flow.intro && flow.summary ? `<p class="o55-wiz-lead">${h(flow.intro)}</p>` : '')
-        + PM51.panelSection(flow.listTitle || 'Now', n ? PM51.rows(rows) : PM51.note(flow.empty || 'Nothing here.', 'info'))
+        + listSection()
         + (flow.add ? PM51.panelSection(flow.add.title || 'Add one', `<div class="o55-setup-fields">${flow.add.fields.map(f => o55FlowField(f, {})).join('')}</div><div class="pm51-mcp-actions">${PM51.btn({ label: flow.add.label || 'Add', icon: 'plus', small: true, action: 'pm51-o55-flow-add', data: { id } })}</div>`) : '');
     };
-    const wrap = PM51.panel({ title, eyebrow, icon: flow.icon || 'list', summary: flow.summary || flow.intro || PM51.rowHelp(s), size: flow.size || '', body: '', primaryLabel: flow.kind === 'order' ? 'Done' : '', onPrimary: flow.kind === 'order' ? () => { store.last = `${o55FlowNow()} today`; saveState(); done('Order saved'); } : null });
+    const wrap = PM51.panel({ title, eyebrow, icon: flow.icon || 'list', summary: flow.summary || flow.intro || PM51.rowHelp(s), size: flow.size || '', body: '', primaryLabel: flow.kind === 'order' ? 'Done' : '', redraw: w => { w.querySelector('.pm51-panel-body > .pm51-panel-section').outerHTML = listSection(); }, onPrimary: flow.kind === 'order' ? () => { store.last = `${o55FlowNow()} today`; saveState(); done('Order saved'); } : null });
     wrap._o55FlowPaint = () => paint(wrap); wrap._o55Flow = { id, flow, store };
     paint(wrap);
     return true;
@@ -103,7 +106,7 @@ function o55Flow(found, flow) {
 const o55FlowWrapOf = el => el && el.closest && el.closest('.drawer-wrap');
 PM51.on('o55-flow-toggle', el => { el.classList.toggle('on'); el.setAttribute('aria-checked', String(el.classList.contains('on'))); });
 PM51.on('o55-flow-move', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f) return; const i = Number(ds(el, 'i')), j = i + Number(ds(el, 'd')); const it = f.store.items; if (j < 0 || j >= it.length) return; [it[i], it[j]] = [it[j], it[i]]; saveState(); w._o55FlowPaint(); });
-PM51.on('o55-flow-remove', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f) return; const i = Number(ds(el, 'i')); const it = f.store.items[i]; if (!it) return; confirmDialog(`Remove ${it.label}?`, f.flow.removeMessage || 'It is taken off this list.', 'Remove', () => { f.store.items.splice(i, 1); saveState(); if (w.isConnected) w._o55FlowPaint(); showToast('Removed', it.label, 'success', 2200); }, true); });
+PM51.on('o55-flow-remove', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f) return; const i = Number(ds(el, 'i')); const it = f.store.items[i]; if (!it) return; confirmDialog(`Remove ${it.label}?`, f.flow.removeMessage || 'It is taken off this list.', 'Remove', () => { f.store.items.splice(i, 1); saveState(); showToast('Removed', it.label, 'success', 2200); }, true); });
 PM51.on('o55-flow-item', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f) return; const it = f.store.items[Number(ds(el, 'i'))]; if (!it) return; if (it.after) Object.assign(it, it.after, { after: undefined }); saveState(); w._o55FlowPaint(); showToast(it.doneTitle || `${it.action}: done`, it.doneText || (f.flow.external ? 'Example only: nothing left this preview.' : it.label), f.flow.external ? 'info' : 'success', 2600); });
 PM51.on('o55-flow-add', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f || !f.flow.add) return; const vals = {}; const why = o55FlowCollect(w, { fields: f.flow.add.fields }, vals); if (why) { showToast('One more thing', why, 'info', 2400); return; } const tpl = f.flow.add.item || {}; const label = vals[f.flow.add.labelKey || f.flow.add.fields[0].key] || 'New'; f.store.items.push(Object.assign({}, tpl, { label, help: (f.flow.add.helpKeys || []).map(k => vals[k]).filter(Boolean).join(' · ') || tpl.help || '' })); saveState(); w._o55FlowPaint(); showToast('Added', label, 'success', 2200); });
 /* The inventory's generic action panel gives way to a flow when rows.d has one. */
