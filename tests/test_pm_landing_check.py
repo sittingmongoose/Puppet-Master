@@ -2656,6 +2656,35 @@ class ARedCheckWithoutFindings(LandingThroughTheRealVerifier):
         old = self.red("family a is gone")
         code, new, blocking = self.judged(old, old, self.EXAMPLES)
         self.assertEqual((code, new, blocking), (1, [], []))
+        for touched, expected in ((self.EXAMPLES, 2), ("Plans/Touched.md", 1)):
+            self.base = self.git("rev-parse", "HEAD").strip()
+            code, new, blocking = self.judged(old, self.red("family b is gone"), touched)
+            self.assertEqual((code, new, len(blocking)), (expected, [self.KEY], expected - 1))
+
+    def test_a_file_the_report_only_lists_does_not_stop_the_branch_that_touched_it(self):
+        listed = [f"Plans/doc_{number}.md" for number in range(100)]
+        for answer in ({"status": "fail", "docs": listed}, {"status": "fail", "docs": listed, "failures": 1}, listed):
+            for touched, expected in ((listed[0], 1), (self.SCRIPT, 2)):
+                with self.subTest(str(answer)[:60], touched=touched):
+                    self.base = self.git("rev-parse", "HEAD").strip()
+                    self.run_gates_reports(self.run_gates(0, json.dumps(self.GREEN)))
+                    self.record()
+                    self.touch(touched)
+                    self.run_gates_reports(self.run_gates(1, json.dumps(answer)))
+                    code, out = self.compare("--json")
+                    row, = json.loads(out)["new"]
+                    self.assertIn(listed[0], row["fields"]["report_says"])
+                    self.assertEqual((code, row["path"]), (expected, self.SCRIPT))
+
+    def test_the_text_names_the_script_and_the_first_words_of_its_answer(self):
+        for answer, words in ((self.red("family a is gone"), '"fail" {"checks":[{"detail":["family a is gone"],"name":"storage_registry_linkage"'),
+                              ({"status": "fail", "failures": 1}, 'its failures are a int, not a list  "fail" {"failures":1}'),
+                              ({"status": "fail", "why": "y" * 900}, '"fail" {"why":"' + "y" * 135 + "\n")):
+            with self.subTest(words):
+                self.base = self.git("rev-parse", "HEAD").strip()
+                self.judged(self.GREEN, answer)
+                line, = [line for line in self.compare()[1].splitlines(keepends=True) if line.startswith("  [new ")]
+                self.assertIn(f"  {self.SCRIPT}  {words}", line)
 
     def test_a_baseline_recorded_before_this_rule_stops_nothing_on_an_unchanged_main(self):
         self.run_gates_reports({"status": "fail", "failures": [{"check": self.SUBCHECK, "status": "fail", "failures": []}],
@@ -2671,6 +2700,80 @@ class ARedCheckWithoutFindings(LandingThroughTheRealVerifier):
         missing = missing_link("Plans/New.md")
         report = self.run_gates(1, json.dumps({"status": "fail", "failures": [missing]}))
         self.assertEqual((report["failures"][0]["failures"], report["checks"][self.SUBCHECK]["failures"]), ([missing], 1))
+
+
+class AnswersOfTheProgramsTheLandingCheckStarts(OneSubcheckLanding):
+    MIGRATION, VERIFIER = "scripts/pm-plan-migration.py", "scripts/pm-plans-verify.py"
+    GREEN = """print('{"status": "pass", "failures": []}')"""
+    TO_THE_REPORT_FILE = "import sys\ntarget = sys.argv[sys.argv.index('--report') + 1]\nopen(target, 'w').write(%r)\n"
+
+    def judged(self, check, body, touched="Plans/Touched.md"):
+        self.base = self.git("rev-parse", "HEAD").strip()
+        self.stub()
+        self.record()
+        self.touch(touched)
+        plain, script = self.module.run_check, self.MIGRATION if check == "plan-migration-validate" else self.VERIFIER
+        Path(self.repo, script).parent.mkdir(exist_ok=True)
+        Path(self.repo, script).write_text(body, encoding="utf-8")
+
+        def run_check(name, *args, **kwargs):
+            if name != check:
+                return plain(name, *args, **kwargs)
+            return M.run_check(name, self.repo, "Plans/.plan_migration/run-017", 30, supports_jobs=False)
+
+        self.module.run_check = run_check
+        code, out = self.compare("--json")
+        rows = json.loads(out)["new"] if code != 3 else []
+        self.git("checkout", "-q", "--", ".")
+        return code, [(row["check"], row["error"], row["path"], row["fields"].get("returncode")) for row in rows]
+
+    def test_a_red_plan_migration_check_without_findings_is_a_finding(self):
+        for body, returncode in (("""print('{"status": "fail", "failures": []}')\nraise SystemExit(1)""", 1), ("print('{}')", 0),
+                                 (f"{self.GREEN}\nraise SystemExit(4)", 4), ("""print('{"status": "fail", "failures": []}')""", 0)):
+            for touched, expected in ((self.MIGRATION, 2), ("Plans/Touched.md", 1)):
+                with self.subTest(body, touched=touched):
+                    self.assertEqual(self.judged("plan-migration-validate", body, touched), (
+                        expected, [("plan-migration-validate", M.RED_WITHOUT_FINDINGS_ERROR, self.MIGRATION, returncode)]))
+
+    def test_a_plan_migration_check_that_is_green_or_names_its_findings_is_read_as_before(self):
+        self.assertEqual(self.judged("plan-migration-validate", self.GREEN), (0, []))
+        named = """print('{"status": "fail", "failures": [{"error": "e", "path": "Plans/A.md"}]}')\nraise SystemExit(1)"""
+        self.assertEqual(self.judged("plan-migration-validate", named), (1, [("plan-migration-validate", "e", "Plans/A.md", None)]))
+
+    def test_an_aggregate_that_is_red_without_a_word_is_a_finding_of_the_verifier(self):
+        for check in ("run-gates", "audit-governance"):
+            for answer, code in (('{"status": "fail", "failures": []}', 1), ('{"status": "pass", "failures": []}', 1), ("{}", 0)):
+                for touched, expected in ((self.VERIFIER, 2), ("Plans/Touched.md", 1)):
+                    with self.subTest(check, answer=answer, touched=touched):
+                        self.assertEqual(
+                            self.judged(check, self.TO_THE_REPORT_FILE % answer + f"sys.exit({code})", touched),
+                            (expected, [(check, M.RED_WITHOUT_FINDINGS_ERROR, self.VERIFIER, code)]))
+
+    def test_the_finding_names_files_from_the_checkout_it_judges(self):
+        Path(self.repo, self.MIGRATION).parent.mkdir(exist_ok=True)
+        Path(self.repo, self.MIGRATION).write_text(
+            """import json, os\nprint(json.dumps({"status": "fail", "why": os.getcwd() + "/Plans/A.md"}))""", encoding="utf-8")
+        row, = M.run_check("plan-migration-validate", Path(self.repo).resolve(), "Plans/.plan_migration/run-017", 30)["failures"]
+        self.assertEqual(row["report_says"], '"fail" {"why":"Plans/A.md"}')
+
+    def test_a_failure_of_an_aggregate_that_is_no_block_is_a_finding(self):
+        answer = '{"status": "fail", "failures": ["oh"]}'
+        self.assertEqual(self.judged("run-gates", self.TO_THE_REPORT_FILE % answer + "sys.exit(1)"), (1, [("run-gates", "oh", "", None)]))
+
+    def test_a_program_that_did_not_answer_could_not_run(self):
+        killed = "import os\nos.kill(os.getpid(), 9)\n"
+        green = '{"status": "pass", "failures": []}'
+        for check, body, reason in (
+                ("plan-migration-validate", f"import sys\n{self.GREEN}\nsys.stdout.flush()\n{killed}", "validator_killed_by_signal)"),
+                ("run-gates", self.TO_THE_REPORT_FILE % green + killed, "validator_killed_by_signal)"),
+                ("audit-governance", "print()", "validator_no_output)"),
+                ("plan-migration-validate", "print('oh')", "validator_output_not_json: Expecting value"),
+                ("plan-migration-validate", "print('[]')", "validator_output_contract_invalid: the report is a list, not an object)"),
+                ("run-gates", self.TO_THE_REPORT_FILE % '{"status": "pass", "failures": 1}',
+                 "validator_output_contract_invalid: its failures are a int, not a list)")):
+            with self.subTest(check, body=body):
+                self.assertEqual(self.judged(check, body), (3, []))
+                self.assertIn(f"{check}: could not read the check's JSON output ({reason}", self.stderr)
 
 
 class EveryRoadReadsAPageCheckAlike(LandingThroughTheRealVerifier):
@@ -4813,10 +4916,33 @@ class RunExport(unittest.TestCase):
         self.assertEqual(len(result["report"]["failures"]), 1)
         self.fake("print('not a report')")
         result = M.run_export(self.root, ["validate-evidence"], 30)
-        self.assertIsNone(result["report"])
-        self.assertIn("its report is not JSON", result["error"])
+        self.assertEqual((result["report"], result["timed_out"], result["returncodes"]), (None, False, [0]))
+        self.assertGreaterEqual(result["elapsed_seconds"], 0)
+        self.assertIn("its report cannot be read (validator_output_not_json", result["error"])
+        self.fake("import json, os; print(json.dumps({'status': 'fail', 'why': os.getcwd() + '/Plans/A.md'}))")
+        row, = M.run_export(self.root, ["validate-evidence"], 30)["report"]["failures"]
+        self.assertEqual(row["report_says"], '"fail" {"why":"Plans/A.md"}')
         self.fake("import json; print(json.dumps({'failures': 3}))")
+        self.assertIn("its report cannot be read (validator_output_contract_invalid: its failures are a int, not a list); returncode 0",
+                      M.run_export(self.root, ["validate-evidence"], 30)["error"])
+        self.fake("""print('{"status": "pass"}')""")
         self.assertEqual(M.run_export(self.root, ["validate-evidence"], 30)["error"], "its report holds no list of failures")
+
+    def test_an_export_is_read_with_the_exit_code_of_its_command(self):
+        written = """
+            import json, os, sys
+            open(sys.argv[sys.argv.index("--report") + 1], "w").write(json.dumps({"status": "pass", "failures": []}))
+        """
+        self.fake(written)
+        self.assertEqual(M.run_export(self.root, ["validate-evidence"], 30)["report"]["failures"], [])
+        self.fake(written + "    os.kill(os.getpid(), 9)\n")
+        result = M.run_export(self.root, ["validate-evidence"], 30)
+        self.assertEqual((result["report"], result["returncodes"]), (None, [-9]))
+        self.assertIn("(validator_killed_by_signal); returncode -9", result["error"])
+        self.fake(written + "    sys.exit(3)\n")
+        row, = M.run_export(self.root, ["validate-evidence"], 30)["report"]["failures"]
+        self.assertEqual({name: row[name] for name in ("error", "path", "command_id", "returncode")}, {
+            "error": M.RED_WITHOUT_FINDINGS_ERROR, "path": "scripts/pm-plans-verify.py", "command_id": "validate-evidence", "returncode": 3})
 
     def test_a_command_that_runs_past_the_bound_is_killed_with_its_whole_group(self):
         pid_file = self.root / "grandchild.pid"
@@ -4899,7 +5025,7 @@ class RunExport(unittest.TestCase):
             environment = self.landing_that_shares_runs_in(shared)
             self.fake("print('not a report')")
             for _use in range(2):
-                self.assertIn("its report is not JSON",
+                self.assertIn("its report cannot be read (validator_output_not_json",
                               M.run_export(self.root, ["validate-evidence"], 30, environment)["error"])
             self.assertEqual([path.suffix for path in Path(shared).iterdir()], [".lock"])
 
@@ -5291,7 +5417,7 @@ class WhatEachRunAlsoReports(LandingRun):
         scripts = self.repo / "scripts"
         scripts.mkdir()
         for name in ("pm-landing-check.py", "pm_evidence_paths.py", "pm_readiness_audit.py", "pm_shared_runs.py",
-                     "pm_tree_reads.py"):
+                     "pm_tree_reads.py", "pm_validator_answers.py"):
             shutil.copyfile(ROOT / "scripts" / name, scripts / name)
         before = set(scripts.rglob("*"))
         # Ignore a developer shell's PYTHONDONTWRITEBYTECODE and PYTHONPYCACHEPREFIX.

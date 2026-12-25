@@ -184,6 +184,9 @@ try:
         NOT_SHARED_LINE, RUN_COST_FIELDS, SHARED_RUNS_DIR_ENV, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb,
     )
     from pm_tree_reads import LANDING_BASE_ENV, RAW_CAPTURE_LINK, changed_raw_captures, raw_capture_inputs
+    from pm_validator_answers import (
+        RED_WITHOUT_FINDINGS_ERROR, canonical, read_answer, scrub, strip_root, with_its_report_file,
+    )
 finally:
     sys.dont_write_bytecode = _saved_bytecode
 
@@ -209,14 +212,6 @@ SHARED_READINESS_AUDIT_ROOT = SHARED_CHECKOUT / READINESS_AUDIT_REL
 # them, so their paths say nothing about what the branch decided and are kept out of the match.
 DERIVED_PREFIXES = ("Plans/_shards/", "Plans/.plan_index/")
 
-# Failure fields that carry a measured value rather than an identity. Their drift is exactly what
-# the baseline absorbs, so the key keeps the field name and drops the number.
-VALUE_KEYS = {"actual", "expected", "actual_count", "expected_count"}
-# Failure fields that move on their own between two runs of the same tree.
-VOLATILE_KEYS = {"generated_at_utc", "timestamp", "elapsed_seconds", "duration_seconds"}
-
-HASH_RE = re.compile(r"\b[0-9a-f]{32,}\b")
-TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?")
 POSITION_KEY_RE = re.compile(r"(?:\w+_)?(?:line|column|offset|index|ordinal)(?:_start|_end)?$|byte_(?:start|end)$")
 POSITION_TEXT_RE = re.compile(
     r"(\.(?:md|json|ya?ml|toml|html|css|py|rs|sh|m?js|ts|txt)):\d+\b|\b(line|column|char|offset) \d+\b")
@@ -358,10 +353,6 @@ MAX_BASELINE_AGE_DAYS = 7
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def canonical(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
 def display_path(path: Path, root: Path) -> str:
@@ -744,6 +735,11 @@ def run_cost(elapsed_seconds: float, usage: Any, starter_mb: int) -> dict[str, A
     }
 
 
+def why_no_answer(no_answer: dict[str, Any]) -> str:
+    reason = no_answer["failures"][0]
+    return f"{reason['error']}: {reason['detail']}" if "detail" in reason else reason["error"]
+
+
 def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
               jobs: int = 1, env: dict[str, str] | None = None,
               supports_jobs: bool | None = None) -> dict[str, Any]:
@@ -778,16 +774,12 @@ def run_check(name: str, root: Path, run_dir: str, timeout_seconds: int,
                 except BaseException:
                     proc.kill()
                     raise
-        payload = report_file.read_text(encoding="utf-8") if report_file and report_file.exists() else stdout
-        try:
-            report = json.loads(payload)
-        except Exception as exc:  # noqa: BLE001 - a check that cannot be parsed stops the landing.
-            raise RuntimeError(
-                f"{name}: could not read the check's JSON output ({exc}); "
-                f"returncode={returncode}; stderr tail: {stderr_tail}"
-            ) from exc
-    if not isinstance(report, dict):
-        raise RuntimeError(f"{name}: the check's JSON output is not an object")
+        proc = subprocess.CompletedProcess(argv, returncode, stdout, stderr_tail)
+        report, no_answer = read_answer(name, with_its_report_file(proc, report_file) if report_file else proc,
+                                        extra_failure_fields={"path": argv[1]}, root=root)
+    if report is None:
+        raise RuntimeError(f"{name}: could not read the check's JSON output ({why_no_answer(no_answer)}); "
+                           f"returncode={returncode}; stderr tail: {stderr_tail}")
     return {**run_cost(elapsed_seconds, usage, starter_mb), **report}
 
 
@@ -854,52 +846,6 @@ def landing_slot_pool(directory, count: int, floor_mb: int, headroom_mb: int, se
         _SLOT_POOL_CLASS = pool_class
     return _SLOT_POOL_CLASS(directory, count, floor_mb, fcntl_module=fcntl, headroom_mb=headroom_mb,
                             settle_seconds=settle_seconds)
-
-
-def strip_root(text: str, root: Path) -> str:
-    """Rewrite this checkout's absolute paths to repository-relative ones.
-
-    Failure details quote tracebacks that name the checkout they ran in, so a baseline recorded in
-    one worktree would never match a run in another without this.
-    """
-    return text.replace(str(root) + "/", "").replace(str(root), "")
-
-
-def scrub(value: Any, root: Path, *, keep_said_values: bool = False) -> Any:
-    if isinstance(value, str):
-        text = strip_root(value, root)
-        text = HASH_RE.sub("<hash>", text)
-        text = TIME_RE.sub("<time>", text)
-        return text
-    if isinstance(value, list):
-        return [scrub(item, root, keep_said_values=keep_said_values) for item in value]
-    if isinstance(value, dict):
-        out: dict[str, Any] = {}
-        for key in sorted(value):
-            if key in VOLATILE_KEYS or key.endswith("_at_utc"):
-                continue
-            if key in VALUE_KEYS and not (keep_said_values and isinstance(value[key], (str, list, dict))):
-                out[key] = type_tag(value[key])
-                continue
-            out[key] = scrub(value[key], root, keep_said_values=keep_said_values)
-        return out
-    return value
-
-
-def type_tag(value: Any) -> str:
-    if value is None:
-        return "<null>"
-    if isinstance(value, bool):
-        return "<bool>"
-    if isinstance(value, (int, float)):
-        return "<number>"
-    if isinstance(value, str):
-        return "<string>"
-    if isinstance(value, list):
-        return "<list>"
-    if isinstance(value, dict):
-        return "<object>"
-    return "<value>"
 
 
 def what_is_said(fields: dict[str, Any], root: Path) -> Any:
@@ -1747,7 +1693,7 @@ def extract(check: str, report: dict[str, Any], root: Path,
         return items, counts
 
     for block in report.get("failures") or []:
-        if not isinstance(block, dict):
+        if not isinstance(block, dict) or block.get("error") == RED_WITHOUT_FINDINGS_ERROR:
             items.append(normalize(check, "", block, root, context, snapshot_run_dir))
             continue
         subcheck = str(block.get("check", ""))
@@ -1889,7 +1835,7 @@ def names_branch_path(
 
     A failure recorded against a generated index is matched on the unit it names instead of on the
     index's own path, which every canon edit rewrites."""
-    text = strip_root(canonical(item["_raw"]), root)
+    text = strip_root(canonical({name: value for name, value in item["_raw"].items() if name != "report_says"}), root)
     hits = []
     for path, stem in tokens:
         if contains_path(text, path):
@@ -2557,15 +2503,14 @@ def run_export_process(root: Path, argv: list[str], timeout_seconds: int, env: d
                 return {"report": None, "timed_out": True, "error": None, "returncodes": [],
                         "elapsed_seconds": round(time.monotonic() - started, 1)}
             elapsed = round(time.monotonic() - started, 1)
-            written = report_file.is_file() and report_file.stat().st_size > 0
-            payload = report_file.read_text(encoding="utf-8") if written else out
-    try:
-        report = json.loads(payload)
-    except Exception as exc:  # noqa: BLE001 - an unreadable export only means the truncated rule applies.
+            report, no_answer = read_answer(
+                argv[0], with_its_report_file(subprocess.CompletedProcess(command, proc.returncode, out, err), report_file),
+                extra_failure_fields={"command_id": argv[0], "path": command[1]}, root=root)
+    if report is None:
         return {"report": None, "timed_out": False, "elapsed_seconds": elapsed, "returncodes": [proc.returncode],
-                "error": f"its report is not JSON ({exc}); returncode {proc.returncode}; "
+                "error": f"its report cannot be read ({why_no_answer(no_answer)}); returncode {proc.returncode}; "
                          f"stderr tail: {(err or '')[-300:].strip()}"}
-    if not isinstance(report, dict) or not isinstance(report.get("failures"), list):
+    if "failures" not in report:
         return {"report": None, "timed_out": False, "elapsed_seconds": elapsed, "returncodes": [proc.returncode],
                 "error": "its report holds no list of failures"}
     return {"report": report, "timed_out": False, "error": None, "elapsed_seconds": elapsed,
@@ -2783,6 +2728,8 @@ def describe(item: dict[str, Any], tag: str, width: int = 150) -> str:
     counted = (f"  {item['baseline_count']} -> {item['count']}"
                if item.get("standing") and item.get("baseline_count") is not None else "")
     head = f"  [{tag:<12}] {item['check']}/{item['subcheck'] or '-'}  {item['error']}  {where}{counted}"
+    if "report_says" in item["fields"]:
+        return "  ".join([head, *(item["fields"][name][:width] for name in ("detail", "report_says") if name in item["fields"])])
     fields = canonical(item["fields"])
     room = width - len(head) - 2
     if len(fields) > room:

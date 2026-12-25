@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import importlib.util
 import json
 import os
@@ -25,6 +26,7 @@ pm_plans_verify = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(pm_plans_verify)
 pm_tree_reads = sys.modules["pm_tree_reads"]
 pm_shared_runs = sys.modules["pm_shared_runs"]
+pm_validator_answers = sys.modules["pm_validator_answers"]
 RAW_CAPTURE_LINK = pm_tree_reads.RAW_CAPTURE_LINK
 
 
@@ -272,7 +274,7 @@ class ClassifyValidatorResultTests(unittest.TestCase):
 
     def test_signal_death_classified_explicitly(self) -> None:
         proc = self._proc(returncode=-9, stdout="", stderr="")
-        report = pm_plans_verify.classify_validator_result(
+        report = pm_validator_answers.classify_validator_result(
             "validate-plan-migration", proc, extra_failure_fields={"run_dir": "Plans/x"}
         )
         assert report is not None
@@ -288,7 +290,7 @@ class ClassifyValidatorResultTests(unittest.TestCase):
 
     def test_no_output_classified_explicitly(self) -> None:
         proc = self._proc(returncode=0, stdout="   \n  ", stderr="boom")
-        report = pm_plans_verify.classify_validator_result("x-check", proc)
+        report = pm_validator_answers.classify_validator_result("x-check", proc)
         assert report is not None
         failure = report["failures"][0]
         self.assertEqual(failure["error"], "validator_no_output")
@@ -297,7 +299,7 @@ class ClassifyValidatorResultTests(unittest.TestCase):
 
     def test_json_output_returns_none_for_caller_to_parse(self) -> None:
         proc = self._proc(returncode=0, stdout='{"status":"pass"}')
-        self.assertIsNone(pm_plans_verify.classify_validator_result("x-check", proc))
+        self.assertIsNone(pm_validator_answers.classify_validator_result("x-check", proc))
 
     def test_parse_validator_json_handles_signal_death(self) -> None:
         proc = self._proc(returncode=-9, stdout="", stderr="")
@@ -508,8 +510,8 @@ class AggregateCommandMappingTests(unittest.TestCase):
                 report = pm_plans_verify.parse_validator_json("some-check", subprocess.CompletedProcess(
                     [], 1, json.dumps({"status": "pass", "failures": rows}), ""))
                 own, *others = report["failures"]
-                self.assertEqual((own, others, report["status"]), (
-                    {"error": "validator_failed_without_reported_failures", "returncode": 1}, rows, "fail"))
+                self.assertEqual((own["error"], own["returncode"], own["report_says"], others, report["status"]),
+                                 ("validator_failed_without_reported_failures", 1, '"pass" {}', rows, "fail"))
 
     def test_a_page_check_reports_the_exit_code_of_its_script_and_run_gates_passes_it_on(self) -> None:
         import argparse
@@ -1252,12 +1254,49 @@ class OneRunServesEveryUseTests(SharedRunsOfOneTree):
         self.assertEqual(len(self.started()), 2)
 
 
+STARTS = {"run_validator_subprocess", "Popen", "run", "check_output"}
+
+
+def places_that_read_an_answer(source):
+    places = set()
+    for function in ast.walk(ast.parse(source)):
+        if not isinstance(function, ast.FunctionDef):
+            continue
+        calls = [call for call in ast.walk(function) if isinstance(call, ast.Call)]
+        named = [(getattr(call.func, "attr", getattr(call.func, "id", "")), call) for call in calls]
+        text = ast.unparse(function)
+        starts_a_script = any(name in STARTS for name, _call in named) and "sys.executable" in text
+        for name, call in named:
+            reads_what_a_program_printed = ".stdout" in ast.unparse(call) and "['git', " not in text
+            if name in {"loads", "load", "load_json"} and (starts_a_script or reads_what_a_program_printed):
+                places.add(function.name)
+    return places
+
+
+def functions_behind(command, seen):
+    codes, names = [command.__code__], set()
+    while codes:
+        code = codes.pop()
+        names.update(code.co_names)
+        codes.extend(part for part in code.co_consts if hasattr(part, "co_names"))
+    for name in names - seen:
+        seen.add(name)
+        used = vars(pm_plans_verify).get(name)
+        if hasattr(used, "__code__"):
+            functions_behind(used, seen)
+    return seen
+
+
 class ARedCheckWithoutFindingsTests(unittest.TestCase):
     ERROR = "validator_failed_without_reported_failures"
     RED = ((1, {"status": "fail"}), (1, {"status": "fail", "failures": []}), (0, {"status": "fail", "failures": []}),
            (0, {}), (0, {"status": "skipped"}), (1, {"status": "pass"}), (1, {"status": "pass", "failures": []}))
+    WRONG_FORM = (*((code, {"status": status, "failures": wrong, "errors": wrong})
+                    for code in (0, 1) for status in ("pass", "fail") for wrong in (123, "bad", {"a": 1}, None)),
+                  (0, []), (1, []), (0, None), (1, "pass"))
     AGGREGATES = ((pm_plans_verify.cmd_run_gates, pm_plans_verify.run_gates_check_specs),
                   (pm_plans_verify.cmd_audit_governance, pm_plans_verify.audit_governance_check_specs))
+    REPORTS_TO_A_FILE = "--report"
 
     def aggregate(self, command, answer):
         arguments = argparse.Namespace(subcheck_timeout_seconds=17, quiet_progress=True, jobs=1)
@@ -1265,35 +1304,52 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
               mock.patch.object(pm_plans_verify, "_run_inprocess_check", side_effect=lambda *_, **__: dict(answer))):
             return command(arguments)
 
-    def script_answers(self, returncode, document):
+    def script_answers(self, returncode, text):
         scripts = []
 
         def run(_name, argv, **_how):
             scripts.append(next(Path(part).name for part in argv[1:] if part.endswith(".py")))
-            if "--report" in argv:
-                Path(ROOT, argv[argv.index("--report") + 1]).write_text(json.dumps(document), encoding="utf-8")
-            return subprocess.CompletedProcess(argv, returncode, json.dumps(document), ""), None
+            printed = text
+            if self.REPORTS_TO_A_FILE in argv:
+                Path(argv[argv.index(self.REPORTS_TO_A_FILE) + 1]).write_text(text, encoding="utf-8")
+                printed = "checked\n"
+            return subprocess.CompletedProcess(argv, returncode, printed, "its last words"), None
 
         return mock.patch.object(pm_plans_verify, "run_validator_subprocess", side_effect=run), scripts
 
     def commands_that_read_a_script(self):
         return {name: (command, namespace) for name, command, namespace in pm_plans_verify.run_gates_check_specs(17)
-                if {"run_validator_subprocess", "_json_report_subcheck"} & set(command.__code__.co_names)}
+                if "run_validator_subprocess" in functions_behind(command, set())}
 
-    def parsed(self, document, returncode=1):
+    def answered(self, command, namespace, returncode, text):
+        answers, scripts = self.script_answers(returncode, text)
+        with answers:
+            report = command(argparse.Namespace(**vars(namespace)))
+        script, = scripts
+        self.assertTrue(Path(ROOT, "scripts", script).is_file(), script)
+        return report, f"scripts/{script}"
+
+    def parsed(self, document, returncode=1, **how):
         return pm_plans_verify.parse_validator_json(
             "some-check", subprocess.CompletedProcess([], returncode, json.dumps(document), ""),
-            extra_failure_fields={"path": "scripts/some-check.py"})
+            extra_failure_fields={"path": "scripts/some-check.py"}, **how)
 
-    def test_every_check_of_both_programs_gets_one_finding_that_is_counted(self):
+    def finding(self, document, returncode=1, **how):
+        row, = self.parsed(document, returncode, **how)["failures"]
+        return row
+
+    def test_every_check_of_both_programs_gets_one_finding_that_is_counted_and_names_this_program(self):
         for command, specs in self.AGGREGATES:
             names = [name for name, _command, _namespace in specs(17)]
             for _code, answer in self.RED[:5]:
                 with self.subTest(command=command.__name__, answer=answer):
                     report = self.aggregate(command, answer)
                     self.assertEqual([block["check"] for block in report["failures"]], names)
-                    self.assertEqual({tuple(row["error"] for row in block["failures"]) for block in report["failures"]},
-                                     {(self.ERROR,)})
+                    self.assertEqual(
+                        {tuple((row["error"], row["path"], row["command_id"]) for row in block["failures"])
+                         for block in report["failures"]},
+                        {((self.ERROR, "scripts/pm-plans-verify.py", pm_plans_verify._aggregate_subcheck_command_id(name)),)
+                         for name in names})
                     entries = report.get("checks", report)
                     self.assertEqual({entries[name]["failures"] for name in names}, {1})
 
@@ -1308,45 +1364,313 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
                     self.assertEqual(bool(report["failures"]), rows is not None)
             self.assertEqual(self.parsed(answer, returncode=int(rows is not None)), answer)
 
-    def test_every_command_that_reads_a_script_names_the_script_and_its_exit_code(self):
+    def test_every_command_that_starts_a_script_is_found_also_behind_a_helper(self):
         commands = self.commands_that_read_a_script()
         self.assertGreater(len(commands), 20)
-        for name, (command, namespace) in commands.items():
+        self.assertLess({"validate_pm7_canon", "check_shards", "validate_touch_closure"}, set(commands))
+        for name, command, _namespace in pm_plans_verify.run_gates_check_specs(17):
+            if name not in commands:
+                self.assertNotIn("executable", functions_behind(command, set()), name)
+
+    def test_every_command_that_reads_a_script_names_the_script_and_its_exit_code(self):
+        for name, (command, namespace) in self.commands_that_read_a_script().items():
             for returncode, document in self.RED:
-                answers, scripts = self.script_answers(returncode, document)
-                with self.subTest(name, returncode=returncode, document=document), answers:
-                    report = command(argparse.Namespace(**vars(namespace)))
+                with self.subTest(name, returncode=returncode, document=document):
+                    report, script = self.answered(command, namespace, returncode, json.dumps(document))
                     self.assertNotEqual(report.get("status"), "pass")
-                    script, = scripts
-                    self.assertTrue(Path(ROOT, "scripts", script).is_file(), script)
-                    self.assertIn(f"scripts/{script}", [row.get("path") for row in report["failures"]])
+                    row = next(row for row in report["failures"] if row["error"] == self.ERROR)
+                    self.assertEqual((row["path"], row["returncode"]), (script, returncode))
+                    self.assertIn("report_says", row)
+
+    def test_every_command_hands_on_a_script_that_ran_out_of_time_and_names_it(self):
+        late = {"status": "fail", "failures": [{"error": "subprocess_timeout"}]}
+        for name, (command, namespace) in self.commands_that_read_a_script().items():
+            with (self.subTest(name),
+                  mock.patch.object(pm_plans_verify, "run_validator_subprocess", return_value=(None, late)) as started):
+                self.assertIs(command(argparse.Namespace(**{**vars(namespace), "subcheck_timeout_seconds": 17})), late)
+                (_name, argv), how = started.call_args
+                script = next(Path(part).name for part in argv[1:] if part.endswith(".py"))
+                self.assertEqual(how["extra_failure_fields"]["path"], f"scripts/{script}")
+                self.assertEqual(how["timeout_seconds"], 300 if name == "validate_pm7_gui_fixtures" else 17)
+
+    def test_every_command_calls_a_killed_silent_or_malformed_script_by_its_own_name(self):
+        killed = [("validator_killed_by_signal", -9, text) for text in ("", '{"status": "pass", "valid": true, "failures": []}')]
+        silent = [("validator_no_output", code, " \n") for code in (0, 1)]
+        no_json = [("validator_output_not_json", code, text) for code in (0, 1) for text in ('{"status": "pass", "fail', "[" * 200_000)]
+        wrong = [("validator_output_contract_invalid", code, json.dumps(document)) for code, document in self.WRONG_FORM]
+        for name, (command, namespace) in self.commands_that_read_a_script().items():
+            for error, returncode, text in (*killed, *silent, *no_json, *wrong):
+                if error == "validator_no_output" and name == "check_shards":
+                    error = "validator_output_not_json"
+                with self.subTest(name, returncode=returncode, text=text[:90]):
+                    report, script = self.answered(command, namespace, returncode, text)
+                    self.assertEqual(report["status"], "fail")
+                    row, = report["failures"]
+                    self.assertEqual((row["error"], row["path"], row["returncode"]), (error, script, returncode))
+
+    def test_no_answer_is_read_beside_the_one_door(self):
+        for program, places in (("pm-plans-verify.py", set()), ("pm-landing-check.py", set()), ("pm_validator_answers.py", {"read_answer"})):
+            with self.subTest(program):
+                self.assertEqual(places_that_read_an_answer(Path(ROOT, "scripts", program).read_text(encoding="utf-8")), places)
+
+    def test_an_answer_read_beside_the_door_is_found_in_every_way_it_can_be_written(self):
+        start = "    proc, late = run_validator_subprocess('x', [sys.executable, 'scripts/x.py'], timeout_seconds=1)\n"
+        for body in (start + "    return json.loads(proc.stdout)", start + "    return load_json(report_file)",
+                     start + "    text = proc.stdout\n    return json.loads(text)",
+                     start + "    return json.load(open('report.json'))",
+                     "    proc = subprocess.run([sys.executable, 'scripts/x.py'], capture_output=True)\n    return json.loads(proc.stdout)",
+                     "    return json.loads(finished.stdout or '{}')"):
+            with self.subTest(body):
+                self.assertEqual(places_that_read_an_answer(f"def cmd_new(finished):\n{body}\n"), {"cmd_new"})
+        for body in (start + "    return parse_validator_json('x', proc)",
+                     "    shown = subprocess.run(['git', 'show', 'HEAD:a.json'], capture_output=True)\n    return json.loads(shown.stdout)"):
+            self.assertEqual(places_that_read_an_answer(f"def cmd_new():\n{body}\n"), set())
 
     def test_the_finding_says_what_the_report_says_without_the_parts_that_passed(self):
         broken = {"name": "links", "status": "fail", "detail": ["family a is gone"]}
         for document, said in (
             ({"checks": [{"name": "ids", "status": "pass"}, broken], "schema_ref": "Plans/a.json"},
-             {"checks": [broken], "schema_ref": "Plans/a.json"}),
-            ({"unexpected_error": "KeyError('id')"}, {"unexpected_error": "KeyError('id')"}),
-            ({"ids": ["a", 1]}, {"ids": ["a", 1]}),
+             '"fail" {"checks":[{"detail":["family a is gone"],"name":"links","status":"fail"}],"schema_ref":"Plans/a.json"}'),
+            ({"unexpected_error": "KeyError('id')"}, '"fail" {"unexpected_error":"KeyError(\'id\')"}'),
+            ({"ids": ["a", 1]}, '"fail" {"ids":["a",1]}'),
         ):
             with self.subTest(document=document):
-                row, = self.parsed({"status": "fail", **document})["failures"]
+                row = self.finding({"status": "fail", **document})
                 self.assertEqual(row, {"error": self.ERROR, "path": "scripts/some-check.py", "returncode": 1,
-                                       "validator_status": "fail", "report": said})
+                                       "report_says": said, "report_digest": row["report_digest"]})
+                self.assertRegex(row["report_digest"], "^[0-9a-f]{12}$")
+        self.assertEqual(self.finding({"schema_id": "pm.some.v1", "check": "some-check", "status": "fail", "failures": []})["report_says"],
+                         '"fail" {}')
+        self.assertNotIn("returncode", pm_plans_verify.with_a_finding_for_red({"status": "fail"})["failures"][0])
 
-    def test_two_runs_with_the_same_fault_say_the_same(self):
-        def at(moment, **said):
-            return pm_plans_verify.with_a_finding_for_red(
-                {"schema_id": "pm.plans_verify.report.v1", "check": "some-check", "status": "fail", "failures": [], **said,
-                 **dict.fromkeys(("generated_at_utc", "elapsed_seconds", "elapsed_ms", "cpu_seconds", "peak_memory_mb", "reused_run",
-                                  "returncode", "command_exit_code", "stderr", "stdout_excerpt", "stderr_excerpt"), moment)})["failures"]
-        self.assertEqual(at("1", why="one"), at("2", why="one"))
-        self.assertEqual(at("1", why="one"), [{"error": self.ERROR, "validator_status": "fail", "report": {"why": "one"}}])
-        self.assertEqual(at("1"), [{"error": self.ERROR, "validator_status": "fail"}])
+    def test_a_report_says_what_it_is_and_when_it_was_made(self):
+        before = pm_validator_answers.utc_now()
+        report = pm_plans_verify.report_status("some-check", ["a"], count=4)
+        self.assertLessEqual(before, report.pop("generated_at_utc"))
+        self.assertEqual(report, {"schema_id": "pm.plans_verify.report.v1", "check": "some-check", "status": "fail", "failures": ["a"], "count": 4})
 
-    def test_findings_beside_a_green_status_and_a_red_exit_code_are_kept(self):
-        own, kept = self.parsed({"status": "pass", "failures": ["a"]})["failures"]
-        self.assertEqual((own, kept), ({"error": self.ERROR, "path": "scripts/some-check.py", "returncode": 1}, "a"))
+    def test_two_runs_of_one_fault_are_compared_without_what_every_run_measures_anew(self):
+        kinds = (None, "<null>"), (True, "<bool>"), (4, "<number>"), (4.5, "<number>"), ("a", "<string>"), ([1], "<list>"), ({"a": 1}, "<object>")
+        for value, kind in kinds:
+            for field in ("actual", "expected", "actual_count", "expected_count"):
+                with self.subTest(field, value=value):
+                    self.assertEqual(pm_validator_answers.scrub({field: value}, ROOT), {field: kind})
+                    said = value if isinstance(value, (str, list, dict)) else kind
+                    self.assertEqual(pm_validator_answers.scrub({field: value}, ROOT, keep_said_values=True), {field: said})
+        self.assertEqual(pm_validator_answers.scrub([{"actual": "a"}], ROOT, keep_said_values=True), [{"actual": "a"}])
+        measured = dict.fromkeys(("generated_at_utc", "read_at_utc", "timestamp", "elapsed_seconds", "duration_seconds"), 4)
+        self.assertEqual(pm_validator_answers.scrub({**measured, "count": 4}, ROOT), {"count": 4})
+
+    def test_another_fault_is_another_finding(self):
+        long = "the same first words " * 40
+        reports = [(1, {"status": "fail", "why": why}) for why in ("one", "two", long + "one", long + "two")]
+        reports += [(1, {"status": status, "why": "one"}) for status in (None, "error", "pass")]
+        reports += [(1, {"status": "fail", "found": [{"name": "a", "status": "fail"}]}), (1, {"status": "fail", "found": []}),
+                    (1, {"status": "fail", "actual": "a", "expected": "b"}), (1, {"status": "fail", "actual": "c", "expected": "b"})]
+        rows = [json.dumps(self.finding(document, code), sort_keys=True) for code, document in reports]
+        rows += [json.dumps(self.finding({"status": "fail", "why": "one"}, code), sort_keys=True) for code in (0, 2)]
+        self.assertEqual(len(set(rows)), len(rows))
+        self.assertEqual(self.finding(reports[2][1])["report_says"], self.finding(reports[3][1])["report_says"])
+
+    def test_the_same_fault_in_another_folder_or_at_another_time_is_the_same_finding(self):
+        def seen(folder, moment, digest, cost):
+            root = Path("/work", folder)
+            return self.finding({
+                "schema_id": "pm.some.v1", "check": "some-check", "status": "fail", "failures": [], "why": "one",
+                "registry": f"{root}/Plans/a.json", "by_file": {f"{root}/Plans/a.json": ["gone"]}, "checked": moment,
+                "read_at_utc": cost, "nested": [{"at": f"seen {moment}", "timestamp": cost, "sha": digest * 64, "actual_count": cost}],
+                **dict.fromkeys(("generated_at_utc", "elapsed_seconds", "elapsed_ms", "cpu_seconds", "peak_memory_mb", "reused_run",
+                                 "returncode", "command_exit_code", "stderr", "stdout_excerpt", "stderr_excerpt"), cost)}, root=root)
+        first = seen("one", "2026-12-25T20:00:00Z", "a", 1)
+        self.assertEqual(first, seen("another", "2026-12-26 05:11:22", "b", 2))
+        self.assertIn('"registry":"Plans/a.json"', first["report_says"])
+
+    def test_a_finding_stays_small_whatever_the_report_holds(self):
+        rows = [{"path": f"Plans/doc_{number}.md", "state": "checked"} for number in range(5000)]
+        for name, (command, namespace) in self.commands_that_read_a_script().items():
+            for code, field in ((1, {"rows": rows}), (1, {"why": "\\\"" * 9000}), (1, {"why": "\U0001f600" * 9000}),
+                                (1, {"\\" * 9000: 1}), (0, {"status": "\"" * 9000}), (1, {"failures": {"\\" * 9000: rows}}),
+                                (1, {"errors": "\"" * 9000, "failures": "\"" * 9000})):
+                with self.subTest(name, field=str(field)[:40]):
+                    report, script = self.answered(command, namespace, code, json.dumps({"status": "fail", **field}))
+                    row = next(row for row in report["failures"] if row["path"] == script)
+                    self.assertLessEqual(len(json.dumps(row, indent=2)), 2048)
+                    self.assertIn("report_digest", row)
+
+    def test_the_report_keeps_its_other_fields_and_its_own_word_for_red(self):
+        for returncode, document, status in ((1, {"status": "fail", "ids": 4}, "fail"), (0, {"status": "skipped", "ids": 4}, "skipped"),
+                                             (1, {"status": "pass", "ids": 4}, "fail"), (0, {"status": "pass", "ids": 4, "failures": ["a"]}, "fail")):
+            with self.subTest(document=document):
+                report = self.parsed(document, returncode)
+                self.assertEqual((report["status"], report["ids"], report["failures"][0]["returncode"]), (status, 4, returncode))
+        self.assertNotIn("status", self.parsed({"ids": 4}))
+
+    def test_a_script_that_printed_no_json_is_quoted_with_the_end_of_what_it_said(self):
+        row, = pm_plans_verify.parse_validator_json(
+            "some-check", subprocess.CompletedProcess([], 1, "a" + "b" * 8000, "c" + "d" * 8000))["failures"]
+        self.assertEqual((row["stdout_excerpt"], row["stderr_excerpt"]), ("b" * 8000, "d" * 8000))
+
+    def test_findings_beside_a_green_status_are_red_and_kept_whatever_the_exit_code(self):
+        for returncode in (0, 1):
+            report = self.parsed({"status": "pass", "failures": ["a"]}, returncode)
+            own, kept = report["failures"]
+            self.assertEqual((own["error"], own["returncode"], own["report_says"], kept, report["status"]),
+                             (self.ERROR, returncode, '"pass" {}', "a", "fail"))
+
+    def test_the_words_a_script_leaves_on_stderr_stay_with_the_report(self):
+        for stderr, kept in (("x" * 9000, "x" * 8000), ("", None)):
+            report = pm_plans_verify.parse_validator_json(
+                "some-check", subprocess.CompletedProcess([], 0, '{"status": "pass"}', stderr))
+            self.assertEqual((report["status"], report.get("stderr")), ("pass", kept))
+
+    def child_answers(self, body):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "scripts").mkdir()
+            write_stub_validator(Path(folder, "scripts/pm-plans-verify.py"),
+                                 "import json, os, sys\nreport = sys.argv[sys.argv.index('--report') + 1]\n" + body)
+            with mock.patch.object(pm_plans_verify, "ROOT", Path(folder)):
+                _name, report = pm_plans_verify.run_named_check(
+                    "check_shards", pm_plans_verify.cmd_check_shards, argparse.Namespace(), progress=False, timeout_seconds=30)
+        return report
+
+    def test_a_child_that_ends_badly_after_its_report_has_not_answered(self):
+        green = "open(report, 'w').write(json.dumps({'status': 'pass', 'failures': []}))\n"
+        for ending, error in (("os.kill(os.getpid(), 9)\n", "validator_killed_by_signal"), ("raise SystemExit(3)\n", self.ERROR),
+                              ("raise ValueError('late')\n", self.ERROR)):
+            with self.subTest(ending):
+                report = self.child_answers(green + ending)
+                row, = report["failures"]
+                self.assertEqual((report["status"], row["error"], row["path"], row["command_id"]),
+                                 ("fail", error, "scripts/pm-plans-verify.py", "check-shards"))
+        report = self.child_answers(green)
+        self.assertEqual((report["status"], report["failures"]), ("pass", []))
+
+    def test_a_child_and_the_script_it_starts_never_share_a_report_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            of_the_child = Path(folder, "child.json")
+            started = []
+
+            def run(_name, argv, **_how):
+                started.append(Path(argv[argv.index("--report") + 1]))
+                started[0].write_text('{"status": "pass", "failures": []}', encoding="utf-8")
+                return subprocess.CompletedProcess(argv, 0, "", ""), None
+
+            with mock.patch.object(pm_plans_verify, "run_validator_subprocess", side_effect=run):
+                report = pm_plans_verify.cmd_check_shards(argparse.Namespace(report=str(of_the_child)))
+            self.assertEqual((report["status"], of_the_child.exists(), started[0].exists()), ("pass", False, False))
+            self.assertNotEqual(started, [of_the_child])
+            self.assertRegex(str(started[0]), "/pm-shard-check-[^/]+/report.json$")
+
+    def test_a_report_file_that_holds_nothing_leaves_the_printed_answer(self):
+        with tempfile.TemporaryDirectory() as folder:
+            file = Path(folder, "report.json")
+            proc = subprocess.CompletedProcess(["x"], 5, "printed", "stderr")
+            for written, answer in ((None, "printed"), (" \n", "printed"), ("{}", "{}")):
+                if written is not None:
+                    file.write_text(written, encoding="utf-8")
+                read = pm_plans_verify.with_its_report_file(proc, file)
+                self.assertEqual((read.stdout, read.returncode, read.stderr, read.args), (answer, 5, "stderr", ["x"]))
+            file.write_bytes(b"\xff{}")
+            self.assertEqual(pm_plans_verify.parse_validator_json("x", pm_plans_verify.with_its_report_file(proc, file))
+                             ["failures"][0]["error"], "validator_output_not_json")
+
+
+class ScriptsWithTheirOwnWordForGreenTests(unittest.TestCase):
+    ERROR = ARedCheckWithoutFindingsTests.ERROR
+
+    def whole_answer(self, command, document, returncode, **arguments):
+        proc = subprocess.CompletedProcess([], returncode, json.dumps(document), "")
+        with mock.patch.object(pm_plans_verify, "run_validator_subprocess", return_value=(proc, None)):
+            return command(argparse.Namespace(subcheck_timeout_seconds=17, **arguments))
+
+    def answer(self, *how, **arguments):
+        report = self.whole_answer(*how, **arguments)
+        return report["status"], report["failures"]
+
+    def test_touch_closure_is_green_only_when_valid_status_and_exit_code_agree(self):
+        command = pm_plans_verify.cmd_validate_touch_closure
+        for document in ({"valid": True, "failures": []}, {"valid": True, "status": "pass", "failures": []}):
+            self.assertEqual(self.answer(command, document, 0), ("pass", []))
+        for code, document in ((1, {"valid": True}), (0, {"valid": True, "status": "fail"}), (0, {"valid": False, "status": "pass"}),
+                               (0, {"valid": 1}), (0, {}), (1, {"valid": False, "failures": []})):
+            with self.subTest(code=code, document=document):
+                status, (row,) = self.answer(command, document, code)
+                self.assertEqual((status, row["error"], row["returncode"]), ("fail", self.ERROR, code))
+        report = self.whole_answer(command, {"valid": False, "failures": ["a", "b"], "checked": 4}, 1)
+        self.assertEqual(report, {"check": "validate-touch-closure", "valid": False, "status": "fail", "failures": ["a", "b"], "checked": 4})
+
+    def test_the_picture_policy_counts_not_applicable_as_green_and_keeps_its_own_row(self):
+        command = pm_plans_verify.cmd_validate_gui_asset_policy
+        for status in ("pass", "not_applicable"):
+            self.assertEqual(self.answer(command, {"status": status, "failures": []}, 0), ("pass", []))
+            red, (row,) = self.answer(command, {"status": status, "failures": []}, 1)
+            self.assertEqual((red, row["error"], row["returncode"]), ("fail", self.ERROR, 1))
+        found = [{"path": f"icon-{number}.svg", "policy": "no_icon"} for number in range(60)]
+        self.assertEqual(self.answer(command, {"status": "fail", "policy_state": "active", "failures": found}, 1), ("fail", [
+            {"path": "scripts/pm-gui-asset-policy.py", "error": "gui_asset_policy_failed", "status": "fail", "policy_state": "active",
+             "failures": found[:50]}]))
+        for status in ("blocked", "not_applicable"):
+            report = self.whole_answer(command, {"status": status, "failures": found[:1]}, 1)
+            self.assertEqual((report["raw_status"], report["status"], report["failures"][-1]["status"]), (status, "fail", status))
+        self.assertEqual(self.whole_answer(command, {"status": "pass", "policy_state": "active"}, 0)["policy_state"], "active")
+
+    def test_the_closure_check_hands_its_whole_report_in(self):
+        command = pm_plans_verify.cmd_validate_audit_closure
+        with tempfile.TemporaryDirectory() as folder:
+            registry = Path(folder, "registry.jsonl")
+            registry.write_text('{"closure_status": "reopened", "closure_id": "a", "finding_key": "b\u00e9"}\n\n{"closure\n'
+                                + "[" * 200_000 + '\n{"closure_status": "closed", "closure_id": "c"}\n',
+                                encoding="utf-8")
+            with mock.patch.object(pm_plans_verify, "ROOT", Path(folder)):
+                def rows(document, returncode=1):
+                    status, failures = self.answer(command, document, returncode, registry=str(registry))
+                    self.assertEqual(status, "fail")
+                    return failures
+                own, broken, nested = rows({"status": "fail", "errors": [], "unexpected_error": "fault A", "registry": {"open_rows": []}})
+                self.assertEqual((own["error"], own["path"], own["reads"], own["registry"], own["returncode"]),
+                                 (self.ERROR, "scripts/pm-audit-closure.py", ["registry.jsonl"], "registry.jsonl", 1))
+                self.assertIn('"unexpected_error":"fault A"', own["report_says"])
+                self.assertEqual((broken["path"], broken["error"]), ("registry.jsonl:3", "json_parse_failed"))
+                self.assertIn("Unterminated string", broken["detail"])
+                self.assertEqual((nested["path"], nested["error"]), ("registry.jsonl:4", "json_parse_failed"))
+                for registry_answer in (None, 4, [], {"open_rows": 1}):
+                    *unread, reopened = rows({"status": "pass", "errors": [], "registry": registry_answer}, 0)
+                    self.assertEqual(unread, [broken, nested])
+                    self.assertEqual((reopened["error"], reopened["rows"]), (
+                        "audit_closure_reopened_rows_present", [{"line": 1, "closure_id": "a", "finding_key": "b\u00e9"}]))
+                self.assertEqual([row["error"] for row in rows({"status": "pass", "errors": 4}, 0)], ["validator_output_contract_invalid"])
+
+    def test_every_ledger_answers_through_the_door(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "Plans/ledgers/v2/pldg-a").mkdir(parents=True)
+
+            def answer(returncode, text):
+                with (mock.patch.object(pm_plans_verify, "ROOT", Path(folder)), mock.patch.object(pm_plans_verify, "PLANS", Path(folder, "Plans")),
+                      mock.patch.object(pm_plans_verify.subprocess, "run", return_value=subprocess.CompletedProcess([], returncode, text, ""))):
+                    report = pm_plans_verify.cmd_validate_bootstrap_ledgers(argparse.Namespace())
+                self.assertLessEqual({error["path"] for row in report["failures"] for error in row["errors"] if isinstance(error, dict)},
+                                     {"scripts/pm-bootstrap-ledger-validate.py"})
+                return report["status"], report["ledgers"][0], [
+                    {**row, "errors": [error if isinstance(error, str) else error["error"] for error in row["errors"]]}
+                    for row in report["failures"]]
+
+            many = ["a"] * 60
+            for code, text, errors, warnings in (
+                    (1, '{"status": "fail", "errors": ["a", "b"], "warnings": ["c"]}', ["a", "b"], ["c"]),
+                    (1, json.dumps({"status": "blocked", "errors": many, "warnings": many}), many, many),
+                    (1, '{"status": "pass", "errors": []}', [self.ERROR], []), (0, "{}", [self.ERROR], []),
+                    (1, "INVALID", ["validator_output_not_json"], []), (1, "", ["validator_no_output"], []),
+                    (-9, '{"status": "pass"}', ["validator_killed_by_signal"], []), (0, '{"errors": 4}', ["validator_output_contract_invalid"], [])):
+                with self.subTest(text, code=code):
+                    status, ledger, rows = answer(code, text)
+                    red = json.loads(text)["status"] if errors is many else ledger["status"]
+                    self.assertNotEqual(red, "pass")
+                    self.assertEqual((status, rows), ("fail", [{
+                        "ledger_id": "pldg-a", "path": "Plans/ledgers/v2/pldg-a", "status": red, "returncode": code,
+                        "errors": errors[:50], "warnings": warnings[:50]}]))
+                    self.assertEqual(ledger, {"ledger_id": "pldg-a", "status": red, "errors": len(errors), "warnings": len(warnings)})
+            self.assertEqual(answer(0, '{"status": "pass", "errors": [], "warnings": ["c"]}'),
+                             ("pass", {"ledger_id": "pldg-a", "status": "pass", "errors": 0, "warnings": 1}, []))
 
 
 class RawCapturesBetweenTwoWalksTests(unittest.TestCase):
@@ -1561,9 +1885,12 @@ class Pm7FixtureValidatorTests(unittest.TestCase):
     def test_what_a_finished_run_found_and_counted_is_reported_as_before(self):
         rows = [{"error": "missing_fixture", "path": "Plans/A.json"}]
         for failures, status, code in (([], "pass", 0), (rows, "fail", 1)):
-            said = json.dumps({"status": status, "failures": failures, "usage_fixture_count": 3})
+            counted = {"usage_fixture_file_count": 2, "usage_fixture_count": 3, "shared_fixture_file_count": 4,
+                       "workspace_event_valid_count": 5, "context_compaction_event_family_count": 6}
+            said = json.dumps({"status": status, "failures": failures, **counted})
             report = self.report_of(f"import sys\nprint({said!r})\nsys.exit({code})\n")
-            self.assertEqual((report["status"], report["failures"], report["usage_fixture_count"]), (status, failures, 3))
+            self.assertEqual((report["status"], report["failures"]), (status, failures))
+            self.assertEqual({field: report[field] for field in counted}, counted)
             self.assertEqual(report["check"], "validate-pm7-gui-fixtures")
             self.assertTrue(pm_shared_runs.finished(report))
 

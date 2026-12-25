@@ -141,6 +141,11 @@ counts as new until the baseline is recorded again. If one of the four could not
 JSON, killed, timed out, an answer that contradicts itself, or nothing about it in the report of
 `run-gates`), the check ends with exit 3 and no baseline is recorded: check again.
 
+Any other check that is red without naming a finding, or whose status, findings and exit code contradict each
+other, gets the finding `validator_failed_without_reported_failures`, whose `path` is the script that answered
+(`scripts/pm-plans-verify.py` for a check inside that program) and whose `report_says` is the start of its
+answer: run that script for the whole answer, and repair it, or a file under `reads`, if your branch touched it.
+
 The November 21, 2026 trials checked the unchanged commits listed below.
 
 | Host | Checked commit | Landing check | Shard check |
