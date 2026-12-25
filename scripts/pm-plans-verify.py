@@ -585,6 +585,36 @@ def classify_validator_result(
     return None
 
 
+RED_WITHOUT_FINDINGS_ERROR = "validator_failed_without_reported_failures"
+SAYS_NOTHING_OF_A_FAULT = frozenset({
+    "schema_id", "check", "status", "failures", "returncode", "command_exit_code", "generated_at_utc",
+    "stderr", "stdout_excerpt", "stderr_excerpt", "elapsed_ms", "reused_run", *RUN_COST_FIELDS,
+})
+
+
+def without_passed_entries(value: Any) -> Any:
+    if not isinstance(value, list):
+        return value
+    return [entry for entry in value if not (isinstance(entry, dict) and entry.get("status") == "pass")]
+
+
+def with_a_finding_for_red(report: dict[str, Any], returncode: int | None = None, **where: Any) -> dict[str, Any]:
+    says_pass = report.get("status") == "pass"
+    failures = report.get("failures") or []
+    if (says_pass and not returncode) or (failures and not says_pass):
+        return report
+    finding = {"error": RED_WITHOUT_FINDINGS_ERROR, **where}
+    if returncode is not None:
+        finding["returncode"] = returncode
+    if says_pass:
+        return {**report, "status": "fail", "failures": [finding, *failures]}
+    finding["validator_status"] = report.get("status")
+    said = {field: without_passed_entries(value) for field, value in report.items() if field not in SAYS_NOTHING_OF_A_FAULT}
+    if said:
+        finding["report"] = said
+    return {**report, "failures": [finding]}
+
+
 def parse_validator_json(
     check_name: str,
     proc: subprocess.CompletedProcess,
@@ -629,12 +659,7 @@ def parse_validator_json(
     if not isinstance(report.get("failures", []), list):
         return unusable("validator_output_contract_invalid",
                         f"its failures are a {type(report['failures']).__name__}, not a list")
-    if proc.returncode != 0 and report.get("status") == "pass":
-        report["status"] = "fail"
-        report["failures"] = [
-            {"error": "validator_failed_without_reported_failures", "returncode": proc.returncode, **extra_failure_fields},
-            *report.get("failures", []),
-        ]
+    report = with_a_finding_for_red(report, proc.returncode, **extra_failure_fields)
     if proc.stderr:
         report.setdefault("stderr", proc.stderr[-_EXCERPT_LIMIT:])
     return report
@@ -690,6 +715,7 @@ def run_named_check(
         report = _run_inprocess_check(name, func, namespace, timeout_seconds=timeout_seconds)
     else:
         report = _run_subprocess_check(name, namespace, timeout_seconds=timeout_seconds)
+    report = with_a_finding_for_red(report, command_id=_aggregate_subcheck_command_id(name))
     elapsed_ms = int((time.monotonic() - started) * 1000)
     report.setdefault("elapsed_ms", elapsed_ms)
     if progress:
@@ -2119,6 +2145,7 @@ def cmd_check_shards(args: argparse.Namespace) -> dict[str, Any]:
     report = load_json(report_file)
     if temp_path is not None:
         temp_path.unlink(missing_ok=True)
+    report = with_a_finding_for_red(report, proc.returncode, path="scripts/pm-shard-plans.py")
     report["check"] = "check-shards"
     report["command_exit_code"] = proc.returncode
     report["stdout_excerpt"] = proc.stdout[-4000:]
@@ -4224,13 +4251,10 @@ def cmd_validate_pm7_gui_fixtures(args: argparse.Namespace) -> dict[str, Any]:
         name, [sys.executable, str(validator.relative_to(ROOT)), "validate"], timeout_seconds=300)
     if timeout_report is not None:
         return timeout_report
-    raw = parse_validator_json(name, proc)
-    failures = list(raw.get("failures", []))
-    if proc.returncode != 0 and not failures:
-        failures.append({"error": "pm7_gui_fixture_validator_nonzero", "exit_code": proc.returncode, "output": proc.stdout[-4000:]})
+    raw = parse_validator_json(name, proc, extra_failure_fields={"path": rel(validator)})
     return report_status(
         "validate-pm7-gui-fixtures",
-        failures,
+        raw.get("failures", []),
         usage_fixture_file_count=raw.get("usage_fixture_file_count"),
         usage_fixture_count=raw.get("usage_fixture_count"),
         shared_fixture_file_count=raw.get("shared_fixture_file_count"),
@@ -7291,19 +7315,19 @@ def cmd_validate_ui_command_response(args: argparse.Namespace) -> dict[str, Any]
 def cmd_validate_working_notebook_contracts(args: argparse.Namespace) -> dict[str, Any]:
     """Validate Working Notebook contract schemas and static fixtures."""
     validator = ROOT / "scripts" / "pm-working-notebook-contracts.py"
+    about = {"path": rel(validator), "reads": ["Plans/working_notebook_contracts.schema.json",
+                                               "Plans/working_notebook_contract_fixtures.json",
+                                               "Plans/storage_value_registry.json"]}
     timeout_seconds = int(getattr(args, "subcheck_timeout_seconds", 0) or 0)
     proc, timeout_report = run_validator_subprocess(
         "validate-working-notebook-contracts",
         [sys.executable, str(validator)],
         timeout_seconds=timeout_seconds,
-        extra_failure_fields={"path": rel(validator)},
+        extra_failure_fields=about,
     )
     if timeout_report is not None:
         return timeout_report
-    return parse_validator_json(
-        "validate-working-notebook-contracts", proc,
-        extra_failure_fields={"path": rel(validator)},
-    )
+    return parse_validator_json("validate-working-notebook-contracts", proc, extra_failure_fields=about)
 
 
 def cmd_validate_server_command_gap(args: argparse.Namespace) -> dict[str, Any]:
@@ -7382,17 +7406,7 @@ def cmd_validate_server_command_gap(args: argparse.Namespace) -> dict[str, Any]:
                 }
             ]
     else:
-        validator_status = report.get("status")
         report["status"] = "fail"
-        if not report.get("failures"):
-            report["failures"] = [
-                {
-                    "path": rel(validator),
-                    "error": "validator_failed_without_reported_failures",
-                    "returncode": proc.returncode,
-                    "validator_status": validator_status,
-                }
-            ]
     report["check"] = "validate-server-command-gap"
     return report
 
@@ -7435,15 +7449,7 @@ def cmd_validate_touch_closure(args: argparse.Namespace) -> dict[str, Any]:
         )
     report["check"] = "validate-touch-closure"
     report["status"] = "pass" if report.get("valid") is True and proc.returncode == 0 else "fail"
-    if report["status"] == "fail" and not report.get("failures"):
-        report["failures"] = [
-            {
-                "path": rel(validator),
-                "error": "validator_failed_without_reported_failures",
-                "returncode": proc.returncode,
-                "valid": report.get("valid"),
-            }
-        ]
+    report = with_a_finding_for_red(report, proc.returncode, path=rel(validator))
     if proc.stderr:
         report["stderr"] = proc.stderr[-_EXCERPT_LIMIT:]
     return report
@@ -7574,10 +7580,10 @@ def cmd_validate_audit_closure(args: argparse.Namespace) -> dict[str, Any]:
                 "detail": detail,
             }
         )
-    if proc.returncode != 0 and raw_report.get("status") == "pass":
-        failures.append(
-            {"path": rel(validator), "registry": rel(registry), "error": "validator_failed_without_reported_failures", "returncode": proc.returncode}
-        )
+    failures = with_a_finding_for_red(
+        {"status": raw_report.get("status"), "failures": failures}, proc.returncode,
+        path=rel(validator), registry=rel(registry),
+    )["failures"]
 
     reopened_rows: list[dict[str, Any]] = []
     if registry.exists():

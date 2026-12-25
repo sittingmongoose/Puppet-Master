@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import os
@@ -1246,6 +1247,101 @@ class OneRunServesEveryUseTests(SharedRunsOfOneTree):
         self.use()
         self.use()
         self.assertEqual(len(self.started()), 2)
+
+
+class ARedCheckWithoutFindingsTests(unittest.TestCase):
+    ERROR = "validator_failed_without_reported_failures"
+    RED = ((1, {"status": "fail"}), (1, {"status": "fail", "failures": []}), (0, {"status": "fail", "failures": []}),
+           (0, {}), (0, {"status": "skipped"}), (1, {"status": "pass"}), (1, {"status": "pass", "failures": []}))
+    AGGREGATES = ((pm_plans_verify.cmd_run_gates, pm_plans_verify.run_gates_check_specs),
+                  (pm_plans_verify.cmd_audit_governance, pm_plans_verify.audit_governance_check_specs))
+
+    def aggregate(self, command, answer):
+        arguments = argparse.Namespace(subcheck_timeout_seconds=17, quiet_progress=True, jobs=1)
+        with (mock.patch.object(pm_plans_verify, "_run_subprocess_check", side_effect=lambda *_, **__: dict(answer)),
+              mock.patch.object(pm_plans_verify, "_run_inprocess_check", side_effect=lambda *_, **__: dict(answer))):
+            return command(arguments)
+
+    def script_answers(self, returncode, document):
+        scripts = []
+
+        def run(_name, argv, **_how):
+            scripts.append(next(Path(part).name for part in argv[1:] if part.endswith(".py")))
+            if "--report" in argv:
+                Path(ROOT, argv[argv.index("--report") + 1]).write_text(json.dumps(document), encoding="utf-8")
+            return subprocess.CompletedProcess(argv, returncode, json.dumps(document), ""), None
+
+        return mock.patch.object(pm_plans_verify, "run_validator_subprocess", side_effect=run), scripts
+
+    def commands_that_read_a_script(self):
+        return {name: (command, namespace) for name, command, namespace in pm_plans_verify.run_gates_check_specs(17)
+                if {"run_validator_subprocess", "_json_report_subcheck"} & set(command.__code__.co_names)}
+
+    def parsed(self, document, returncode=1):
+        return pm_plans_verify.parse_validator_json(
+            "some-check", subprocess.CompletedProcess([], returncode, json.dumps(document), ""),
+            extra_failure_fields={"path": "scripts/some-check.py"})
+
+    def test_every_check_of_both_programs_gets_one_finding_that_is_counted(self):
+        for command, specs in self.AGGREGATES:
+            names = [name for name, _command, _namespace in specs(17)]
+            for _code, answer in self.RED[:5]:
+                with self.subTest(command=command.__name__, answer=answer):
+                    report = self.aggregate(command, answer)
+                    self.assertEqual([block["check"] for block in report["failures"]], names)
+                    self.assertEqual({tuple(row["error"] for row in block["failures"]) for block in report["failures"]},
+                                     {(self.ERROR,)})
+                    entries = report.get("checks", report)
+                    self.assertEqual({entries[name]["failures"] for name in names}, {1})
+
+    def test_a_green_check_without_a_list_and_a_red_one_with_findings_stay_as_they_are(self):
+        for answer, rows in (({"status": "pass"}, None), ({"status": "pass", "failures": []}, None),
+                             ({"status": "fail", "failures": ["a", {"error": "b"}]}, ["a", {"error": "b"}])):
+            for command, _specs in self.AGGREGATES:
+                with self.subTest(command=command.__name__, answer=answer):
+                    report = self.aggregate(command, answer)
+                    self.assertEqual(report["status"], answer["status"])
+                    self.assertTrue(all(block["failures"] == rows for block in report["failures"]))
+                    self.assertEqual(bool(report["failures"]), rows is not None)
+            self.assertEqual(self.parsed(answer, returncode=int(rows is not None)), answer)
+
+    def test_every_command_that_reads_a_script_names_the_script_and_its_exit_code(self):
+        commands = self.commands_that_read_a_script()
+        self.assertGreater(len(commands), 20)
+        for name, (command, namespace) in commands.items():
+            for returncode, document in self.RED:
+                answers, scripts = self.script_answers(returncode, document)
+                with self.subTest(name, returncode=returncode, document=document), answers:
+                    report = command(argparse.Namespace(**vars(namespace)))
+                    self.assertNotEqual(report.get("status"), "pass")
+                    script, = scripts
+                    self.assertTrue(Path(ROOT, "scripts", script).is_file(), script)
+                    self.assertIn(f"scripts/{script}", [row.get("path") for row in report["failures"]])
+
+    def test_the_finding_says_what_the_report_says_without_the_parts_that_passed(self):
+        broken = {"name": "links", "status": "fail", "detail": ["family a is gone"]}
+        for document, said in (
+            ({"checks": [{"name": "ids", "status": "pass"}, broken], "schema_ref": "Plans/a.json"},
+             {"checks": [broken], "schema_ref": "Plans/a.json"}),
+            ({"unexpected_error": "KeyError('id')"}, {"unexpected_error": "KeyError('id')"}),
+            ({"ids": ["a", 1]}, {"ids": ["a", 1]}),
+        ):
+            with self.subTest(document=document):
+                row, = self.parsed({"status": "fail", **document})["failures"]
+                self.assertEqual(row, {"error": self.ERROR, "path": "scripts/some-check.py", "returncode": 1,
+                                       "validator_status": "fail", "report": said})
+
+    def test_two_runs_with_the_same_fault_say_the_same(self):
+        def at(moment):
+            return pm_plans_verify.with_a_finding_for_red(
+                {"status": "fail", "why": "one", "generated_at_utc": moment, "elapsed_seconds": moment, "cpu_seconds": moment,
+                 "peak_memory_mb": moment, "stderr": moment, "stdout_excerpt": moment, "stderr_excerpt": moment})["failures"]
+        self.assertEqual(at("1"), at("2"))
+        self.assertEqual(at("1")[0]["report"], {"why": "one"})
+
+    def test_findings_beside_a_green_status_and_a_red_exit_code_are_kept(self):
+        own, kept = self.parsed({"status": "pass", "failures": ["a"]})["failures"]
+        self.assertEqual((own, kept), ({"error": self.ERROR, "path": "scripts/some-check.py", "returncode": 1}, "a"))
 
 
 class RawCapturesBetweenTwoWalksTests(unittest.TestCase):
