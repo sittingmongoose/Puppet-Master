@@ -230,7 +230,8 @@ const SPOT = (place) => {
 	const ok = (x, y) => {
 		if (hb && x >= hb.left - 4 && x <= hb.right + 4 && y >= hb.top - 4 && y <= hb.bottom + 4) return null;
 		const e = document.elementFromPoint(x, y);
-		if (!e || (host && host.contains(e)) || e.closest(CONTROL)) return null;
+		const control = e && e.closest(CONTROL);
+		if (!e || (host && host.contains(e)) || (control && control !== insp)) return null;
 		if (place === 'panel' ? !insp.contains(e) : (insp.contains(e) || !root.contains(e) || x >= ib.left - 4)) return null;
 		return { x: Math.round(x), y: Math.round(y), what: String(e.className || e.tagName).split(' ')[0] || e.tagName };
 	};

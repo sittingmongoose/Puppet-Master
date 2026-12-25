@@ -84,7 +84,7 @@ async function sheetAndListFollow(t, ws, open, toggle) {
 	for (const id of ids) {
 		await press(f, `${body} [data-action="${open}"][data-id="${id}"]`);
 		const sheetSwitch = f.locator(`${DRAWER} [data-action="${toggle}"][data-id="${id}"]`);
-		if (!(await sheetSwitch.count())) {
+		if (!(await sheetSwitch.count()) || /attention|can.t/i.test(await headState(f))) {
 			await press(f, `${DRAWER} .pm51-panel-close`);
 			continue;
 		}
@@ -100,15 +100,14 @@ async function sheetAndListFollow(t, ws, open, toggle) {
 		await frames(f, 450);
 		const after = await read();
 		await t.check(`${ws}: switched in its sheet, the list behind follows`, after.sheet !== before.sheet && after.list !== before.list, JSON.stringify({ before, after }));
-		const held = /attention|can.t/i.test(before.head) && after.head === before.head;
-		await t.check(`${ws}: the sheet's head says what the switch now says`, held || /^off$/i.test(after.head) === !after.sheet, JSON.stringify({ before, after }));
+		await t.check(`${ws}: the sheet's head says what the switch now says`, after.head !== before.head && /^off$/i.test(after.head) === !after.sheet, JSON.stringify({ before, after }));
 		await sheetSwitch.click();
 		await frames(f, 450);
 		const back = await read();
 		await t.check(`${ws}: switched back, all is as it was`, JSON.stringify(back) === JSON.stringify(before), JSON.stringify({ before, back }));
 		return f;
 	}
-	throw new Error(`no item with a sheet switch in ${ws}`);
+	throw new Error(`no item with a sheet switch and a head that follows it in ${ws}`);
 }
 
 export const tests = {

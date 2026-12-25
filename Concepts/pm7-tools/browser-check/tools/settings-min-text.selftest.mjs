@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DRAWN_WORDS, enteredCounts, fullLineMatrix, LINE_SIZES, retiredControlsOf, retiredRecording, retiredWordsDrawn, tests, unnamedRetiredRows, VALUE_SHAPES } from '../checks/settings-min-text.check.mjs';
+import { DRAWN_WORDS, enteredCounts, fullLineMatrix, LINE_SIZES, retiredControlsOf, retiredRecording, retiredWordsDrawn, tests, unnamedRetiredRows } from '../checks/settings-min-text.check.mjs';
 import { LOOKS } from '../browser-check.config.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
 
@@ -96,21 +96,21 @@ test('retired words are read without regard to capitals or soft hyphens', async 
 	const panel = element('div', '', [element('button', 'TIDY UP MEMORIES'), element('span', 'Ne\u00adver'), element('span', 'Nevermore')]);
 	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
 	try {
-		const hits = await DRAWN_WORDS([['Tidy up memories', 'Never'], '', []]);
+		const hits = await DRAWN_WORDS([['Tidy up memories', 'Never'], '']);
 		assert.deepEqual(hits.map((h) => `${h.tag} ${h.word}`), ['button Tidy up memories', 'span Never']);
 	} finally {
 		delete globalThis.document;
 	}
 });
 
-const SHAPE = { row: '.pair', value: '.pair > :nth-child(2)', name: ':scope > :nth-child(1)' };
+const VALUE = '[data-pm-value], .pm51-row-value';
 
 test('every name of an element counts, and each hit carries what the element says it is', async () => {
 	const panel = element('div', '', [element('button', 'Never', [], { title: 'Tidy up', 'data-setting-id': 'x.here' }), element('button', 'Never', [], { 'data-action': 'pick', 'data-value': 'Never' })]);
 	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
 	globalThis.window = { PM51: { setting: (id) => (id === 'x.here' ? {} : null) } };
 	try {
-		const hits = await DRAWN_WORDS([['Never', 'Tidy up'], '', [SHAPE]]);
+		const hits = await DRAWN_WORDS([['Never', 'Tidy up'], '']);
 		assert.deepEqual(hits.map((h) => `${h.word}|${h.stands}|${h.settings.join(',')}|${h.actions.join(',')}`), ['Never|true|x.here|', 'Tidy up|true|x.here|', 'Never|false||pick']);
 	} finally {
 		delete globalThis.document;
@@ -120,8 +120,9 @@ test('every name of an element counts, and each hit carries what the element say
 
 const inValueHalf = (value, name, tag) => {
 	const row = element('div', '', [name, value]);
-	row.querySelector = () => name;
-	value.closest = (sel) => ({ dd: tag === 'dd' ? value : null, [SHAPE.value]: tag === 'span' ? value : null, [SHAPE.row]: row })[sel] ?? null;
+	row.querySelector = (sel) => (sel === '[data-pm-name]' ? name : null);
+	const marked = { closest: (sel) => (sel === '[data-pm-pair]' ? row : null) };
+	value.closest = (sel) => (sel === 'dd' && tag === 'dd' ? value : sel === VALUE && tag === 'span' ? marked : null);
 	name.matches = (sel) => sel === 'dt';
 	value.previousElementSibling = name;
 	return row;
@@ -138,18 +139,36 @@ test('the value half of a name and value pair is named by its name, the name hal
 	]);
 	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
 	try {
-		const hits = await DRAWN_WORDS([['Never'], '', [SHAPE]]);
+		const hits = await DRAWN_WORDS([['Never'], '']);
 		assert.deepEqual(hits.map((h) => h.name), ['last rotation', '', '', '', 'paired']);
 	} finally {
 		delete globalThis.document;
 	}
 });
 
-test('a row builder the page no longer has is a failure, not a row that is skipped', () => {
-	globalThis.window = { PM51: {} };
+const inside = (el, ancestors) => {
+	let at = el;
+	for (const up of ancestors) { at.parentElement = up; at = up; }
+	return el;
+};
+
+test('a home says nothing for a control of its own, and speaks for words that have none', async () => {
+	const home = element('div', '', [], { 'data-setting-id': 'x.here' });
+	home.matches = (sel) => sel === '.o55-home';
+	const button = element('button', 'Never', [], { 'data-action': 'pick' });
+	button.closest = () => button;
+	const loose = element('span', 'Never');
+	loose.closest = (sel) => (sel.startsWith('button') ? home : null);
+	inside(button, [home]);
+	inside(loose, [home]);
+	const panel = element('div', '', [button, loose]);
+	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
+	globalThis.window = { PM51: { setting: (id) => (id === 'x.here' ? {} : null) } };
 	try {
-		assert.throws(() => VALUE_SHAPES(), /no PM51\.rows row builder/);
+		const hits = await DRAWN_WORDS([['Never'], '']);
+		assert.deepEqual(hits.map((h) => `${h.tag}|${h.stands}|${h.settings.join(',')}`), ['button|false|', 'span|true|x.here']);
 	} finally {
+		delete globalThis.document;
 		delete globalThis.window;
 	}
 });

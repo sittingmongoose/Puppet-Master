@@ -304,40 +304,7 @@ const MENU_OPENERS = [
 	'[data-action="pm51-notifications-add-sound"]', '[data-action="pm51-providers-add-account"]',
 ].map((sel) => `#panel-settings ${sel}`).join(', ');
 
-export const VALUE_SHAPES = () => {
-	const NAME = 'Marker name';
-	const builders = {
-		rows: (value) => window.PM51.rows([{ label: NAME, value }]),
-		kv: (value) => window.PM51.kv([[NAME, value]]),
-		stats: (value) => window.PM51.stats([{ label: NAME, value }]),
-		meter: (value) => window.PM51.meter({ label: NAME, pct: 5, value }),
-	};
-	const shapes = new Map();
-	for (const [builder, build] of Object.entries(builders)) {
-		if (typeof window.PM51?.[builder] !== 'function') throw new Error(`the page has no PM51.${builder} row builder`);
-		for (const marker of ['Marker value', 'Markervalue']) {
-			const host = document.createElement('div');
-			host.innerHTML = build(marker);
-			const holding = (text) => [...host.querySelectorAll('*')].reverse().find((el) => el.textContent.trim() === text);
-			const value = holding(marker);
-			const name = holding(NAME);
-			if (!value || !name) throw new Error(`PM51.${builder} does not draw its name and its value in elements of their own`);
-			let row = value.parentElement;
-			while (!row.contains(name)) row = row.parentElement;
-			const step = (el) => (el.classList.length ? `.${el.classList[0]}` : `:nth-child(${[...el.parentElement.children].indexOf(el) + 1})`);
-			const path = (el) => {
-				const steps = [];
-				for (let at = el; at !== row; at = at.parentElement) steps.unshift(step(at));
-				return steps.join(' > ');
-			};
-			const shape = { row: `.${row.classList[0]}`, value: `.${row.classList[0]} > ${path(value)}`, name: `:scope > ${path(name)}` };
-			shapes.set(JSON.stringify(shape), shape);
-		}
-	}
-	return [...shapes.values()];
-};
-
-export const DRAWN_WORDS = async ([words, openers, shapes]) => {
+export const DRAWN_WORDS = async ([words, openers]) => {
 	const norm = (s) => (s || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim().slice(0, 90).toLowerCase();
 	const want = new Map();
 	for (const word of words) want.set(norm(word), [...want.get(norm(word)) || [], word]);
@@ -345,7 +312,10 @@ export const DRAWN_WORDS = async ([words, openers, shapes]) => {
 	const settingOf = (el) => el.getAttribute('data-setting') || el.getAttribute('data-setting-id') || (el.id.startsWith('setting-') ? el.id.slice('setting-'.length) : '');
 	const settingsSaid = (el) => {
 		const ids = [];
+		const control = el.closest(CONTROL);
+		const speaksForItself = !!control && !control.matches('.o55-home');
 		for (let at = el; at; at = at.parentElement) {
+			if (speaksForItself && at.matches('.o55-home')) continue;
 			const select = at.classList.contains('pm51-dd') && at.querySelector('select[data-setting]');
 			ids.push(...[settingOf(at), select ? select.getAttribute('data-setting') : ''].filter(Boolean));
 		}
@@ -365,10 +335,8 @@ export const DRAWN_WORDS = async ([words, openers, shapes]) => {
 			while (name && !name.matches('dt')) name = name.previousElementSibling;
 			return name ? norm(name.textContent) : '';
 		}
-		for (const shape of shapes) {
-			const name = el.closest(shape.value)?.closest(shape.row)?.querySelector(shape.name);
-			if (name) return norm(name.textContent);
-		}
+		const name = el.closest('[data-pm-value], .pm51-row-value')?.closest('[data-pm-pair]')?.querySelector('[data-pm-name]');
+		if (name) return norm(name.textContent);
 		return '';
 	};
 	const stands = (id) => !!window.PM51?.setting?.(id);
@@ -1069,13 +1037,12 @@ for (const surface of ['normal', 'sandbox']) {
 					const pageRetired = new Set(controlIds.length ? await f.evaluate(PAGE_RETIRED_IDS) : []);
 					const controlsDrawn = new Map();
 					const wordHits = [];
-					const valueShapes = retiredWords.size ? await f.evaluate(VALUE_SHAPES) : [];
 					const states = await walkSettings(t, f, async (where, ws) => {
 						await f.evaluate(LAYOUT_ALL);
 						for (const x of await f.evaluate(SETTING_ROWS, [controlIds])) if (x.row || x.controls) controlsDrawn.set(x.id, where);
 						for (const action of await f.evaluate(ACTIONS_DRAWN, [[...retiredActions]])) controlsDrawn.set(actionControl(action), where);
 						const r = await f.evaluate(LINES, [ratio, [...(wants.get(where) || [])], ws]);
-						if (retiredWords.size) wordHits.push(...(await f.evaluate(DRAWN_WORDS, [[...retiredWords.keys()], MENU_OPENERS, valueShapes])).map((hit) => ({ ...hit, where })));
+						if (retiredWords.size) wordHits.push(...(await f.evaluate(DRAWN_WORDS, [[...retiredWords.keys()], MENU_OPENERS])).map((hit) => ({ ...hit, where })));
 						return { where, rows: r.rows };
 					});
 					const mine = {};
