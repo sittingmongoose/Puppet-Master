@@ -2731,9 +2731,9 @@ def describe(item: dict[str, Any], tag: str, width: int = 150) -> str:
     if "report_says" in item["fields"]:
         return "  ".join([head, *(item["fields"][name][:width] for name in ("detail", "report_says") if name in item["fields"])])
     fields = canonical(item["fields"])
-    room = width - len(head) - 2
+    room = max(width - len(head) - 2, 90)
     if len(fields) > room:
-        fields = fields[: max(room - 3, 0)] + "..."
+        fields = fields[: room - 3] + "..."
     return f"{head}  {fields}"
 
 

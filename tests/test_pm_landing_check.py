@@ -2612,12 +2612,16 @@ class ARedCheckWithoutFindings(LandingThroughTheRealVerifier):
     SCRIPT, EXAMPLES = "scripts/pm-working-notebook-contracts.py", "Plans/working_notebook_contract_fixtures.json"
     SCHEMA, REGISTRY = "Plans/working_notebook_contracts.schema.json", "Plans/storage_value_registry.json"
     KEY = f"run-gates|{SUBCHECK}|validator_failed_without_reported_failures|{SCRIPT}|"
+    NAMED = f"run-gates|{SUBCHECK}|working_notebook_check_failed|{SCRIPT}|"
     PASSED = {"name": "fixtures_schema_id", "status": "pass", "detail": "v1"}
     GREEN = {"status": "pass", "checks": [PASSED], "fixtures_ref": EXAMPLES}
 
     def red(self, *problems):
-        return {**self.GREEN, "status": "fail",
-                "checks": [self.PASSED, {"name": "storage_registry_linkage", "status": "fail", "detail": list(problems)}]}
+        return {**self.GREEN, "status": "fail", "why": list(problems)}
+
+    def named(self, **details):
+        failed = [{"name": name, "status": "fail", "detail": detail} for name, detail in details.items()]
+        return {**self.GREEN, "status": "fail", "checks": [self.PASSED, *failed]}
 
     def judged(self, before, after, touched="Plans/Touched.md"):
         self.run_gates_reports(self.run_gates(int(before["status"] != "pass"), json.dumps(before)))
@@ -2631,7 +2635,7 @@ class ARedCheckWithoutFindings(LandingThroughTheRealVerifier):
     def test_a_new_one_is_reported_and_stops_the_branch_whose_file_it_names(self):
         for touched, red in itertools.product(
                 ("Plans/Touched.md", self.EXAMPLES, self.SCHEMA, self.REGISTRY, self.SCRIPT),
-                (self.red("family a is gone"), {"status": "fail", "unexpected_error": "KeyError('id')"})):
+                (self.red("family a is gone"), {"status": "fail"})):
             stops = touched != "Plans/Touched.md"
             with self.subTest(touched, red=red):
                 self.base = self.git("rev-parse", "HEAD").strip()
@@ -2648,6 +2652,29 @@ class ARedCheckWithoutFindings(LandingThroughTheRealVerifier):
         opened = [value.relative_to(ROOT).as_posix() for name, value in vars(script).items() if name.endswith("_PATH")]
         row, = self.run_gates(1, json.dumps(self.red("family a is gone")))["failures"][0]["failures"]
         self.assertEqual((sorted(row["reads"]), len(opened)), (sorted(opened), 3))
+
+    def test_a_broken_anchor_that_only_this_check_knows_stops_the_branch_that_broke_it(self):
+        document = "Plans/usage-feature.md"
+        one, other, elsewhere = (f"ref {name}: anchor '{name}' does not resolve inside {path}" for name, path in (
+            ("UF-100", document), ("UF-101", document), ("T-183", "Plans/Tools.md")))
+        broken = self.named(explicit_invariants=[one])
+        for before, after, touched, expected in (
+                *((self.GREEN, broken, touched, (2, [self.NAMED])) for touched in (document, self.EXAMPLES, self.SCHEMA, self.REGISTRY, self.SCRIPT)),
+                (self.GREEN, broken, "Plans/Touched.md", (1, [self.NAMED])), (broken, broken, document, (1, [])),
+                (self.named(explicit_invariants=[one, other]), broken, document, (1, [])),
+                (broken, self.named(explicit_invariants=[one, other]), document, (2, [self.NAMED])),
+                (self.GREEN, self.named(explicit_invariants=[one, elsewhere]), "Plans/Touched.md", (1, [self.NAMED] * 2))):
+            with self.subTest(before=before, after=after, touched=touched):
+                self.base = self.git("rev-parse", "HEAD").strip()
+                code, new, blocking = self.judged(before, after, touched)
+                self.assertEqual((code, new), expected)
+                self.assertEqual(bool(blocking), code == 2)
+
+    def test_two_faults_of_two_parts_are_two_findings(self):
+        both = self.named(explicit_invariants=["a"], storage_registry_linkage=["b"])
+        self.assertEqual(self.judged(self.GREEN, both)[:2], (1, [self.NAMED] * 2))
+        line, _other = [line for line in self.compare()[1].splitlines() if line.startswith("  [new ")]
+        self.assertIn(f'''  {self.SCRIPT}  {{"failed":{{"detail":"a","name":"explicit_invariants","status":"fail"}},''', line)
 
     def test_a_green_check_without_a_list_stays_green(self):
         self.assertEqual(self.judged(self.GREEN, self.GREEN), (0, [], []))
@@ -2677,7 +2704,7 @@ class ARedCheckWithoutFindings(LandingThroughTheRealVerifier):
                     self.assertEqual((code, row["path"]), (expected, self.SCRIPT))
 
     def test_the_text_names_the_script_and_the_first_words_of_its_answer(self):
-        for answer, words in ((self.red("family a is gone"), '"fail" {"checks":[{"detail":["family a is gone"],"name":"storage_registry_linkage"'),
+        for answer, words in ((self.red("family a is gone"), f'''"fail" {{"checks":[],"fixtures_ref":"{self.EXAMPLES}","why":["family a is gone"]}}'''),
                               ({"status": "fail", "failures": 1}, 'its failures are a int, not a list  "fail" {"failures":1}'),
                               ({"status": "fail", "why": "y" * 900}, '"fail" {"why":"' + "y" * 135 + "\n")):
             with self.subTest(words):

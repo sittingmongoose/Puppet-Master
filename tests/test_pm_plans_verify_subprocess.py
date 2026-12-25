@@ -1492,7 +1492,8 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
         for name, (command, namespace) in self.commands_that_read_a_script().items():
             for code, field in ((1, {"rows": rows}), (1, {"why": "\\\"" * 9000}), (1, {"why": "\U0001f600" * 9000}),
                                 (1, {"\\" * 9000: 1}), (0, {"status": "\"" * 9000}), (1, {"failures": {"\\" * 9000: rows}}),
-                                (1, {"errors": "\"" * 9000, "failures": "\"" * 9000})):
+                                (1, {"errors": "\"" * 9000, "failures": "\"" * 9000}),
+                                (1, {"checks": [{"name": "a", "status": "fail", "detail": ["\"" * 9000]}]})):
                 with self.subTest(name, field=str(field)[:40]):
                     report, script = self.answered(command, namespace, code, json.dumps({"status": "fail", **field}))
                     row = next(row for row in report["failures"] if row["path"] == script)
@@ -1615,6 +1616,31 @@ class ScriptsWithTheirOwnWordForGreenTests(unittest.TestCase):
             report = self.whole_answer(command, {"status": status, "failures": found[:1]}, 1)
             self.assertEqual((report["raw_status"], report["status"], report["failures"][-1]["status"]), (status, "fail", status))
         self.assertEqual(self.whole_answer(command, {"status": "pass", "policy_state": "active"}, 0)["policy_state"], "active")
+
+    def test_the_notebook_check_hands_in_every_part_that_did_not_pass(self):
+        command = pm_plans_verify.cmd_validate_working_notebook_contracts
+        about = {"path": "scripts/pm-working-notebook-contracts.py", "error": "working_notebook_check_failed", "reads": [
+            "Plans/working_notebook_contracts.schema.json", "Plans/working_notebook_contract_fixtures.json", "Plans/storage_value_registry.json"]}
+        passed, broken = {"name": "a", "status": "pass"}, {"name": "b", "status": "fail", "detail": "Plans/a.md"}
+        several = {**broken, "detail": ["Plans/a.md", {"id": 4}]}
+        for document, faults in (
+                ({"checks": [passed, broken, {"name": "c"}, "d"]}, [broken, {"name": "c"}, "d"]),
+                ({"checks": [several, {**broken, "detail": []}]}, [broken, {**broken, "detail": {"id": 4}}, {**broken, "detail": []}]),
+                ({"checks": [passed, broken], "unexpected_error": "KeyError"}, [broken, {"unexpected_error": "KeyError"}]),
+                ({"unexpected_error": "KeyError"}, [{"unexpected_error": "KeyError"}])):
+            with self.subTest(document=document):
+                report = self.whole_answer(command, {"status": "fail", **document}, 1)
+                self.assertEqual(report, {"status": "fail", **document, "failures": [{**about, "failed": fault} for fault in faults]})
+        for length, field in ((599, "failed"), (601, "report_says")):
+            (row,) = self.answer(command, {"status": "fail", "checks": ["x" * (length - 1)]}, 1)[1]
+            self.assertEqual({*row} - {*about}, {field} | ({"report_digest"} if field == "report_says" else set()))
+        self.assertEqual(self.answer(command, {"status": "pass", "checks": [passed]}, 0), ("pass", []))
+        self.assertEqual(self.answer(command, {"status": "fail", "checks": [broken], "failures": ["e"]}, 1), ("fail", ["e"]))
+        for checks, error in ((4, "validator_output_contract_invalid"), ([passed], self.ERROR)):
+            status, (row,) = self.answer(command, {"status": "fail", "checks": checks}, 1)
+            self.assertEqual((status, row["error"], row["reads"]), ("fail", error, about["reads"]))
+        red, rows = self.answer(command, {"status": "pass", "checks": [broken]}, 0)
+        self.assertEqual((red, [row["error"] for row in rows]), ("fail", [self.ERROR, about["error"]]))
 
     def test_the_closure_check_hands_its_whole_report_in(self):
         command = pm_plans_verify.cmd_validate_audit_closure

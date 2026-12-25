@@ -32,7 +32,8 @@ from pm_readiness_audit import AUDIT_REL, SNAPSHOT_CAPABILITY, audit_input, logi
 from pm_shared_runs import RUN_COST_FIELDS, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb
 from pm_tree_reads import RAW_CAPTURE_LINK, exact_path_in
 from pm_validator_answers import (
-    parse_validator_json, read_answer, report_status, with_a_finding_for_red, with_its_report_file,
+    FIRST_WORDS_LIMIT, canonical, its_first_words, parse_validator_json, read_answer, report_status,
+    with_a_finding_for_red, with_its_report_file, without_passed_entries,
 )
 from pm_wiring_inventory import command_handler_bindings, wiring_command_excluded
 
@@ -7099,7 +7100,24 @@ def cmd_validate_working_notebook_contracts(args: argparse.Namespace) -> dict[st
     )
     if timeout_report is not None:
         return timeout_report
-    return parse_validator_json("validate-working-notebook-contracts", proc, extra_failure_fields=about)
+
+    def one_by_one(part: Any) -> list[Any]:
+        details = part.get("detail") if isinstance(part, dict) else None
+        return [{**part, "detail": detail} for detail in details] if details and isinstance(details, list) else [part]
+
+    def finding(fault: Any) -> dict[str, Any]:
+        said = {"failed": fault} if len(canonical(fault)) <= FIRST_WORDS_LIMIT else its_first_words(fault, ROOT)
+        return {**about, "error": "working_notebook_check_failed", **said}
+
+    def read_as(raw: dict[str, Any]) -> dict[str, Any]:
+        parts = without_passed_entries(raw.get("checks", []))
+        if "failures" in raw or not isinstance(parts, list):
+            return {"failures": parts, **raw}
+        if "unexpected_error" in raw:
+            parts.append({"unexpected_error": raw["unexpected_error"]})
+        return {**raw, "failures": [finding(fault) for part in parts for fault in one_by_one(part)]}
+
+    return parse_validator_json("validate-working-notebook-contracts", proc, extra_failure_fields=about, read_as=read_as)
 
 
 def cmd_validate_server_command_gap(args: argparse.Namespace) -> dict[str, Any]:
