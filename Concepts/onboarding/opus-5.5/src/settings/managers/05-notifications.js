@@ -797,14 +797,17 @@
       ].join(''));
   }
   /* Assign sheet: one sound, a toggle per event. */
+  function assignBody(s) {
+    const rows = PM51.rows(events().map(e => ({ label: e.name, help: e.sound && e.sound !== 'None' && e.sound !== s.name ? `Now: ${e.sound}` : (e.enabled ? undefined : 'This alert is off.'), control: PM51.toggle(e.sound === s.name, { action: 'pm51-notifications-assign', data: { event: e.id, sound: s.id }, label: e.name }) })));
+    return PM51.panelSection('Events', events().length ? rows : PM51.note('No events yet. Add one under Events.'), 'Turn on every alert that should play this sound.', { icon: 'bell' });
+  }
   function assignPanel(s) {
     const used = eventsUsing(s);
-    const rows = PM51.rows(events().map(e => ({ label: e.name, help: e.sound && e.sound !== 'None' && e.sound !== s.name ? `Now: ${e.sound}` : (e.enabled ? undefined : 'This alert is off.'), control: PM51.toggle(e.sound === s.name, { action: 'pm51-notifications-assign', data: { event: e.id, sound: s.id }, label: e.name }) })));
     PM51.panel({
       icon: 'volume', eyebrow: 'Sound', title: `Use ${s.name} for`, subtitle: 'Each alert can have one sound.',
       status: { label: soundAvailable(s) ? 'Ready to play' : isAppSound(s) ? 'Cannot play here' : 'File missing', tone: soundAvailable(s) ? 'ready' : 'attention' },
       facts: [{ label: 'Source', value: sourceLabel(s) }, { label: 'Length', value: durationText(s.duration) }, { label: 'Used by', value: `${used.length} ${used.length === 1 ? 'event' : 'events'}` }],
-      body: PM51.panelSection('Events', events().length ? rows : PM51.note('No events yet. Add one under Events.'), 'Turn on every alert that should play this sound.', { icon: 'bell' }),
+      body: assignBody(s),
       primaryLabel: 'Done', onPrimary: () => save()
     });
   }
@@ -1148,10 +1151,10 @@
   PM51.on('notifications-assign', el => {
     const e = eventById(ds(el, 'event')); const s = sounds().find(x => x.id === ds(el, 'sound')); if (!e || !s) return;
     const on = e.sound !== s.name; e.sound = on ? s.name : 'None';
-    el.classList.toggle('on', on); el.setAttribute('aria-checked', on ? 'true' : 'false');
-    const help = el.closest('.pm51-row')?.querySelector('.pm51-row-help'); if (help) help.remove();
     saveState(); PM51.refresh(ID, { swap: false });
-    const dd = el.closest('.drawer-wrap')?.querySelectorAll('.pm51-hero-facts dd')[2]; if (dd) { const n = eventsUsing(s).length; dd.textContent = `${n} ${n === 1 ? 'event' : 'events'}`; }
+    const panel = el.closest('.drawer-wrap'); if (!panel) return;
+    PM51.redraw(panel.querySelector('.pm51-panel-body'), assignBody(s));
+    const dd = panel.querySelectorAll('.pm51-hero-facts dd')[2]; if (dd) { const n = eventsUsing(s).length; dd.textContent = `${n} ${n === 1 ? 'event' : 'events'}`; }
   });
   PM51.on('notifications-pack-toggle', el => { const p = (N().packs || []).find(x => x.id === ds(el, 'id')); if (!p) return; p.status = p.status === 'active' ? 'disabled' : 'active'; save(); });
   PM51.onInput('notifications-volume', el => { const n = Number(el.value); if (!Number.isFinite(n)) return; N().soundSettings.volume = Math.max(0, Math.min(100, n)); saveState(); });

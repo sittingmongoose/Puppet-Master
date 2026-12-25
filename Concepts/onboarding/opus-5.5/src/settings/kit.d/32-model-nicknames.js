@@ -72,10 +72,18 @@ function o55NickHtml(msg) {
 function o55NickRedraw(msg, focus) {
   document.querySelectorAll('.o55-nick').forEach(el => {
     const tpl = document.createElement('template'); tpl.innerHTML = o55NickHtml(msg);
-    const next = tpl.content.firstElementChild; el.replaceWith(next);
-    const f = focus && next.querySelector(focus);
+    const next = tpl.content.firstElementChild;
+    ['.o55-nick-list', '.o55-nick-msg'].forEach(part => {
+      const live = el.querySelector(part), fresh = next.querySelector(part);
+      live.className = fresh.className; PM51.redraw(live, fresh.innerHTML);
+    });
+    const f = focus && el.querySelector(focus);
     if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
   });
+}
+function o55NickEmptyAddLine(box) {
+  const line = box.querySelector('.o55-nick-add');
+  PM51.emptyFields(line); line.querySelectorAll('.o55-msel').forEach(o55MselRefresh);
 }
 function o55NickSave(next, said) {
   /* no lines of your own is the default (only the built-ins): the row goes back to it and is no longer Changed */
@@ -91,16 +99,10 @@ PM51.on('nick-add', el => {
   const input = box.querySelector('.o55-nick-input'), sel = box.querySelector('.o55-nick-add select');
   const nick = String(input.value || '').trim(), model = sel ? sel.value : '';
   const own = o55NickValue(), why = o55NickRefusal(nick, model, own, null);
-  if (why) {
-    /* the typed nickname and the chosen model stay, so the person can fix the one that was refused */
-    o55NickRefuse(why, '.o55-nick-input');
-    const again = document.querySelector('.o55-nick .o55-nick-input'); if (again) again.value = nick;
-    const pick = document.querySelector('.o55-nick .o55-nick-add select'); if (pick && model) { pick.value = model; const w = pick.closest('.o55-msel'); if (w) o55MselRefresh(w); }
-    return;
-  }
+  if (why) { o55NickRefuse(why, '.o55-nick-input'); return; }
   own[nick] = model;
   const replaces = O55_NICK_BUILTIN.some(([b]) => b === o55NickNorm(nick));
-  if (o55NickSave(own, `Model nicknames: “${nick}” means ${o55NickModelName(model)}${replaces ? ', in place of the built-in' : ''}.`)) o55NickRedraw('', '.o55-nick-input');
+  if (o55NickSave(own, `Model nicknames: “${nick}” means ${o55NickModelName(model)}${replaces ? ', in place of the built-in' : ''}.`)) { document.querySelectorAll('.o55-nick').forEach(o55NickEmptyAddLine); o55NickRedraw('', '.o55-nick-input'); }
 });
 PM51.onChange('nick-model', el => {
   const nick = ds(el, 'nick'), own = o55NickValue(); if (!(nick in own)) return;
