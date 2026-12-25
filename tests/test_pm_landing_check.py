@@ -5657,6 +5657,7 @@ class TargetJobsNegotiation(unittest.TestCase):
             snapshot = Path(scratch) / "edition"
             snapshot.mkdir()
             (snapshot / "receipt.json").write_text("{}")
+            (snapshot / "VALIDATOR_RECEIPT.json").write_text("{}")
             spec = importlib.util.spec_from_file_location("snapshot_path_test", ROOT / "scripts/pm-plans-verify.py")
             verifier = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(verifier)
