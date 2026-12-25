@@ -5098,6 +5098,7 @@ class AggregateReadinessInputs(LandingRun):
         readiness = self.repo / M.READINESS_AUDIT_REL
         readiness.mkdir(parents=True)
         inventory = readiness / "CURRENT_EVENT_SOURCE_INVENTORY.json"
+        (readiness / "VALIDATOR_RECEIPT.json").write_text("{}", encoding="utf-8")
         inventory.write_text('{"edition": 1}', encoding="utf-8")
         common = ("--readiness-audit-root", str(readiness))
         code, out = self.run_main(*common, "--record-baseline", "--baseline", "baseline.json")
@@ -5151,6 +5152,7 @@ class AggregateReadinessInputs(LandingRun):
         live = self.repo / M.READINESS_AUDIT_REL
         live.mkdir(parents=True)
         inventory = live / "CURRENT_EVENT_SOURCE_INVENTORY.json"
+        (live / "VALIDATOR_RECEIPT.json").write_text("{}", encoding="utf-8")
         inventory.write_bytes(b'{"edition": 1}')
         read_paths = []
         original_check = self.module.run_check
