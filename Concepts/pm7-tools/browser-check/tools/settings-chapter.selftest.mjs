@@ -2031,17 +2031,23 @@ const modeSpread = (img, rect) => {
 		m.o55fs.idleJob = null; m.HEIGHTS.go(); m.rest(); assert.deepEqual([m.log.length, m.ready.length], [12, 1], 'when its last list is in, the measuring goes on and gets through');
 		m.HEIGHTS.pages.clear(); m.HEIGHTS.standing.clear(); m.HEIGHTS.go(); for (let i = 0; i < 3; i++) m.idle.shift().fn(); m.log.length = 0; m.open('there'); m.o55fs.idleJob = {}; m.paint(); m.rest(); assert.deepEqual([m.log, m.idle.length], [[], 0], 'a press in the middle of the measuring ends it until the new chapter is drawn'); }
 	{ const m = make(); m.open('here'); m.paint(); for (let i = 0; i < 3; i++) m.idle.shift().fn(); m.open('there'); m.paint(); m.rest();
-		assert.deepEqual([m.log.slice(0, 3), m.log.length, m.M.copies, m.M.serial], [['one-a', 'one-b', 'far'], 12, 7, 7], 'going to another chapter throws no measuring away: the page that was begun is finished first, then the chapter now open, and every page is drawn and copied once');
-		assert.equal(m.HEIGHTS.work, null, 'and when all is measured no copy is held'); }
+		assert.deepEqual([m.log.slice(0, 3), m.log.length, m.M.copies, m.M.serial], [['one-a', 'far', 'one-b'], 12, 7, 7], 'going to another chapter throws no measuring away: the chapter now open comes first, then the page that was begun goes on from where it stood, and every page is drawn and copied once');
+		assert.equal(m.HEIGHTS.begun.size, 0, 'and when all is measured no copy is held'); }
+	for (let begun = 0; begun <= 24; begun++) { const m = make(), steps = (more) => { for (let i = 0; i < more && m.idle.length; i++) m.idle.shift().fn(); };
+		m.open('here'); m.paint(); steps(begun); m.open('there'); m.paint(); m.log.length = 0;
+		let waits = 0; while (!m.HEIGHTS.standing.has('far')) { m.idle.shift().fn(); waits++; }
+		assert.deepEqual([waits <= 3, m.log.filter((x) => x !== 'far')], [true, []], `pressed after ${begun} steps in the chapter before it: until the pressed chapter's page is known no step serves another one`);
+		m.open('last'); m.paint(); waits = 0; while (!m.HEIGHTS.standing.has('off')) { m.idle.shift().fn(); waits++; }
+		m.rest(); assert.deepEqual([waits <= 3, m.M.copies, m.M.serial, m.HEIGHTS.begun.size], [true, 7, 7, 0], 'nor after the next press, and in the end every page was drawn and copied once and none is held'); }
 	{ const m = make(); m.open('here'); m.paint(); for (let i = 0; i < 3; i++) m.idle.shift().fn(); m.open('there'); m.paint(); m.HEIGHTS.through(m.sc, 100); assert.deepEqual([m.log, m.height('far')], [['one-a', 'far'], 700], 'a wheel in the new chapter measures what it needs, not the page that was begun');
-		m.open('here'); m.paint(); m.log.length = 0; m.HEIGHTS.through(m.sc, 100); assert.deepEqual([m.log, m.height('one'), m.HEIGHTS.work], [['one-b'], REAL.one, null], 'which is still half done when the reader comes back: a wheel lays out only what is left of it, and its copy is let go'); }
+		m.open('here'); m.paint(); m.log.length = 0; m.HEIGHTS.through(m.sc, 100); assert.deepEqual([m.log, m.height('one'), m.HEIGHTS.begun.has('one')], [['one-b'], REAL.one, false], 'which is still half done when the reader comes back: a wheel lays out only what is left of it, and its copy is let go'); }
 	for (const [what, change] of [['setting', (m) => { m.M.state.settings.x = 9; }], ['look', (m) => m.change('data-theme', 'other')]]) { const m = make(); m.open('here'); m.paint(); for (let i = 0; i < 3; i++) m.idle.shift().fn(); m.open('there'); m.paint(); change(m); m.M.real.one = 2222; m.idle.shift().fn();
-		assert.equal(m.HEIGHTS.work.workspace.id, 'far', `a ${what} changed: what was half measured before it is let go at the next step and the open chapter comes first`); m.open('here'); m.paint(); m.rest(); assert.equal(m.height('one'), 2222); }
+		assert.deepEqual([...m.HEIGHTS.begun.keys()], ['far'], `a ${what} changed: what was half measured before it is let go at the next step and the open chapter comes first`); m.open('here'); m.paint(); m.rest(); assert.equal(m.height('one'), 2222); }
 	{ const m = make(); m.open('here'); m.paint(); m.M.asks = 'one'; for (let i = 0; i < 3; i++) m.idle.shift().fn(); m.open('there'); m.M.fonts = 'loaded'; m.M.real.one += 40; m.log.length = 0; m.on.loadingdone(); m.paint(); m.open('here'); m.paint(); m.rest();
 		assert.deepEqual([m.log.filter((x) => x.startsWith('one')), m.height('one')], [['one-a', 'one-b'], REAL.one + 40], 'a page left half measured while a font was on its way starts again when the font is there'); }
 	{ const m = make(); m.open('here'); m.o55fs.pending.add('one-a'); m.paint(); for (let i = 0; i < 3 && m.idle.length; i++) m.idle.shift().fn();
 		assert.deepEqual([m.log, m.M.copies, m.idle.length], [['one-a'], 1, 1], 'until the drawing of the other lists is asked for, the chapter that was pressed is measured');
-		m.o55fs.idleJob = {}; m.rest(); assert.deepEqual([m.log, m.idle.length, m.HEIGHTS.work.workspace.id], [['one-a'], 0, 'one'], 'from then on nothing more is measured, and what was measured is kept');
+		m.o55fs.idleJob = {}; m.rest(); assert.deepEqual([m.log, m.idle.length, [...m.HEIGHTS.begun.keys()]], [['one-a'], 0, ['one']], 'from then on nothing more is measured, and what was measured is kept');
 		m.HEIGHTS.through(m.sc, 100); assert.deepEqual([m.log, m.M.copies, m.height('one')], [['one-a', 'one-b'], 1, REAL.one], 'a key or a wheel in that time lays out only what is left'); }
 	{ const m = make(); m.open('here'); m.M.state.workspace = 'three'; m.paint(); m.settle();
 		assert.deepEqual(m.log.filter((x) => x.endsWith('-a')), ['three-a', 'four-a', 'five-a', 'one-a', 'two-a'], 'opened further down, that page and those below it come first'); }

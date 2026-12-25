@@ -1,4 +1,4 @@
-const HEIGHTS = PM51.heights = { pages: new Map(), standing: new Map(), measuring: false, entering: false, visit: -1, size: '', view: 0, look: '', version: 0, text: '', near: null, passed: null, work: null, job: null };
+const HEIGHTS = PM51.heights = { pages: new Map(), standing: new Map(), begun: new Map(), measuring: false, entering: false, visit: -1, size: '', view: 0, look: '', version: 0, text: '', near: null, passed: null, job: null };
 PM51.rowOwners = {};
 
 const o55hBody = workspace => root.querySelector(`[data-continuous-workspace-body="${cssEscape(workspace.id)}"]`);
@@ -128,6 +128,11 @@ function o55hStart(workspace, now) {
   const work = { workspace, ...now, html, owned, rows: o55hOwned(owned), sign: o55hSign([o55hPlain(html)]), parted: true }, held = HEIGHTS.pages.get(workspace.id);
   return held && held.look === work.look && held.sign === work.sign && held.rows === work.rows ? { ...work, held } : work;
 }
+function o55hBegin(workspace, now) {
+  const begun = HEIGHTS.begun.get(workspace.id), work = o55hStands(begun, now) ? begun : o55hStart(workspace, now);
+  HEIGHTS.begun.set(workspace.id, work);
+  return work;
+}
 const o55hDone = work => !!(work.held || work.copy && !work.left.length);
 function o55hForward(work, all) {
   if (!work.copy) {
@@ -145,13 +150,12 @@ function o55hForward(work, all) {
 function o55hKeep({ workspace, look, content, owned, rows, sign, early, held, body, height, read }) {
   const sections = held ? held.sections : new Map([...body.querySelectorAll('[data-section-id]')].map(node => node.dataset.sectionId).filter(id => read.has(id)).map(id => [id, read.get(id)]));
   const page = held ? { ...held, content } : { look, content, owned, rows, sign, early, height, last: [...sections.values()].at(-1)?.height ?? height, sections };
+  HEIGHTS.begun.delete(workspace.id);
   HEIGHTS.pages.set(workspace.id, page);
   return page;
 }
 HEIGHTS.learn = (workspace, now) => {
-  const going = HEIGHTS.work && HEIGHTS.work.workspace === workspace ? HEIGHTS.work : null;
-  if (going) HEIGHTS.work = null;
-  const work = o55hStands(going, now) ? going : o55hStart(workspace, now);
+  const work = o55hBegin(workspace, now);
   while (!o55hDone(work)) o55hForward(work, true);
   return o55hKeep(work);
 };
@@ -234,18 +238,16 @@ const o55hNext = now => {
 HEIGHTS.step = () => {
   HEIGHTS.job = null;
   if (!HEIGHTS.size || document.hidden || o55hFontsComing() || o55fs.idleJob) return;
-  const now = o55hNow();
-  if (!o55hStands(HEIGHTS.work, now)) HEIGHTS.work = null;
-  const going = HEIGHTS.work, next = going ? going.workspace : o55hNext(now);
+  const now = o55hNow(), next = o55hNext(now);
+  for (const [id, work] of HEIGHTS.begun) if (!o55hStands(work, now)) HEIGHTS.begun.delete(id);
   if (!next) {
     const state = now.content + '|' + now.look;
     if (HEIGHTS.passed !== state) { HEIGHTS.passed = state; window.dispatchEvent(new Event('pm-settings-heights-ready')); }
     return;
   }
-  const work = HEIGHTS.work = going || o55hStart(next, now);
-  if (going) o55hForward(going);
+  const going = HEIGHTS.begun.has(next.id), work = o55hBegin(next, now);
+  if (going) o55hForward(work);
   if (o55hDone(work)) {
-    HEIGHTS.work = null;
     const page = o55hKeep(work);
     if (HEIGHTS.standing.get(next.id)?.sections !== page.sections && o55hBody(next)) HEIGHTS.place([[next, page]]);
   }
@@ -289,7 +291,7 @@ for (const type of ['pointerover', 'focusin']) root.addEventListener(type, e => 
 for (const type of ['visibilitychange', 'DOMContentLoaded']) document.addEventListener(type, HEIGHTS.go);
 if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => {
   const early = [...HEIGHTS.pages.keys()].filter(id => HEIGHTS.pages.get(id).early);
-  if (HEIGHTS.work && HEIGHTS.work.early) HEIGHTS.work = null;
+  for (const [id, work] of HEIGHTS.begun) if (work.early) HEIGHTS.begun.delete(id);
   if (early.length) {
     early.forEach(id => HEIGHTS.pages.delete(id));
     HEIGHTS.standing = o55hStanding();
