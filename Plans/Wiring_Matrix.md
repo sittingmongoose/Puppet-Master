@@ -9367,6 +9367,9 @@ preserved_exact_tokens:
   - "catalog.history_export"
   - "catalog.artifacts_keep_for"
   - "catalog.history_import"
+  - "catalog.artifacts_delete"
+  - "catalog.artifacts_restore"
+  - "catalog.artifacts_cleanup_keep"
   - "catalog.source_control_history_open"
   - "catalog.source_control_graph_focus_canonical"
   - "catalog.jujutsu_history_open"
@@ -9419,6 +9422,9 @@ owner_hints:
 | Settings > History > Timeline > More options > Export | `cmd.history.export` | `catalog.history_export` | new | `Plans/UI_Command_Catalog.md#UCC-257` |
 | Settings > History > Artifacts > an artifact > Keep for | `cmd.artifacts.keep_for` | `catalog.artifacts_keep_for` | new | `Plans/Runtime_Artifacts_Panel.md#RAP-153` |
 | Settings > History > Timeline > More options > Import | `cmd.history.import` | `catalog.history_import` | new | `Plans/UI_Command_Catalog.md#UCC-254` |
+| Settings > History > Artifacts > an artifact > Delete; Settings > History > Cleanup > a group > Delete | `cmd.artifacts.delete` | `catalog.artifacts_delete` | new | `Plans/Runtime_Artifacts_Panel.md#RAP-152` |
+| Settings > History > Cleanup > Recently removed > Bring back | `cmd.artifacts.restore` | `catalog.artifacts_restore` | new | `Plans/Runtime_Artifacts_Panel.md#RAP-152` |
+| Settings > History > Cleanup > a group > Keep | `cmd.artifacts.cleanup.keep` | `catalog.artifacts_cleanup_keep` | new | `Plans/Runtime_Artifacts_Panel.md#RAP-152` |
 | Source Control > Open full graph | `cmd.source_control.history.open` | `catalog.source_control_history_open` | from before, place added | `Plans/Source_Control_System.md#SCS-108` |
 | Source Control > Open full graph, with a commit chosen | `cmd.source_control.graph.focus` | `catalog.source_control_graph_focus_canonical` | from before, place added | `Plans/Source_Control_System.md#SCS-108` |
 | Source Control > Open full graph, in a Jujutsu project | `cmd.jujutsu.history.open` | `catalog.jujutsu_history_open` | from before, place added | `Plans/Source_Control_System.md#SCS-108` |
