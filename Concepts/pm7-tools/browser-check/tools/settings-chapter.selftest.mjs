@@ -2162,6 +2162,18 @@ const modeSpread = (img, rect) => {
 	assert.equal(space({ kind: 'drawn', lastDrawn: true, seen: [0, 618] }).ok, true);
 	assert.equal(space({ kind: 'drawn', lastDrawn: false }).ok, false);
 
+	const { afterChangeVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const after = (o) => afterChangeVerdict([{ change: 'density Compact', moment: 'while lists wait', ch: 'code', alters: true, applied: true, passed: true, waiting: 9, wheel: 5000, full: 5000, went: 5000, ...o }], 'basic-dark normal')[0];
+	assert.equal(after({}).ok, true);
+	assert.equal(after({ went: 4600 }).ok, false, 'an old height after a change is red');
+	assert.equal(after({ applied: false }).ok, false);
+	assert.equal(after({ passed: false }).ok, false, 'a change that alters heights has to be followed by a pass');
+	assert.equal(after({ alters: false, passed: false }).ok, true, 'a change that alters no height needs none');
+	assert.equal(after({ waiting: 0 }).ok, false);
+	const tall = (o) => afterChangeVerdict([{ change: 'density Compact', moment: 'while lists wait', ch: 'code', alters: true, applied: true, passed: true, waiting: 9, wheel: 5000, full: 5000, went: 5000, tall: 18017, height: 18018, ...o }], 'basic-dark normal')[1];
+	assert.equal(tall({}).ok, true);
+	assert.equal(tall({ height: 18053 }).ok, false, 'an old height 36 px off is red though the wheel goes as far');
+	assert.equal(tall({ waiting: 0 }).ok, false);
 	const { memoryVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
 	const heap = [['before Settings', 20e6], ['after 13 jumps', 29e6]];
 	const held = (o) => memoryVerdict([{ head: { measured: true, changed: 10, made: 40, alive: 0, heap, ...o }, main: { alive: 0, heap } }], 'normal')[0];

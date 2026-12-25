@@ -3104,6 +3104,106 @@ export async function heldReportsRoute(t, surface) {
 export const HEIGHTS_PASS = { event: 'pm-settings-heights-ready', wait: 150000 };
 const passes = (f) => f.evaluate(() => window.__pscPasses || 0);
 const passAfter = (f, count) => f.waitForFunction((n) => (window.__pscPasses || 0) > n, count, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+export const AFTER_CHANGE = {
+	appearance: {
+		'UI scale 125%': ['general.visual.ui-scale', '125%'], 'density Compact': ['general.visual.interface-density', 'Compact'], 'padding 1.25x': ['general.visual.padding-scale', '1.25x'],
+		'text size 16': ['general.visual.font-size', '16'], 'another font': ['general.visual.app-font', 'Orbitron + Rajdhani (Retro)'], 'another look': ['general.visual.theme', 'Retro'],
+		'a setting that alters no height': ['safety.approvals.gate-seam', 'on']
+	},
+	widths: { 'from a 1920 px window to a 720 px Settings page': [1920, 720], 'from a 720 px Settings page to a 1920 px window': [720, 1920], 'staying at 1920 px': [1920, 1920] },
+	quiet: ['a setting that alters no height', 'staying at 1920 px'],
+	moments: ['while lists wait', 'between two visits'],
+	cases: { code: [5.5], general: [4] }, tall: 2
+};
+export function afterChangeVerdict(list, label) {
+	return list.flatMap((c) => {
+		const why = !c.applied ? 'the change did not take' : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'nothing was left to draw at the wheel, so this load proves nothing'
+			: c.full == null || c.went == null ? 'no row in view to measure from' : '';
+		const distance = { name: `${label}: FO-265 ${c.change}, changed ${c.moment}: a long wheel into ${c.ch} goes as far as on the finished page`,
+			ok: !why && Math.abs(c.went - c.full) <= WHEEL_DISTANCE.tol,
+			detail: why || `went ${c.went} px, the finished page of another load under the new conditions ${c.full} px (${c.full - c.went} px short) for a ${c.wheel} px wheel; ${c.waiting} lists or pages still to draw at the wheel` };
+		if (c.tall === undefined) return [distance];
+		const early = !c.applied ? 'the change did not take' : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'no list was waiting when the height was read, so this load proves nothing' : '';
+		return [distance, { name: `${label}: FO-265 ${c.change}, changed ${c.moment}: with lists waiting the scroll height of ${c.ch} is the finished page's`,
+			ok: !early && Math.abs(c.height - c.tall) <= AFTER_CHANGE.tall,
+			detail: early || `${c.height} px with ${c.waiting} lists or pages still to draw, ${c.tall} px on the finished page of another load under the new conditions (${c.height - c.tall} px difference)` }];
+	});
+}
+const scrollHeightNow = () => document.querySelector('#pm-settings-root #settings-document').scrollHeight;
+const setSetting = ([id, value]) => { window.PM12_KIMI.setSettingFromHost(id, value); return String(window.PM51.value(id)) === String(value); };
+async function afterChange(t, surface, look, change) {
+	const list = [];
+	for (const [ch, cases] of askedChapters(t, AFTER_CHANGE.cases)) {
+		const other = ch === 'code' ? 'general' : 'code';
+		await change.before();
+		const ref = await change.load();
+		await change.atFinished(ref);
+		await openChapter(ref, other); await openChapter(ref, ch);
+		const { map, box, full, wheelFor } = await finishedDistances(t, ref, cases);
+		await atRest(t, ref);
+		const tall = change.heights ? await ref.evaluate(scrollHeightNow) : undefined;
+		await logTrace(t, ref, `${look} ${surface} ${change.name} ${ch} finished`);
+		for (const moment of AFTER_CHANGE.moments) for (const where of cases) {
+			await change.start();
+			const f = await change.load();
+			if (!(await passAfter(f, 0))) t.log(`no ${HEIGHTS_PASS.event} before the change`);
+			await openChapter(f, other); await openChapter(f, ch);
+			if (moment === AFTER_CHANGE.moments[1]) await openChapter(f, other);
+			await atRest(t, f);
+			const count = await passes(f), applied = await change.apply(f);
+			const passed = change.alters ? await passAfter(f, count) : false;
+			await atRest(t, f);
+			if (moment === AFTER_CHANGE.moments[1]) await pressChapter(f, ch);
+			else await restAtTop(t, f);
+			const now = await f.locator('#settings-document').boundingBox();
+			await t.page.mouse.move(now.x + now.width * 0.65, now.y + now.height * 0.55);
+			const height = change.heights ? await f.evaluate(scrollHeightNow) : undefined;
+			await t.page.mouse.wheel(0, wheelFor(where)); await atRest(t, f);
+			const at = await f.evaluate(wheelDistanceWhere), wheel = await lastInput(f, 'wheel');
+			list.push({ tall, height, change: change.name, moment, ch, where, alters: change.alters, applied, passed, wheel: wheelFor(where), full: full[where], went: wheelTravel(map, at.rows, where, at.rest), waiting: wheel?.waiting ?? 0 });
+			await logTrace(t, f, `${look} ${surface} ${change.name} ${ch} ${moment}`);
+		}
+	}
+	return list;
+}
+export async function afterChangeRoute(t, surface, kind, name) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const alters = !AFTER_CHANGE.quiet.includes(name);
+	let windows = null;
+	if (kind === 'widths') {
+		await t.viewport(800, 1080);
+		const probe = await openSettingsLoad(t, surface, looks[0]), measured = await probe.evaluate(settingsWidth);
+		windows = AFTER_CHANGE.widths[name].map((width) => width === 1920 ? 1920 : Math.round(800 + width - measured));
+	}
+	for (const look of looks) {
+		let guarded = false;
+		const load = async () => {
+			await t.app.resetLayout().catch(() => {});
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			return f;
+		};
+		const setting = AFTER_CHANGE.appearance[name];
+		const change = kind === 'widths' ? {
+			name, alters, load,
+			before: () => t.viewport(windows[1], 1080), atFinished: async () => {}, start: () => t.viewport(windows[0], 1080),
+			apply: async (f) => { await t.viewport(windows[1], 1080); await atRest(t, f); return Math.abs((await t.page.evaluate(() => window.innerWidth)) - windows[1]) < 1; }
+		} : {
+			name, alters, load, heights: true,
+			before: () => t.viewport(1920, 1080), start: () => t.viewport(1920, 1080),
+			atFinished: async (f) => { const count = await passes(f); await f.evaluate(setSetting, setting); if (alters) await passAfter(f, count); await atRest(t, f); },
+			apply: (f) => f.evaluate(setSetting, setting)
+		};
+		const list = await afterChange(t, surface, look, change);
+		t.log(`${look} ${surface} ${name}: ${JSON.stringify(list.map((c) => [c.ch, c.moment, c.applied, c.passed, c.wheel, c.full, c.went, c.waiting, c.tall, c.height]))}`);
+		for (const row of afterChangeVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 export const MEMORY = { looks: ALL, jumps: 13 };
 export function memoryVerdict(list, label) {
 	const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
@@ -3740,6 +3840,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const width of NARROW.widths) tests[`FO-265 a ${width} px wide view: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => narrowRoute(t, surface, width);
 	for (const kind of Object.keys(ROW_TEXT.kinds)) tests[`FO-265 row text ${kind}: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => rowTextRoute(t, surface, kind);
+	for (const name of Object.keys(AFTER_CHANGE.widths)) tests[`FO-265 width, ${name}: a long wheel goes as far as on the finished page (${surface})`] = (t) => afterChangeRoute(t, surface, 'widths', name);
 	tests[`FO-265 the hidden copies are gone and the heap is reported beside main (${surface})`] = (t) => memoryRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
