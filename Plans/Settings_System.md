@@ -6300,3 +6300,95 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Settings_System.md#SSYS-015, ContractName:Plans/UI_Command_Catalog.md#UCC-103, ContractName:Plans/FinalGUISpec.md#F3-717, ContractName:Plans/Contracts_V0.md#CV-298, ContractName:Plans/storage-plan.md#SP-222, ContractName:Plans/storage-plan.md#SP-3208
+
+### SSYS-082 - Continue On Another Device
+
+```yaml
+plan_unit_id: SSYS-082
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Settings_System.md
+canonical_text: >-
+  Continue on another device, on Server & Project Location, says what opens by itself when a person goes on at another
+  paired device. It has five switches, each saved with the settings transaction: general.startup.continue-goals,
+  continue-chats and continue-unsaved-editors are on at first; continue-terminals and continue-debug-sessions are off.
+  A thing goes along only when its switch is on at both devices, at the one it comes from and at the one that opens it. A
+  device that has the switch off neither gives nor takes. So a person can keep one device out of it.
+  Goals and chats live on the server, and every paired device has them in its lists in any case. The switch only says
+  whether those that were open on the device used last open here too, at the place where the person stopped reading. What a
+  device has open stands in its device_open_view_record on the server, so the device used last may be switched off by then.
+  Unsaved editors takes the text of files along that are not saved yet. There is no second store for it: it is the recovery
+  copy that general.startup.unsaved-capture keeps on the server of the project (SP-169, editor_state of SP-170). The new device
+  reads that one copy over its own paired connection, and nothing is sent from one device to the other. The copy is locked and
+  kept as SP-169 and SP-170 say, and it ends when the text is saved or thrown away.
+  When unsaved-capture is off at the device where the text was typed, there is no copy and nothing to take along. The switch
+  is then greyed out there and says so. When it is off only at the device that opens the text, the text opens all the same.
+  What is typed there from then on has no copy, and the page says so above it. The copy that was brought stays as it was.
+  The text of a file that FileSafe protects stays on its device. The list on the new device names the file and that device,
+  and shows no part of the text.
+  The text is never written into the file by this. When the file or the text changed on both devices, both texts are
+  kept and the person chooses, with the two side by side.
+  Terminals and Debug sessions show the same running session on the new device. No second one starts, and the text on the
+  screen is not saved anywhere for this. With the switch off the session goes on where it is, and the list names that device.
+  A session inside a container, a pod or behind a forwarded port does not open by itself, also with the switch on. It stands
+  in the list with where it runs, and one press opens it. The page says this under the two switches.
+  Nothing here starts, resumes or stops a Goal, a run or a program. A device that may only watch gets a view without
+  input.
+  When the server cannot be reached, the device opens what it has itself and says: Not up to date, the server was not
+  reached. It takes the rest up when the server is back and closes nothing that the person opened meanwhile. Ending a
+  pairing ends all of this for that device at once.
+  Not yet: no stored record says what a device has open. SP-3208 is the step that brings device_open_view_record. Until it is
+  done, the five switches are greyed out with handler_unavailable, and each device opens what it had open itself.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [SSYS-015, SRV-001, SP-169, SP-170, SP-3208]
+unblocks: []
+acceptance_criteria:
+  - "Before SP-3208 is done: the five switches are greyed out and say why. Wrong: they can be changed and nothing follows."
+  - "Two chats are open on the PC and the laptop is opened: both open there at the place where reading stopped. Wrong: the start of the chat, or an empty window."
+  - "40 unsaved lines on the PC: the laptop shows them as unsaved, and the file on the server is as before. Wrong: they are gone, or they were saved."
+  - "Unsaved editors is off on the PC and on at the laptop: the laptop gets no text of the PC. Wrong: only the device that opens is asked."
+  - "Protect unsaved changes is off on the PC: nothing of the unsaved text is on the server, and the switch is greyed out there. Wrong: a second copy is made for this."
+  - "Protect unsaved changes is off on the laptop only: the 40 lines open there with the note that new text is not protected, and the copy on the server still has the 40 lines. Wrong: nothing opens, or the copy is deleted."
+  - "An unsaved .env that FileSafe protects: the laptop shows its name and the PC, and no line of it. Wrong: the keys in it stand on the laptop."
+  - "The unsaved text is saved on the laptop: the copy is gone on the server. Wrong: it stays after the save."
+  - "The same unsaved file was changed on both devices: both texts are there and the person chooses. Wrong: the newer one replaced the other."
+  - "Terminals is off and a build runs in a terminal on the PC: the laptop opens no terminal, and the build runs on. Wrong: the build is stopped or started again."
+  - "Terminals is on at both: the laptop shows the same session with one process. Wrong: a second shell."
+  - "A terminal inside a container with Terminals on: it stands in the list and opens with one press. Wrong: it opens by itself, or it is nowhere."
+  - "A Goal is running: opening the laptop changes nothing in it. Wrong: it is resumed a second time."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: unsaved_text_lost_or_session_doubled
+reasoning_tier: standard
+context_scope: continue_on_another_device
+implementation_surfaces:
+  - Plans/Settings_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q2; the advised way"
+preserved_exact_tokens:
+  - "SSYS-082"
+  - "general.startup.continue-goals"
+  - "general.startup.continue-chats"
+  - "general.startup.continue-terminals"
+  - "general.startup.continue-unsaved-editors"
+  - "general.startup.continue-debug-sessions"
+  - "device_open_view_record"
+  - "handler_unavailable"
+  - "SP-3208"
+negative_constraints:
+  - "Do not write unsaved text into a file."
+  - "Do not keep a second copy of unsaved text or terminal text for this."
+  - "Do not start a second session or run."
+owner_hints:
+  - Plans/Settings_System.md
+```
+
+ContractRef: ContractName:Plans/Settings_System.md#SSYS-015, ContractName:Plans/Server_System.md#SRV-001, ContractName:Plans/storage-plan.md#SP-169, ContractName:Plans/storage-plan.md#SP-170, ContractName:Plans/storage-plan.md#SP-3208

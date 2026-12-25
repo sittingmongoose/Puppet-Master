@@ -5141,7 +5141,12 @@
               "general.interaction.quiet-hours-system",
               "general.interaction.quiet-hours-agents",
               "general.interaction.quiet-hours-time-zone",
-              "general.interaction.quiet-hours-urgent-repeat"
+              "general.interaction.quiet-hours-urgent-repeat",
+              "general.startup.continue-goals",
+              "general.startup.continue-chats",
+              "general.startup.continue-terminals",
+              "general.startup.continue-unsaved-editors",
+              "general.startup.continue-debug-sessions"
             ]
           },
           "additionalProperties": {
@@ -6009,7 +6014,12 @@
               "general.interaction.quiet-hours-system",
               "general.interaction.quiet-hours-agents",
               "general.interaction.quiet-hours-time-zone",
-              "general.interaction.quiet-hours-urgent-repeat"
+              "general.interaction.quiet-hours-urgent-repeat",
+              "general.startup.continue-goals",
+              "general.startup.continue-chats",
+              "general.startup.continue-terminals",
+              "general.startup.continue-unsaved-editors",
+              "general.startup.continue-debug-sessions"
             ]
           }
         },
@@ -6860,7 +6870,12 @@
               "general.interaction.quiet-hours-system",
               "general.interaction.quiet-hours-agents",
               "general.interaction.quiet-hours-time-zone",
-              "general.interaction.quiet-hours-urgent-repeat"
+              "general.interaction.quiet-hours-urgent-repeat",
+              "general.startup.continue-goals",
+              "general.startup.continue-chats",
+              "general.startup.continue-terminals",
+              "general.startup.continue-unsaved-editors",
+              "general.startup.continue-debug-sessions"
             ]
           },
           "additionalProperties": {
@@ -7785,7 +7800,12 @@
               "general.interaction.quiet-hours-system",
               "general.interaction.quiet-hours-agents",
               "general.interaction.quiet-hours-time-zone",
-              "general.interaction.quiet-hours-urgent-repeat"
+              "general.interaction.quiet-hours-urgent-repeat",
+              "general.startup.continue-goals",
+              "general.startup.continue-chats",
+              "general.startup.continue-terminals",
+              "general.startup.continue-unsaved-editors",
+              "general.startup.continue-debug-sessions"
             ]
           },
           "additionalProperties": {
@@ -8653,7 +8673,12 @@
               "general.interaction.quiet-hours-system",
               "general.interaction.quiet-hours-agents",
               "general.interaction.quiet-hours-time-zone",
-              "general.interaction.quiet-hours-urgent-repeat"
+              "general.interaction.quiet-hours-urgent-repeat",
+              "general.startup.continue-goals",
+              "general.startup.continue-chats",
+              "general.startup.continue-terminals",
+              "general.startup.continue-unsaved-editors",
+              "general.startup.continue-debug-sessions"
             ]
           }
         },
@@ -9504,7 +9529,12 @@
               "general.interaction.quiet-hours-system",
               "general.interaction.quiet-hours-agents",
               "general.interaction.quiet-hours-time-zone",
-              "general.interaction.quiet-hours-urgent-repeat"
+              "general.interaction.quiet-hours-urgent-repeat",
+              "general.startup.continue-goals",
+              "general.startup.continue-chats",
+              "general.startup.continue-terminals",
+              "general.startup.continue-unsaved-editors",
+              "general.startup.continue-debug-sessions"
             ]
           },
           "additionalProperties": {
