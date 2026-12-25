@@ -1,6 +1,6 @@
 (function () {
   PM51.style(`
-.pm51-copybox { display: block; width: 100%; box-sizing: border-box; min-height: 9.5em; resize: vertical; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: 1.5; white-space: pre; }
+.pm51-copybox { display: block; width: 100%; box-sizing: border-box; min-height: 9.5em; resize: vertical; font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 `);
   const clipboardBlocked = () => { try { const p = document.permissionsPolicy || document.featurePolicy; return !!p && typeof p.allowsFeature === 'function' && !p.allowsFeature('clipboard-write'); } catch (_e) { return false; } };
   const clipboardWrite = text => {
