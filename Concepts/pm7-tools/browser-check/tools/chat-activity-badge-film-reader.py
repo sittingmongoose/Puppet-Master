@@ -24,6 +24,7 @@ LEAST_BRIEF_REFRESHES = 30
 LEAST_SHARE_ON_FILM = .95
 LONGEST_LOSS = .1
 LARGEST_DRIFT = .1
+LATEST_PICTURE = .25
 LEAST_MOVING_PIXELS = 5
 
 
@@ -102,9 +103,7 @@ def page_to_film(drawn, shown):
 
 def pictures_of(drawn, film):
     numbers = {number for number, _ in drawn}
-    mine = [(at, number) for at, number in film if number in numbers]
-    closing = next((k for k, (_, number) in enumerate(mine) if number == drawn[-1][0]), len(mine) - 1)
-    return mine[:closing + 1]
+    return [(at, number) for at, number in film if number in numbers]
 
 
 def held_against_the_page(drawn, film, lag):
@@ -126,6 +125,7 @@ def held_against_the_page(drawn, film, lag):
         lost += min(k - first, refreshes - 1 if first else refreshes)
     share = 1 - lost / judged if judged else 0
     drift = abs(page_to_film(drawn, shown) - lag) if shown else 0
+    late = max((shown[number] - lag - end for (number, _), end in zip(drawn, ends) if number in shown), default=0)
     faults = []
     if judged < LEAST_BRIEF_REFRESHES:
         faults.append(f'could not be judged: only {judged:.0f} refreshes of the page had a frame of their own')
@@ -137,8 +137,10 @@ def held_against_the_page(drawn, film, lag):
         faults.append('the pictures are not in the order in which the page drew them')
     if drift > LARGEST_DRIFT:
         faults.append(f'the pictures stand {drift * 1000:.0f} ms from where the page drew them')
+    if late > LATEST_PICTURE:
+        faults.append(f'a picture came {late * 1000:.0f} ms after the page had gone on to the next one')
     return mine, faults, dict(page_frames=len(drawn), on_film=len(shown), judged=round(judged), lost=lost,
-        share_on_film=round(share, 3), longest_loss_ms=round(longest * 1000), drift_ms=round(drift * 1000))
+        share_on_film=round(share, 3), longest_loss_ms=round(longest * 1000), drift_ms=round(drift * 1000), latest_ms=round(late * 1000))
 
 
 def changed(a, b, tolerance=24):
@@ -290,11 +292,14 @@ def selftest():
     only('the pictures stand 110 ms', said(steady, film_of(steady, late=-.11)))
     assert said(steady, film_of(steady, late=.09)) == said(steady, film_of(steady, late=-.09)) == []
     only('the pictures stand 1', said(steady, film_of(steady, speed=1.1)))
-    screen_waits_until = 3.13
-    assert said(steady, [(max(at, screen_waits_until) if number > 60 else at, number) for at, number in film_of(steady)]) == []
+    def screen_waits(seconds):
+        return [(max(at, 3 + seconds) if number > 60 else at, number) for at, number in film_of(steady)]
 
-    after = [(9.0, 144), (9.1, 145)]
-    assert pictures_of(steady, film_of(steady) + after) == film_of(steady)
+    assert said(steady, screen_waits(.26)) == []
+    only('a picture came 263 ms after', said(steady, screen_waits(.28)))
+    assert said(pausing, [(at + .28 * (number == 61), number) for at, number in film_of(pausing) if number != 61 or at < 3.001]) == []
+
+    assert pictures_of(steady, [(1.9, 0), (1.95, None), *film_of(steady), (9.1, 145)]) == film_of(steady)
     assert page_to_film(steady, first_shown(film_of(steady))) - (2 - steady[0][1]) < 1e-5
     assert page_to_film(steady[:3], {1: 9.0, 2: 9.5, 3: 9.1}) == 9.1 - steady[2][1]
     assert first_shown([(1.0, 4), (1.2, 4), (1.3, None), (1.4, 5)]) == {4: 1.0, 5: 1.4}

@@ -258,7 +258,7 @@ async function watchClearance(f, start) {
     const wanted=document.querySelector(sel)?.querySelector('svg')?.dataset.nx;
     const w=window.__fo120.clearance={active:true,drawn:[],totalFrames:0,frames:0,missingFrames:0,changedGlyphFrames:0,minEdge:1e6,labelOverlap:0,bad:[]};
     const sample=now=>{
-      if(!w.active)return;
+      if(!w.active){window.__fo120.numberFrame();return;}
       w.totalFrames++;w.drawn.push([window.__fo120.numberFrame(),Math.round(now*100)/100]);
       const e=document.querySelector(sel), n=e?.closest('.orbit-node'), label=document.querySelector('.working-card[data-card="primary"] .orbit-core strong');
       if(n&&label){
@@ -301,7 +301,7 @@ async function motion(t,page,surface) {
     // film: it would add capture load and sample only a fraction of the encoded frames.
     await f.waitForTimeout(row.nativeExpectation==='motion'?(s==='working'?2400:2800):1200);
     const {drawn,...clearance}=await watchClearance(f,false);
-    Object.assign(row,{drawn,clearance});framesNumbered=drawn.at(-1)?.[0]??framesNumbered;
+    Object.assign(row,{drawn,clearance});framesNumbered=(drawn.at(-1)?.[0]??framesNumbered)+1;
     await t.check(tag+': moving tubes stay inside the outer tile and clear of the label',clearance.frames>10&&clearance.missingFrames===0&&clearance.changedGlyphFrames===0&&clearance.minEdge>=0&&clearance.labelOverlap===0,JSON.stringify(clearance));
     if(row.nativeExpectation==='motion')await t.check(tag+': the loop still runs at the end',clearance.loopStillRuns,JSON.stringify(clearance));
     await t.mark(tag+' ends');observations.push(row);
