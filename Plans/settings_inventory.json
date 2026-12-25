@@ -38998,6 +38998,48 @@
       }
     },
     {
+      "id": "planning.testing.browser-helper-screenshots",
+      "label": "Helpers may see screenshots",
+      "desc": "Ask means you approve each time a helper wants to see one.",
+      "type": "select",
+      "options": [
+        "Ask",
+        "Never"
+      ],
+      "default": "Ask",
+      "scope": [
+        "global",
+        "project"
+      ],
+      "tier": "advanced",
+      "recommended": "Ask",
+      "search": [
+        "helper",
+        "subagent",
+        "screenshot",
+        "browser",
+        "privacy"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "computer",
+          "project"
+        ],
+        "computer_key": "server",
+        "combine": "more_careful",
+        "atomic_group": null,
+        "not_offered": {
+          "device": "not_about_the_screen"
+        },
+        "careful_order": [
+          "Never",
+          "Ask"
+        ]
+      }
+    },
+    {
       "id":
         "code.editing.scheme-pair",
       "label":

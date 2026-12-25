@@ -2,7 +2,7 @@
   {
     "path": "Plans/event_datetime_inventory.json",
     "origin": "json",
-    "sha256": "aeed1283efced367b30b7bce769c8baa3858640c7f73aa9633509c474914e3e0",
+    "sha256": "b95d06713e9d49ed87a10cd6e2774cabeed0048411da5c75ea7fd78751180b07",
     "reason": "Classification evidence contains required arrays as quoted role evidence; this is inventory data, not a validator resource.",
     "citation": "scripts/pm_event_datetime_inventory.schema.json; reports/event-authority-20261104/NUMRULE.md#review-round-8-findings-and-responses"
   },
