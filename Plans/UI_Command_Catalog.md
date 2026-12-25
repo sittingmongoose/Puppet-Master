@@ -22813,3 +22813,107 @@ owner_hints:
 | `cmd.artifacts.keep_for` | Keep Artifact For | Sets how long one artifact is kept, or lets the general rule count again | `{ artifact_id, project_id?, keep_for, expected_retention_revision, expected_hold_sha256?, idempotency_key }`; keep_for = 7_days, 30_days, 90_days, 1_year or rule; expected_retention_revision is 0 for an artifact that never had a choice of its own; expected_hold_sha256 is required for a pinned artifact; a day that is over is refused; the answer has expires_at_utc, null when nothing ends it | the lifecycle record exists (SP-3208), the artifact has content and storage can be written | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-153` | `handlers::artifacts::keep_for` |
 
 ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-142, ContractName:Plans/Server_System.md#SRV-019, ContractName:Plans/MCP_Integration.md#MI-066, ContractName:Plans/Permissions_System.md#PS-171, ContractName:Plans/Permissions_System.md#PS-172, ContractName:Plans/Models_System.md#MS-222, ContractName:Plans/Models_System.md#MS-223, ContractName:Plans/Skills_System.md#SS-062, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-151, ContractName:Plans/MCP_Integration.md#MI-067, ContractName:Plans/Server_System.md#SRV-020, ContractName:Plans/Server_System.md#SRV-021, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/MCP_Integration.md#MI-068, ContractName:Plans/Permissions_System.md#PS-174, ContractName:Plans/UI_Command_Catalog.md#UCC-257, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-153, ContractName:Plans/UI_Command_Catalog.md#UCC-252, ContractName:Plans/Wiring_Matrix.md#WM-127
+
+### UCC-254 - Import A History Archive
+
+```yaml
+plan_unit_id: UCC-254
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/UI_Command_Catalog.md
+canonical_text: >-
+  Import under More options of the Timeline adds chats and records from a file that Puppet Master exported before. It
+  sends cmd.history.import, first with phase preview and after the yes with phase apply. Where the entries go is chosen before the
+  preview, and both requests name it.
+  It takes these files and no other: the archive of cmd.history.export (UCC-257) in its forms JSON + Markdown, JSON and
+  Encrypted archive; the zip or JSON of cmd.history.export_selected, export_bundle and export_filtered_view, whose documents
+  and runs arrive as records to read; and one chat that cmd.chat.export wrote as JSON. Chats without a project are taken like
+  all others. A file with only Markdown, HTML or PDF is refused with the words: This file is only for reading. So is, with
+  its reason, an archive that is damaged, whose parts do not fit its manifest, or that a newer version wrote.
+  An encrypted archive is a zip that is locked as one file in the format age, version 1 (UCC-257). It asks for its password in a
+  protected field, for the preview, for the apply and when an import goes on. The password is used for that request only and is not kept.
+  When the lock does not open, a wrong password and a damaged beginning of the file look the same, and the window says both: The
+  password does not fit, or the file is damaged at its beginning. When it opens and a later part does not fit, the file is
+  damaged, and the window says only that. A file that asks for more than the work factor 22 is refused before any work begins,
+  because it could hold up the computer for hours.
+  The preview changes nothing. It names how many chats and records are new, how many are here already with the same
+  content, how many are here with other content, and what cannot be read.
+  Whether something is here already is told by its identity in the archive and the hash of its content, and never by its
+  name. An imported entry keeps both, also when it got a new identity here. So the same archive brings nothing a second time.
+  For what is here with other content the person chooses If a session already exists: Keep both, which is chosen at first,
+  Merge matching sessions, or Skip it.
+  Keep both gives the imported one a new identity and adds the date of the import to its name.
+  Merge adds to the chat that is here what only the archive has, as a part of its own that is marked with the archive and the
+  date. Nothing that is here is changed or removed. Where both have the same message with other words, both stay, one after
+  the other. A chat that is at work just then is not merged: it is named, and the same import can be repeated.
+  No choice overwrites or deletes anything.
+  The entries go into the project the page shows, or to No project. When the page shows All projects, each entry goes to the
+  project it came from, told by its identity, and to No project when that one is not here. The answer of the preview counts for each
+  project by itself, and so the window says before the yes how many go where. Each entry says that it was imported, from which archive and when.
+  Artifact files in the archive arrive as artifacts of the chat or run they belong to, each with its hash checked, and count
+  like the chats in the preview. An archive without them brings name, size and hash, and such a row says: Its file was not
+  in the archive.
+  Nothing that comes in runs. A Goal or run that was going on in the archive arrives as stopped. An imported chat
+  can be read and continued like any other. Permissions, keys and sign-ins are never taken from an archive.
+  Each chat arrives whole or not at all. The first apply gives the import an import_job_id, and each chat that arrived is
+  noted there in import_job_record, which is there after a restart too. When the import breaks off, the page offers Go on with it. It
+  sends phase go_on with the import_job_id, and needs no preview_id: the record has where the entries go, the answer for those
+  that are here, and the state of the history that the preview saw. It skips what has arrived and
+  adds the rest. What it wrote itself does not count as a change of the history. When the file is no longer at its place, the page
+  asks for it, and a file with another hash is refused.
+  When the history was changed by another hand since that preview, nothing more is added. The answer is stale_projection with a
+  new preview of the rest, and the yes to it is an apply with that preview_id and the same import_job_id. The same goes for an
+  archive that changed between preview and apply, with a new preview of all of it.
+  Not yet: no stored record keeps such a job. SP-3208 is the step that brings import_job_record. Until it is done, Import is
+  greyed out with handler_unavailable. The command writes no new kind of event record.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [UCC-252, UCC-100, UCC-257, SP-3208]
+unblocks: []
+acceptance_criteria:
+  - "An archive with 12 chats, 3 of them here with other content, Keep both: 12 chats more, and the 3 have the date of the import in their name. Wrong: 9 more, or the 3 are overwritten."
+  - "The same archive again: 12 already here and nothing is added. Wrong: the 3 with the date in their name are added once more."
+  - "Merge, and the chat here has 20 messages while the archive has 18 of them and 4 others: it then has 24, and the 4 are marked as imported. Wrong: the 2 that only stood here are gone."
+  - "Merge, and an assistant is answering in one of the chats: that one is named and left as it is, and the others are merged. Wrong: its running answer is mixed with old messages."
+  - "The app is closed after 5 of 12 chats that go to recipe-api. After a restart another project is open and the person presses Go on with it: the other 7 come, also to recipe-api, with the answer chosen before. Wrong: the 5 are there twice, or the import says that the history changed."
+  - "All projects is shown and the archive has 5 chats of recipe-api, which is here, and 2 of a project that is not: 5 go to recipe-api and 2 to No project, and the window said so. Wrong: all 7 go to the project that was open last, or a project is made without a question."
+  - "An archive with artifact files has a recording of one chat: it opens from that chat. The same archive made without them: the row stands there and says that its file was not in the archive. Wrong: the recording is dropped without a word."
+  - "Before SP-3208 is done: Import is greyed out and says why. Wrong: an import that breaks off cannot be taken up again."
+  - "A chat without a project that cmd.chat.export wrote as JSON is imported to No project. Wrong: it is refused because it names no project."
+  - "A file with only Markdown: refused with its sentence. Wrong: a chat with one long message."
+  - "A wrong password: the window says that the password does not fit or the beginning is damaged, asks again, and nothing is written. The right password on a file whose last part was cut off: it says damaged. Wrong: a wrong password is called damage and nothing else, or damage in the middle is called a wrong password."
+  - "An import from a locked file broke off: Go on with it asks for the password again and for nothing else. Wrong: the password was kept, or the page asks for the target once more."
+  - "A chat is changed here between the break and Go on with it: nothing is added, a new preview counts the rest, and its yes brings the rest under the same import_job_id. Wrong: the 5 that arrived are added again, or the change is written over."
+  - "A Goal that ran when it was exported arrives as stopped. Wrong: it starts to work."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: button_without_a_registered_command
+reasoning_tier: standard
+context_scope: history_import
+implementation_surfaces:
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q3; the advised way"
+preserved_exact_tokens:
+  - "UCC-254"
+  - "cmd.history.import"
+negative_constraints:
+  - "Do not overwrite or delete a chat with an import."
+  - "Do not start work from an archive."
+  - "Do not take permissions, keys or sign-ins from an archive."
+owner_hints:
+  - Plans/UI_Command_Catalog.md
+```
+
+| Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
+|---|---|---|---|---|---|---|---|---|
+| `cmd.history.import` | Import History | Reads a history archive, shows what would change, and adds it after a yes | `{ phase, archive_ref?, password_ref?, target?, project_id?, collision_answer?, preview_id?, import_job_id?, idempotency_key }`; phase = preview, apply or go_on; archive_ref and target are required for preview; archive_ref and target are required for apply; collision_answer and preview_id are required for apply; import_job_id is required for go_on; go_on takes everything else from import_job_record, and archive_ref only when the file has moved since; import_job_id is in an apply only after a new preview of an import that broke off; password_ref names the protected field of an encrypted archive, never the password, and is asked for with each request; target = this_project, own_projects or no_project; project_id is required for target = this_project; collision_answer = keep_both, merge or skip; the answer has preview_id, import_job_id and projects[], one entry for each project that something goes to, with project_id, null for No project, and counts for new, already_here, conflict, kept_both, merged, skipped, at_work and unreadable | the record of import jobs exists (SP-3208) and the archive can be read; for apply, storage can be written and the preview still fits the archive and the history | `permission_required`, `storage_read_only`, `stale_projection`, `unreachable` | `domain_action` | `Plans/UI_Command_Catalog.md#UCC-254` | `handlers::history::import` |
+
+ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-252, ContractName:Plans/UI_Command_Catalog.md#UCC-100, ContractName:Plans/UI_Command_Catalog.md#UCC-257, ContractName:Plans/storage-plan.md#SP-3208
