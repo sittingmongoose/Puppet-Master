@@ -1417,6 +1417,38 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
                 land.publish_main(self.shared, self.base, self.head, receipt=receipt)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
 
+    def test_publish_refuses_a_receipt_measured_against_a_commit_that_is_not_on_the_lease(self):
+        lease = self.base
+        self.base = self.git(self.shared, "commit-tree", f"{lease}^{{tree}}", "-p", lease, "-m", "beside main").stdout.strip()
+        self.make_record(0)
+        self.issue_lease(lease)
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        with self.assertRaisesRegex(land.Refusal, f"receipt base {self.base} must be on the publication lease {lease}"):
+            land.publish_main(self.shared, lease, self.head)
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), lease)
+
+    def test_verify_of_a_single_landing_refuses_a_report_that_changes_while_it_runs(self):
+        report = self.folder / "landing-check.json"
+        kept = report.read_bytes()
+
+        def verify_then_change(host, *args, **kwargs):
+            answer = self.local_verify(host, *args, **kwargs)
+            report.write_bytes(kept + b"\n")
+            return answer
+
+        with (patch.object(land, "ssh", side_effect=verify_then_change), redirect_stdout(io.StringIO()) as output,
+              self.assertRaisesRegex(land.Refusal, "no longer matches the SHA-256 its receipt records")):
+            land.verify_receipt(self.path, self.head, self.base)
+        self.assertNotIn("PUBLISH_LEASE", output.getvalue())
+        report.write_bytes(kept)
+        self.lease_after_verify()
+
+    def test_verify_takes_a_receipt_named_through_a_parent_folder(self):
+        recorded, self.path = self.path, self.folder / ".." / self.folder.name / self.path.name
+        self.lease_after_verify()
+        self.assertEqual(land.read_json(land.lease_record_path(self.base, self.head))["receipt"], str(recorded))
+        self.publish_after_merge()
+
     def test_every_refusal_says_the_way_out(self):
         for code, shard, words in ((3, 0, ("could not run", ".stderr", "check it again")),
                                    (0, 1, ("shards.json", "regenerate the shards", "check it again")),
@@ -8179,11 +8211,21 @@ class ConceptsLandingTests(unittest.TestCase):
 
     def test_a_page_check_without_a_clear_answer_could_not_run(self):
         name = land.PAGE_CHECKS[1]
-        cases = [(0, self.GREEN, "pass"), (1, self.RED, "fail")]
+        cases = [(0, self.GREEN, "pass"), (1, self.RED, "fail"),
+                 (0, '{"status": "pass", "failures": [], "returncode": 0}', "pass"),
+                 (1, '{"status": "fail", "failures": ["one", {"error": ["of its own"]}], "returncode": 1}', "fail")]
         cases += [(code, text, "could not run") for code, text in (
             (1, ""), (0, ""), (124, ""), (-9, self.GREEN), (0, self.RED), (1, self.GREEN), (2, self.RED),
             (0, '{"status": "pass"}'), (1, '{"status": "fail", "failures": []}'), (0, "[]"),
-            (0, '{"status": "pass", "failures": ["one"]}'),
+            (0, '{"status": "pass", "failures": ["one"]}'), (1, '{"status": "pass", "failures": ["one"]}'),
+            (0, '{"status": "fail", "failures": []}'), (1, '{"status": "red", "failures": ["one"]}'),
+            (1, '{"failures": ["one"]}'), (1, '{"status": ["fail"], "failures": ["one"]}'),
+            (0, "null"), (0, '"pass"'), (0, "0"), (0, '{"status": "pass", "failures": null}'),
+            (0, '{"status": "pass", "failures": ""}'), (1, '{"status": "fail", "failures": "bad"}'),
+            (1, '{"status": "fail", "failures": {"one": 1}}'), (1, '{"status": "fail", "failures": 1}'),
+            (True, self.RED), (False, self.GREEN),
+            *((1, json.dumps({"status": "fail", "failures": ["one"], "returncode": code})) for code in (0, 2, None, True)),
+            *((0, json.dumps({"status": "pass", "failures": [], "returncode": code})) for code in (1, -9, None, False)),
             *((1, json.dumps({"status": "fail", "failures": ["one", {"error": error}]})) for error in (
                 "subprocess_timeout", "subcheck_timeout", "validator_killed_by_signal", "validator_no_output",
                 "validator_output_not_json", "validator_failed_without_reported_failures",
@@ -8192,6 +8234,16 @@ class ConceptsLandingTests(unittest.TestCase):
             with self.subTest(code=code, text=text):
                 (self.folder / f"{name}.json").write_text(text, encoding="utf-8")
                 self.assertEqual(land.page_result(self.folder, name, code)["result"], expected)
+
+    def test_the_total_that_came_with_a_page_answer_has_to_fit_its_rows(self):
+        rows = [f"finding {number}" for number in range(land.PAGE_ROWS_IN_RUN_GATES)]
+        for listed, count, expected in ((0, 0, "pass"), (1, 1, "fail"), (50, 50, "fail"), (50, 60, "fail"),
+                                        (0, 1, "could not run"), (1, 0, "could not run"), (1, 2, "could not run"),
+                                        (49, 60, "could not run"), (0, -1, "could not run"), (0, None, "could not run"),
+                                        (0, False, "could not run"), (1, True, "could not run"), (1, "1", "could not run")):
+            with self.subTest(listed=listed, count=count):
+                document = {"status": "fail" if listed else "pass", "failures": rows[:listed]}
+                self.assertEqual(land.page_answer(document, counts=(count,)), expected)
 
     def assert_unanswered_page_stops(self, text):
         self.topic("Concepts/page.html")

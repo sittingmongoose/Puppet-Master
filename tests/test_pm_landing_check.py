@@ -7,7 +7,9 @@ checks; the report shapes are copied from what `run-gates`, `audit-governance` a
 
 from __future__ import annotations
 
+import argparse
 import ast
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -2335,6 +2337,11 @@ class OneSubcheckLanding(LandingRun):
         report = json.loads(out)
         return code, report, [item["fields"].get("ref") for item in report["new"]]
 
+    def recorded_then_touched(self):
+        self.stub(gates={})
+        self.record()
+        self.touch("scripts/tool.py")
+
     def assert_blocks(self, before, after, **how):
         code, report, _new = self.landing(before, after, **how)
         self.assertEqual((code, report["blocking"], len(report["new"])), (2, 1, 1), report["on_branch"])
@@ -2356,15 +2363,15 @@ class PageChecks(OneSubcheckLanding):
         code, report, _refs = self.landing(before, after, touched="scripts/tool.py", **how)
         return code, report["blocking_rows"]
 
-    def answer(self, status, count, failures):
+    def answer(self, entry, *blocks):
         self.stub(gates={})
         plain = self.module.run_check
 
         def run_check(name, *args, **kwargs):
             report = plain(name, *args, **kwargs)
             if name == "run-gates":
-                report["checks"][self.SUBCHECK] = {"status": status, "failures": count}
-                report["failures"] = [{"check": self.SUBCHECK, "status": status, "failures": failures}]
+                report["checks"][self.SUBCHECK] = entry
+                report["failures"] = [{"check": self.SUBCHECK, "failures": rows} for rows in blocks]
             return report
 
         self.module.run_check = run_check
@@ -2375,11 +2382,6 @@ class PageChecks(OneSubcheckLanding):
         self.assertIn(f"check again. {self.SUBCHECK}: {reason}", self.stderr)
         self.assertEqual(self.run_main("--record-baseline", "--baseline", "baseline.json")[0], 3)
         self.assertEqual(Path(self.repo, "baseline.json").read_bytes(), kept)
-
-    def recorded_then_touched(self):
-        self.stub(gates={})
-        self.record()
-        self.touch("scripts/tool.py")
 
     def test_a_new_page_finding_stops_a_landing_that_touches_only_scripts(self):
         for self.SUBCHECK in self.PAGES:
@@ -2445,18 +2447,38 @@ class PageChecks(OneSubcheckLanding):
     def test_a_page_check_that_contradicts_itself_could_not_run(self):
         self.recorded_then_touched()
         for self.SUBCHECK in self.PAGES:
-            for status, count, failures in (("fail", 0, []), ("pass", 1, []), ("pass", 1, [self.NEW]), (None, 0, []),
-                                            ("skipped", 0, [])):
-                with self.subTest(page=self.SUBCHECK, status=status, count=count):
-                    self.answer(status, count, failures)
-                    self.assert_could_not_run(f"status {status!r} with {count} finding")
+            for status, count, *blocks in (("fail", 0, []), ("pass", 1), ("pass", 1, [self.NEW]), (None, 0, []),
+                                           ("skipped", 0, []), ("fail", 1), ("fail", 1, []), ("fail", 0, [self.NEW]),
+                                           ("fail", 2, [self.NEW]), ("fail", 1, [self.NEW], [self.NEW]), ("pass", -1),
+                                           ("pass", None), ("pass", "0"), ("fail", True, [self.NEW]), ("fail", 3, "bad"),
+                                           ("fail", 1, None), ("fail", 1, {"error": "one"}), ("fail", 1, 1)):
+                with self.subTest(page=self.SUBCHECK, status=status, count=count, blocks=blocks):
+                    self.answer({"status": status, "failures": count}, *blocks)
+                    self.assert_could_not_run("its answer is incomplete or contradicts itself: {")
+            for entry in (None, [], "pass", 0, {}, {"status": "pass"}, {"failures": 0},
+                          {"status": "pass", "failures": 0, "failure_samples": None},
+                          {"status": "pass", "failures": 0, "failure_samples": ""},
+                          {"status": "pass", "failures": 0, "failure_samples": [], "returncode": 1}):
+                with self.subTest(page=self.SUBCHECK, entry=entry):
+                    self.answer(entry)
+                    self.assert_could_not_run("its answer is incomplete or contradicts itself: ")
 
     def test_a_page_check_that_answers_clearly_is_judged(self):
         self.recorded_then_touched()
-        for status, count, failures, code in (("pass", 0, [], 0), ("fail", 1, [self.NEW], 2)):
-            with self.subTest(status=status):
-                self.answer(status, count, failures)
+        many = [f"finding {number}" for number in range(50)]
+        for code, entry, *blocks in ((0, {"status": "pass", "failures": 0}),
+                                     (0, {"status": "pass", "failures": 0, "failure_samples": [], "returncode": 0}),
+                                     (2, {"status": "fail", "failures": 1}, [self.NEW]),
+                                     (2, {"status": "fail", "failures": 60, "returncode": 1}, many)):
+            with self.subTest(entry=entry):
+                self.answer(entry, *blocks)
                 self.assertEqual(self.compare("--json")[0], code)
+
+    def test_another_check_that_passes_without_a_list_of_findings_stops_nothing(self):
+        self.recorded_then_touched()
+        self.SUBCHECK = "validate_working_notebook_contracts"
+        self.answer({"status": "pass", "failures": 0, "failure_samples": None})
+        self.assertEqual(self.compare("--json")[0], 0)
 
     def test_a_page_check_run_gates_offers_but_does_not_report_could_not_run(self):
         self.recorded_then_touched()
@@ -2470,6 +2492,16 @@ class PageChecks(OneSubcheckLanding):
         self.stub(gates={name: [] for name in self.PAGES})
         self.assertEqual(self.compare("--json")[0], 0)
 
+    def test_the_offered_page_checks_are_the_names_the_program_holds_however_it_quotes_them(self):
+        program = Path(self.repo, "scripts/pm-plans-verify.py")
+        program.parent.mkdir(exist_ok=True)
+        for source, offered in (("COMMANDS = {'validate-pm7-build': 1}\n", {"validate_pm7_build"}),
+                                ("COMMANDS = {\"validate-pm7-\" \"canon\": 1}\n", {"validate_pm7_canon"}),
+                                ("COMMANDS = {}  # \"validate-pm7-build\"\n", set()), ("COMMANDS = {\n", set())):
+            with self.subTest(source=source):
+                program.write_text(source, encoding="utf-8")
+                self.assertEqual(self.module.offered_page_checks(self.repo), offered)
+
     def test_run_gates_offers_every_page_check_under_the_names_both_programs_use(self):
         self.assertEqual(self.module.offered_page_checks(ROOT), set(self.PAGES))
         spec = importlib.util.spec_from_file_location("pm_plans_verify_pages", ROOT / "scripts/pm-plans-verify.py")
@@ -2482,6 +2514,62 @@ class PageChecks(OneSubcheckLanding):
     def test_another_check_that_could_not_run_is_judged_as_before(self):
         self.SUBCHECK = "validate_settings_layering"
         self.assertEqual(self.judged([], [{"error": "validator_no_output"}]), (1, []))
+
+
+class EveryRoadReadsAPageCheckAlike(OneSubcheckLanding):
+    RED = {"status": "fail", "failures": [PageChecks.NEW]}
+    GREEN = {"status": "pass", "failures": []}
+    MANY = {"status": "fail", "failures": [f"finding {number}" for number in range(60)]}
+    ANSWERS = (
+        (0, 0, GREEN), (2, 1, RED), (2, 1, MANY),
+        *((3, 0, wrong) for wrong in ({}, [], None, "pass", 0, {"status": "pass"}, {**GREEN, "failures": ""},
+                                      {**GREEN, "failures": None}, {**GREEN, "failures": {}}, {**GREEN, "failures": 0},
+                                      {**GREEN, "failures": ["one"]}, {**GREEN, "status": "PASS"}, RED)),
+        *((3, 1, wrong) for wrong in (GREEN, {"status": "fail"}, {**RED, "failures": "bad"}, {**RED, "failures": None},
+                                      {**RED, "failures": {"one": 1}}, {**RED, "failures": 1}, {**RED, "failures": []})),
+        (3, 2, RED), (3, -9, RED))
+
+    def setUp(self):
+        super().setUp()
+        self.land = self.module._load_pm_land()
+        spec = importlib.util.spec_from_file_location("pm_plans_verify_roads", ROOT / "scripts/pm-plans-verify.py")
+        self.verifier = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.verifier)
+        self.folder = tempfile.TemporaryDirectory(prefix="pm-page-roads-")
+        self.addCleanup(self.folder.cleanup)
+
+    def script_answers(self, code, text):
+        return patch.object(self.verifier, "run_validator_subprocess",
+                            return_value=(subprocess.CompletedProcess([], code, text, ""), None))
+
+    def page_only(self, code, text):
+        printed = Path(self.folder.name, "validate-pm7-canon.json")
+        with (self.script_answers(code, text), patch.object(sys, "argv", ["pm-plans-verify.py", "validate-pm7-canon"]),
+              printed.open("w", encoding="utf-8") as out, contextlib.redirect_stdout(out)):
+            code = self.verifier.main()
+        page = self.land.page_result(Path(self.folder.name), "validate-pm7-canon", code)
+        return self.land.concepts_exit(0, 0, {"validate-pm7-canon": page})
+
+    def run_gates(self, code, text):
+        with self.script_answers(code, text):
+            page = self.verifier.cmd_validate_pm7_canon(argparse.Namespace(subcheck_timeout_seconds=600))
+        with patch.object(self.verifier, "run_aggregate_checks", return_value=[("validate_pm7_canon", page)]):
+            return self.verifier.cmd_run_gates(argparse.Namespace(subcheck_timeout_seconds=600, quiet_progress=True))
+
+    def test_the_page_only_check_the_comparison_and_the_baseline_agree_on_every_answer(self):
+        self.recorded_then_touched()
+        plain = self.module.run_check
+        answers = [(expected, code, json.dumps(answer)) for expected, code, answer in self.ANSWERS]
+        for expected, code, text in (*answers, (3, 0, ""), (3, 1, ""), (3, 0, '{"status": "pass", "fail')):
+            with self.subTest(code=code, text=text[:80]):
+                report = self.run_gates(code, text)
+                self.module.run_check = lambda name, *args, **kwargs: (
+                    json.loads(json.dumps(report)) if name == "run-gates" else plain(name, *args, **kwargs))
+                recorded = Path(self.repo, "recorded.json")
+                recorded.unlink(missing_ok=True)
+                baseline = self.run_main("--record-baseline", "--baseline", "recorded.json")[0]
+                self.assertEqual((self.page_only(code, text), self.compare("--json")[0]), (expected, expected))
+                self.assertEqual((baseline, recorded.exists()), (3, False) if expected == 3 else (0, True))
 
 
 class EveryCauseOfExitTwo(OneSubcheckLanding):
@@ -3655,6 +3743,20 @@ class ExportKeyedSubchecks(LandingRun):
         self.stub(gates={"validate_plan_graph": (rows, len(rows))}, audit={"plan_graph": (rows, len(rows))})
         self.exports["validate-plan-graph"] = rows if export is None else export
         return self.compare(*argv)
+
+    def test_the_complete_rows_of_a_page_check_say_that_they_block(self):
+        rows = [{"error": "size_diff", "actual": f"button {number}"} for number in range(60)]
+        for subcheck, said, code in (("validate_pm7_canon", "blocking", 2), ("validate_settings_layering", "new", 1)):
+            with self.subTest(subcheck):
+                self.setUp()
+                self.stub(gates={subcheck: []})
+                self.record()
+                self.touch("scripts/tool.py")
+                self.stub(gates={subcheck: (rows, 60)})
+                self.exports[subcheck.replace("_", "-")] = rows
+                got, out = self.compare("--json")
+                exported, = json.loads(out)["exports"]["subchecks"]
+                self.assertEqual((got, exported["case"], exported["classes"]), (code, "keyed", {said: 60}))
 
     def land_readiness(self, rows, export="unreadable"):
         before = [registry_row(n) for n in range(124)]

@@ -481,6 +481,33 @@ class AggregateCommandMappingTests(unittest.TestCase):
                 name,
             )
 
+    def test_a_report_in_the_wrong_form_is_a_finding_of_its_own_and_a_missing_list_stays_visible(self) -> None:
+        def answer(document, returncode=0):
+            return pm_plans_verify.parse_validator_json(
+                "some-check", subprocess.CompletedProcess([], returncode, json.dumps(document), ""))
+
+        for document in ([], None, "pass", 0, *({"status": "pass", "failures": wrong} for wrong in (None, "", "bad", {}, 0))):
+            with self.subTest(document=document):
+                finding, = answer(document)["failures"]
+                self.assertEqual((finding["error"], finding["returncode"]), ("validator_output_contract_invalid", 0))
+        for document, count, samples in (({"status": "pass", "failures": []}, 0, []), ({"status": "pass"}, 0, None),
+                                         ({"status": "fail", "failures": ["a", "b"]}, 2, ["a", "b"])):
+            with self.subTest(document=document):
+                self.assertEqual(answer(document), document)
+                self.assertEqual(pm_plans_verify.compact_gate_report(answer(document)),
+                                 {"status": document["status"], "failures": count, "failure_samples": samples})
+
+    def test_a_page_check_reports_the_exit_code_of_its_script_and_run_gates_passes_it_on(self) -> None:
+        import argparse
+
+        for returncode, status, failures in ((0, "pass", []), (1, "fail", ["a"]), (0, "fail", ["a"])):
+            proc = subprocess.CompletedProcess([], returncode, json.dumps({"status": status, "failures": failures}), "")
+            with (self.subTest(returncode=returncode, status=status),
+                  mock.patch.object(pm_plans_verify, "run_validator_subprocess", return_value=(proc, None))):
+                report = pm_plans_verify.cmd_validate_pm7_canon(argparse.Namespace(subcheck_timeout_seconds=600))
+                self.assertEqual(report["returncode"], returncode)
+                self.assertEqual(pm_plans_verify.compact_gate_report(report)["returncode"], returncode)
+
     def test_audit_governance_aliases_do_not_emit_invalid_choice_validator_no_output(self) -> None:
         import argparse
 

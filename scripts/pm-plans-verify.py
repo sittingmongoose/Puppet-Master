@@ -604,15 +604,14 @@ def parse_validator_json(
     if early_failure is not None:
         return early_failure
     extra_failure_fields = extra_failure_fields or {}
-    try:
-        report = json.loads(proc.stdout)
-    except Exception as exc:  # noqa: BLE001 - verifier records malformed validator output.
+
+    def unusable(error: str, detail: str) -> dict[str, Any]:
         return report_status(
             check_name,
             [
                 {
-                    "error": "validator_output_not_json",
-                    "detail": str(exc),
+                    "error": error,
+                    "detail": detail,
                     "returncode": proc.returncode,
                     "stdout_excerpt": (proc.stdout or "")[-_EXCERPT_LIMIT:],
                     "stderr_excerpt": (proc.stderr or "")[-_EXCERPT_LIMIT:],
@@ -620,6 +619,16 @@ def parse_validator_json(
                 }
             ],
         )
+
+    try:
+        report = json.loads(proc.stdout)
+    except Exception as exc:  # noqa: BLE001 - verifier records malformed validator output.
+        return unusable("validator_output_not_json", str(exc))
+    if not isinstance(report, dict):
+        return unusable("validator_output_contract_invalid", f"the report is a {type(report).__name__}, not an object")
+    if not isinstance(report.get("failures", []), list):
+        return unusable("validator_output_contract_invalid",
+                        f"its failures are a {type(report['failures']).__name__}, not a list")
     if proc.returncode != 0 and report.get("status") == "pass":
         report["status"] = "fail"
         report.setdefault("failures", []).append(
@@ -7114,11 +7123,13 @@ def cmd_validate_bootstrap_ledgers(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def compact_gate_report(report: dict[str, Any], sample_limit: int = 10) -> dict[str, Any]:
+    failures = report.get("failures")
+    listed = isinstance(failures, list)
     return {
         "status": report.get("status"),
-        "failures": len(report.get("failures", [])),
-        "failure_samples": report.get("failures", [])[:sample_limit],
-        **{field: report[field] for field in RUN_COST_FIELDS if field in report},
+        "failures": len(failures) if listed else 0,
+        "failure_samples": failures[:sample_limit] if listed else failures,
+        **{field: report[field] for field in ("returncode", *RUN_COST_FIELDS) if field in report},
     }
 
 
@@ -7148,7 +7159,8 @@ def _json_report_subcheck(args: argparse.Namespace, command: str, script: str) -
         extra_failure_fields={'path': rel(validator)})
     if timeout_report is not None:
         return timeout_report
-    return parse_validator_json(command, proc, extra_failure_fields={'path': rel(validator)})
+    report = parse_validator_json(command, proc, extra_failure_fields={'path': rel(validator)})
+    return {**report, "returncode": proc.returncode}
 
 
 def cmd_validate_settings_layering(args: argparse.Namespace) -> dict[str, Any]:
@@ -7940,7 +7952,7 @@ def main() -> int:
     report = COMMANDS[args.command](args)
     report.update(process_cost())
     write_report(report, args.report)
-    output_fields = {"check", "status", "failures", "generated_at_utc"}
+    output_fields = {"check", "status", "failures", "generated_at_utc", "returncode"}
     if args.command == "validate-wiring-matrix":
         output_fields.update({
             "generic_forge_row_count", "wiring_provider_literal_row_count", "wiring_provider_literal_hit_count",

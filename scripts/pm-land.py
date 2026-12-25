@@ -59,10 +59,11 @@ PATH_LINT = (*PLANS_VERIFY, "lint-path-refs")
 CONCEPTS_ONLY = "concepts-only"
 CONCEPTS_REPORT_SCHEMA = "pm.land.concepts_check.v2"
 PAGE_CHECKS = ("validate-pm7-build", "validate-pm7-canon", "validate-pm7-demo-canon", "validate-pm7-onboarding-rulings")
-PAGE_NO_ANSWER_ERRORS = frozenset((
+PAGE_NO_ANSWER_ERRORS = (
     "subprocess_timeout", "subcheck_timeout", "validator_killed_by_signal", "validator_no_output",
     "validator_output_not_json", "validator_failed_without_reported_failures", "validator_output_contract_invalid",
-    "subcheck_exception"))
+    "subcheck_exception")
+PAGE_ROWS_IN_RUN_GATES = 50
 COULD_NOT_RUN = "could not run"
 RULING_SCHEMA = "pm.landing_ruling.v1"
 RULER = "Jared"
@@ -1328,11 +1329,17 @@ def page_command(name):
     return (*PLANS_VERIFY, name)
 
 
-def page_answer(status, count, failures):
+def page_answer(document, codes=(), counts=()):
+    if not isinstance(document, dict) or not isinstance(document.get("failures"), list):
+        return COULD_NOT_RUN
+    failures = document["failures"]
+    status, exit_code = ("fail", 1) if failures else ("pass", 0)
+    codes = [*codes, *([document["returncode"]] if "returncode" in document else [])]
+    agrees = (document.get("status") == status
+              and all(type(code) is int and code == exit_code for code in codes)
+              and all(type(count) is int and len(failures) == min(count, PAGE_ROWS_IN_RUN_GATES) for count in counts))
     unanswered = any(isinstance(failure, dict) and failure.get("error") in PAGE_NO_ANSWER_ERRORS for failure in failures)
-    if not unanswered and (status, count > 0) in (("pass", False), ("fail", True)):
-        return status
-    return COULD_NOT_RUN
+    return status if agrees and not unanswered else COULD_NOT_RUN
 
 
 def page_result(folder, name, code):
@@ -1341,11 +1348,7 @@ def page_result(folder, name, code):
         document = json.loads(report.read_bytes())
     except ValueError:
         document = None
-    failures = document.get("failures") if isinstance(document, dict) else None
-    result = page_answer(document.get("status"), len(failures), failures) if isinstance(failures, list) else COULD_NOT_RUN
-    if code != {"pass": 0, "fail": 1}.get(result):
-        result = COULD_NOT_RUN
-    return {"exit_code": code, "result": result, "report_sha256": file_hash(report)}
+    return {"exit_code": code, "result": page_answer(document, codes=(code,)), "report_sha256": file_hash(report)}
 
 
 def run_page_checks(folder, root):
@@ -5694,8 +5697,12 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
                 say(line)
 
 
+def receipt_path(path):
+    return Path(os.path.normpath(Path(path).absolute()))
+
+
 def read_landing_receipt(path):
-    path = path.absolute()
+    path = receipt_path(path)
     folder = require_run_folder(path.parent)
     if path.name != "record.json" or path.is_symlink():
         raise Refusal("use the record.json receipt printed by pm-land.py check")
@@ -5769,7 +5776,7 @@ def require_verified_batch_member(shared, start, pinned, head, record, holder=No
 
 def require_publishable(root, lease, commit, issued, receipt):
     recorded = Path(issued["receipt"])
-    if receipt is not None and Path(receipt).absolute() != recorded:
+    if receipt is not None and receipt_path(receipt) != recorded:
         raise Refusal(f"--receipt {receipt} is not the receipt this lease was issued for: {recorded}")
     path, folder, raw, record = read_landing_receipt(recorded)
     if hashlib.sha256(raw).hexdigest() != issued["receipt_sha256"]:
@@ -5981,7 +5988,7 @@ def main(argv=None):
         check.add_argument("--base", help="the commit this branch is measured against: the fetched origin/main by "
                                           "default; inside a batch, its full batch-start SHA")
         check.add_argument("--concepts-only", action="store_true",
-                           help="check shards and path references on a Concepts-only change")
+                           help="check shards, path references and the four page checks on a Concepts-only change")
         check.add_argument("--compare-full", action="store_true",
                            help="also run the full landing check and use its exit for the landing")
         check.add_argument("--drift-standing", action="store_true",

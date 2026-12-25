@@ -107,8 +107,10 @@ only the shard check, `pm-plans-verify.py lint-path-refs` and the four page chec
 checkout: `pm-plans-verify.py validate-pm7-build`, `validate-pm7-canon`, `validate-pm7-demo-canon` and
 `validate-pm7-onboarding-rulings`, all four at the same time and as `run-gates` runs them. One rule,
 `page_answer` in `pm-land.py`, reads the answer here and in the full check: it passed with
-`"status": "pass"` and no failures, and is red with `"status": "fail"` and its failures. Anything
-else means it could not run: no answer, a kill, ten minutes without an end or an answer that
+`"status": "pass"` and an empty list of failures, and is red with `"status": "fail"` and a list that
+holds its failures. Every exit code and total that came with the answer has to agree. Anything else
+means it could not run: no answer, a kill, no end within the time limit (ten minutes here, the full
+check's `--subcheck-timeout-seconds` there), or an answer that is incomplete, has the wrong form or
 contradicts itself. The receipt
 carries `kind: concepts-only` and `concepts_base` (the `origin/main` it was measured against), exits
 0 when all passed, 2 when one failed and 3 when one could not run, and its `report` is the
@@ -1424,9 +1426,11 @@ whose `terminal_run_id` is the current run (the run read from `run_id` in
 `Plans/.plan_migration/<run_id>`, never from the working tree and never from `--run-dir`, which
 names only the run the validator checks), is neither governance staleness nor pre-existing, whichever snapshot artifact the branch rewrote and
 whatever the baseline it carries says, so that landing's own check exits 2 while any such row
-survives. On such a landing a committed pointer that is absent, is not a JSON object, names no usable `run_id`,
+survives. On such a landing a committed pointer that names no usable `run_id`,
 or names a `run_path` other than exactly `Plans/.plan_migration/<run_id>` (a trailing slash is not canonical) also exits 2, with a message to
 rewrite the pointer with `snapshot-current` (written to stderr under `--json`, like the ordinary pointer verdict), because the backstop cannot tell which run is current.
+A pointer that is absent, is not a JSON object or names no `run_path` ends with that message too, but with exit 3 and
+before any check runs, because then there is no run to validate; with `--run-dir` there is one, and it exits 2.
 
 The one exception is a subcheck that is a permanent sample, and only when all of these hold: the
 producer positively identifies it (`no_export` with the validator's command named, so no complete

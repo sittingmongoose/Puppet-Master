@@ -146,6 +146,7 @@ Exit codes:
 from __future__ import annotations
 
 import argparse
+import ast
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager, nullcontext
 import hashlib
@@ -1536,28 +1537,39 @@ def is_page_check(check: str, subcheck: str) -> bool:
 
 def offered_page_checks(root: Path) -> set[str]:
     try:
-        source = (root / "scripts/pm-plans-verify.py").read_text(encoding="utf-8")
-    except OSError:
+        program = ast.parse((root / "scripts/pm-plans-verify.py").read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, ValueError):
         return set()
-    return {name for name, command in page_subchecks().items() if f'"{command}"' in source}
+    texts = {node.value for node in ast.walk(program) if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+    return {name for name, command in page_subchecks().items() if command in texts}
+
+
+def page_in_run_gates(report: dict[str, Any], name: str) -> tuple[dict[str, Any] | None, tuple[Any, ...]]:
+    entry, listed = report["checks"][name], report.get("failures")
+    blocks = [block for block in (listed if isinstance(listed, list) else [])
+              if isinstance(block, dict) and block.get("check") == name]
+    if not isinstance(entry, dict) or len(blocks) != (0 if entry.get("status") == "pass" else 1):
+        return None, ()
+    rows = blocks[0].get("failures") if blocks else entry.get("failure_samples", [])
+    return {**entry, "failures": rows}, (entry.get("failures"),)
 
 
 def pages_without_answer(report: dict[str, Any], offered: Collection[str]) -> list[str]:
     land = _load_pm_land()
-    told = report.get("checks") or {}
-    rows = {block.get("check"): block.get("failures") or [] for block in report.get("failures") or []
-            if isinstance(block, dict)}
+    told = report["checks"] if isinstance(report.get("checks"), dict) else {}
     unanswered = []
     for name in page_subchecks():
         if name not in told:
             if name in offered:
                 unanswered.append(f"{name}: run-gates reported nothing about it")
             continue
-        status, count, failures = told[name].get("status"), told[name].get("failures", 0), rows.get(name, [])
-        if land.page_answer(status, count, failures) == land.COULD_NOT_RUN:
-            errors = sorted({str(failure.get("error")) for failure in failures if isinstance(failure, dict)})
-            contradiction = f"status {status!r} with {plural(count, 'finding')}"
-            unanswered.append(f"{name}: {', '.join(errors) or contradiction}")
+        document, counts = page_in_run_gates(report, name)
+        if land.page_answer(document, counts=counts) == land.COULD_NOT_RUN:
+            rows = document["failures"] if document and isinstance(document["failures"], list) else []
+            errors = sorted({str(row["error"]) for row in rows
+                             if isinstance(row, dict) and row.get("error") in land.PAGE_NO_ANSWER_ERRORS})
+            wrong_form = f"its answer is incomplete or contradicts itself: {json.dumps(told[name], sort_keys=True)[:200]}"
+            unanswered.append(f"{name}: {', '.join(errors) or wrong_form}")
     return unanswered
 
 
@@ -3055,6 +3067,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         statuses[check] = str(report.get("status", "unknown"))
         if check == "run-gates":
             unanswered.extend(pages_without_answer(report, offered_pages))
+            if unanswered:
+                return
         check_items, check_counts = extract(check, report, root, rename_context, snapshot_run_dir)
         items.extend(check_items)
         counts[check] = check_counts
