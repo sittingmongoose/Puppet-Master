@@ -1341,7 +1341,7 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
     def test_every_check_of_both_programs_gets_one_finding_that_is_counted_and_names_this_program(self):
         for command, specs in self.AGGREGATES:
             names = [name for name, _command, _namespace in specs(17)]
-            for _code, answer in self.RED[:5]:
+            for _code, answer in (*self.RED[:5], (0, {"status": "fail", "failures": None})):
                 with self.subTest(command=command.__name__, answer=answer):
                     report = self.aggregate(command, answer)
                     self.assertEqual([block["check"] for block in report["failures"]], names)
@@ -1446,6 +1446,7 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
     def test_a_report_says_what_it_is_and_when_it_was_made(self):
         before = pm_validator_answers.utc_now()
         report = pm_plans_verify.report_status("some-check", ["a"], count=4)
+        self.assertRegex(before, r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
         self.assertLessEqual(before, report.pop("generated_at_utc"))
         self.assertEqual(report, {"schema_id": "pm.plans_verify.report.v1", "check": "some-check", "status": "fail", "failures": ["a"], "count": 4})
 
@@ -1457,7 +1458,8 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
                     self.assertEqual(pm_validator_answers.scrub({field: value}, ROOT), {field: kind})
                     said = value if isinstance(value, (str, list, dict)) else kind
                     self.assertEqual(pm_validator_answers.scrub({field: value}, ROOT, keep_said_values=True), {field: said})
-        self.assertEqual(pm_validator_answers.scrub([{"actual": "a"}], ROOT, keep_said_values=True), [{"actual": "a"}])
+        for nested in ([{"actual": "a"}], {"row": {"actual": "a"}}):
+            self.assertEqual(pm_validator_answers.scrub(nested, ROOT, keep_said_values=True), nested)
         measured = dict.fromkeys(("generated_at_utc", "read_at_utc", "timestamp", "elapsed_seconds", "duration_seconds"), 4)
         self.assertEqual(pm_validator_answers.scrub({**measured, "count": 4}, ROOT), {"count": 4})
 
@@ -1639,6 +1641,12 @@ class ScriptsWithTheirOwnWordForGreenTests(unittest.TestCase):
                     self.assertEqual((reopened["error"], reopened["rows"]), (
                         "audit_closure_reopened_rows_present", [{"line": 1, "closure_id": "a", "finding_key": "b\u00e9"}]))
                 self.assertEqual([row["error"] for row in rows({"status": "pass", "errors": 4}, 0)], ["validator_output_contract_invalid"])
+                counted = {"row_count": 4, "status_counts": {"closed": 4}}
+                registry.write_text("", encoding="utf-8")
+                report = self.whole_answer(command, {"status": "pass", "errors": [], "registry": counted}, 0, registry=str(registry))
+                del report["schema_id"], report["generated_at_utc"]
+                self.assertEqual(report, {"check": "validate-audit-closure", "status": "pass", "failures": [], "raw_status": "pass",
+                                          "registry": "registry.jsonl", **counted})
 
     def test_every_ledger_answers_through_the_door(self):
         with tempfile.TemporaryDirectory() as folder:
