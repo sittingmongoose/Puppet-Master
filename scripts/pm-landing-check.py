@@ -1541,6 +1541,19 @@ def blocking_items(
     )
 
 
+def growth_key(row: dict[str, Any]) -> str:
+    if "bucket" in row:
+        nonstale = (f", not stale {row['baseline_nonstale_count']} to {row['nonstale_count']}"
+                    if "nonstale_count" in row else "")
+        return f"{row['bucket']}|grew from {row['baseline_count']} to {row['count']}{nonstale}"
+    return f"{row['check']}|{row['subcheck']}|grew from {row['baseline_reported']} to {row['reported']}"
+
+
+def blocking_names(blocking: list[dict[str, Any]], messages: list[str | None]) -> list[str]:
+    return sorted([row["key"] if "key" in row else growth_key(row) for row in blocking]
+                  + [message for message in messages if message])
+
+
 def exit_code(
     reported: list[Any],
     grown: list[Any],
@@ -3336,6 +3349,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 "subcheck_timeout_seconds": args.subcheck_timeout_seconds,
                 "kept_check_reports": str(keep_dir) if keep_dir else None,
                 "blocking": len(blocking),
+                "blocking_rows": blocking_names(blocking, [inventory_message, pointer_message]),
             },
             indent=1,
             sort_keys=True,

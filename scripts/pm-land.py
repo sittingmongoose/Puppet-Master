@@ -9,6 +9,7 @@ import datetime as datetime_module
 import fcntl
 import importlib.util
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -55,7 +56,11 @@ BASELINE_MARGIN_SECONDS = 2 * 60 * 60  # a batch's base stays behind origin/main
 CHECK = ("python3", "-B", "scripts/pm-landing-check.py")
 PATH_LINT = ("python3", "-B", "scripts/pm-plans-verify.py", "lint-path-refs")
 CONCEPTS_ONLY = "concepts-only"
-CONCEPTS_REPORT_SCHEMA = "pm.land.concepts_check.v1"
+CONCEPTS_REPORT_SCHEMA = "pm.land.concepts_check.v2"
+PAGE_CHECKS = ("pm7-build-check", "pm7-canon-check", "pm7-demo-canon-check", "pm7-onboarding-rulings-check")
+PAGE_CHECK_SECONDS = 600
+RULING_SCHEMA = "pm.landing_ruling.v1"
+RULER = "Jared"
 SHARD = ("python3", "-B", "scripts/pm-shard-plans.py", "--check", "--config",
          "Plans/sharding_config.json")
 # Roots used by the aggregates, the separate migration check, and the PM7 build check.
@@ -1308,21 +1313,50 @@ def prepare_remote(folder, ref, head, tree, base, main=None, *, concepts_only=Fa
     return root, manifest
 
 
-def concepts_exit(shard, lint):
-    if shard not in (0, 1) or lint not in (0, 1):
+def page_command(name):
+    return ("timeout", "--kill-after=10", str(PAGE_CHECK_SECONDS), "python3", "-B", f"scripts/{name}.py")
+
+
+def page_result(folder, name, code):
+    report = folder / f"{name}.json"
+    try:
+        document = json.loads(report.read_bytes())
+    except ValueError:
+        document = None
+    status, failures = (document.get("status"), document.get("failures")) if isinstance(document, dict) else (None, None)
+    passed = code == 0 and status == "pass" and failures == []
+    failed = code == 1 and status == "fail" and isinstance(failures, list) and bool(failures)
+    return {"exit_code": code, "result": "pass" if passed else "fail" if failed else "could not run",
+            "report_sha256": file_hash(report)}
+
+
+def run_page_checks(folder, root):
+    def run(name):
+        return capture(page_command(name), root, folder / f"{name}.json", folder / f"{name}.stderr")
+
+    with ThreadPoolExecutor(len(PAGE_CHECKS)) as pool:
+        finished = list(pool.map(run, PAGE_CHECKS))
+    pages = {name: page_result(folder, name, code) for name, (code, _seconds) in zip(PAGE_CHECKS, finished)}
+    return pages, max(seconds for _code, seconds in finished)
+
+
+def concepts_exit(shard, lint, pages):
+    results = {page["result"] for page in pages.values()}
+    if shard not in (0, 1) or lint not in (0, 1) or "could not run" in results:
         return 3
-    return 2 if shard or lint else 0
+    return 2 if shard or lint or "fail" in results else 0
 
 
 def run_concepts_check(folder, root, head, main, shard, shard_seconds):
     lint, lint_seconds = capture(PATH_LINT, root, folder / "path-refs.json", folder / "path-refs.stderr")
+    pages, page_seconds = run_page_checks(folder, root)
     path = folder / "concepts-check.json"
-    code = concepts_exit(shard, lint)
+    code = concepts_exit(shard, lint, pages)
     write_json(path, {"schema_id": CONCEPTS_REPORT_SCHEMA, "commit": head, "base": main,
                       "shard_exit_code": shard, "path_ref_exit_code": lint, "exit_code": code,
-                      "path_ref_report_sha256": file_hash(folder / "path-refs.json")})
+                      "path_ref_report_sha256": file_hash(folder / "path-refs.json"), "page_checks": pages})
     return {"argv": list(PATH_LINT), "exit_code": code, "report": str(path), "report_sha256": file_hash(path),
-            "check_seconds": round(shard_seconds + lint_seconds, 2)}
+            "check_seconds": round(shard_seconds + lint_seconds + page_seconds, 2)}
 
 
 def validate_concepts_report(folder, result, head, main, shard):
@@ -1335,14 +1369,86 @@ def validate_concepts_report(folder, result, head, main, shard):
     lint = report.get("path_ref_exit_code")
     if type(lint) is not int:
         raise Refusal(f"Concepts-only report has no path-reference lint exit: {path}")
-    code = concepts_exit(shard, lint)
+    recorded = report.get("page_checks")
+    if not isinstance(recorded, dict) or set(recorded) != set(PAGE_CHECKS) or \
+            any(not isinstance(page, dict) or type(page.get("exit_code")) is not int for page in recorded.values()):
+        raise Refusal(f"Concepts-only report does not record the four page checks, so check the branch again: {path}")
+    pages = {name: page_result(folder, name, recorded[name]["exit_code"]) for name in PAGE_CHECKS}
+    code = concepts_exit(shard, lint, pages)
     for key, expected in {"schema_id": CONCEPTS_REPORT_SCHEMA, "commit": head, "base": main,
-                          "shard_exit_code": shard, "exit_code": code,
+                          "shard_exit_code": shard, "exit_code": code, "page_checks": pages,
                           "path_ref_report_sha256": file_hash(folder / "path-refs.json")}.items():
         if report.get(key) != expected:
             raise Refusal(f"Concepts-only report {key} disagrees with the receipt or lint output: {path}")
     if type(result.get("exit_code")) is not int or result["exit_code"] != code:
         raise Refusal("Concepts-only receipt exit disagrees with the shard check and path-reference lint")
+
+
+def ruled_rows(ruling):
+    rows = ruling.get("blocking_rows")
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise Refusal("its blocking_rows is not a list of rows")
+    for row in rows:
+        if not isinstance(row.get("key"), str) or not isinstance(row.get("reason"), str) or not row["reason"].strip():
+            raise Refusal(f"a row has no key or no reason: {row.get('key')!r}")
+    return Counter(row["key"] for row in rows)
+
+
+def named_keys(keys):
+    listed = sorted(keys.elements())
+    return "; ".join(listed[:20]) + (f"; and {len(listed) - 20} more" if len(listed) > 20 else "")
+
+
+def require_ruling(folder, record):
+    path = folder / "ruling.json"
+    report = read_json(folder / "landing-check.json")
+    rows = report.get("blocking_rows")
+    if not isinstance(rows, list) or not rows or not all(isinstance(row, str) for row in rows):
+        raise Refusal("receipt checker exit 2 blocks publication, and its report does not name the blocking rows, "
+                      "so no ruling can cover them: check the branch again")
+    blocking = Counter(rows)
+    needed = (f"Only a ruling of {RULER} in {path} that names every blocking row lets it land. "
+              f"The report's {len(rows)} blocking rows: {named_keys(blocking)}")
+    if not path.is_file():
+        raise Refusal(f"receipt checker exit 2 blocks publication. {needed}")
+    try:
+        ruling = json.loads(path.read_bytes())
+        if not isinstance(ruling, dict):
+            raise Refusal("it is not a JSON object")
+        for key, expected in {"schema_id": RULING_SCHEMA, "commit": record["head"], "base": record["base"],
+                              "receipt_sha256": file_hash(folder / "record.json"),
+                              "report_sha256": record["report_sha256"], "ruled_by": RULER}.items():
+            if ruling.get(key) != expected:
+                raise Refusal(f"its {key} is {ruling.get(key)!r}; expected {expected!r}")
+        for key in ("words", "words_from"):
+            if not isinstance(ruling.get(key), str) or not ruling[key].strip():
+                raise Refusal(f"its {key} is empty")
+        ruled = ruled_rows(ruling)
+        if blocking - ruled:
+            raise Refusal(f"it does not name {named_keys(blocking - ruled)}")
+        if ruled - blocking:
+            raise Refusal(f"it names rows that do not block: {named_keys(ruled - blocking)}")
+    except (ValueError, Refusal) as exc:
+        raise Refusal(f"receipt checker exit 2 blocks publication, and the ruling does not cover it: {exc}. {needed}") from exc
+    say(f"Checker exit 2 is covered by {RULER}'s ruling on {len(rows)} blocking rows: {path}")
+
+
+def require_landable(folder, record):
+    if record["shard_exit_code"] != 0:
+        raise Refusal(f"receipt shard check exit {record['shard_exit_code']} blocks publication")
+    concepts = record.get("kind") == CONCEPTS_ONLY
+    if concepts:
+        pages = read_json(folder / "concepts-check.json")["page_checks"]
+        stopped = [f"{name}: {page['result']} (exit {page['exit_code']})" for name, page in pages.items()
+                   if page["result"] != "pass"]
+        if stopped:
+            raise Refusal("page checks block publication: " + "; ".join(stopped))
+    if record["exit_code"] in (0, 1):
+        return
+    if record["exit_code"] == 2 and not concepts:
+        require_ruling(folder, record)
+        return
+    raise Refusal(f"receipt checker exit {record['exit_code']} blocks publication")
 
 
 def light_only(record):
@@ -5637,10 +5743,7 @@ def verify_concepts_publication(root, lease, head, receipt):
         raise Refusal("Concepts-only receipt base must be on the publication lease")
     tree = revision(root, head + "^{tree}")
     verify_record(folder, record, record["host"], record["topic"], head, tree, base)
-    if record["exit_code"] not in (0, 1):
-        raise Refusal(f"receipt checker exit {record['exit_code']} blocks publication")
-    if record["shard_exit_code"] != 0:
-        raise Refusal(f"receipt shard check exit {record['shard_exit_code']} blocks publication")
+    require_landable(folder, record)
     verify_witness(folder, record["host"], raw)
     publication_preflight(root, base, head, record["ignored_inputs"])
     require_record_bytes(path, raw, record, True)
@@ -5699,6 +5802,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
                           "a batch, check with --base <full batch-start> so the receipt is judged against the batch.")
         require_verified_batch_member(SHARED, checked_batch, pinned, head, record, entry, receipt_folder=folder,
                                       emit=False)
+    require_landable(folder, record)
     if git(SHARED, "symbolic-ref", "--quiet", "HEAD", check=False).stdout.strip() != MAIN_REF:
         raise Refusal("shared checkout must be on main")
     shared_head = revision(SHARED, "HEAD^{commit}")

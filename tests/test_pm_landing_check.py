@@ -859,6 +859,21 @@ class TheDecision(unittest.TestCase):
         self.assertEqual(len(blocking), 1)
         self.assertEqual(M.exit_code([], [], rows, blocking), 2)
 
+    def test_every_cause_of_exit_two_is_named(self):
+        item = self.item(stale=False, on_branch_path="Plans/.plan_index/plan_units.jsonl")
+        bucket = {"bucket": "c|s|some_error|p", "baseline_count": 1, "count": 2, "stale": False}
+        nonstale = {"bucket": "c|s|audit_closure_validator_error|p", "baseline_count": 67, "count": 67,
+                    "stale": False, "baseline_nonstale_count": 3, "nonstale_count": 4}
+        total = {"check": "run-gates", "subcheck": "validate_evidence", "baseline_reported": 1552,
+                 "reported": 1553, "sampled": 50, "truncated": True}
+        blocking = M.blocking_items([item, item], [bucket, nonstale], [total])
+        names = M.blocking_names(blocking, ["the pages are not rebuilt", None])
+        self.assertEqual(names, sorted([
+            item["key"], item["key"], "c|s|some_error|p|grew from 1 to 2",
+            "c|s|audit_closure_validator_error|p|grew from 67 to 67, not stale 3 to 4",
+            "run-gates|validate_evidence|grew from 1552 to 1553", "the pages are not rebuilt"]))
+        self.assertEqual(M.blocking_names([], [None, None]), [])
+
     def test_a_rise_in_a_subcheck_that_prints_everything_does_not(self):
         """Its failures are all keyed, so the ordinary new and on-branch rules already judged them."""
         rows = [{"check": "run-gates", "subcheck": "verify_spec_lock", "baseline_reported": 35,
@@ -1949,7 +1964,7 @@ class ClosureRegistryGrowth(LandingRun):
 
     def assert_stale_only_growth(self):
         report = self.compare_closure(self.old + [self.stale], 1)
-        self.assertEqual(report["blocking"], 0)
+        self.assertEqual((report["blocking"], report["blocking_rows"]), (0, []))
         self.assertEqual(report["grown_buckets"], [{
             "bucket": f"audit-governance|audit_closure|{self.ERROR}|{self.PATH}",
             "baseline_count": 67, "count": 68, "stale": True,
@@ -1964,6 +1979,8 @@ class ClosureRegistryGrowth(LandingRun):
             with self.subTest(added=added):
                 report = self.compare_closure(self.old + [added], 2)
                 self.assertEqual(report["blocking"], 1)
+                self.assertEqual(report["blocking_rows"], [
+                    f"audit-governance|audit_closure|{self.ERROR}|{self.PATH}|grew from 67 to 68, not stale 67 to 68"])
                 self.assertFalse(report["grown_buckets"][0]["stale"])
         self.assert_stale_only_growth()
 
@@ -1979,6 +1996,7 @@ class ClosureRegistryGrowth(LandingRun):
     def test_truncated_closure_growth_keeps_the_total_only_rule(self):
         report = self.compare_closure(self.old + [self.stale] * 34, 2)
         self.assertEqual(report["blocking"], 1)
+        self.assertEqual(report["blocking_rows"], ["audit-governance|audit_closure|grew from 67 to 101"])
         self.assertEqual(report["grown_buckets"], [])
         self.assertEqual(report["subchecks_compared_by_total_only"], ["audit-governance/audit_closure"])
         (growth,) = report["grown_subchecks"]

@@ -102,13 +102,18 @@ A change that touches only `Concepts/` can be checked without the three reposito
 `python3 -B scripts/pm-land.py check <branch> --concepts-only --on <host>` requires the branch to be
 a fast-forward of the fetched `origin/main` and every changed path, both sides of a cross-directory
 move included, to be under `Concepts/`; it refuses on either before it waits for a host, then runs
-only the shard check and `pm-plans-verify.py lint-path-refs` in the remote checkout. Its receipt
+only the shard check, `pm-plans-verify.py lint-path-refs` and the four page checks in the remote
+checkout: `pm7-build-check.py`, `pm7-canon-check.py`, `pm7-demo-canon-check.py` and
+`pm7-onboarding-rulings-check.py`, all four at the same time. A page check passed with exit 0 and
+`"status": "pass"`, and is red with exit 1 and its `failures` listed; no answer, a kill, ten minutes
+without an end or an exit that contradicts the report means it could not run. The receipt
 carries `kind: concepts-only` and `concepts_base` (the `origin/main` it was measured against), exits
-0 when both passed, 2 when either failed and 3 when either could not run, and its `report` is the
+0 when all passed, 2 when one failed and 3 when one could not run, and its `report` is the
 light report (`concepts-check.json`): it records no landing-check report and no row report.
 `--compare-full` runs the ordinary full check on the same checkout as well: the full check's exit
 is then the receipt's exit and the light result is kept in `concepts_comparison`, with both report
-paths printed.
+paths printed. A page check that is red or could not run stops the landing in both forms, because the
+full check reports a red page as exit 1 when it names no file of the branch.
 
 `verify` accepts a light receipt like any other (the landing lock, the `Concepts/` range, the
 receipt bytes, the witness, the ignored inventory and the published topic) and prints the receipt
@@ -121,14 +126,15 @@ is the lander's duty.
 **Rollout: the mode is not a rule yet.** The text goes into `.claude/CLAUDE.md` only after five real
 Concepts-only landings, each checked with `--concepts-only --compare-full`, show the full check
 finding nothing the light check missed; one of the five is recorded at 2026-11-30. Until they exist
-a landing uses `--compare-full` and its full check's exit, and the light check alone decides
-nothing: it never runs `run-gates`, `audit-governance` or the plan-migration check, which is exactly
-what the comparison measures.
+a landing uses `--compare-full` and its full check's exit, and of the light check only the page
+checks and the shard check can stop it: it never runs `run-gates`, `audit-governance` or the
+plan-migration check, which is exactly what the comparison measures.
 
 The landing check does not stop on a new failure from `validate_pm7_build`, `validate_pm7_canon`,
 `validate_pm7_demo_canon` or `validate_pm7_onboarding_rulings` that names no file of the branch: it
-exits 1, and these page checks rarely name the file that broke them. Until `pm-land.py` stops on one,
-the lander of a `Concepts/` change reads those rows and repairs a new failure before publishing.
+exits 1, and these page checks rarely name the file that broke them. A Concepts-only landing is stopped
+by its own run of the four. The lander of any other change that these checks read, such as one that
+touches `Plans/` as well as `Concepts/`, reads those rows and repairs a new failure before publishing.
 
 The November 21, 2026 trials checked the unchanged commits listed below.
 
@@ -905,7 +911,8 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    Plans edits, re-read cited passages against the current text. Regenerate `_shards` and
    `.plan_index` where required.
 3. Run `pm-land.py check` for that branch before taking the lock; the controller never needs
-   it. Use the **recorded checker exit**. Stop on 2 or 3.
+   it. Use the **recorded checker exit**. Stop on 2 or 3; `verify` refuses both, and lets exit 2
+   through only with a ruling ("A ruling on a blocked check" below).
    For exit 1, compare changed pre-existing rows with the baseline and rerun any timed-out
    subchecks on their own in a full checkout at the checked SHA with the same inputs. Resolve
    what the report names using the baseline and staleness rules above. Apply the shard-check
@@ -996,6 +1003,25 @@ Anyone who writes a checker input in the shared checkout, including readiness re
     and hand it off. Never use `git branch -D` or `git update-ref -d` here.
     Confirm `holder.txt` still names you, then release the lock with `rm -r` of the `held`
     directory.
+
+### A ruling on a blocked check
+
+`verify` prints no lease for a receipt with checker exit 3 or a red shard check, whatever lies beside
+it. For checker exit 2 it prints one only when `ruling.json` in the receipt's folder is right in every
+point:
+
+- `schema_id` is `pm.landing_ruling.v1`; `commit` and `base` are the receipt's `head` and `base`.
+- `receipt_sha256` is the checksum of `record.json` and `report_sha256` the one the receipt records, so
+  a ruling never covers a second check of the same branch.
+- `ruled_by` is `Jared`. `words` quotes him and `words_from` says where he said it. The tool can't
+  prove a quotation: the lander answers for it.
+- `blocking_rows` lists `{"key": ..., "reason": ...}` for exactly the names in the report's
+  `blocking_rows`, each as often as the report lists it. One missing, one too many or one without a
+  reason is refused.
+
+A refusal prints the names. A Concepts-only landing and a batch member can't be ruled on: they need
+exit 0 or 1. A report made before the checker wrote `blocking_rows` can't be ruled on either; check the
+branch again.
 
 ### Locked fast-forward, publish and rollback commands
 
