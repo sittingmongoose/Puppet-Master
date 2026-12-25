@@ -1480,7 +1480,8 @@ def require_landable(folder, record):
     stopped = "".join(f"; {reason}" for reason in (stopping_concepts_checks(folder, record) if concepts else ()))
     way_out = (f"No ruling covers a Concepts-only landing: read the reports in {folder}, repair the branch and check it again"
                if code == 2 else
-               f"The check could not run, which says nothing about the branch: read the .stderr files in {folder} and check it again")
+               f"The check could not run, which says nothing about the branch: read the reports and the .stderr files in {folder} "
+               "and check it again")
     raise Refusal(f"receipt checker exit {code} blocks publication{stopped}. {way_out}")
 
 

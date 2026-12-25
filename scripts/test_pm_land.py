@@ -8193,10 +8193,17 @@ class ConceptsLandingTests(unittest.TestCase):
                 (self.folder / f"{name}.json").write_text(text, encoding="utf-8")
                 self.assertEqual(land.page_result(self.folder, name, code)["result"], expected)
 
-    def test_a_page_check_that_could_not_run_stops_the_landing_as_exit_three(self):
+    def assert_unanswered_page_stops(self, text):
         self.topic("Concepts/page.html")
         name = land.PAGE_CHECKS[1]
-        self.assert_page_stop(3, f"{name}: could not run \\(exit 1\\)", pages={name: (1, "")})
+        self.assert_page_stop(3, f"{name}: could not run \\(exit 1\\).*read the reports and the \\.stderr files",
+                              pages={name: (1, text)})
+
+    def test_a_page_check_that_could_not_run_stops_the_landing_as_exit_three(self):
+        self.assert_unanswered_page_stops("")
+
+    def test_a_page_check_that_could_not_run_and_left_its_reason_in_its_report_sends_the_lander_there(self):
+        self.assert_unanswered_page_stops(json.dumps({"status": "fail", "failures": [{"error": "validator_no_output"}]}))
 
     def test_a_page_check_that_could_not_run_outranks_a_red_one(self):
         self.topic("Concepts/page.html")
