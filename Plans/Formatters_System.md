@@ -155,6 +155,7 @@ extensions = [".rs"]
 |-------|------|---------|-------------|
 | `disabled` | `bool` | `false` | When `true`, this formatter is skipped even if detected. |
 | `command` | `string[]` | Built-in default | Command and arguments. `$FILE` is replaced with the file path at execution time. If empty (`[]`), the formatter is skipped. |
+| `paths` | `object` | `{}` | One full path of the program for each `execution_host_id` on which the person chose one (LSPS-194). On any other computer the program is looked for by its name in `command`. |
 | `environment` | `map<string, string>` | `{}` | Environment variables set when running the formatter command. |
 | `extensions` | `string[]` | Built-in default | File extensions this formatter handles. Overrides the built-in extension list. |
 

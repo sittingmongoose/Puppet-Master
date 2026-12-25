@@ -7566,7 +7566,7 @@ canonical_text: History command wrappers cover focus Orchestrator History, switc
   row, open artifacts/evidence, compare versions, duplicate as draft, reopen wizard, send forward, selected-row
   export, multi-select bundle export, filtered-view export, resume/retry where valid, clone as new run, inspect
   ledger/raw records, include archived, and rebuild projection. Each command carries identity-native payload refs,
-  current-project scope, currentness/authority state, stale-projection gating, and non-mutating immutable-history
+  current-project scope (from Settings, History the project of the entry, and none for an entry that belongs to no project, SSYS-080), currentness/authority state, stale-projection gating, and non-mutating immutable-history
   semantics.
   Amended 2026-11-05 under DL-333 (resolution 9b), the History command family is concrete in the History command rows; resume and retry of a historical run use the runtime recovery commands through allowed_action_ids.
 gui_related: true
@@ -22551,7 +22551,7 @@ owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
   The first table below this unit registers nine commands. Each has one owner unit, which says what the
   person sees, and one handler.
-  The second table names three local actions. They change only this window or the clipboard and have no
+  The second table names four local actions. They change only this window or the clipboard and have no
   command, no handler and no event. ui.mcp.look_for_servers also reads files of other programs and changes none.
   Each of the nine answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that
   nothing changed names its reason, and a repeat with the same idempotency_key gives the first answer again
@@ -22604,6 +22604,7 @@ preserved_exact_tokens:
   - "ui.planning_wizard.open"
   - "ui.clipboard.copy_value"
   - "ui.mcp.look_for_servers"
+  - "ui.skills.read_instructions"
 negative_constraints:
   - "Do not add a second command for a button that one of these serves."
 owner_hints:
@@ -22612,8 +22613,8 @@ owner_hints:
 
 | Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
 |---|---|---|---|---|---|---|---|---|
-| `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file, the catalog or a GitHub address | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, idempotency_key }`; source_kind = written, folder, skill_file, archive, catalog_entry or github_address; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog and GitHub only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
-| `cmd.mcp.server.save` | Save MCP Server | Adds or changes one MCP server definition without connecting it | `{ server_id?, expected_revision?, project_id?, label, description?, transport_kind, endpoint_or_command, scope, secret_ref?, enabled, import_source_ref?, idempotency_key }`; transport_kind = stdio, sse or http; endpoint_or_command is a program with arguments for stdio and an address for sse and http; expected_revision is required with server_id | MCP registry writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::save_server` |
+| `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file, the catalog or a GitHub address | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, expected_content_sha256?, idempotency_key }`; enabled left out = extensions.skills.auto-enable-new says it for a new skill, and with collision_answer = replace the switch stays as it is; expected_content_sha256 is the content the person saw and is required for Update; source_kind = written, folder, skill_file, archive, catalog_entry or github_address; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog and GitHub only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
+| `cmd.mcp.server.save` | Save MCP Server | Adds or changes one MCP server definition without connecting it | `{ server_id?, expected_revision?, project_id?, label, description?, transport_kind, endpoint_or_command, scope, secret_ref?, secret_name?, sign_in?, folder_access?, enabled, tools_off[]?, import_source_ref?, idempotency_key }`; scope = global or project; project_id is required for scope = project; enabled is false for a new server; tools_off holds the tool_ref of each tool that is off; tools_off left out = every tool stays as it is, an empty list = every tool is on; sign_in = browser, api_key or none; folder_access = project, project_and_documents or approved_folders; secret_name is the name under which a program gets the secret; what is left out stays as it is, and for a new server sign_in left out = browser; transport_kind = stdio, sse or http; endpoint_or_command is a program with arguments for stdio and an address for sse and http; expected_revision is required with server_id | MCP registry writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::save_server` |
 | `cmd.permissions.profile.change` | Change Permission Profile | Saves, deletes or puts into use one permission profile of the person's own | `{ operation, profile_id?, expected_revision?, name?, description?, home?, project_id?, tools?, rules[]?, scope_key?, idempotency_key }`; operation = save, delete or use; name, home, tools and rules for save; home = everywhere or project; project_id is required with home project; scope_key for use; expected_revision is required with profile_id | permission profiles writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Permissions_System.md#PS-169` | `handlers::permissions::profile_change` |
 | `cmd.search.cancel_index_build` | Cancel Index Build | Stops the running search index build and removes its half-made part | `{ project_id, build_id, idempotency_key }`; build_id is the build the strip shows | an index build runs | `stale_projection`, `unreachable` | `domain_action` | `Plans/FinalGUISpec.md#F3-740` | `handlers::search::cancel_index_build` |
 | `cmd.docker.image.pull` | Pull Image | Fetches the newest version of an image from its registry | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name, tag?, image_digest?, platform?, idempotency_key }`; exactly one of tag and image_digest | Docker reachable, registry connected | `permission_required`, `unreachable`, `not_configured` | `domain_action` | `Plans/Containers_Registry_and_Unraid.md#CRAU-139` | `handlers::docker::image_pull` |
@@ -22627,5 +22628,188 @@ owner_hints:
 | `ui.planning_wizard.open` | Shows the Planning Wizard page | `{ return_context_ref }` | `Plans/Planning_Wizard.md#PWIZ-155` |
 | `ui.clipboard.copy_value` | Copies one id or address | `{ value_kind, value }` | `Plans/FinalGUISpec.md#F3-739` |
 | `ui.mcp.look_for_servers` | Reads the server lists of other programs on this computer | `{ return_context_ref }` | `Plans/MCP_Integration.md#MI-065` |
+| `ui.skills.read_instructions` | Shows the SKILL.md of one skill as text that cannot be changed | `{ skill_id, home, project_id? }` | `Plans/Skills_System.md#SS-062` |
 
 ContractRef: ContractName:Plans/Skills_System.md#SS-060, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/Permissions_System.md#PS-169, ContractName:Plans/FinalGUISpec.md#F3-740, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-139, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-140, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/assistant-chat-design.md#ACD-664, ContractName:Plans/Personas.md#P-146, ContractName:Plans/Wiring_Matrix.md#WM-126
+
+## Screen buttons addendum (2026-12-24)
+
+### UCC-257 - Export History
+
+```yaml
+plan_unit_id: UCC-257
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/UI_Command_Catalog.md
+canonical_text: >-
+  Export under More options of the Timeline sends cmd.history.export. It is the action of the row
+  general.interaction.history-export: a file of chats and events, with secrets left out.
+  It takes what the Timeline is set to show, the open project or all projects (general.interaction.history-scope), and the
+  chats without a project belong to the second. The window says how many chats and events that is.
+  The person chooses the format. JSON + Markdown is chosen at first and holds both forms. JSON can be read in again. Markdown
+  is only for reading. Encrypted archive is JSON + Markdown locked with a password that the person types twice. The whole zip
+  is locked as one file in the format age, version 1 (age-encryption.org/v1), with that password. So nothing in it can be read
+  without the password, no name of a file, a project or a chat either. The name that the window suggests is
+  puppet-master-history with the date and the ending .zip.age, and names nothing of what is inside. A person can open it
+  without Puppet Master too: the free program age asks for the password and gives back the zip.
+  JSON + Markdown and JSON are one zip with manifest.json, and so is what the locked file holds. manifest.json names the kind and version of the archive, the version of
+  Puppet Master, the time, the projects, and every part with its content hash. Each chat and event keeps its own identity.
+  Include artifact files is off at first. Then the archive has the name, size and hash of each artifact and not its content.
+  With Markdown it is greyed out, because that is one file for reading, and says so.
+  Secrets are masked by the profile that masks them in the inspector. Permissions, keys, sign-ins and the text of files the
+  person did not save are never in it. The password is not kept anywhere, and the window says that nobody can open the
+  archive without it.
+  The file gets its name when it is whole. A failure or Cancel leaves none. What could not be read is counted, and the window
+  and the manifest say the number. Nothing in the history changes, and viewer mode does not hinder it.
+  Like every export of History it needs a list that is up to date (OP-027): while it is not, Export is greyed out with
+  stale_projection and Rebuild is offered.
+  cmd.history.export_selected, export_bundle and export_filtered_view stay the export of documents and runs in the
+  Orchestrator, and cmd.chat.export stays the export of one chat.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [UCC-252, UCC-100, OP-027]
+unblocks: []
+acceptance_criteria:
+  - "All projects are shown, with 40 chats, 3 of them without a project: the archive has 40. Wrong: 37, or the button asks for a project."
+  - "A chat has a password in a command: the archive has the mask. Wrong: the password."
+  - "Include artifact files is off: a recording of 48 MB is there with name, size and hash, and the archive is small. Wrong: the recording is missing without a word."
+  - "Include artifact files is on and the person changes to Markdown: the switch is greyed out and off, and one .md file comes. Wrong: a zip with the ending .md, or the artifact files are left out without a word."
+  - "The list of the Timeline is out of date: Export is greyed out and Rebuild is offered. Wrong: an archive that leaves out the newest chats without a word."
+  - "Encrypted archive: a zip program finds no list of files in it, and no name of a chat can be read without the password. Wrong: the texts are locked and the names of the files show the chats."
+  - "The program age opens the archive with the password on a computer without Puppet Master: a zip with manifest.json comes out. Wrong: only Puppet Master can read it."
+  - "The archive is saved while the project recipe-api is open: the suggested name has the date and not recipe-api. Wrong: the name tells what is inside"
+  - "Two events cannot be read: the window and the manifest say 2. Wrong: it looks complete."
+  - "The disk is full in the middle: no file with the chosen name exists. Wrong: half an archive."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: export_shows_a_secret_or_looks_complete
+reasoning_tier: standard
+context_scope: history_export
+implementation_surfaces:
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "wholeplan lane 2026-12-25, reading round 1: the row general.interaction.history-export had no command"
+preserved_exact_tokens:
+  - "UCC-257"
+  - "cmd.history.export"
+  - "general.interaction.history-export"
+  - "general.interaction.history-scope"
+  - "manifest.json"
+  - "age-encryption.org/v1"
+negative_constraints:
+  - "Do not put a secret, a permission or the password into the archive or a log."
+owner_hints:
+  - Plans/UI_Command_Catalog.md
+```
+
+ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-100, ContractName:Plans/UI_Command_Catalog.md#UCC-252, ContractName:Plans/Orchestrator_Page.md#OP-027
+
+### UCC-253 - Commands For The Last Settings Buttons
+
+```yaml
+plan_unit_id: UCC-253
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/UI_Command_Catalog.md
+canonical_text: >-
+  The table below this unit registers 22 commands. Each has one owner unit, which says what the person sees, and one
+  handler.
+  cmd.skills.open_source_for_edit had its name before (SS-035) and gets its row here. The others are new, and no
+  command that was there does the same.
+  Each answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that nothing changed names its
+  reason. A command that changes something carries an idempotency_key, and a repeat with the same key gives the first answer
+  again and changes nothing. A command that only reads, opens or writes a file the person asked for has none, and its row
+  says so. Only cmd.artifacts.save_copy has one all the same, because each Download is noted in the export records of RAP-014
+  and a repeat must not be noted twice.
+  cmd.free_models.route.enable has its own request and result instead, beside those of its other half.
+  Each command is handler_unavailable until its handler exists. No command here writes a new kind of event record.
+  Every other button of the lists of 2026-12-24 uses a command that was there before. WM-127 names their places.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [UCC-252, CRAU-142, SRV-019, MI-066, PS-171, PS-172, MS-222, MS-223, SS-062, RAP-151, MI-067, SRV-020, SRV-021, MI-065, MI-068, PS-174, UCC-257, RAP-153]
+unblocks: []
+acceptance_criteria:
+  - "The table holds exactly 22 commands, and each has one row in Plans/Wiring_Matrix.production.json. Wrong: a command that only the page of its button names."
+  - "cmd.crew.change is sent twice with one idempotency_key: one crew exists and both answers name it. Wrong: two crews."
+  - "Update of a skill sends cmd.skill.add. Wrong: a second command for the update."
+  - "A row without idempotency_key says why. Wrong: a command that changes something has none."
+  - "Without a handler, Start Docker says that it is not available. Wrong: the button says that it is starting."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: button_without_a_registered_command
+reasoning_tier: standard
+context_scope: settings_button_commands
+implementation_surfaces:
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-24, gaps in the plans, 30 groups, and names by judgement"
+preserved_exact_tokens:
+  - "UCC-253"
+  - "cmd.docker.engine.start"
+  - "cmd.server.ssh.key.create"
+  - "cmd.mcp.server.sign_out"
+  - "cmd.permissions.explain"
+  - "cmd.permissions.audit.export"
+  - "cmd.free_models.route.enable"
+  - "cmd.crew.change"
+  - "cmd.skill.set_enabled"
+  - "cmd.skill.remove"
+  - "cmd.skills.open_source_for_edit"
+  - "cmd.artifacts.save_copy"
+  - "cmd.mcp.server.refresh_sign_in"
+  - "cmd.server.ssh.keys.discover"
+  - "cmd.server.ssh.key.add"
+  - "cmd.server.ssh.key.rename"
+  - "cmd.server.ssh.key.remove"
+  - "cmd.mcp.server.set_project_switch"
+  - "cmd.mcp.server.remove"
+  - "cmd.permissions.rules.export"
+  - "cmd.permissions.rules.import"
+  - "cmd.history.export"
+  - "cmd.artifacts.keep_for"
+negative_constraints:
+  - "Do not add a second command for a button that one of these serves."
+owner_hints:
+  - Plans/UI_Command_Catalog.md
+```
+
+| Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
+|---|---|---|---|---|---|---|---|---|
+| `cmd.docker.engine.start` | Start Docker | Starts the engine of one runtime context where it is one of the three that Puppet Master can start, and asks the engine again | `{ capability_snapshot_ref, runtime_context_ref, confirmed_host_ref?, idempotency_key }`; confirmed_host_ref is required to start an engine that is reached over SSH and names the computer the person said yes to; Docker Desktop, the Docker service and Colima are started, and any other engine is only asked once more | a person sent it and the state of the context is not_running, whatever its engine is | `permission_required`, `unreachable`, `stale_projection` | `domain_action` | `Plans/Containers_Registry_and_Unraid.md#CRAU-142` | `handlers::docker::engine_start` |
+| `cmd.server.ssh.key.create` | Make SSH Key | Makes one key pair on one computer and lists its public half | `{ server_id, name, key_type, idempotency_key }`; key_type = ed25519 or rsa_4096; the answer has public_key_id, name, key_type, fingerprint and public_key | a person sent it and the computer can keep a private key | `permission_required`, `storage_read_only`, `unreachable` | `domain_action` | `Plans/Server_System.md#SRV-019` | `handlers::server::ssh_key_create` |
+| `cmd.mcp.server.sign_out` | Sign Out Of MCP Server | Ends the saved sign-in that one or more MCP servers share | `{ server_id, expected_revision, affected_server_ids[], idempotency_key }`; affected_server_ids holds every server that is signed out: this one and each other one that the person saw named; the answer has revoked = true or false, and false stands for every answer of the provider that is no confirmation | the server has a saved sign-in | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-066` | `handlers::mcp::sign_out` |
+| `cmd.permissions.explain` | Explain Permission | Says what would happen to one action now and which rule decides, and runs nothing | `{ action_kind, action_value, project_id?, mode?, persona_id?, computer_key?, thread_id? }`; computer_key has kind and id, with the kind server or execution_host, as PS-144 asks; thread_id is the open chat, whose approvals count; action_kind = command, file_read, file_change, web_address or tool; the answer has decision, the mode, Persona and computer it took, and steps[] with layer, rule_id?, answer and decides; rule_id is missing where no rule matched; it changes nothing and has no idempotency_key | the permission rules can be read | `stale_projection`, `unreachable` | `domain_action` | `Plans/Permissions_System.md#PS-171` | `handlers::permissions::explain` |
+| `cmd.permissions.audit.export` | Export Audit Report | Writes the profiles, rules, protected paths and the permission audit into one masked file | `{ project_id?, computer_key?, from_utc?, to_utc?, destination_ref }`; computer_key has kind and id, with the kind server or execution_host, as PS-144 asks, and is the computer whose rules are in the report; computer_key left out = this computer; from_utc or to_utc left out = no limit on that side; the answer has record_count, unreadable_count, first_record_utc and last_record_utc; it changes nothing and has no idempotency_key | the audit can be read and the chosen place can be written | `permission_required`, `unreachable` | `domain_action` | `Plans/Permissions_System.md#PS-172` | `handlers::permissions::audit_export` |
+| `cmd.free_models.route.enable` | Turn On | Turns one free route on for future choices | `enable_request` of Plans/free_models_route_contracts.schema.json | the route is in the current catalog | `stale_projection`, `permission_required`, `storage_read_only`, `degraded` | `domain_action` | `Plans/Models_System.md#MS-222` | `handlers::models::enable_free_route` |
+| `cmd.crew.change` | Change Crew | Saves or deletes one crew | `{ operation, crew_id?, expected_revision?, name?, lineup?, assignment_strategy?, parallelism?, member_handoff?, idempotency_key }`; operation = save or delete; save has name, lineup, assignment_strategy, parallelism and member_handoff, and crew_id only for a crew that exists; delete has crew_id; expected_revision is required with crew_id; lineup is a `saved_crew_lineup` with at least two members; assignment_strategy = manager_directed, member_claim or same_task; parallelism = 1 to 8; member_handoff = task_summary, test_results, screens_and_findings or full_notes; the answer has crew_id and revision | the record of saved crews exists (SP-3208) and can be written | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Models_System.md#MS-223` | `handlers::models::crew_change` |
+| `cmd.skill.set_enabled` | Switch Skill | Turns one skill on or off wherever its home reaches | `{ skill_id, home, project_id?, only_in_project_id?, expected_revision, enabled, idempotency_key }`; home = everywhere or project; project_id is required for home = project; only_in_project_id is only for home = everywhere and names the one project the switch counts for; enabled = true, false or null, and null, only with only_in_project_id, takes the project's own value away | the skill store can be written | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Skills_System.md#SS-062` | `handlers::skills::set_enabled` |
+| `cmd.skill.remove` | Remove Skill | Removes one skill with its switch and its granted permissions | `{ skill_id, expected_content_sha256, home, project_id?, seen_persona_ids[], idempotency_key }`; home = everywhere or project; project_id is required for home = project; seen_persona_ids holds every Persona that the question named | the skill does not come with Puppet Master and the skill store can be written | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Skills_System.md#SS-062` | `handlers::skills::remove` |
+| `cmd.skills.open_source_for_edit` | Edit Skill | Opens the SKILL.md of one skill in the editor | `{ skill_id, home, project_id? }`; home = everywhere or project; project_id is required for home = project; it changes nothing and has no idempotency_key | the skill has a file of its own that may be changed | `permission_required`, `storage_read_only`, `unreachable` | `navigation_wrapper` | `Plans/Skills_System.md#SS-062` | `handlers::skills::open_source_for_edit` |
+| `cmd.artifacts.save_copy` | Download Artifact | Writes a whole copy of one artifact where the person chooses | `{ artifact_id, project_id?, destination_ref, idempotency_key }`; the answer has content_sha256 and export_id | the content of the artifact is there and whole | `permission_required`, `unreachable`, `stale_projection` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-151` | `handlers::artifacts::save_copy` |
+| `cmd.mcp.server.refresh_sign_in` | Refresh MCP Server Sign-In | Asks the service for a fresh token of a saved sign-in now | `{ server_id, expected_revision, idempotency_key }`; the answer has server_ids[] that use the sign-in | the server has a saved sign-in, its service gives a refresh, and it has not refused one since the last sign-in | `permission_required`, `storage_read_only`, `stale_projection`, `unreachable` | `domain_action` | `Plans/MCP_Integration.md#MI-067` | `handlers::mcp::refresh_sign_in` |
+| `cmd.server.ssh.keys.discover` | Find SSH Keys | Lists the SSH keys that are already on one computer and reads public halves only | `{ server_id }`; the answer has keys[] with name, public_key?, key_type?, fingerprint?, place?, in_list and too_weak, and agent_reached; public_key, key_type and fingerprint are null for a private half without a public one; place is null for a key that only the SSH agent has; it changes nothing and has no idempotency_key | the computer can be reached and a person opened the window | `permission_required`, `unreachable` | `domain_action` | `Plans/Server_System.md#SRV-020` | `handlers::server::ssh_keys_discover` |
+| `cmd.server.ssh.key.add` | Add SSH Key | Adds the public half of a key that exists to the list of one server | `{ server_id, source_kind, name, public_key, place?, idempotency_key }`; source_kind = found, key_file or pasted; public_key is the one line of the public half; place is the file it was read from and is left out for pasted and for a key that only the SSH agent has; the answer has public_key_id, name, key_type, fingerprint and already_in_list | a person sent it and the key is of a type and strength that SRV-020 takes | `permission_required`, `storage_read_only`, `unreachable` | `domain_action` | `Plans/Server_System.md#SRV-020` | `handlers::server::ssh_key_add` |
+| `cmd.server.ssh.key.rename` | Rename SSH Key | Gives one key of the list another name and changes nothing else | `{ server_id, public_key_id, expected_revision, name, idempotency_key }`; the answer has public_key_id, name and revision | a person sent it and the list of SSH keys can be written | `permission_required`, `storage_read_only`, `stale_projection`, `unreachable` | `domain_action` | `Plans/Server_System.md#SRV-021` | `handlers::server::ssh_key_rename` |
+| `cmd.server.ssh.key.remove` | Remove SSH Key | Takes one key off the list and out of everything that uses it, and deletes no key file | `{ server_id, public_key_id, expected_revision, seen_use_refs[], idempotency_key }`; seen_use_refs holds every server, SSH computer and Git setup that the question named, an empty list for none; the answer has use_refs[] that need another key now | a person sent it and the list of SSH keys can be written | `permission_required`, `storage_read_only`, `stale_projection`, `unreachable` | `domain_action` | `Plans/Server_System.md#SRV-021` | `handlers::server::ssh_key_remove` |
+| `cmd.mcp.server.set_project_switch` | Switch MCP Server For One Project | Turns one server, or some of its tools, on or off for one project only | `{ server_id, project_id, expected_revision, server_switch?, tool_switches[]?, idempotency_key }`; server_switch = on, off or as_everywhere; each of tool_switches has tool_ref and switch with the same three values; at least one of the two is there; as_everywhere takes the project's own value away | the server has scope global and the MCP registry can be written | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::set_project_switch` |
+| `cmd.mcp.server.remove` | Remove MCP Server | Takes one MCP server off the list with its tools, its switches and what only it used | `{ server_id, expected_revision, seen_user_refs[], idempotency_key }`; seen_user_refs holds every project, Persona and skill that the question named | the server is Puppet Master's own and does not come from a plugin | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-068` | `handlers::mcp::remove` |
+| `cmd.permissions.rules.export` | Export Rules | Writes the permission rules of one level into one file | `{ level, project_id?, computer_key?, destination_ref }`; level = project, computer or everywhere; project_id is required for project; computer_key is required for computer and has kind and id, with the kind server or execution_host, as PS-144 asks; the answer has rule_count; it changes nothing and has no idempotency_key | the rules can be read and the chosen place can be written | `permission_required`, `unreachable` | `domain_action` | `Plans/Permissions_System.md#PS-174` | `handlers::permissions::rules_export` |
+| `cmd.permissions.rules.import` | Import Rules | Reads a file of permission rules, shows what would change, and adds them after a yes | `{ phase, file_ref, level, project_id?, computer_key?, placement, preview_id?, accepted_looser_change_refs[]?, idempotency_key }`; phase = preview or apply; level = project, computer or everywhere; project_id is required for project; computer_key is required for computer and has kind and id, with the kind server or execution_host, as PS-144 asks; placement = after, before or replace; preview_id is required for apply; accepted_looser_change_refs names every entry of looser_changes[] that the person ticked, and apply writes nothing when one is missing; the answer has preview_id, rules[] with their marks, removed_rules[], looser_changes[] with change_ref, the rule, and whether it comes, goes or moves, and the new revision after apply | a person sent it; for apply, the rules can be written and the preview still fits | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Permissions_System.md#PS-174` | `handlers::permissions::rules_import` |
+| `cmd.history.export` | Export History | Writes chats and events into one archive with secrets left out | `{ scope, project_id?, format, include_artifact_files, password_ref?, destination_ref }`; scope = project or all; project_id is required for scope = project; format = json_and_markdown, json, markdown or encrypted; include_artifact_files is false for format = markdown; password_ref is required for encrypted and names the protected field, never the password; the answer has chat_count, event_count, unreadable_count and content_sha256; it changes nothing and has no idempotency_key | the history can be read, its list is up to date and the chosen place can be written | `permission_required`, `unreachable`, `stale_projection` | `domain_action` | `Plans/UI_Command_Catalog.md#UCC-257` | `handlers::history::export` |
+| `cmd.artifacts.keep_for` | Keep Artifact For | Sets how long one artifact is kept, or lets the general rule count again | `{ artifact_id, project_id?, keep_for, expected_retention_revision, expected_hold_sha256?, idempotency_key }`; keep_for = 7_days, 30_days, 90_days, 1_year or rule; expected_retention_revision is 0 for an artifact that never had a choice of its own; expected_hold_sha256 is required for a pinned artifact; a day that is over is refused; the answer has expires_at_utc, null when nothing ends it | the lifecycle record exists (SP-3208), the artifact has content and storage can be written | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-153` | `handlers::artifacts::keep_for` |
+
+ContractRef: ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-142, ContractName:Plans/Server_System.md#SRV-019, ContractName:Plans/MCP_Integration.md#MI-066, ContractName:Plans/Permissions_System.md#PS-171, ContractName:Plans/Permissions_System.md#PS-172, ContractName:Plans/Models_System.md#MS-222, ContractName:Plans/Models_System.md#MS-223, ContractName:Plans/Skills_System.md#SS-062, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-151, ContractName:Plans/MCP_Integration.md#MI-067, ContractName:Plans/Server_System.md#SRV-020, ContractName:Plans/Server_System.md#SRV-021, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/MCP_Integration.md#MI-068, ContractName:Plans/Permissions_System.md#PS-174, ContractName:Plans/UI_Command_Catalog.md#UCC-257, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-153, ContractName:Plans/UI_Command_Catalog.md#UCC-252, ContractName:Plans/Wiring_Matrix.md#WM-127

@@ -7615,9 +7615,17 @@
           "maxLength": 256
         },
         "private_key_owner_ref": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256
+          "description": "Null for a public key that a person pasted (Plans/Server_System.md#SRV-020): nobody knows here where its private half is.",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },

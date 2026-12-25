@@ -2,7 +2,7 @@
   {
     "path": "Plans/event_datetime_inventory.json",
     "origin": "json",
-    "sha256": "a034e631eb7c90283824d28dda8ea12d2d45ec32be5f2334ddc899c547d98f4f",
+    "sha256": "1b3168f28855aecb310bfad58aa968c4257eb5f621f6ad497408c6784a86264b",
     "reason": "Classification evidence contains required arrays as quoted role evidence; this is inventory data, not a validator resource.",
     "citation": "scripts/pm_event_datetime_inventory.schema.json; reports/event-authority-20261104/NUMRULE.md#review-round-8-findings-and-responses"
   },
@@ -79,7 +79,7 @@
   {
     "path": "Plans/doctor_contract_fixtures.json",
     "origin": "json",
-    "sha256": "dd87cc9535ecd26d84c5667702b6d0409e312af1c9ebce2e2521a067ccf7e72d",
+    "sha256": "4cdd3b906e281619ea7566042762691769a3aa5f2716d5c1e86d6652ff28c95a",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/doctor_contract_fixtures.json#json"
   },
@@ -247,7 +247,7 @@
   {
     "path": "Plans/server_system_contract_fixtures.json",
     "origin": "json",
-    "sha256": "a6a83591ea7521e91bafb8e1f328875f3df6707a6f1719a30e1acbb5fbcfaca4",
+    "sha256": "b2d6d4f1a12729fecc4c7a1782ad1c66c757f166b3e0f1b155e73544c872c39a",
     "reason": "Existing instance, report, lineage or governance data; no schema declaration was found in this exact content.",
     "citation": "Plans/server_system_contract_fixtures.json#json"
   },

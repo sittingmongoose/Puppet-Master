@@ -1956,9 +1956,9 @@ owner_hints: [Plans/Shared_Integration_Runtime.md, Plans/Backup_Restore_System.m
 
 The source spellings are unregistered, receive no peer handler, availability identity, persistence identity, or EventRecord, and normalize before schema, capability/currentness, permission, policy, and dispatch gates. Only the canonical target has a sole future handler. Every target remains `handler_unavailable` until source-hashed executable dispatcher and handler proof exists. Requests bind the shared non-secret `CommandContext` by `command_context_ref`; results settle the initiating return context and record only typed receipt/projection evidence; errors carry a closed reason code, safe message, effect state, retry truth, and typed `recovery_action_ref`. The family keeps `expected_event_types=[]`.
 
-First-time Forge, repository-automation, or Backup setup does not require a preexisting authenticated connection. `cmd.integration.connection.add` accepts `connection_kind=forge|automation|backup`, a validated provider/instance identity, a typed non-secret configuration ref, and nullable profile/credential refs. It atomically persists a non-active `ConnectionDraft` before protected authentication begins and may return only an opaque `auth_continuation_ref`; auth codes, tokens, credential bytes, protected browser content, and raw provider errors never enter the record, command, receipt, projection, logs, capture, agents, or adapters. Cancellation or restart reconciles the persisted draft and removes only uncommitted draft attachments after safe cleanup; it preserves user-owned profiles and provider data.
+First-time Forge, repository-automation, or Backup setup does not require a preexisting authenticated connection. `cmd.integration.connection.add` accepts `connection_kind=forge|automation|backup`, and for an AI service and a container registry `provider_service` and `other_registered` (SIR-077), a validated provider/instance identity, a typed non-secret configuration ref, and nullable profile/credential refs. It atomically persists a non-active `ConnectionDraft` before protected authentication begins and may return only an opaque `auth_continuation_ref`; auth codes, tokens, credential bytes, protected browser content, and raw provider errors never enter the record, command, receipt, projection, logs, capture, agents, or adapters. Cancellation or restart reconciles the persisted draft and removes only uncommitted draft attachments after safe cleanup; it preserves user-owned profiles and provider data. A draft of kind `provider_service` or `other_registered` is not such an uncommitted rest: a restart ends none of them, and each keeps its state and stays in the list as Not set up until the person goes on with it or removes it (SIR-077).
 
-Activation is a separate expected-generation mutation. It fails closed unless the exact draft, provider, topology, authenticated profile, permission snapshot, minimum non-destructive capability requirement, verification evidence, and required lease are current. Success atomically advances the registry generation and returns a non-secret active connection ref, capability snapshot, receipt, ObservableWork correlation, and exact return settlement. Test is a bounded read/projection with currentness and probe evidence and no write probe. Remove never deletes Backup or provider data by implication. FileSafe applies only if a provider-owned plan separately declares a filesystem mutation; these registry commands do not acquire ambient filesystem authority.
+Activation is a separate expected-generation mutation. It fails closed unless the exact draft, provider, topology, authenticated profile (for a `provider_service` without a key there is none, and nothing has to be authenticated, SIR-077), permission snapshot, minimum non-destructive capability requirement, verification evidence, and required lease are current. Success atomically advances the registry generation and returns a non-secret active connection ref, capability snapshot, receipt, ObservableWork correlation, and exact return settlement. Test is a bounded read/projection with currentness and probe evidence and no write probe. Remove never deletes Backup or provider data by implication. FileSafe applies only if a provider-owned plan separately declares a filesystem mutation; these registry commands do not acquire ambient filesystem authority.
 
 The non-packet draft-only spelling `cmd.connection.draft.open_details` is rejected as a domain command and is represented as `ui.integration.connection.draft.open_details`, a typed owner-local navigation action over the current non-secret draft projection. It has no command registration, semantic handler, persistence write, capability grant, ObservableWork mutation, or domain event; it returns a `navigation_receipt_ref` and restores the exact initiating focus/route. ACT-153 remains distinct because it names details for an already persisted connection and therefore continues to normalize to the existing bounded registry command.
 
@@ -1972,7 +1972,7 @@ unit_type: command_contract
 status: accepted
 owner_doc: Plans/Shared_Integration_Runtime.md
 canonical_text: >-
-  IntegrationConnectionRegistry owns one persisted inactive ConnectionDraft lifecycle. ACT-148..153 normalize to the six canonical cmd.integration.connection add/activate/update/test/remove/open_details commands before every gate, source spellings gain no peer route, first-time setup may continue through an opaque protected-auth reference, activation requires current authenticated-profile, capability, verification, permission, and generation proof, and draft-only details remain typed owner-local navigation.
+  IntegrationConnectionRegistry owns one persisted inactive ConnectionDraft lifecycle. ACT-148..153 normalize to the six canonical cmd.integration.connection add/activate/update/test/remove/open_details commands before every gate, source spellings gain no peer route, first-time setup may continue through an opaque protected-auth reference, activation requires current authenticated-profile (except for a provider_service without a key, which has none, SIR-077), capability, verification, permission, and generation proof, and draft-only details remain typed owner-local navigation.
 gui_related: true
 gui_classification_reason: Settings integration/destination rows, Product Onboarding, Doctor deep links, connection managers, and palette/API expose the draft lifecycle, disabled reasons, progress, and exact return behavior.
 depends_on: [SIR-019, SIR-029, SIR-032, SIR-034]
@@ -1980,7 +1980,7 @@ unblocks: []
 acceptance_criteria:
   - ACT-148 through ACT-153 each have exactly one machine-validated resolution to an existing canonical command except the newly admitted canonical activation command; no source spelling is registered or receives a peer handler.
   - Draft creation persists an inactive IntegrationConnectionRegistry record before protected authentication and supports a first-time opaque auth continuation without requiring a preexisting profile.
-  - Activation requires expected generation, exact identity/topology, current permission, authenticated profile, minimum capability requirement, non-destructive verification evidence, and any required lease before atomic registry activation.
+  - Activation requires expected generation, exact identity/topology, current permission, authenticated profile (none for a provider_service without a key, SIR-077), minimum capability requirement, non-destructive verification evidence, and any required lease before atomic registry activation.
   - Update, test, remove, and persisted-connection details retain their exact current owner contracts; test is a bounded no-write read, and remove never implies provider or Backup data deletion.
   - cmd.connection.draft.open_details is not registered; ui.integration.connection.draft.open_details is presentation-only, currentness- and permission-bound, non-persistent, event-silent navigation with deterministic focus/route return.
   - The six canonical commands have one sole future integration_connection handler each, remain handler_unavailable, use receipt/projection-only effects with "expected_event_types=[]", and claim no runtime evidence.
@@ -2012,10 +2012,11 @@ The ConnectionDraft state machine (added 2026-11-29). The closed state set is `C
 | --- | --- | --- | --- |
 | no record (creation) | inactive, or authentication_pending | `cmd.integration.connection.add` persists the non-active draft, before protected authentication begins or with the opaque continuation it returns; `first_time_backup_connection_draft_persists_auth_continuation` in `Plans/shared_integration_runtime_fixtures.json` is the second case, at `connection_generation` 1 | the typed non-secret configuration and `capability_requirement_ref`; `profile_ref` and `credential_ref` carried as supplied or null, exactly as the addendum above allows them to be nullable; `capability_snapshot_ref`, `verification_evidence_ref` and `active_connection_ref` nullable, as `ConnectionDraftRecord` keeps them in both states (null in the first-time fixture, not required null); `auth_continuation_ref` non-null when the state is authentication_pending, which is the schema's only requirement on it before activated |
 | inactive | authentication_pending | protected authentication begins for that draft | a non-null `auth_continuation_ref`; no code, token, credential byte or raw provider error enters the record |
+| inactive | verification_pending | `cmd.integration.connection.test` on a draft of kind `provider_service` whose key is saved or that needs none (SIR-077): there is no sign-in to wait for | `auth_continuation_ref` null; `profile_ref` and `credential_ref` null for a service without a key |
 | authentication_pending | verification_pending | authentication settles for that draft | nothing further: `verification_pending` adds no field requirement of its own, so `auth_continuation_ref` may stay set and `profile_ref`, `credential_ref`, `capability_snapshot_ref` and `verification_evidence_ref` stay nullable |
-| verification_pending | activation_ready | the bounded non-destructive verification evidence is recorded | non-null `profile_ref`, `capability_snapshot_ref` and `verification_evidence_ref`, which the schema requires from activation_ready onward; no write probe |
+| verification_pending | activation_ready | the bounded non-destructive verification evidence is recorded | non-null `profile_ref`, `capability_snapshot_ref` and `verification_evidence_ref`, which the schema requires from activation_ready onward; only for a `provider_service` without a key `profile_ref` stays null (SIR-077, after SP-3208); no write probe |
 | activation_ready | activated | `cmd.integration.connection.activate` commits under the expected generation with the current profile, capability requirement, verification, permission and lease proof | non-null `active_connection_ref`, `auth_continuation_ref` null, one registry generation advance |
-| inactive, authentication_pending, verification_pending, activation_ready | cancelled | cancellation, or restart reconciliation of an uncommitted draft | nothing beyond the schema's own field requirements; uncommitted draft attachments removed after safe cleanup, user-owned profiles and provider data preserved |
+| inactive, authentication_pending, verification_pending, activation_ready | cancelled | cancellation, or restart reconciliation of an uncommitted draft; never a restart for the kinds `provider_service` and `other_registered`, which wait for the person (SIR-077) | nothing beyond the schema's own field requirements; uncommitted draft attachments removed after safe cleanup, user-owned profiles and provider data preserved |
 
 Activated hands over to the persisted connection record.
 
@@ -3625,13 +3626,22 @@ status: accepted
 owner_doc: Plans/Shared_Integration_Runtime.md
 canonical_text: >-
   cmd.integration.connection.add accepts connection_kind provider_service and other_registered for a first
-  set-up, as its request schema already does. provider_service is an AI service of the person's own (MS-221).
+  set-up, as its request schema already does. provider_service is an AI service that is reached at an address the person
+  enters: one of the person's own, or the listed Local model server (MS-221).
   other_registered is a container registry (CRAU-141).
   The draft that is saved carries the same kind as the request. The kind never changes afterwards.
   ConnectionDraftRecord in Plans/shared_integration_runtime.schema.json still lists only forge, automation and
-  backup. Its connection_kind must take the same values as IntegrationConnectionCommandRequest. That file's
+  backup. Its connection_kind must take the same values as IntegrationConnectionCommandRequest.
+  Both kinds belong to the whole app and are set up without an open project too. So project_id may be null for them in
+  the draft, in IntegrationConnectionCommandRequest and in IntegrationConnectionCommandResult. A service without a key has
+  no profile. So for provider_service profile_ref may be null in the draft, also when it is activation_ready or activated,
+  and in the mutation of cmd.integration.connection.activate. For every other kind both stay required. The result carries the
+  connection_kind of its request, so that a reader can tell. That file's
   hash stands in other contracts, so the change has a step of its own, SP-3208.
-  Until SP-3208 is done a request with one of these kinds answers handler_unavailable before anything is saved.
+  A restart ends no draft of these two kinds (SIR-035).
+  Until SP-3208 is done cmd.integration.connection.add with one of these kinds answers handler_unavailable before anything is
+  saved, and so does every request that has no project or no profile. A connection that is there already is tested, changed
+  and removed as before, a registry among them.
 gui_related: false
 gui_classification_reason: Fixes a data rule that a visible button relies on.
 split_recommended: false
@@ -3639,6 +3649,7 @@ depends_on: [SIR-035]
 unblocks: []
 acceptance_criteria:
   - "After SP-3208 is done, a request with provider_service saves a draft with provider_service. Wrong: the draft says forge to pass the old list."
+  - "Before SP-3208 is done, a registry that is there already is tested and gets a new address as before. Wrong: handler_unavailable for every request with its kind."
   - "Before SP-3208 is done, the same request answers handler_unavailable and no draft exists, and a request with forge saves its draft as before. Wrong: a draft without a kind, or a refused forge."
   - "The kinds of the draft and of the request are compared and are the same list. Wrong: the request takes a kind that the draft refuses."
 validation_surfaces:

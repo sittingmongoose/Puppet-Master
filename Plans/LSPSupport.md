@@ -727,7 +727,7 @@ ContractRef: ContractName:Plans/LSPSupport.md
 
 ### 14.5 Config schema and storage
 
-- **Keys:** `lsp.enabled` (bool, default true), `lsp.servers.<id>.disabled` (bool), `lsp.servers.<id>.command` (string array), `lsp.servers.<id>.extensions` (string array), `lsp.servers.<id>.env` (object), `lsp.servers.<id>.initialization` (object). **Decision:** Config namespace is `lsp.servers.<id>.*`; support legacy alias `lsp.<id>.disabled` (read/write maps to `lsp.servers.<id>.disabled`). Align with OpenCode schema for compatibility.
+- **Keys:** `lsp.enabled` (bool, default true), `lsp.servers.<id>.disabled` (bool), `lsp.servers.<id>.command` (string array), `lsp.servers.<id>.extensions` (string array), `lsp.servers.<id>.env` (object), `lsp.servers.<id>.initialization` (object), `lsp.servers.<id>.paths` (object, one full path of the program for each execution_host_id on which the person chose one, LSPS-194). **Decision:** Config namespace is `lsp.servers.<id>.*`; support legacy alias `lsp.<id>.disabled` (read/write maps to `lsp.servers.<id>.disabled`). Align with OpenCode schema for compatibility.
 - **Storage:** App-level in **redb** (or existing config YAML) under a key like `config.lsp`. Project-level override: optional file in project root (e.g. `.puppet-master/lsp.json`) or key under project id in redb.
 - **Debounce / timeouts:** Store in Settings → Editor or Developer: `lsp.didChangeDebounceMs` (default **100**, range 50-500), `lsp.hoverTimeoutMs` (default **5000**), `lsp.completionTimeoutMs` (default **5000**), `lsp.workspaceSymbolTimeoutMs` (default **10000**), `lsp.hoverDelayMs` (default **300**, range 100-1000, delay before sending hover request). All timeouts user-configurable. Document in implementation guide.
 
@@ -7572,11 +7572,26 @@ canonical_text: >-
   Saving uses cmd.settings.transaction.preview and cmd.settings.transaction.apply at the level the person
   chose, everywhere or this project. The entry is stored as lsp.servers.<id> under section 14.5. There is no
   command of its own.
+  The list has one line for each server and resolves line by line: a project's line wins for that server, and every
+  other line set everywhere still counts there. The list of formatters works in the same way.
+  A program is found on the computer where the project runs. A line that has only the program's name looks for it there.
+  A full path counts only for the computer on which it was chosen. The entry holds the
+  program's name in command and beside it paths, one path for each execution_host_id, as SSYS-059 asks for programs. A
+  path is not copied to another computer. There the program is looked for by its name,
+  and the line says Not installed when it is not found.
+  Install it for me stands beside the program for a server or formatter that Puppet Master can install. It shows the
+  exact line that will run and the computer, and after the yes it sends cmd.installation.install. The entry is saved
+  when the program answers. When the install is cancelled or fails, its reason is shown, the form keeps what was typed,
+  and Save still works. An installation belongs to a project, so without an open one Install it for me is greyed out and says:
+  Open a project first. Saving an entry for everywhere works without one, and so does Check (N2-247), on the computer for
+  work without a project, which is named beside the button.
   Edit and Remove of an entry the person added change the same list in the same way. A built-in server offers
   no Remove.
   Saving installs nothing. When the program is not on this computer, the entry is saved and shows Not
   installed with the program's name.
-  A name that is taken, an empty program, a list without a file ending and a file ending without its dot save
+  The files a server is for are given as endings with their dot, such as .rs, or with a star, *.rs, which means the same
+  and is kept as .rs. The form offers the usual ones of a known language.
+  A name that is taken, an empty program, a list without any file and an ending without its dot save
   nothing and name the fault.
   Find tools in this project sends cmd.tool.discover with stage_limit installed and a capability query for the
   languages of this project. Its handler looks on the computer where the project runs, in the project folder and on
@@ -7602,6 +7617,10 @@ depends_on: [LSPS-036, SSYS-059, FS-009, FS-011]
 unblocks: []
 acceptance_criteria:
   - "Name zig-extra, program zls, ending .zig: one entry is in the list after saving, at the chosen level. Wrong: a file is written by the page itself."
+  - "zls is in the list everywhere and a project adds only gopls: the project has both. Wrong: the project has only gopls because its list replaced the other one."
+  - "zls was picked as /home/me/bin/zls on the PC and the project is opened on the server: the server looks for zls by its name. Wrong: it looks for /home/me/bin/zls and says that the file is missing, or the path is copied into the project."
+  - "The install fails: the window shows why, name and endings are still there, and nothing was saved. Wrong: the form is empty, or an entry stands in the list that nobody saved."
+  - "*.rs and .rs are both accepted and kept as .rs. Wrong: *.rs is refused, or no file ever matches it."
   - "The program zls is not installed: the entry is there with Not installed. Wrong: saving downloads it."
   - "The ending zig without a dot is refused with that reason. Wrong: it is saved and no file ever matches."
   - "Find tools finds rust-analyzer and rustfmt and the person picks only rust-analyzer: one entry is added. Wrong: both are added when the list appears."

@@ -3157,10 +3157,10 @@ command_payload_definitions:
       args:
         project_id:
           type: id
-          required: true
+          required: false
           default: none
           provenance: canon
-          source: "UCC-100 canonical_text \"current-project scope\"; OP-026 \"It should be locked to the current project.\"; UCC-230 envelope common optional project_id (type id)"
+          source: "UCC-100 canonical_text \"current-project scope\"; OP-026 \"It should be locked to the current project.\"; UCC-230 envelope common optional project_id (type id); SSYS-080: from Settings, History it is the project of the entry, required for every entry of a project and left out for a Goal or run that belongs to none (SRV-017)"
         target_identity_ref:
           type: ref
           required: true

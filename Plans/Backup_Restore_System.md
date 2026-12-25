@@ -2826,3 +2826,77 @@ stale_retired_dispositions:
 ```
 
 ContractRef: ContractName:Plans/Backup_Restore_System.md#BRS-033, ContractName:Plans/Plan_Document_System.md#PDS-003
+
+## Screen buttons addendum (2026-12-24)
+
+### BRS-034 - The Window Test Recovery Kit
+
+```yaml
+plan_unit_id: BRS-034
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Backup_Restore_System.md
+canonical_text: >-
+  Confirm it's you, in the window Test Recovery Kit, sends cmd.backup.recovery_key.test. The human step-up that BRS-012
+  asks for is the first part of that request: the person proves who they are on this device and gives the kit in the
+  protected window. Only then do the three steps run, on the server that owns the backups: the kit can be read, its key
+  opens the newest backup that is complete, and a few files are read back and compared.
+  The files are compared with the hashes in the manifest of that same backup. The files of the project as they are now play
+  no part, because they may have changed since.
+  They are written to a folder that the server makes for this test in its own private data, which only its own account can
+  open (0700). It is never the project, a shared temporary folder or a destination. The folder is removed when the test
+  ends, however it ends, and at its next start the server removes one that a crash left behind.
+  Without a kit that was saved, Confirm it's you is greyed out and says: Save the recovery kit first. Without a complete
+  backup it says: Make a backup first. A destination that cannot be reached makes step 2 fail with that reason.
+  Check again sends no command. It reads the state of that same test anew, for a person whose window was closed meanwhile
+  or whose connection was gone. It is greyed out while no test was started and says: Confirm it's you first.
+  The three steps are parts of the work behind operation_ref of the answer, and each shows Waiting, Running, Passed or Failed
+  with its reason. Only a test whose three steps passed sets Tested: kit_confirmation of the recovery set becomes
+  unlock_tested, and verified_at_utc of the key slot that opened the backup has the time. While a test runs, Confirm it's you
+  is greyed out and says: The test is running. Close leaves a running test alone, and opening the window again shows it. When the server ends in
+  the middle, the test counts as Failed with that reason, and an earlier Tested stays with its old time.
+  While the protected window does not exist, Confirm it's you is greyed out with handler_unavailable.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [BRS-012]
+unblocks: []
+acceptance_criteria:
+  - "The person confirms, and the kit is of an older key: step 2 says Failed and why, and the kit is not shown as tested. Wrong: Tested, because the file could be read."
+  - "A file was changed in the project after the backup: step 3 passes, because the file fits the manifest of the backup. Wrong: it fails because the project has another content."
+  - "A block of the backup is damaged: step 3 says Failed and names the file. Wrong: Passed, because the key opened the backup."
+  - "The server is ended during step 3: after the start its private test folder is gone and the test says Failed. Wrong: files from the backup lie on the disk."
+  - "Check again is pressed three times during one test: one test runs. Wrong: three."
+  - "Confirm it's you is pressed while step 2 runs: it is greyed out. Wrong: a second test starts beside the first."
+  - "The window is closed during step 3 and opened again: the same test is shown. Wrong: it was cancelled or starts again."
+  - "There is no backup yet: the button is greyed out with its sentence. Wrong: step 2 waits for ever."
+  - "The person refuses the step-up: nothing of the kit was read and all three steps say Waiting. Wrong: step 1 ran before."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: kit_is_shown_as_tested_without_a_test
+reasoning_tier: standard
+context_scope: recovery_kit_test_window
+implementation_surfaces:
+  - Plans/Backup_Restore_System.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Screens lane 2026-12-24, gaps in the plans, group 2"
+preserved_exact_tokens:
+  - "BRS-034"
+  - "cmd.backup.recovery_key.test"
+  - "Confirm it's you"
+  - "Check again"
+negative_constraints:
+  - "Do not add a command for either button."
+  - "Do not write the kit or its key into a record, a log or the test folder."
+  - "Do not compare with the files of the project."
+owner_hints:
+  - Plans/Backup_Restore_System.md
+```
+
+ContractRef: ContractName:Plans/Backup_Restore_System.md#BRS-012, ContractName:Plans/UI_Command_Catalog.md#UCC-151
