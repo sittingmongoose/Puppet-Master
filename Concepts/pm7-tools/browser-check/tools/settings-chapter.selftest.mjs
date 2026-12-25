@@ -2162,5 +2162,14 @@ const modeSpread = (img, rect) => {
 	assert.equal(space({ kind: 'drawn', lastDrawn: true, seen: [0, 618] }).ok, true);
 	assert.equal(space({ kind: 'drawn', lastDrawn: false }).ok, false);
 
+	const { heldReportsVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const shown = { top: 2400, shown: 2, skipped: [] };
+	const reports = (o) => heldReportsVerdict([{ ch: 'general', visited: false, load: 1, by: 2400, wheel: { waiting: 3 }, told: 12, seen: [shown, shown, shown, shown], ...o }], 'basic-dark normal')[0];
+	assert.equal(reports({}).ok, true);
+	assert.equal(reports({ seen: [shown, { ...shown, skipped: ['one'] }, shown, shown] }).ok, false, 'one frame with a partly empty view is red');
+	assert.equal(reports({ told: 0 }).ok, false);
+	assert.equal(reports({ seen: [shown, shown, shown] }).ok, false);
+	assert.equal(reports({ seen: [shown, shown, shown, { ...shown, top: 0 }] }).ok, false, 'a view the wheel did not move proves nothing');
+
 	console.log('PASS FO-265 scroll rewrite: each new verdict fails on the fault and passes its neighbour');
 }

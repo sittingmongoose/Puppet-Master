@@ -2805,6 +2805,66 @@ export async function endSpaceRoute(t, surface) {
 	}
 }
 
+export const HELD_REPORTS = { ch: 'general', from: 'code', views: 3, frames: 4, tries: 3, inset: 40, moved: 100 };
+export function heldReportsVerdict(list, label) {
+	return list.map((c) => {
+		const skipped = c.seen.filter((f) => f.skipped.length), whole = skipped.filter((f) => f.skipped.length === f.shown);
+		const why = !c.wheel ? 'no wheel was seen' : !c.told ? 'no report of a skipped section was held back, so this load proves nothing' : c.seen.length < HELD_REPORTS.frames ? `only ${c.seen.length} frames after the wheel were read`
+			: c.seen.some((f) => !f.shown) ? 'a frame had no section in the view' : !(c.seen[c.seen.length - 1].top > HELD_REPORTS.moved) ? 'the wheel did not move the view' : '';
+		return { name: `${label}: FO-265 reports held back, no section in view is skipped after a long wheel into a ${c.visited ? 'visited' : 'just-pressed'} ${c.ch}, load ${c.load}`,
+			ok: !why && !skipped.length,
+			detail: why || `${skipped.length} of ${c.seen.length} frames had a skipped section in the view, ${whole.length} of them every section in the view (${[...new Set(skipped.flatMap((f) => f.skipped))].join(', ') || 'none'}); view at ${c.seen.map((f) => f.top).join(', ')} px; ${c.told} reports held back; ${c.wheel.waiting} lists or pages still to draw at the wheel` };
+	});
+}
+function holdSkippedReports() {
+	window.__pscHeld = 0;
+	window.addEventListener('contentvisibilityautostatechange', (e) => { window.__pscHeld += 1; e.stopImmediatePropagation(); }, true);
+}
+function readAfterWheel({ frames, inset }) {
+	const root = document.getElementById('pm-settings-root'), seen = window.__pscSkipped = [];
+	window.addEventListener('wheel', () => {
+		const task = new MessageChannel();
+		task.port1.onmessage = () => {
+			const sc = root.querySelector('#settings-document'), view = sc.getBoundingClientRect();
+			const inView = [...sc.querySelectorAll('.settings-section[data-section-id]')].filter((n) => { const box = n.getBoundingClientRect(); return box.height && box.bottom > view.top + inset && box.top < view.bottom - inset; });
+			seen.push({ top: Math.round(sc.scrollTop), shown: inView.length, skipped: inView.filter((n) => !n.firstElementChild.checkVisibility({ contentVisibilityAuto: true })).map((n) => n.dataset.sectionId) });
+			if (seen.length < frames) requestAnimationFrame(() => task.port2.postMessage(0));
+		};
+		requestAnimationFrame(() => task.port2.postMessage(0));
+	}, { passive: true, once: true });
+}
+const twoFrames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+export async function heldReportsRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const { ch, from, views, tries } = HELD_REPORTS;
+	for (const look of looks) {
+		const list = [];
+		let guarded = false;
+		for (const [visited, load] of [[true, 1], ...Array.from({ length: tries }, (_, n) => [false, n + 1])]) {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); if (!guarded) return; }
+			await openChapter(f, from);
+			if (visited) { await openChapter(f, ch); await f.evaluate(wheelDistanceMap); await restAtTop(t, f); await openChapter(f, from); }
+			await atRest(t, f);
+			const box = await overDocument(t, f), by = Math.round(box.height * views);
+			await f.evaluate(holdSkippedReports);
+			await f.evaluate(readAfterWheel, HELD_REPORTS);
+			await chapterLink(f, ch).click();
+			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+			await f.evaluate(twoFrames);
+			await t.page.mouse.wheel(0, by);
+			await f.waitForFunction((n) => window.__pscSkipped.length >= n, HELD_REPORTS.frames, { timeout: 30000 }).catch(() => {});
+			list.push({ ch, visited, load, by, wheel: await lastInput(f, 'wheel'), told: await f.evaluate(() => window.__pscHeld), seen: await f.evaluate(() => window.__pscSkipped) });
+			await logTrace(t, f, `${look} ${surface} reports held ${visited ? 'visited' : 'just pressed'} ${load}`);
+		}
+		t.log(`${look} ${surface} reports held: ${JSON.stringify(list.map((c) => [c.visited, c.load, c.by, c.told, c.wheel?.waiting, c.seen.map((x) => [x.top, x.shown, x.skipped])]))}`);
+		for (const row of heldReportsVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 function wheelOwnershipTrace({ route, stall }) {
 	const sc = document.getElementById('settings-document');
 	const trace = window.__pscOwnership = { start: sc.scrollTop, view: sc.clientHeight, wheels: [], keys: [], scrolls: [], ends: [], holds: [], writes: [] };
@@ -3370,6 +3430,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 a long wheel into a chapter never opened in this load goes as far as on another load's finished page (${surface})`] = (t) => neverOpenedRoute(t, surface);
 	tests[`FO-265 finishing the lists of a chapter moves nothing (${surface})`] = (t) => listFinishRoute(t, surface);
 	tests[`FO-265 a long wheel right after a chapter is pressed never films an empty chapter area (${surface})`] = (t) => neverBlankRoute(t, surface);
+	tests[`FO-265 reports of skipped sections held back, no section in view is skipped after a long wheel right after General is pressed (${surface})`] = (t) => heldReportsRoute(t, surface);
 	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
