@@ -14,7 +14,7 @@ const HELPERS = () => {
 	};
 	q.drawer = () => [...portal().querySelectorAll('.drawer-wrap:not([data-closing])')].pop() || null;
 	q.overlay = () => [...portal().querySelectorAll('.overlay')].pop() || null;
-	q.menu = () => [...document.querySelectorAll('.pm51-popout, .popover')].filter(shown).pop() || null;
+	q.menu = () => [...document.querySelectorAll('.pm51-popout:not(.is-closing), .popover')].filter(shown).pop() || null;
 	const plain = (el) => !el.matches('select, input, textarea, label, [role="switch"], .pm51-dd-trigger, [data-action="close-overlay"], .o55g-close, .o55g-back, [disabled], [aria-disabled="true"], .details-btn, .workspace-tab, .manager-tab, .domain-link, a[href]');
 	const words = (el) => (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70);
 	q.key = (el) => [el.dataset.action || '', el.dataset.id || el.dataset.setting || el.dataset.i || el.dataset.index || el.dataset.value || el.dataset.name || '', words(el)].join('|');
@@ -117,6 +117,7 @@ async function openApp(t) {
 	const f = await t.app.open({ sandbox: t.app.sandboxed(false), settleMs: 900 });
 	await f.locator('#tab-settings').click();
 	await f.waitForSelector('#pm-settings-root .domain-link[data-domain]', { timeout: 15000 });
+	await f.addStyleTag({ content: '#panel-settings * { content-visibility: visible !important; }' });
 	await f.evaluate(HELPERS);
 	return f;
 }
@@ -130,7 +131,7 @@ async function leaveClean(walk) {
 }
 
 async function fresh(walk) {
-	await walk.f.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+	if (!walk.t.app.sandboxed(false)) await walk.f.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
 	walk.f = await openApp(walk.t);
 }
 
@@ -207,6 +208,8 @@ const look = (f) => f.evaluate(() => {
 
 async function readyToAsk(walk, path, step) {
 	if (!(await replay(walk, path))) return false;
+	await walk.f.evaluate(() => Promise.allSettled((window.__q.drawer()?.getAnimations({ subtree: true }) || [])
+		.filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime)).map((animation) => animation.finished)));
 	await walk.f.evaluate((a) => {
 		window.__q.type();
 		const d = window.__q.drawer();
@@ -239,6 +242,7 @@ async function checkOverPanel(walk, path, step) {
 	for (const [name, dismiss] of Object.entries(DISMISS)) {
 		if (!(await readyToAsk(walk, path, step))) return { problems: ['the way to it could not be walked again'], asked: false };
 		const before = await walk.f.evaluate(() => window.__q.snapshot());
+		if (!before) return { problems: [], asked: false, fromPage: true };
 		const open = await ask(walk, path, step);
 		if (!open.overlay) return { problems: ['the question did not come back'], asked: false };
 		if (name === 'cancel') {
@@ -274,7 +278,9 @@ const questionsFrom = (file) => {
 const questionsTo = (file, found) => fs.writeFileSync(file, JSON.stringify({ ...found, asked: [...found.asked], fromPage: [...found.fromPage] }, null, 1));
 
 async function discover(walk) {
-	const pages = await listPages(walk);
+	const wanted = walk.t.args.pages ? String(walk.t.args.pages).split(',') : null;
+	const perFamily = Number(walk.t.args.members) || PER_FAMILY;
+	const pages = (await listPages(walk)).filter((page) => !wanted || wanted.includes(page.ws));
 	const panels = new Set();
 	const tried = new Set();
 	const families = new Map();
@@ -315,7 +321,7 @@ async function discover(walk) {
 			if (tried.has(id)) continue;
 			tried.add(id);
 			const members = families.get(`${page.ws}|${family}`) || 0;
-			if (members >= PER_FAMILY) continue;
+			if (members >= perFamily) continue;
 			families.set(`${page.ws}|${family}`, members + 1);
 			if (dirty) await goPage(walk, page);
 			const step = { where: 'page', key };
@@ -509,13 +515,19 @@ export const tests = {
 		if (t.args.found) questionsTo(String(t.args.found), found);
 		t.log(`pages ${found.pages}, presses ${found.presses}, reopened ${walk.reopened}, panel states ${found.panels}, questions from a panel ${found.asked.size}, from the page ${found.fromPage.size}`);
 		for (const [id, q] of found.asked) t.log(`asked from a panel: ${id} | ${q.title}`);
-		await t.check('the walk found questions asked from panels', found.asked.size >= 20, `${found.asked.size} found`);
 		await t.check('the walk found questions asked from the page', found.fromPage.size >= 5, `${found.fromPage.size} found`);
 		const chosen = (questions) => [...questions].filter(([, q]) => !t.args.title || q.title.includes(String(t.args.title)));
 		for (const [id, q] of chosen(found.asked)) {
-			const { problems, asked } = await checkOverPanel(walk, q.path, q.step);
+			t.log(`checking ${id} | ${q.title}`);
+			const { problems, asked, fromPage } = await checkOverPanel(walk, q.path, q.step);
+			if (fromPage) {
+				found.asked.delete(id);
+				found.fromPage.set(id, q);
+				continue;
+			}
 			await t.check(`from a panel: ${q.title} [${id.split('|')[0]}]`, asked && !problems.length, problems.join('; '));
 		}
+		await t.check('the walk found questions asked from panels', found.asked.size >= 20, `${found.asked.size} asked with a panel open`);
 		for (const [id, q] of chosen(found.fromPage)) {
 			if (!(await replay(walk, q.path))) continue;
 			const open = await ask(walk, q.path, q.step);
