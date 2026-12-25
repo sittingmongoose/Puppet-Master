@@ -427,10 +427,10 @@ function o55ListEditor(found) {
     if (pick) {
       const left = pick.filter(c => !items.includes(c));
       const add = wrap.querySelector('.o55-le-add');
-      if (add) add.innerHTML = left.length ? `${PM51.dropdown(left[0], left.map(c => ({ value: c, label: PM51.valueLabel(s.id, c) })), { label: 'New ' + noun, cls: 'o55-le-pick' }).replace('<select ', '<select data-o55-le-new ')}<button type="button" class="btn small" data-o55-le="add">${icon('plus')}<span>Add</span></button>` : `<span class="o55-le-help">Every ${h(noun)} is in the list.</span>`;
+      if (add) PM51.redraw(add, left.length ? `${PM51.dropdown(left[0], left.map(c => ({ value: c, label: PM51.valueLabel(s.id, c) })), { label: 'New ' + noun, cls: 'o55-le-pick' }).replace('<select ', '<select data-o55-le-new ')}<button type="button" class="btn small" data-o55-le="add">${icon('plus')}<span>Add</span></button>` : `<span class="o55-le-help">Every ${h(noun)} is in the list.</span>`);
     }
-    list.innerHTML = items.length ? items.map((x, i) => `<div class="o55-le-row${ordered ? '' : ' is-plain'}" data-i="${i}">${ordered ? `<span class="o55-le-n">${i + 1}</span>` : ''}${pick ? `<span class="o55-le-name">${h(PM51.valueLabel(s.id, x))}</span>` : `<input class="text-control" value="${a(x)}" aria-label="${a(`${cap(noun)} ${i + 1}`)}" data-i="${i}"/>`}${ordered ? `<button type="button" class="icon-btn" data-o55-le="up" data-i="${i}" aria-label="Move up"${i === 0 ? ' aria-disabled="true"' : ''}>${icon('up')}</button><button type="button" class="icon-btn" data-o55-le="down" data-i="${i}" aria-label="Move down"${i === items.length - 1 ? ' aria-disabled="true"' : ''}>${icon('down')}</button>` : ''}<button type="button" class="icon-btn" data-o55-le="remove" data-i="${i}" aria-label="${a('Remove ' + noun)}">${icon('trash')}</button></div>`).join('')
-      : `<div class="o55-le-empty">${h(row.empty || `No ${o55Plural(row, noun)} yet.`)}</div>`;
+    PM51.redraw(list, items.length ? items.map((x, i) => `<div class="o55-le-row${ordered ? '' : ' is-plain'}" data-i="${i}">${ordered ? `<span class="o55-le-n">${i + 1}</span>` : ''}${pick ? `<span class="o55-le-name">${h(PM51.valueLabel(s.id, x))}</span>` : `<input class="text-control" value="${a(x)}" aria-label="${a(`${cap(noun)} ${i + 1}`)}" data-i="${i}"/>`}${ordered ? `<button type="button" class="icon-btn" data-o55-le="up" data-i="${i}" aria-label="Move up"${i === 0 ? ' aria-disabled="true"' : ''}>${icon('up')}</button><button type="button" class="icon-btn" data-o55-le="down" data-i="${i}" aria-label="Move down"${i === items.length - 1 ? ' aria-disabled="true"' : ''}>${icon('down')}</button>` : ''}<button type="button" class="icon-btn" data-o55-le="remove" data-i="${i}" aria-label="${a('Remove ' + noun)}">${icon('trash')}</button></div>`).join('')
+      : `<div class="o55-le-empty">${h(row.empty || `No ${o55Plural(row, noun)} yet.`)}</div>`);
   };
   const body = `<div class="o55-le">${row.editorHelp ? `<p class="o55-le-help">${h(row.editorHelp)}</p>` : ''}<div class="o55-le-list"></div>
       <div class="o55-le-add"><input class="text-control" placeholder="${a(row.placeholder || `Add ${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`)}" aria-label="${a('New ' + noun)}" data-o55-le-new/><button type="button" class="btn small" data-o55-le="add">${icon('plus')}<span>Add</span></button></div></div>`;
@@ -474,10 +474,10 @@ function o55MapEditor(found) {
   const draw = wrap => {
     const vc = row.valueChoices;
     const valueCell = (v, i, k) => vc ? `<select class="select-control o55-kv-select" data-v="${i}" aria-label="${a(isFixed(k) ? fixed[k] : vName)}">${vc.map(o => `<option value="${a(o)}"${String(o) === String(v) ? ' selected' : ''}>${h(PM51.valueLabel(s.id, o))}</option>`).join('')}</select>` : `<input class="text-control" value="${a(v)}" aria-label="${a(isFixed(k) ? `${fixed[k]}: ${vName}` : vName)}" data-v="${i}"/>`;
-    wrap.querySelector('.o55-kv-list').innerHTML = pairs.length ? pairs.map(([k, v], i) => isFixed(k)
+    PM51.redraw(wrap.querySelector('.o55-kv-list'), pairs.length ? pairs.map(([k, v], i) => isFixed(k)
       ? `<div class="o55-kv-row is-fixed"><span class="o55-kv-key" data-k="${i}" data-key="${a(k)}">${h(fixed[k])}</span>${valueCell(v, i, k)}<span aria-hidden="true"></span></div>`
       : `<div class="o55-kv-row"><input class="text-control" value="${a(k)}" aria-label="${a(kName)}" data-k="${i}"/>${valueCell(v, i, k)}<button type="button" class="icon-btn" data-o55-kv="remove" data-i="${i}" aria-label="Remove">${icon('trash')}</button></div>`).join('')
-      : `<div class="o55-le-empty">${h(row.empty || 'Nothing here yet.')}</div>`;
+      : `<div class="o55-le-empty">${h(row.empty || 'Nothing here yet.')}</div>`);
   };
   const body = `<div class="o55-kv">${row.editorHelp ? `<p class="o55-le-help">${h(row.editorHelp)}</p>` : ''}<div class="o55-kv-cols"><span>${h(kName)}</span><span>${h(vName)}</span><span></span></div><div class="o55-kv-list"></div>
       ${fixed ? '' : `<button type="button" class="btn small o55-kv-add" data-o55-kv="add">${icon('plus')}<span>Add a row</span></button>`}</div>`;

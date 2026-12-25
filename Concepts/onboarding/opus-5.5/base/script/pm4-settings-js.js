@@ -2774,7 +2774,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   let detailInspectorVisible = false;
   function controlsIn(node){return [...node.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);}
 
-  const controlKind=control=>control.dataset.action||control.tagName;
+  const controlKind=control=>control.dataset.action||control.dataset.o55Le||control.dataset.o55Kv||control.tagName;
 
   function placeInSurface(control){
     const surface=control.closest('.overlay,.drawer-wrap,.detail-inspector');

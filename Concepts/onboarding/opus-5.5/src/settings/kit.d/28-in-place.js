@@ -168,12 +168,14 @@ function o55cNode(live, fresh) {
   if (o55cOpaque(live)) return live;
   if (o55cMode === 'arrival' && (live.id === 'workspace-stage' || (live.classList.contains('workspace-tabs') && o55cChapter))) return fresh;
   if (live.hasAttribute('data-continuous-workspace-body')) return o55cBodyNode(live, fresh);
+  const readers = o55cReadersOwn(live), drawn = readers ? o55cDrawn(live) : null;
   o55cAttrs(live, fresh);
-  if (live.tagName === 'SELECT') { o55cKids(live, fresh); if (live.value !== fresh.value) live.value = fresh.value; return live; }
-  if (live.tagName === 'TEXTAREA') { if (live !== document.activeElement && live.value !== fresh.value) live.value = fresh.value; return live; }
-  if (live.tagName === 'INPUT') {
-    if (live !== document.activeElement && live.value !== fresh.value) live.value = fresh.value;
-    if (live.checked !== fresh.checked) live.checked = fresh.checked;
+  const keeps = readers && o55cDrawn(fresh) === drawn;
+  if (live.tagName === 'SELECT') { o55cKids(live, fresh); if (!keeps && live.value !== fresh.value) live.value = fresh.value; return live; }
+  if (live.tagName === 'TEXTAREA' || live.tagName === 'INPUT') {
+    if (!keeps && live !== document.activeElement && live.value !== fresh.value) live.value = fresh.value;
+    if (!keeps && live.checked !== fresh.checked) live.checked = fresh.checked;
+    if (live.tagName === 'TEXTAREA') live.defaultValue = fresh.defaultValue;
     return live;
   }
   if (live.tagName === 'DETAILS' && fresh.open && !live.open) live.open = true;
@@ -299,7 +301,38 @@ PM51.patchInner = (live, html) => {
   const tpl = document.createElement('template'); tpl.innerHTML = html;
   o55cMode = 'body';
   try { o55cKids(live, tpl.content); } finally { o55cMode = null; }
+  live.querySelectorAll('.pm51-dd').forEach(dd => {
+    const select = dd.querySelector('select'), shown = dd.querySelector('.pm51-dd-value'), chosen = select && select.options[select.selectedIndex];
+    if (shown && chosen && shown.textContent !== chosen.textContent) shown.textContent = chosen.textContent;
+  });
 };
+function o55cReadersOwn(el) {
+  return /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && (!el.dataset.action || el.dataset.action === 'pm51-noop') && !['setting', 'i', 'k', 'v'].some(key => key in el.dataset);
+}
+function o55cDrawn(el) {
+  if (el.tagName === 'SELECT') return ([...el.options].find(option => option.defaultSelected) || el.options[0] || {}).value;
+  return el.type === 'checkbox' || el.type === 'radio' ? el.defaultChecked : el.defaultValue;
+}
+function o55cControlName(el) {
+  const row = el.closest('.pm51-row,.o55-le-row,.o55-kv-row');
+  const rowName = row ? [...row.querySelectorAll('.pm51-row-label,.pm51-row-help,.o55-le-name,input:not([type="checkbox"])')].map(part => (part.tagName === 'INPUT' ? part.value : part.textContent).trim()) : [];
+  return JSON.stringify([el.tagName, el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.textContent.trim(), rowName]);
+}
+PM51.redraw = (host, html) => {
+  const surface = host.closest('.drawer-wrap,.overlay,.detail-inspector');
+  const held = surface && surface.contains(document.activeElement) ? document.activeElement : null;
+  if (!held) { PM51.patchInner(host, html); return; }
+  const name = o55cControlName(held), place = placeInSurface(held);
+  PM51.patchInner(host, html);
+  if (held.isConnected && o55cControlName(held) === name) { if (document.activeElement !== held) held.focus({ preventScroll: true }); return; }
+  const peers = controlsIn(surface).filter(control => controlKind(control) === place.kind);
+  const moved = controlsIn(surface).filter(control => o55cControlName(control) === name)
+    .sort((a, b) => Math.abs(peers.indexOf(a) - place.index) - Math.abs(peers.indexOf(b) - place.index))[0];
+  (moved || successorIn(surface, place)).focus({ preventScroll: true });
+};
+PM51.emptyFields = host => host.querySelectorAll('input,textarea,select').forEach(field => {
+  if (field.tagName === 'SELECT') field.value = o55cDrawn(field); else field.value = field.defaultValue;
+});
 PM51.commitBody = (body, html) => {
   if (body.dataset.workspaceMounted !== 'true') { body.innerHTML = html; return; }
   /* a section already on the page is not arriving. The refresh marks every section revealed after this commit, and a

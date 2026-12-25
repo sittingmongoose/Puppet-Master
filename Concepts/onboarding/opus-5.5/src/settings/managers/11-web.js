@@ -158,7 +158,7 @@
       + PM51.panelSection('Add another', PM51.field('Service and model', PM51.select('', options, { action: 'pm51-web-fb-add', data: { route: r.id }, label: 'Add a backup model' })));
   }
   const fallbackPanel = r => PM51.panel({ title: 'If the model fails', subtitle: `${r.name} · backup AI models`, icon: 'brain', body: fallbackBody(r), primaryLabel: 'Done', onPrimary: () => save() });
-  const repaint = (el, r) => { const body = el.closest('.pm51-panel-body'); if (body) body.innerHTML = fallbackBody(r); saveState(); };
+  const repaint = (el, r) => { const body = el.closest('.pm51-panel-body'); if (body) PM51.redraw(body, fallbackBody(r)); saveState(); };
   PM51.on('web-fb-move', el => { const r = byId(ds(el, 'route')); const i = Number(ds(el, 'index')), to = i + Number(ds(el, 'dir')); if (to < 0 || to >= r.fallbacks.length) return; const [x] = r.fallbacks.splice(i, 1); r.fallbacks.splice(to, 0, x); repaint(el, r); });
   PM51.on('web-fb-remove', el => { const r = byId(ds(el, 'route')); r.fallbacks.splice(Number(ds(el, 'index')), 1); repaint(el, r); });
   PM51.on('web-fb-toggle', el => { const r = byId(ds(el, 'route')); const f = r.fallbacks[Number(ds(el, 'index'))]; if (!f) return; f.enabled = f.enabled === false; repaint(el, r); });
@@ -175,8 +175,8 @@
     const draw = wrap => {
       const body = wrap.querySelector('.o55-chain-edit'); if (!body) return;
       const left = SERVICES.filter(s => !list.includes(s.name) && (!s.chainOnly || ability === 'research'));
-      body.innerHTML = (list.length ? PM51.rows(list.map((n, i) => ({ label: svcLabel(n), help: skipWhy(n) ? `${svcState(svc(n))[0]}. Skipped until it can run.` : svcState(svc(n))[0], control: PM51.iconBtn({ icon: 'up', label: 'Move up', callback: () => { if (i) { list.splice(i - 1, 0, list.splice(i, 1)[0]); draw(wrap); } } }) + PM51.iconBtn({ icon: 'down', label: 'Move down', callback: () => { if (i < list.length - 1) { list.splice(i + 1, 0, list.splice(i, 1)[0]); draw(wrap); } } }) + PM51.iconBtn({ icon: 'trash', label: 'Remove', callback: () => { list.splice(i, 1); draw(wrap); } }) })), { cls: 'pm51-web-order' }) : PM51.note('No services. The ability uses only its AI model.'))
-        + (left.length ? `<div class="o55-inline-actions">${left.map(s => PM51.btn({ label: svcLabel(s.name), icon: 'plus', small: true, callback: () => { list.push(s.name); draw(wrap); } })).join('')}</div>` : '');
+      PM51.redraw(body, (list.length ? PM51.rows(list.map((n, i) => ({ label: svcLabel(n), help: skipWhy(n) ? `${svcState(svc(n))[0]}. Skipped until it can run.` : svcState(svc(n))[0], control: PM51.iconBtn({ icon: 'up', label: 'Move up', callback: () => { if (i) { list.splice(i - 1, 0, list.splice(i, 1)[0]); draw(wrap); } } }) + PM51.iconBtn({ icon: 'down', label: 'Move down', callback: () => { if (i < list.length - 1) { list.splice(i + 1, 0, list.splice(i, 1)[0]); draw(wrap); } } }) + PM51.iconBtn({ icon: 'trash', label: 'Remove', callback: () => { list.splice(i, 1); draw(wrap); } }) })), { cls: 'pm51-web-order' }) : PM51.note('No services. The ability uses only its AI model.'))
+        + (left.length ? `<div class="o55-inline-actions">${left.map(s => PM51.btn({ label: svcLabel(s.name), icon: 'plus', small: true, callback: () => { list.push(s.name); draw(wrap); } })).join('')}</div>` : ''));
     };
     const wrap = PM51.panel({
       title, subtitle: 'Tried from the top. The next one is used when one fails or has no answer.', icon: 'route',

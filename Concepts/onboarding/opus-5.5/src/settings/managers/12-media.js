@@ -261,7 +261,7 @@
     return mode + PM51.panelSection('Tried in this order', rows.length ? PM51.rows(rows, { cls: 'pm51-media-order' }) : PM51.note('No backups yet. If the main service fails, this ability stops and tells you.'), 'Each one is only used when the one above it fails.')
       + PM51.panelSection('Add another', PM51.field('Service and model', PM51.modelSelect(r.id === 'image-understanding' ? S.visionBackup : `media.${r.id}.backup`, '', { choices: options, action: 'pm51-media-fb-add', data: { route: r.id }, label: 'Add a backup' })));
   }
-  const repaint = (el, r) => { const body = el.closest('.pm51-panel-body'); if (body) body.innerHTML = fallbackBody(r); saveState(); };
+  const repaint = (el, r) => { const body = el.closest('.pm51-panel-body'); if (body) PM51.redraw(body, fallbackBody(r)); saveState(); };
   PM51.on('media-fb-move', el => { const r = byId(ds(el, 'route')); const i = Number(ds(el, 'index')), to = i + Number(ds(el, 'dir')); if (to < 0 || to >= r.fallbacks.length) return; const [x] = r.fallbacks.splice(i, 1); r.fallbacks.splice(to, 0, x); repaint(el, r); });
   PM51.on('media-fb-remove', el => { const r = byId(ds(el, 'route')); r.fallbacks.splice(Number(ds(el, 'index')), 1); repaint(el, r); });
   PM51.on('media-fb-toggle', el => { const r = byId(ds(el, 'route')); const f = r.fallbacks[Number(ds(el, 'index'))]; if (!f) return; f.enabled = f.enabled === false; repaint(el, r); });

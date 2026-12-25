@@ -181,8 +181,8 @@ PM51.on('o55-template-fields', () => {
   if (!wrap) return;
   const paint = () => {
     const items = list(), body = wrap.querySelector('.pm51-panel-body'); if (!body) return;
-    body.innerHTML = PM51.panelSection('Fields', items.length ? PM51.rows(items.map((x, i) => ({ label: String(x).split(' = ')[0], help: String(x).includes(' = ') ? `Default: ${String(x).split(' = ').slice(1).join(' = ')}` : 'No default', control: PM51.iconBtn({ icon: 'trash', label: `Remove ${x}`, action: 'pm51-o55-template-remove', data: { i } }) }))) : PM51.note('No setup fields yet. Ports and folders from your compose file are suggested when you publish.', 'info'))
-      + PM51.panelSection('Add a field', `<div class="o55-setup-fields">${PM51.field('Kind', PM51.select('Port', ['Port', 'Folder', 'Variable'], { cls: 'o55-tf-kind', label: 'Kind' }))}${PM51.field('Name', '<input class="text-control o55-tf-name" type="text" placeholder="For example: Web UI" autocomplete="off">')}${PM51.field('Default', '<input class="text-control o55-tf-def" type="text" placeholder="For example: 8080" autocomplete="off">')}</div><div class="pm51-mcp-actions">${PM51.btn({ label: 'Add field', icon: 'plus', small: true, action: 'pm51-o55-template-add' })}</div>`);
+    PM51.redraw(body, PM51.panelSection('Fields', items.length ? PM51.rows(items.map((x, i) => ({ label: String(x).split(' = ')[0], help: String(x).includes(' = ') ? `Default: ${String(x).split(' = ').slice(1).join(' = ')}` : 'No default', control: PM51.iconBtn({ icon: 'trash', label: `Remove ${x}`, action: 'pm51-o55-template-remove', data: { i } }) }))) : PM51.note('No setup fields yet. Ports and folders from your compose file are suggested when you publish.', 'info'))
+      + PM51.panelSection('Add a field', `<div class="o55-setup-fields">${PM51.field('Kind', PM51.select('Port', ['Port', 'Folder', 'Variable'], { cls: 'o55-tf-kind', label: 'Kind' }))}${PM51.field('Name', '<input class="text-control o55-tf-name" type="text" placeholder="For example: Web UI" autocomplete="off">')}${PM51.field('Default', '<input class="text-control o55-tf-def" type="text" placeholder="For example: 8080" autocomplete="off">')}</div><div class="pm51-mcp-actions">${PM51.btn({ label: 'Add field', icon: 'plus', small: true, action: 'pm51-o55-template-add' })}</div>`));
   };
   wrap._o55Paint = paint; paint();
 });
@@ -191,7 +191,7 @@ PM51.on('o55-template-add', el => {
   if (!name.trim()) { showToast('Name the field first', 'For example: Web UI.', 'info', 2400); return; }
   const id = 'code.execution.app-template-config-items', kind = w.querySelector('.o55-tf-kind').value, def = w.querySelector('.o55-tf-def').value.trim();
   const next = (Array.isArray(PM51.value(id)) ? PM51.value(id) : []).concat(`${kind} · ${name.trim()}${def ? ` = ${def}` : ''}`);
-  if (commitSettingValue(id, next)) { saveState(); refreshSettingRow(id); const w2 = o55FlowWrapOf(el); if (w2 && w2._o55Paint) w2._o55Paint(); }
+  if (commitSettingValue(id, next)) { PM51.emptyFields(el.closest('.pm51-panel-section')); saveState(); refreshSettingRow(id); const w2 = o55FlowWrapOf(el); if (w2 && w2._o55Paint) w2._o55Paint(); }
 });
 PM51.on('o55-template-remove', el => {
   const id = 'code.execution.app-template-config-items', i = Number(el.dataset.i);
