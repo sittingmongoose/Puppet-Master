@@ -116,9 +116,9 @@ const HELPERS = () => {
 
 const frames = (f, ms = 40) => f.evaluate((ms) => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, ms)))), ms);
 
-async function openApp(t) {
+async function openApp(t, sandbox = t.app.sandboxed(false)) {
 	await t.viewport(1440, 900);
-	const f = await t.app.open({ sandbox: t.app.sandboxed(false), settleMs: 900 });
+	const f = await t.app.open({ sandbox, settleMs: 900 });
 	await f.locator('#tab-settings').click();
 	await f.waitForSelector('#pm-settings-root .domain-link[data-domain]', { timeout: 15000 });
 	await f.addStyleTag({ content: '#panel-settings * { content-visibility: visible !important; }' });
@@ -135,8 +135,9 @@ async function leaveClean(walk) {
 }
 
 async function fresh(walk) {
-	if (!walk.t.app.sandboxed(false)) await walk.f.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
-	walk.f = await openApp(walk.t);
+	const sandbox = walk.sandbox ?? walk.t.app.sandboxed(false);
+	if (!sandbox) await walk.f.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+	walk.f = await openApp(walk.t, sandbox);
 }
 
 async function goPage(walk, page) {
@@ -485,7 +486,140 @@ const handCopyState = (f) => f.evaluate(() => {
 	};
 });
 
+const layers = (f) => f.evaluate(() => {
+	const portal = window.PM7_SETTINGS_TOME.portal();
+	const open = [...portal.querySelectorAll('.overlay, .drawer-wrap:not([data-closing])')];
+	const details = document.querySelector('#pm-settings-root .detail-inspector.is-open');
+	const top = open.at(-1);
+	const focused = document.activeElement;
+	return {
+		surfaces: open.length,
+		copy: !!portal.querySelector('.drawer-wrap:not([data-closing]) [data-doctor-copybox]'),
+		details: !!details,
+		detailsInert: !!details && details.inert,
+		focusInTop: !!top && top.contains(focused),
+		focusInDetails: !!details && details.contains(focused),
+		action: focused?.dataset?.action || '',
+		focus: (focused?.getAttribute?.('aria-label') || focused?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60),
+	};
+});
+
+async function openDetails(walk) {
+	await fresh(walk);
+	await goPage(walk, { domain: 'code', ws: 'code-reference', tab: '' });
+	const f = walk.f;
+	await f.locator('[data-continuous-workspace-body="code-reference"] [data-action="setting-details"]:visible').first().click();
+	await f.waitForSelector('#pm-settings-root .detail-inspector.is-open', { timeout: 8000 });
+	await frames(f, 500);
+	return f;
+}
+
+async function copyFromDetails(f) {
+	await f.locator('.detail-inspector .o55-insp-tech summary').click();
+	await f.locator('.detail-inspector [data-action="o55-copy-id"]').click();
+	await f.waitForSelector('[data-doctor-copybox]', { timeout: 8000 });
+	await frames(f, 500);
+}
+
+async function askOverDetails(f) {
+	await f.evaluate(() => window.PM51.confirm('Remove it?', 'It goes from this list.', 'Remove', () => {}, true));
+	await f.waitForSelector('.overlay .dialog', { timeout: 8000 });
+	await frames(f, 300);
+}
+
+async function escape(walk) {
+	await walk.t.page.keyboard.press('Escape');
+	await frames(walk.f, 450);
+	return layers(walk.f);
+}
+
+async function openMirrors(walk) {
+	await fresh(walk);
+	await goPage(walk, { domain: 'code', ws: 'code-reference', tab: '' });
+	const f = walk.f;
+	await f.evaluate(() => [...document.querySelectorAll('[data-continuous-workspace-body="code-reference"] button[data-action="run-setting-action"]')]
+		.find((el) => /mirrors|registries/i.test(el.closest('.setting-row')?.textContent || '')).click());
+	await f.waitForSelector('.drawer-wrap.is-open [data-action="pm51-o55-flow-add"]', { timeout: 8000 });
+	await frames(f, 500);
+	for (let i = 0; i < 3 && (await f.locator('.drawer-wrap:not([data-closing]) [data-action="pm51-o55-flow-remove"]').count()) < 2; i++) {
+		for (const field of await f.locator('.drawer-wrap:not([data-closing]) input.o55-flow-in').all()) await field.fill(`mirror-${i}.example`);
+		await f.locator('.drawer-wrap:not([data-closing]) [data-action="pm51-o55-flow-add"]').click();
+		await frames(f, 500);
+	}
+	return f;
+}
+
+const removeButtons = (f) => f.locator('.drawer-wrap:not([data-closing]) [data-action="pm51-o55-flow-remove"]');
+
+async function answerRemove(f, index, answer) {
+	await removeButtons(f).nth(index).click();
+	await f.waitForSelector('.overlay .dialog', { timeout: 8000 });
+	await frames(f, 250);
+	await f.locator(`.overlay .dialog-footer ${answer}`).click();
+	await frames(f, 500);
+	return layers(f);
+}
+
 export const tests = {
+	'a removed button hands the focus to the one in its place': async (t) => {
+		const walk = { t, f: await openApp(t), reopened: 0 };
+		let f = await openMirrors(walk);
+		const count = await removeButtons(f).count();
+		const kept = await answerRemove(f, 0, '[data-action="close-overlay"]');
+		await t.check('cancelled: the focus is back on the button that asked', kept.focusInTop && kept.action === 'pm51-o55-flow-remove', JSON.stringify(kept));
+		const first = await answerRemove(f, 0, '.btn.primary');
+		await t.check('one of several removed: the focus is on the remove button that took its place', (await removeButtons(f).count()) === count - 1 && first.focusInTop && first.action === 'pm51-o55-flow-remove', JSON.stringify(first));
+		while ((await removeButtons(f).count()) > 1) await answerRemove(f, 0, '.btn.primary');
+		const last = await answerRemove(f, 0, '.btn.primary');
+		await t.check('the last one removed: the focus stays in the panel', last.surfaces === 1 && last.focusInTop, JSON.stringify(last));
+	},
+	'Escape over Details closes only what lies on top': async (t) => {
+		const walk = { t, f: await openApp(t, true), sandbox: true, reopened: 0 };
+		for (const [name, lay] of Object.entries({ 'the copy-by-hand panel': copyFromDetails, 'a question': askOverDetails })) {
+			const f = await openDetails(walk);
+			await lay(f);
+			const under = await layers(f);
+			await t.check(`${name} over Details: Details takes no input`, under.details && under.detailsInert && under.surfaces === 1, JSON.stringify(under));
+			const one = await escape(walk);
+			await t.check(`${name} over Details: Escape closes it and leaves Details`, one.surfaces === 0 && one.details && !one.detailsInert, JSON.stringify(one));
+			const two = await escape(walk);
+			await t.check(`${name} over Details: the next Escape closes Details`, !two.details, JSON.stringify(two));
+		}
+		const f = await openDetails(walk);
+		await askOverDetails(f);
+		await f.locator('.overlay .dialog-footer [data-action="close-overlay"]').click();
+		await frames(f, 450);
+		const closed = await layers(f);
+		await t.check('a question closed by its button leaves Details open and live', closed.surfaces === 0 && closed.details && !closed.detailsInert, JSON.stringify(closed));
+	},
+	'a press on plain words keeps Escape working': async (t) => {
+		const walk = { t, f: await openApp(t), reopened: 0 };
+		let f = await openDetails(walk);
+		await f.locator('.detail-inspector').getByText('For experts').click();
+		await f.locator('.detail-inspector').getByText('Setting name', { exact: true }).click();
+		const inDetails = await layers(f);
+		const afterDetails = await escape(walk);
+		await t.check('words in Details, then Escape: Details closes', inDetails.focusInDetails && !afterDetails.details, JSON.stringify({ inDetails, afterDetails }));
+		f = await openMirrors(walk);
+		await f.locator('.drawer-wrap:not([data-closing]) .pm51-panel-title').click();
+		const inPanel = await layers(f);
+		await removeButtons(f).first().click();
+		await f.waitForSelector('.overlay .dialog', { timeout: 8000 });
+		await frames(f, 250);
+		await f.locator('.overlay .dialog-title').click();
+		const inQuestion = await layers(f);
+		const afterQuestion = await escape(walk);
+		await t.check('words in a question, then Escape: the question closes and the panel stays', inQuestion.focusInTop && afterQuestion.surfaces === 1, JSON.stringify({ inQuestion, afterQuestion }));
+		await t.page.keyboard.press('Shift+Tab');
+		const back = await layers(f);
+		await f.locator('.drawer-wrap:not([data-closing]) .pm51-panel-title').click();
+		await t.page.keyboard.press('Shift+Tab');
+		const fromWords = await layers(f);
+		await t.check('words in a panel, then Shift+Tab: the focus stays in the panel', back.focusInTop && fromWords.focusInTop, JSON.stringify({ back, fromWords }));
+		await f.locator('.drawer-wrap:not([data-closing]) .pm51-panel-title').click();
+		const afterPanel = await escape(walk);
+		await t.check('words in a panel, then Escape: the panel closes', inPanel.focusInTop && afterPanel.surfaces === 0, JSON.stringify({ inPanel, afterPanel }));
+	},
 	'the copy-by-hand panel leaves what it lies over as it was': async (t) => {
 		for (const [from, show] of Object.entries(HAND_COPY_ASKERS)) {
 			for (const [way, leave] of Object.entries(HAND_COPY_WAYS)) {
