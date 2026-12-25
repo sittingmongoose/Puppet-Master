@@ -989,7 +989,7 @@ const modeSpread = (img, rect) => {
 	for (const g of order) { const i = take.indexOf(g); assert.ok(i > last, `in order, before the cancel: ${g}`); last = i; }
 	assert.match(code, /\n  if \(o55fsEdgeOwner\(e, sc, e\.key === 'End'\) !== 'doc'\) return;\n  const k = o55fsEdge = /, 'FO-248P\'s note reads the same rule and declines what it gives to anything but the document (R153 M1, L1; fix 4 R155: and the \'unknown\' of a press the page removed)');
 	assert.equal((code.match(/o55fsEdgeOwner\(/g) || []).length, 3, 'o55fsEdgeOwner: defined, read by the take-over and by the note');
-	assert.match(mac, /e\.preventDefault\(\);\s*o55fsEdge = \{ at: performance\.now\(\), end, top: sc\.scrollTop \+ \(end \? -1 : 1\) \};\s*o55fsEdgeScroll\(sc\);\n\}\);/, 'then the note\'s own take-over, landing and three-frame hold (no second landing path)');
+	assert.match(mac, /\n    o55fsEdge = \{ at: performance\.now\(\), end, top: sc\.scrollTop \+ \(end \? -1 : 1\) \};\s*o55fsEdgeScroll\(sc\);\s*return true;\n  \};/, 'then the note\'s own take-over, landing and three-frame hold (no second landing path)');
 	for (const own of ['[role="tablist"]', '[role="tab"]', '[role="listbox"]', '[role="option"]', '[role="menu"]', '[role="slider"]', '[role="spinbutton"]', '[role="grid"]', '[role="tree"]', '[aria-expanded="true"]', '.wpk-row'])
 		assert.ok(code.slice(code.indexOf('const O55FS_EDGE_OWN')).split('\n')[0].includes(own), `a widget that owns End / Home keeps it: ${own}`);
 	/* run as written on stand-ins */
@@ -1002,7 +1002,7 @@ const modeSpread = (img, rect) => {
 		matches(sel) { return (sel === S.TEXT && this.kinds.includes('text')) || (sel === S.OWN && this.kinds.includes('own')); }
 		closest(sel) { for (let n = this; n; n = n.parentElement) if (n.matches && n.matches(sel)) return n; return null; }
 	}
-	const make = ({ platform = 'MacIntel', cold = true, unlaid = false, interactive = true, through = () => 0 } = {}) => {
+	const make = ({ platform = 'MacIntel', cold = true, unlaid = false, interactive = true, through = () => 0, reach = () => false } = {}) => {
 		const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900, scrollTop: 0 });
 		sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
 		const body = new Element({}), documentElement = new Element({}), takes = [], asked = [];
@@ -1013,7 +1013,7 @@ const modeSpread = (img, rect) => {
 		const root = { querySelector: (sel) => sel === '#settings-document' ? sc : null, addEventListener: (type, fn) => { R[type] = fn; } };
 		const win = { addEventListener: (type, fn) => { W[type] = fn; } };
 		S = new Function('root', 'window', 'document', 'navigator', 'getComputedStyle', 'Node', 'Element', 'o55fsCold', 'o55fsUnlaid', 'o55fsInteractive', 'o55fsEdgeScroll', 'HEIGHTS', src)(
-			root, win, { body, documentElement }, { platform }, (n) => n.style, Node, Element, () => cold, () => unlaid, () => interactive, (s) => takes.push({ s, edge: S.edge() }), { through: (at, by) => { asked.push({ by, sc: at === sc, landed: takes.length }); return through(sc); } });
+			root, win, { body, documentElement }, { platform }, (n) => n.style, Node, Element, () => cold, () => unlaid, () => interactive, (s) => takes.push({ s, edge: S.edge() }), { through: (at, by) => { asked.push({ by, sc: at === sc, landed: takes.length }); return through(sc); }, reach: (at, by, land) => reach({ sc: at === sc, by, land }) });
 		const key = (key, target, o = {}) => { const e = { key, target, isTrusted: true, isComposing: false, defaultPrevented: false, shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, ...o, preventDefault() { e.defaultPrevented = true; } }; if (W.keydown) W.keydown(e); return e; };
 		const press = (target, o = {}) => { if (W.pointerdown) W.pointerdown({ target, isTrusted: true, ...o }); if (R.pointerdown && sc.contains(target)) R.pointerdown({ target, isTrusted: true, ...o }); };
 		return { sc, body, W, R, key, press, takes, asked };
@@ -1074,6 +1074,12 @@ const modeSpread = (img, rect) => {
 		assert.equal(key('End', row).defaultPrevented, true, 'a document that only looks finished, because its undrawn pages have no height yet, still goes to its real end'); assert.equal(takes.length, 1); }
 	for (const [name, o, target, more] of [['a text field', {}, { kinds: ['text'] }, {}], ['a widget with its own End', {}, { kinds: ['own'] }, {}], ['a finished chapter', { cold: false }, {}, {}], ['Settings that takes no input', { interactive: false }, {}, {}], ['Shift+End', {}, {}, { shiftKey: true }], ['a key another handler took', {}, {}, { defaultPrevented: true }], ['a script\'s key', {}, {}, { isTrusted: false }]]) {
 		const { sc, key, asked } = make(o); key('End', new Element({ parentElement: sc, ...target }), more); assert.deepEqual(asked, [], `${name} asks for no heights`); }
+	{ let later = null; const m = make({ reach: (o) => { later = o; return true; } }), row = new Element({ parentElement: m.sc }); m.sc.scrollTop = 500;
+		assert.deepEqual([m.key('End', row).defaultPrevented, m.takes.length, later.by, later.sc], [true, 0, Infinity, true], 'End over pages nobody knows is taken at once and lands when they are measured');
+		later.land(Infinity); assert.deepEqual([m.takes.length, m.takes[0].edge.end], [1, true], 'with the landing it has on a known page');
+		m.sc.scrollTop = 19100; later.land(Infinity); assert.equal(m.takes.length, 1, 'or with none when the page already stands there');
+		m.sc.scrollTop = 500; m.key('End', row); assert.equal(S.edge(), null, 'and while it waits nothing else takes the key up');
+		later = null; m.key('Home', row); assert.deepEqual([later, m.takes.length], [null, 2], 'Home has nothing to measure and lands at once'); }
 	{ const queue = [], m = make({ through: () => { if (m.asked.length === 1) queue.push('Home', 'End'); } }), row = new Element({ parentElement: m.sc }); m.sc.scrollTop = 500;
 		m.key('End', row); while (queue.length) m.key(queue.shift(), row);
 		assert.deepEqual(m.takes.map((x) => x.edge.end), [true, false, true], 'keys pressed while the owner is asked land after it, each once and in order'); }
@@ -1171,18 +1177,18 @@ const modeSpread = (img, rect) => {
 	const src = [cut('let o55fsWheelJump', ';'), cut('const O55FS_JUMP', ';'), cut('function o55fsClearWheelJump(', '\n}\n'), cut('function o55fsTakeWheelJump(', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'), cut("window.addEventListener('wheel', e => {", '}, { passive: false });'), 'return { reset: o55fsClearWheelJump, take: o55fsTakeWheelJump, pending: () => !!o55fsWheelJump };'].join('\n');
 	class Node { constructor(o) { Object.assign(this, { parentElement: null, scrollTop: 0, scrollHeight: 50, clientHeight: 50, style: {} }, o); } }
 	class Element extends Node {}
-	const make = (clamp = 19100, through = () => 0) => {
+	const make = (clamp = 19100, through = () => 0, reach = () => false) => {
 		const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900, scrollTop: 1000, jumps: [] }), asked = [];
 		sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
 		sc.scrollTo = (o) => { sc.jumps.push(o); sc.scrollTop = Math.min(o.top, clamp); };
 		const root = { querySelector: (sel) => sel === '#settings-document' ? sc : null };
 		let listener = null;
 		const win = { addEventListener: (type, fn) => { if (type === 'wheel') listener = fn; } };
-		const HEIGHTS = { through: (at, by) => { asked.push({ by, sc: at === sc, moved: sc.jumps.length }); return through(at, by); } };
+		const HEIGHTS = { going: null, through: (at, by) => { asked.push({ by, sc: at === sc, moved: sc.jumps.length }); return through(at, by); }, reach: (at, by, land) => { if (reach(at, by)) HEIGHTS.going = { by, land }; return !!HEIGHTS.going; } };
 		const ownership = new Function('root', 'window', 'getComputedStyle', 'Node', 'Element', 'HEIGHTS', src)(root, win, (n) => n.style, Node, Element, HEIGHTS);
 		assert.equal(typeof listener, 'function', 'the listener was registered');
 		const wheel = (target, deltaY, o = {}) => { const e = { target, deltaY, deltaX: 0, deltaMode: 0, cancelable: true, defaultPrevented: false, ctrlKey: false, shiftKey: false, ...o, preventDefault() { e.defaultPrevented = true; } }; listener(e); return e; };
-		return { sc, wheel, ownership, asked };
+		return { sc, wheel, ownership, asked, HEIGHTS };
 	};
 	{ const { sc, wheel } = make(); const row = new Element({ parentElement: sc });
 		const e = wheel(row, 100); assert.equal(e.defaultPrevented, false, 'a 100 px notch is left to the browser'); assert.equal(sc.jumps.length, 0);
@@ -1211,6 +1217,12 @@ const modeSpread = (img, rect) => {
 		assert.deepEqual([asked, sc.jumps], [[{ by: 900, sc: true, moved: 0 }], [{ top: 1900, behavior: 'instant' }]], 'a long wheel asks once, with its own distance, before the page moves');
 		wheel(row, -600);
 		assert.deepEqual([asked.length, sc.jumps.at(-1)], [2, { top: 2000, behavior: 'instant' }], 'pages above that turn out 700 px taller push the target down by 700 px, so the rows in view move by the wheel\'s own distance'); }
+	{ const { sc, wheel, ownership, HEIGHTS } = make(19100, () => 0, () => true), row = new Element({ parentElement: sc }), kept = new Element({ parentElement: sc, scrollHeight: 1200, clientHeight: 700, style: { overflowY: 'auto', overscrollBehaviorY: 'contain' } });
+		assert.deepEqual([wheel(row, 900).defaultPrevented, sc.jumps.length], [true, 0], 'a long wheel over pages nobody knows is taken at once and moves the page when they are measured');
+		assert.deepEqual([wheel(row, 100).defaultPrevented, HEIGHTS.going.by, wheel(row, 700).defaultPrevented, HEIGHTS.going.by], [true, 1000, true, 1700], 'notches and wheels that follow it the same way go with it, each once');
+		assert.deepEqual([wheel(new Element({ parentElement: kept }), 100).defaultPrevented, wheel(row, 100, { ctrlKey: true }).defaultPrevented, HEIGHTS.going.by], [false, false, 1700], 'but not one an inner list keeps, nor a zoom');
+		const { by, land } = HEIGHTS.going; HEIGHTS.going = null; land(by); assert.deepEqual([sc.jumps, !!ownership.take(sc)], [[{ top: 2700, behavior: 'instant' }], true], 'one jump by all of them, owned as any other');
+		sc.scrollTop = 19100; land(by); assert.equal(sc.jumps.length, 1, 'and none from the end'); }
 	{ const queue = [], { sc, wheel, asked } = make(19100, () => { if (asked.length === 1) queue.push(600, 700); return 0; }), row = new Element({ parentElement: sc });
 		wheel(row, 900); while (queue.length) wheel(row, queue.shift());
 		assert.deepEqual([asked.map((a) => a.by), sc.jumps.map((j) => j.top)], [[900, 600, 700], [1900, 2500, 3200]], 'wheels that come while the owner is asked are applied after it, each once, from where the last one landed'); }
@@ -1904,28 +1916,28 @@ const modeSpread = (img, rect) => {
 	const source = (names) => `with (page) {\nlet transferTarget = null;\n${code.replace(measure[0], '\n').replace(copied[0], '\n').replace(/\bo55ScaleKey\b/g, 'scaleKey')}\nlet o55cMode = null, scaleKey = 1;\n${names.filter(later).map((name) => `const ${name} = later_${name};`).join('\n')}\nreturn { HEIGHTS, rows: o55hRows, mount: (id) => mountContinuousWorkspace(id), mode: (m) => { o55cMode = m; }, redraw: () => renderApp(), scale: (k) => { scaleKey = k; } };\n}`;
 	assert.deepEqual(['o55cMode', 'o55ScaleKey', 'o55fs', 'PLACE'].map(later), [true, true, true, true], 'the stand-in declares after the owner what the page declares after it');
 	const VIEW = 900, HEAD = 40, REAL = { one: 2000, two: 1500, three: 3000, four: 2500, five: 800 };
-	const make = ({ size = true, openAtLoad = false } = {}) => {
-		const log = [], frames = [], tasks = [], idle = [], callbacks = new Map(), html = { lang: 'en' };
+	const make = ({ size = true, openAtLoad = false, scheduler } = {}) => {
+		const log = [], frames = [], tasks = [], idle = [], callbacks = new Map(), html = { lang: 'en' }, input = {};
 		const workspaces = Object.keys(REAL).map((id) => ({ id, type: 'settings', sections: [{ id: `${id}-a` }, { id: `${id}-b` }] })), other = [{ id: 'far', type: 'settings', sections: [{ id: 'far-a' }] }];
-		const M = { scroll: 0, real: { ...REAL, far: 700, off: 600 }, text: {}, state: { domain: 'here', workspace: 'one', settings: {}, get whole() { M.texts++; return 0; } }, texts: 0, copies: 0, resize: null, seq: 0, serial: 0, hidden: false, ready: 'loading', fonts: 'loaded', faces: 3, asks: null }, ready = [], on = {}, looks = [];
+		const M = { scroll: 0, real: { ...REAL, far: 700, off: 600 }, text: {}, state: { domain: 'here', workspace: 'one', settings: {}, get whole() { M.texts++; return 0; } }, texts: 0, copies: 0, clock: 0, piece: 90, resize: null, seq: 0, serial: 0, hidden: false, ready: 'loading', fonts: 'loaded', faces: 3, asks: null }, ready = [], on = {}, looks = [];
 		const domains = [{ id: 'here', workspaces }, { id: 'there', workspaces: other }, { id: 'last', workspaces: [{ id: 'off', type: 'settings', sections: [{ id: 'off-a' }] }] }], here = () => domains.find((d) => d.id === M.state.domain);
 		const bodies = new Map(domains.flatMap((d) => d.workspaces).map((w) => [w.id, { id: w.id, dataset: { workspaceMounted: 'false' }, style: { minHeight: '' }, drawn: 0, parts: [], querySelectorAll: () => bodies.get(w.id).parts, getBoundingClientRect: () => at(w.id) }]));
 		const height = (id) => bodies.get(id).dataset.workspaceMounted === 'false' ? parseFloat(bodies.get(id).style.minHeight) || 0 : bodies.get(id).drawn;
 		const at = (id) => { let y = -M.scroll; for (const w of here().workspaces) { y += HEAD; if (w.id === id) return { top: y, bottom: y + height(id), height: height(id), width: 800 }; y += height(w.id); } return null; };
 		const sc = { getBoundingClientRect: () => ({ top: 0, bottom: VIEW, height: VIEW, width: 800 }), querySelector: () => null,
 			querySelectorAll: () => here().workspaces.map((w) => ({ getBoundingClientRect: () => { const b = at(w.id); return { top: b.top - HEAD, bottom: b.top, height: HEAD, width: 800 }; } })) };
-		const root = { querySelector: (q) => { if (q === '#settings-document') return M.view ? { clientHeight: M.view } : null; const id = (q.match(/body="([^"]+)"/) || [])[1]; return id && here().workspaces.some((w) => w.id === id) ? bodies.get(id) : null; }, addEventListener: (type, fn) => { on[type] = fn; } };
+		const root = { querySelector: (q) => { if (q === '#settings-document') return sc.gone ? null : Object.assign(sc, { clientHeight: M.view, isConnected: true }); const id = (q.match(/body="([^"]+)"/) || [])[1]; return id && here().workspaces.some((w) => w.id === id) ? bodies.get(id) : null; }, addEventListener: (type, fn) => { on[type] = fn; } };
 		const PM51 = {}, o55fs = { get seq() { return M.seq; }, unsized: false, pending: new Set() }, ends = [];
-		const render = (w) => { if (M.drawn) M.drawn(w.id); callbacks.set(`cb-${++M.serial}`, w.id); return `<p data-callback="cb-${M.serial}">${w.id} ${M.text[w.id] || ''}</p>`; };
-		const copy = (w) => { M.copies++; const parts = w.sections.map((s) => ({ part: s.id, dataset: { sectionId: s.id }, children: [], matches: () => false, querySelectorAll: () => ({ length: 99 }) })); return { querySelector: () => ({ whole: w, children: parts, matches: () => false, querySelectorAll: (q) => (q === '*' ? { length: 100 * parts.length } : parts) }) }; };
-		const read = ({ workspace: w, sizes }, live) => { const whole = live.some((part) => part.whole); log.push(whole ? w.id : live.map((part) => part.part).join('+')); if (M.asks === w.id) { M.asks = null; M.fonts = 'loading'; } const each = M.real[w.id] / w.sections.length; live.forEach((part) => sizes.set(part, part.whole ? M.real[w.id] : each));
+		const render = (w) => { M.clock += M.piece; if (M.drawn) M.drawn(w.id); callbacks.set(`cb-${++M.serial}`, w.id); return `<p data-callback="cb-${M.serial}">${w.id} ${M.text[w.id] || ''}</p>`; };
+		const copy = (w) => { M.copies++; M.clock += M.piece; const parts = w.sections.map((s) => ({ part: s.id, dataset: { sectionId: s.id }, children: [], matches: () => false, querySelectorAll: () => ({ length: 99 }) })); return { querySelector: () => ({ whole: w, children: parts, matches: () => false, querySelectorAll: (q) => (q === '*' ? { length: 100 * parts.length } : parts) }) }; };
+		const read = ({ workspace: w, sizes }, live) => { M.clock += M.piece; const whole = live.some((part) => part.whole); log.push(whole ? w.id : live.map((part) => part.part).join('+')); if (M.asks === w.id) { M.asks = null; M.fonts = 'loading'; } const each = M.real[w.id] / w.sections.length; live.forEach((part) => sizes.set(part, part.whole ? M.real[w.id] : each));
 			return { height: [...sizes.values()].reduce((sum, height) => sum + height, 0), fits: whole || M.loose !== w.id, read: w.sections.filter((s) => whole || live.some((part) => s.id === part.part)).map((s) => [s.id, { height: each, list: each - HEAD, rows: [0, 10], inner: 1, listTop: HEAD }]).reverse() }; };
-		const NAMES = ['PM51', 'root', 'D', 'state', 'getDomain', 'cssEscape', 'document', 'renderContinuousWorkspaceBody', 'actionCallbacks', 'o55fs', 'o55fsSize', 'o55fsShowNow', 'o55fsShowFor', 'o55fsFirst', 'o55pZoom', 'requestAnimationFrame', 'MessageChannel', 'ResizeObserver', 'mountContinuousWorkspace', 'o55hMeasure', 'PLACE', 'window', 'o55hCopy', 'renderApp', 'MutationObserver', 'Event'], page = {};
+		const NAMES = ['PM51', 'root', 'D', 'state', 'getDomain', 'cssEscape', 'document', 'renderContinuousWorkspaceBody', 'actionCallbacks', 'o55fs', 'o55fsSize', 'o55fsShowNow', 'o55fsShowFor', 'o55fsFirst', 'o55pZoom', 'requestAnimationFrame', 'MessageChannel', 'ResizeObserver', 'mountContinuousWorkspace', 'o55hMeasure', 'PLACE', 'window', 'o55hCopy', 'renderApp', 'MutationObserver', 'Event', 'performance'], page = {};
 		const api = new Function('page', ...NAMES.map(given), source(NAMES))(page,
 			PM51, root, { domains }, M.state, here, (id) => id, { documentElement: { getAttributeNames: () => Object.keys(html), getAttribute: (n) => html[n] }, body: { getAttributeNames: () => [], getAttribute: () => null }, get hidden() { return M.hidden; }, get readyState() { return M.ready; }, addEventListener: (type, fn) => { on[type] = fn; }, fonts: { get status() { return M.fonts; }, get size() { return M.faces; }, addEventListener: (type, fn) => { on[type] = fn; } } },
 			render, callbacks, o55fs, (part, held) => { part.own = held.height; }, (part) => { part.shown++; part.skipped = false; }, (parts) => frames.push(() => frames.push(() => parts.forEach((part) => { part.remembered = part.own; part.skipped = true; }))), () => {}, () => 1,
 			(fn) => frames.push(fn), class { constructor() { this.port1 = {}; this.port2 = { postMessage: () => tasks.push(() => this.port1.onmessage()) }; } }, class { constructor(fn) { M.resize = (width, tall) => fn([{ contentRect: { width, height: tall } }]); } observe() {} },
-			(id) => { log.push(`mount ${id}`); const b = bodies.get(id); b.dataset.workspaceMounted = 'true'; b.style.minHeight = ''; b.drawn = M.real[id]; return b; }, read, { sizeEnd: () => ends.push(log.length) }, { innerHeight: 1080, dispatchEvent: (e) => ready.push(e.type) }, copy, () => {}, class { constructor(fn) { looks.push(fn); } observe() {} }, class { constructor(type) { this.type = type; } });
+			(id) => { log.push(`mount ${id}`); const b = bodies.get(id); b.dataset.workspaceMounted = 'true'; b.style.minHeight = ''; b.drawn = M.real[id]; return b; }, read, { sizeEnd: () => ends.push(log.length) }, { innerHeight: 1080, dispatchEvent: (e) => ready.push(e.type), addEventListener: (type, fn) => { input[type] = fn; }, scheduler: scheduler && { postTask: (fn, o) => { scheduler.push(o.priority); tasks.push(fn); } } }, copy, () => {}, class { constructor(fn) { looks.push(fn); } observe() {} }, class { constructor(type) { this.type = type; } }, { now: () => M.clock });
 		api.redraw(); html.lang = 'de'; looks.forEach((fn) => fn()); on.visibilitychange(); html.lang = 'en'; looks.forEach((fn) => fn()); if (openAtLoad) { M.resize(1000, VIEW); openAtLoad(api); }
 		page.PM_BUSY = { idle: (fn, timeout, o) => { const job = { fn, quiet: !!(o && o.quiet), cancel: () => idle.splice(idle.indexOf(job), 1) }; idle.push(job); return job; } };
 		M.ready = 'interactive'; on.DOMContentLoaded();
@@ -1933,7 +1945,7 @@ const modeSpread = (img, rect) => {
 		const open = (domain) => { M.seq++; M.state.domain = domain; M.state.workspace = here().workspaces[0].id; for (const b of bodies.values()) { b.dataset.workspaceMounted = 'false'; b.style.minHeight = ''; } api.mode('arrival'); const known = here().workspaces.map((w) => !!api.HEIGHTS.known(w)); api.mode(null); return known; };
 		const paint = () => { frames.splice(0).forEach((fn) => fn()); const before = [...log]; tasks.splice(0).forEach((fn) => fn()); return before; };
 		const rest = () => { let n = 0; while (idle.length && n++ < 500) idle.shift().fn(); return n; }, settle = () => { while (idle.length && !idle[0].quiet) idle.shift().fn(); }, change = (name, value) => { html[name] = value; looks.forEach((fn) => fn()); };
-		return { ...api, M, PM51, o55fs, log, idle, html, callbacks, sc, bodies, open, paint, rest, height, workspaces, ends, settle, change, ready, on };
+		return { ...api, M, PM51, o55fs, log, idle, html, callbacks, sc, bodies, open, paint, rest, height, workspaces, ends, settle, change, ready, on, input, task: () => tasks.shift()(), tasks };
 	};
 	{ const m = make();
 		assert.deepEqual(m.open('here'), [false, false, false, false, false], 'a chapter nobody has measured in this load has no known height');
@@ -2069,6 +2081,37 @@ const modeSpread = (img, rect) => {
 		m.paint(); m.log.length = 0; m.mount('two'); assert.deepEqual(m.log, ['two', 'mount two'], 'a later page still unknown is measured before it is drawn, so the document is never too short');
 		m.rest(); m.log.length = 0; m.mount('three'); assert.deepEqual(m.log, ['mount three'], 'a known one is just drawn'); }
 	{ const m = make({ size: false }); assert.equal(m.HEIGHTS.standIn(), 1080, 'before Settings has ever had a size, what nobody has measured stands one window high'); m.M.resize(1000, VIEW); assert.equal(m.HEIGHTS.standIn(), VIEW, 'then one view high'); m.M.resize(0, 0); assert.equal(m.HEIGHTS.standIn(), VIEW, 'also for a chapter drawn while Settings is closed'); }
+	const pieces = (most, shares, fits = () => true) => { const live = [], body = 'the whole page', forward = new Function('o55hMeasure', 'o55hFontsComing', `${code.match(/\nfunction o55hForward\([\s\S]*?\n\}\n/)[0]}\nreturn o55hForward;`)((work, parts) => { live.push(parts[0] === body ? body : parts.length); parts.forEach((part) => work.sizes.set(part, 1)); return { height: 1, read: [], fits: fits(live.length) }; }, () => false);
+		const work = { copy: {}, body, left: Array.from({ length: shares }, (_, n) => [`${n}a`, `${n}b`]), sizes: new Map(), read: new Map() }; for (let n = 0; n < 99 && work.copy && work.left.length; n++) forward(work, most); return [live, work.copy, work.parted]; };
+	assert.deepEqual(pieces(undefined, 3), [[2, 2, 2], {}, undefined], 'ahead of time a page is laid out one share after the other');
+	assert.deepEqual(pieces(12, 30), [[24, 24, 12], {}, undefined], 'while the reader waits it is twelve shares at a time');
+	assert.deepEqual([pieces(12, 12), pieces(Infinity, 30)], [[['the whole page'], {}, undefined], [['the whole page'], {}, undefined]], 'and a page no larger than that, or one that is needed in this very task, all at once');
+	assert.deepEqual(pieces(12, 30, () => false), [[24], null, false], 'a page whose parts don\'t add up is let go at the first one, to be laid out whole');
+	const going = (by, options) => { const m = make(options); m.open('here'); m.paint(); m.landed = []; m.log.length = 0;
+		m.land = (way) => { const known = m.log.length; m.landed.push([way, m.HEIGHTS.through(m.sc, way), m.log.length - known]); };
+		m.later = m.HEIGHTS.reach(m.sc, by, m.land); m.did = () => m.log.length + m.M.copies + m.M.serial; return m; };
+	{ const m = going(3000), once = make(); once.open('here'); once.paint(); once.HEIGHTS.through(once.sc, 3000);
+		assert.deepEqual([m.later, m.did(), m.landed, m.tasks.length], [true, 0, [], 1], 'a long wheel over pages nobody knows measures nothing in its own task');
+		const most = []; while (m.tasks.length) { const was = m.did(); m.task(); most.push(m.did() - was); }
+		assert.deepEqual([Math.max(...most), m.log, m.landed], [1, once.log, [[3000, 0, 0]]], 'then, when a piece takes longer than a task may, one piece a task, the same pages as at once, and it lands once, with nothing left to measure');
+		assert.deepEqual(m.workspaces.map((w) => m.height(w.id)), once.workspaces.map((w) => once.height(w.id)), 'on the same heights');
+		assert.deepEqual([m.HEIGHTS.reach(m.sc, 3000, m.land), m.tasks.length, m.landed.length], [false, 0, 1], 'the same way again is known, so the caller lands in its own task'); }
+	{ const asked = [], m = going(3000, { scheduler: asked }), most = []; m.M.piece = 30; while (m.tasks.length) { const was = m.did(); m.task(); most.push(m.did() - was); }
+		assert.deepEqual([most, m.log, m.landed.length], [[3, 3, 3, 0], ['one', 'two', 'three'], 1], 'short pieces share a task until its 80 ms are over, and what is left then, the landing too, gets the next one');
+		assert.deepEqual([...new Set(asked)], ['user-blocking'], 'the browser is told that the reader waits for it, so no background work comes in between'); }
+	{ const m = going(3000); m.task(); m.task(); const idle = m.idle.length; m.rest(); assert.deepEqual([m.log.length, idle], [0, 1], 'the measuring ahead rests in that time'); while (m.tasks.length) m.task(); assert.equal(m.idle.length, 1, 'and goes on after the landing'); m.rest(); assert.equal(m.ready.length, 1); }
+	for (const [what, type, event] of [['a key', 'keydown', {}], ['a press', 'pointerdown', {}], ['a touch', 'touchstart', {}], ['a wheel back', 'wheel', { deltaY: -100 }], ['a sideways wheel', 'wheel', { deltaY: 0 }]]) { const m = going(3000); m.task(); m.task(); m.task();
+		m.input[type]({ isTrusted: false, ...event }); assert.equal(m.landed.length, 0, `${what} made by a script changes nothing`);
+		m.input[type]({ isTrusted: true, ...event }); assert.deepEqual([m.landed.map(([way]) => way), m.log], [[3000], ['one', 'two', 'three']], `${what} that comes before the landing finds the page landed`);
+		while (m.tasks.length) m.task(); assert.equal(m.landed.length, 1, 'and it isn\'t landed twice'); }
+	{ const m = going(1000); m.task(); m.input.wheel({ isTrusted: true, deltaY: 2000 }); assert.equal(m.landed.length, 0, 'a wheel the same way ends nothing'); m.HEIGHTS.going.by += 2000; while (m.tasks.length) m.task();
+		assert.deepEqual([m.landed, m.log], [[[3000, 0, 0]], ['one', 'two', 'three']], 'it goes with the first one, as far as both together'); }
+	{ const m = going(3000); m.task(); m.task(); m.task(); m.M.state.settings.x = 9; m.M.text.one = 'x'; m.M.real.one = 2222; m.task(); assert.deepEqual([m.landed.length, m.height('one'), m.tasks.length], [1, 2222, 0], 'a setting that changes in that time ends the waiting: it lands at once, on the new heights'); }
+	{ const m = going(3000); m.task(); m.open('there'); while (m.tasks.length) m.task(); m.input.keydown({ isTrusted: true }); assert.equal(m.landed.length, 0, 'a landing meant for one chapter never happens in the next'); }
+	{ const m = going(3000); m.task(); m.sc.gone = true; m.input.keydown({ isTrusted: true }); assert.equal(m.landed.length, 0, 'nor on a page that was replaced'); }
+	{ const m = going(-3000); assert.equal(m.later, false, 'at the top a wheel up has nothing to measure'); }
+	{ const m = make(); let n = 0; m.PM51.rowOwners.live = () => ({ outerHTML: `row ${n++}` }); m.M.text.one = 'id="live"'; m.open('here'); m.paint(); let landed = 0; m.HEIGHTS.reach(m.sc, 3000, () => { landed++; }); for (let i = 0; i < 40 && m.tasks.length; i++) m.task();
+		assert.deepEqual([landed, m.tasks.length], [1, 0], 'a row that is drawn differently every time can\'t keep the reader waiting: each page is measured once, then it lands'); }
 	{ const m = make({ size: false }); m.open('here'); m.paint(); m.rest(); assert.deepEqual([m.log, m.HEIGHTS.through(m.sc, 3000)], [[], 0], 'Settings that isn\'t on screen measures nothing');
 		m.M.resize(1000, VIEW); m.paint(); m.rest(); assert.equal(m.log.length, 12, 'and owes it once it is'); }
 	{ const m = make(), box = (top, h) => ({ top, bottom: top + h, height: h, width: h ? 800 : 0 }), rows = m.rows([box(0, 0), box(300, 48), box(0, 0), box(348, 129), box(0, 0)], 300, (v) => v);
@@ -2259,6 +2302,8 @@ const modeSpread = (img, rect) => {
 			m.above += 40; m.long += 40; m.PLACE.correct(); assert.deepEqual(m.seen(), ['hold', 3840, 100], `${what}: and keeps it when the page grows again`); }
 		{ const m = reader(); m.above += 40; m.at += 40; ask(m); m.above += 25; m.PLACE.correct(); assert.deepEqual(m.seen(), ['hold', 1065, 100], `${what} after someone moved the page along with the row: the place holds on, from the new position`); }
 	}
+	const busy = (o) => new Function('pendingScroll', 'o55pBar', 'o55Landing', 'o55pScrollAt', 'PLACE', 'HEIGHTS', `${place.match(/\nconst o55pBusy = .*/)[0]}\nreturn !!o55pBusy();`)(false, false, null, -1e9, { navAt: -1e9 }, { going: null, ...o });
+	assert.deepEqual([busy({}), busy({ going: {} })], [false, true], 'and no place is noted while a wheel or End still waits for its landing');
 	console.log('PASS FO-265 the reader\'s place: a size report and a scroll event ask one question before they hold it, so a key\'s scroll is never taken back, and a real size change still is');
 	const kit = read('kit.js');
 	assert.match(read('kit.d/10-values.js'), /\n  const est = HEIGHTS\.section\(section, workspace\)\?\.inner \?\? HEIGHTS\.standIn\(\);\n  return `<section [^>]*style="contain-intrinsic-size:auto \$\{est\}px">/, 'a section is drawn at the height the owner knows, and one view high while nobody knows it');

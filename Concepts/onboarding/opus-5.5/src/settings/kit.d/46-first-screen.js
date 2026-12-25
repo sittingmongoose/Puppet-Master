@@ -611,12 +611,17 @@ window.addEventListener('keydown', e => {
   const sc = root.querySelector('#settings-document');
   if (!sc || !(o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()) return;
   if (o55fsEdgeOwner(e, sc, end) !== 'doc') return;
-  if (end) HEIGHTS.through(sc, Infinity);
-  if (end ? sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 : sc.scrollTop <= 0) return;
-  e.preventDefault();
-  /* the note's take-over, as if the document had started toward that edge: the landing and its three-frame hold */
-  o55fsEdge = { at: performance.now(), end, top: sc.scrollTop + (end ? -1 : 1) };
-  o55fsEdgeScroll(sc);
+  const land = () => {
+    if (end) HEIGHTS.through(sc, Infinity);
+    if (end ? sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 : sc.scrollTop <= 0) return false;
+    /* the note's take-over, as if the document had started toward that edge: the landing and its three-frame hold */
+    o55fsEdge = { at: performance.now(), end, top: sc.scrollTop + (end ? -1 : 1) };
+    o55fsEdgeScroll(sc);
+    return true;
+  };
+  const later = end && HEIGHTS.reach(sc, Infinity, land);
+  if (later) o55fsEdge = null;
+  if (later || land()) e.preventDefault();
 });
 const O55FS_PAGE_STEP = 0.875, O55FS_PAGE_OVERLAP = O55FS_MAC ? 40 : Infinity, O55FS_LINE_STEP = 40;
 const O55FS_STEP_OWN = {
@@ -822,14 +827,19 @@ function o55fsInnerTakes(target, sc, dy) {
 window.addEventListener('wheel', e => {
   if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.deltaMode !== 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   const sc = root.querySelector('#settings-document');
-  if (!sc || !(e.target instanceof Node) || !sc.contains(e.target) || Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP) return;
+  if (!sc || !(e.target instanceof Node) || !sc.contains(e.target) || (!HEIGHTS.going && Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP)) return;
   if (o55fsInnerTakes(e.target, sc, e.deltaY)) return;
-  const top = sc.scrollTop + HEIGHTS.through(sc, e.deltaY), to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + e.deltaY));
-  if (Math.abs(to - top) < 1) return;
+  const land = by => {
+    const top = sc.scrollTop + HEIGHTS.through(sc, by), to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + by));
+    if (Math.abs(to - top) < 1) return false;
+    sc.scrollTo({ top: to, behavior: 'instant' });
+    const landed = sc.scrollTop;
+    if (Math.abs(landed - top) >= 1) o55fsWheelJump = { sc, top: landed, consumed: false, held: false };
+    return true;
+  };
+  if (HEIGHTS.going) HEIGHTS.going.by += e.deltaY;
+  else if (!HEIGHTS.reach(sc, e.deltaY, land) && !land(e.deltaY)) return;
   e.preventDefault();
-  sc.scrollTo({ top: to, behavior: 'instant' });
-  const landed = sc.scrollTop;
-  if (Math.abs(landed - top) >= 1) o55fsWheelJump = { sc, top: landed, consumed: false, held: false };
 }, { passive: false });
 /* These global keys belong to Settings only while its panel can receive input. Onboarding leaves the active class
    in place beneath its inert app; modal dialogs can cover Settings without changing either (R97 P1). */
