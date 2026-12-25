@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DRAWN_WORDS, enteredCounts, fullLineMatrix, LINE_SIZES, retiredControlsOf, retiredRecording, retiredWordsDrawn, tests, unnamedRetiredRows } from '../checks/settings-min-text.check.mjs';
+import { DRAWN_WORDS, enteredCounts, fullLineMatrix, LINE_SIZES, retiredControlsOf, retiredRecording, retiredWordsDrawn, tests, unnamedRetiredRows, VALUE_SHAPES } from '../checks/settings-min-text.check.mjs';
 import { LOOKS } from '../browser-check.config.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
 
@@ -91,7 +91,7 @@ test('retired words are read without regard to capitals or soft hyphens', async 
 	const panel = element('div', '', [element('button', 'TIDY UP MEMORIES'), element('span', 'Ne\u00adver'), element('span', 'Nevermore')]);
 	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
 	try {
-		const hits = await DRAWN_WORDS([['Tidy up memories', 'Never'], '']);
+		const hits = await DRAWN_WORDS([['Tidy up memories', 'Never'], '', []]);
 		assert.deepEqual(hits.map((h) => `${h.tag} ${h.word}`), ['button Tidy up memories', 'span Never']);
 	} finally {
 		delete globalThis.document;
@@ -102,39 +102,48 @@ test('every name of an element counts, and each hit carries what the element say
 	const panel = element('div', '', [element('button', 'Never', [], { title: 'Tidy up', 'data-setting-id': 'x.gone' }), element('button', 'Never', [], { 'data-action': 'pick' })]);
 	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
 	try {
-		const hits = await DRAWN_WORDS([['Never', 'Tidy up'], '']);
+		const hits = await DRAWN_WORDS([['Never', 'Tidy up'], '', []]);
 		assert.deepEqual(hits.map((h) => `${h.word}|${h.says}|${h.settings.join(',')}`), ['Never|x.gone|x.gone', 'Tidy up|x.gone|x.gone', 'Never|pick|']);
 	} finally {
 		delete globalThis.document;
 	}
 });
 
+const SHAPE = { row: '.pair', value: '.pair > :nth-child(2)', name: ':scope > :nth-child(1)' };
+
 const inValueHalf = (value, name, tag) => {
-	value.closest = (sel) => (sel.includes('.pm51-kv-row') ? value : null);
-	value.matches = (sel) => sel === tag;
+	const row = element('div', '', [name, value]);
+	row.querySelector = () => name;
+	value.closest = (sel) => ({ dd: tag === 'dd' ? value : null, [SHAPE.value]: tag === 'span' ? value : null, [SHAPE.row]: row })[sel] ?? null;
 	name.matches = (sel) => sel === 'dt';
 	value.previousElementSibling = name;
-	const row = element('div', '', [name, value]);
-	row.firstElementChild = name;
-	value.parentElement = row;
 	return row;
 };
 
 test('the value half of a name and value pair is named by its name, the name half is not', async () => {
-	const kv = (name, value) => inValueHalf(element('span', value), element('span', name), 'span');
+	const pair = (name, value) => inValueHalf(element('span', value), element('span', name), 'span');
 	const panel = element('div', '', [
-		kv('Last rotation', 'Never'),
-		kv('Never', 'Yesterday'),
-		kv('', 'Never'),
+		pair('Last rotation', 'Never'),
+		pair('Never', 'Yesterday'),
+		pair('', 'Never'),
 		element('span', 'Never'),
 		inValueHalf(element('dd', 'Never'), element('dt', 'Paired'), 'dd'),
 	]);
 	globalThis.document = { querySelectorAll: (sel) => (sel.startsWith('#panel-settings,') ? [panel] : []) };
 	try {
-		const hits = await DRAWN_WORDS([['Never'], '']);
+		const hits = await DRAWN_WORDS([['Never'], '', [SHAPE]]);
 		assert.deepEqual(hits.map((h) => h.says), ['last rotation', '', '', '', 'paired']);
 	} finally {
 		delete globalThis.document;
+	}
+});
+
+test('a row builder the page no longer has is a failure, not a row that is skipped', () => {
+	globalThis.window = { PM51: {} };
+	try {
+		assert.throws(() => VALUE_SHAPES(), /no PM51\.rows row builder/);
+	} finally {
+		delete globalThis.window;
 	}
 });
 
