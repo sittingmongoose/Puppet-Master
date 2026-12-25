@@ -24,7 +24,7 @@
 #panel-settings .o55-pair { text-align: left; justify-content: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0 6px; padding: 10px 12px; border: 1px solid var(--k3-line); border-radius: 10px; background: color-mix(in srgb, var(--k3-bg-1) 55%, transparent); font-size: 12.5px; color: var(--k3-text-2); line-height: 1.45; }
 #panel-settings .o55-pair > .icon { width: 14px; height: 14px; color: var(--k3-text-3); }
 #panel-settings .o55-pair > .o55-pair-text { flex: 1 1 220px; min-width: 0; }
-#panel-settings .o55-pair .o55-textbtn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+#panel-settings .o55-pair .o55-textbtn { display: inline-flex; align-items: center; gap: 5px; text-align: left; }
 #panel-settings .o55-pair .o55-textbtn svg { width: 13px; height: 13px; }
 
 /* ---- inside an open account: titled groups --------------------------------------------------------------------- */
