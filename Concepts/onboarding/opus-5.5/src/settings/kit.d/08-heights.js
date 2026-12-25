@@ -233,16 +233,17 @@ const o55hNext = now => {
 };
 HEIGHTS.step = () => {
   HEIGHTS.job = null;
-  if (!HEIGHTS.size || document.hidden || o55hFontsComing()) return;
-  const now = o55hNow(), next = o55hNext(now), going = HEIGHTS.work;
+  if (!HEIGHTS.size || document.hidden || o55hFontsComing() || o55fs.idleJob) return;
+  const now = o55hNow();
+  if (!o55hStands(HEIGHTS.work, now)) HEIGHTS.work = null;
+  const going = HEIGHTS.work, next = going ? going.workspace : o55hNext(now);
   if (!next) {
-    HEIGHTS.work = null;
     const state = now.content + '|' + now.look;
     if (HEIGHTS.passed !== state) { HEIGHTS.passed = state; window.dispatchEvent(new Event('pm-settings-heights-ready')); }
     return;
   }
-  const work = HEIGHTS.work = o55hStands(going, now) && going.workspace === next ? going : o55hStart(next, now);
-  if (work === going) o55hForward(work);
+  const work = HEIGHTS.work = going || o55hStart(next, now);
+  if (going) o55hForward(going);
   if (o55hDone(work)) {
     HEIGHTS.work = null;
     const page = o55hKeep(work);

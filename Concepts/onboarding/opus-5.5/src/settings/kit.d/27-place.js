@@ -208,7 +208,7 @@ function o55pLastHeight(sc) {
   const held = HEIGHTS.standing.get(body.dataset.continuousWorkspaceBody);
   if (!held && (body.dataset.workspaceMounted === 'false' || o55fs.pending.size)) return null;
   if (body.dataset.workspaceMounted === 'false') return held.last;
-  const last = [...body.querySelectorAll('[data-section-id]')].filter(s => s.parentElement.closest('[data-section-id]') === null).findLast(s => o55pBoxHeights.get(s) !== 0);
+  const last = [...body.querySelectorAll('[data-section-id]')].filter(s => s.parentElement.closest('[data-section-id]') === null).findLast(s => o55fsOpen(s) && o55pBoxHeights.get(s) !== 0);
   if (last && !o55pBoxHeights.has(last)) return held ? held.last : null;
   return o55pBoxHeights.get(last || body);
 }
