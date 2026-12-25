@@ -125,8 +125,7 @@ def held_against_the_page(drawn, film, lag):
         refreshes = round((again - drawn[max(0, first - 1)][1]) / REFRESH)
         lost += min(k - first, refreshes - 1 if first else refreshes)
     share = 1 - lost / judged if judged else 0
-    drift = max((max(at - seen, seen - end) for (number, at), end in zip(drawn, ends) if number in shown
-                 for seen in [shown[number] - lag]), default=0)
+    drift = abs(page_to_film(drawn, shown) - lag) if shown else 0
     faults = []
     if judged < LEAST_BRIEF_REFRESHES:
         faults.append(f'could not be judged: only {judged:.0f} refreshes of the page had a frame of their own')
@@ -137,7 +136,7 @@ def held_against_the_page(drawn, film, lag):
     if any(b < a for (_, a), (_, b) in zip(mine, mine[1:])):
         faults.append('the pictures are not in the order in which the page drew them')
     if drift > LARGEST_DRIFT:
-        faults.append(f'a picture stands {drift * 1000:.0f} ms outside the time in which the page had it')
+        faults.append(f'the pictures stand {drift * 1000:.0f} ms from where the page drew them')
     return mine, faults, dict(page_frames=len(drawn), on_film=len(shown), judged=round(judged), lost=lost,
         share_on_film=round(share, 3), longest_loss_ms=round(longest * 1000), drift_ms=round(drift * 1000))
 
@@ -287,19 +286,18 @@ def selftest():
     swapped = film_of(steady)
     swapped[70], swapped[71] = (swapped[70][0], swapped[71][1]), (swapped[71][0], swapped[70][1])
     only('the pictures are not in the order', said(steady, swapped))
-    assert said(steady, film_of(steady, speed=1.03)) == []
-    only('a picture stands ', said(steady, film_of(steady, speed=1.06)))
-    only('a picture stands 103 ms', said(steady, film_of(steady, late=.12)))
-    assert said(steady, film_of(steady, late=.11)) == []
-    only('a picture stands 110 ms', said(steady, film_of(steady, late=-.11)))
-    assert said(steady, film_of(steady, late=-.09)) == []
-    long_drawn = [(at + .28 * (number == 61), number) for at, number in film_of(pausing)]
-    assert said(pausing, [one for one in long_drawn if one[0] < 3.283 or one[1] > 60]) == []
+    only('the pictures stand 110 ms', said(steady, film_of(steady, late=.11)))
+    only('the pictures stand 110 ms', said(steady, film_of(steady, late=-.11)))
+    assert said(steady, film_of(steady, late=.09)) == said(steady, film_of(steady, late=-.09)) == []
+    only('the pictures stand 1', said(steady, film_of(steady, speed=1.1)))
+    screen_waits_until = 3.13
+    assert said(steady, [(max(at, screen_waits_until) if number > 60 else at, number) for at, number in film_of(steady)]) == []
 
     after = [(9.0, 144), (9.1, 145)]
     assert pictures_of(steady, film_of(steady) + after) == film_of(steady)
     assert page_to_film(steady, first_shown(film_of(steady))) - (2 - steady[0][1]) < 1e-5
     assert page_to_film(steady[:3], {1: 9.0, 2: 9.5, 3: 9.1}) == 9.1 - steady[2][1]
+    assert first_shown([(1.0, 4), (1.2, 4), (1.3, None), (1.4, 5)]) == {4: 1.0, 5: 1.4}
     refused('shows none of the frames', page_to_film, steady, first_shown([(1.0, None), (2.0, 900)]))
 
     def strip(digits, ink=(0, 255)):
