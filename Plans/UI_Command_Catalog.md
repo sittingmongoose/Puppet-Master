@@ -22917,3 +22917,57 @@ owner_hints:
 | `cmd.history.import` | Import History | Reads a history archive, shows what would change, and adds it after a yes | `{ phase, archive_ref?, password_ref?, target?, project_id?, collision_answer?, preview_id?, import_job_id?, idempotency_key }`; phase = preview, apply or go_on; archive_ref and target are required for preview; archive_ref and target are required for apply; collision_answer and preview_id are required for apply; import_job_id is required for go_on; go_on takes everything else from import_job_record, and archive_ref only when the file has moved since; import_job_id is in an apply only after a new preview of an import that broke off; password_ref names the protected field of an encrypted archive, never the password, and is asked for with each request; target = this_project, own_projects or no_project; project_id is required for target = this_project; collision_answer = keep_both, merge or skip; the answer has preview_id, import_job_id and projects[], one entry for each project that something goes to, with project_id, null for No project, and counts for new, already_here, conflict, kept_both, merged, skipped, at_work and unreadable | the record of import jobs exists (SP-3208) and the archive can be read; for apply, storage can be written and the preview still fits the archive and the history | `permission_required`, `storage_read_only`, `stale_projection`, `unreachable` | `domain_action` | `Plans/UI_Command_Catalog.md#UCC-254` | `handlers::history::import` |
 
 ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-252, ContractName:Plans/UI_Command_Catalog.md#UCC-100, ContractName:Plans/UI_Command_Catalog.md#UCC-257, ContractName:Plans/storage-plan.md#SP-3208
+
+### UCC-255 - Commands To Delete An Artifact And Bring It Back
+
+```yaml
+plan_unit_id: UCC-255
+unit_type: command_contract
+status: accepted
+owner_doc: Plans/UI_Command_Catalog.md
+canonical_text: >-
+  The table below this unit registers the three commands of RAP-152, which says what the person sees.
+  Each answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that nothing changed names its
+  reason, and a repeat with the same idempotency_key gives the first answer again and changes nothing.
+  All three are handler_unavailable until SP-3208 is done and their handlers exist. None writes a new kind of event record.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [UCC-252, RAP-152]
+unblocks: []
+acceptance_criteria:
+  - "Delete is sent twice with one idempotency_key: one entry stands under Recently removed. Wrong: the second one deletes the content."
+  - "Bring back on an entry whose 7 days are over changes nothing and says so. Wrong: an empty artifact appears."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: button_without_a_registered_command
+reasoning_tier: standard
+context_scope: artifact_delete_commands
+implementation_surfaces:
+  - Plans/UI_Command_Catalog.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q4; the advised way"
+preserved_exact_tokens:
+  - "UCC-255"
+  - "cmd.artifacts.delete"
+  - "cmd.artifacts.restore"
+  - "cmd.artifacts.cleanup.keep"
+negative_constraints:
+  - "Do not delete anything that the question did not name."
+owner_hints:
+  - Plans/UI_Command_Catalog.md
+```
+
+| Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
+|---|---|---|---|---|---|---|---|---|
+| `cmd.artifacts.delete` | Delete Artifact | Moves one artifact, or one group of the cleanup list, to Recently removed, where it stays for 7 days | `{ items[], cleanup_group?, seen_use_refs[], idempotency_key }`; cleanup_group = temporary_artifacts, expired_recordings or stale_sessions, and left out for a single artifact; each item has item_kind, artifact or chat, project_id?, and artifact_id with expected_content_sha256 for an artifact, with expected_hold_sha256 when it is pinned, or thread_id with expected_thread_revision for a chat; a single artifact is one item; a chat stands only in the group stale_sessions; seen_use_refs holds every run and finished piece of work that the question named; the answer has for each item removed or its reason, and gone_at_utc | a person sent it, the lifecycle record exists (SP-3208) and storage can be written | `permission_required`, `storage_read_only`, `stale_projection`, `operation_in_progress` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-152` | `handlers::artifacts::delete` |
+| `cmd.artifacts.restore` | Bring Back Artifact | Brings one entry back from Recently removed with the keep-for time and the pin it had | `{ removal_id, idempotency_key }`; removal_id names the entry of Recently removed, an artifact or a cleanup group; the answer has for each item brought_back or its reason, and expires_at_utc | the entry is in Recently removed and storage can be written | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-152` | `handlers::artifacts::restore` |
+| `cmd.artifacts.cleanup.keep` | Keep Cleanup Group | Takes one group off the cleanup list until something new is in it, and removes nothing | `{ cleanup_group, seen_item_refs[], idempotency_key }`; cleanup_group = temporary_artifacts, expired_recordings or stale_sessions; seen_item_refs holds every item that the group had on the page | the lifecycle record exists (SP-3208) and storage can be written | `permission_required`, `storage_read_only` | `domain_action` | `Plans/Runtime_Artifacts_Panel.md#RAP-152` | `handlers::artifacts::cleanup_keep` |
+
+ContractRef: ContractName:Plans/UI_Command_Catalog.md#UCC-252, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-152

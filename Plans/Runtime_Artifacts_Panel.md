@@ -4546,7 +4546,10 @@ canonical_text: >-
   A pinned artifact shows Pinned in place of its expires-in line. After Unpin the line shows what the
   retention rule says now.
   Unpin on an artifact whose time is already over asks first: This artifact is past its time and will be
-  removed. Keep it or let it go.
+  removed. Keep it or let it go. Let it go opens the question of Delete and sends cmd.artifacts.delete with the pin that the
+  person saw (RAP-152). So the artifact stands under Recently removed for 7 days, and Bring back gives it its pin again.
+  cmd.artifacts.pin with pinned false is refused for such an artifact, unless another hold keeps it, because this button never
+  removes anything.
   Pinning twice gives one hold. Unpinning an artifact that is not pinned changes nothing and says so.
   The buttons are not offered on a row that has no expiry, on a usage row and on a row whose content is gone.
   In viewer mode and when storage cannot be written they are greyed out with storage_read_only. An artifact
@@ -4564,6 +4567,7 @@ acceptance_criteria:
   - "Unpin on an artifact with a legal hold: the legal hold stays and so does the artifact. Wrong: both holds are cleared."
   - "Two presses on Pin give one hold, and one Unpin clears it. Wrong: the artifact stays because a second hold is left."
   - "Unpin after the time is over asks before anything is removed. Wrong: it is removed at once."
+  - "Let it go is pressed there: the artifact is under Recently removed, and Bring back on day 3 pins it again. Wrong: the pin is cleared and the next clean-up removes it without a way back."
   - "A usage row shows no Pin. Wrong: it shows one that is greyed out for ever."
   - "Viewer mode: greyed out with storage_read_only. Wrong: the row says Pinned until the page is loaded again."
 validation_surfaces:
@@ -4676,7 +4680,9 @@ canonical_text: >-
   A choice that is shorter than the minimum its owner sets, such as the one for test evidence, is greyed out and names the
   minimum.
   Keep for never removes an artifact. A day that is already over is refused, by the page and by the server, and the artifact
-  keeps the time and the pin that it has. The page says: This artifact is already older than that.
+  keeps the time and the pin that it has. The page says: This artifact is already older than that. Keep it or let it go. Keep it changes nothing. Let it go
+  opens the question of Delete (RAP-152) and sends cmd.artifacts.delete, so the artifact stands under Recently removed for 7
+  days, and Bring back gives it the days that it had before.
   A legal hold always counts for longer. A day that is still to come is saved for the time after the hold, and the page says
   so. A day that is over is refused here too: the page names the hold and says that the choice can be made when it ends.
   Changing the general rule later does not change an artifact with a choice of its own. As the rule says takes the choice away. It
@@ -4731,3 +4737,108 @@ owner_hints:
 ```
 
 ContractRef: ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-010, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-052, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/storage-plan.md#SP-3208, ContractName:Plans/UI_Command_Catalog.md#UCC-253
+
+### RAP-152 - Delete An Artifact And Bring It Back
+
+```yaml
+plan_unit_id: RAP-152
+unit_type: requirement
+status: accepted
+owner_doc: Plans/Runtime_Artifacts_Panel.md
+canonical_text: >-
+  Delete on an artifact removes it before its keep-for time is over. It sends cmd.artifacts.delete after a question.
+  The question names the artifact, its size, every run and every finished piece of work that uses it as proof, and the
+  day its content will be gone. When the list of uses changed since, nothing happens and the new question is shown.
+  The artifact then leaves the lists and stands for 7 days under Recently removed in Cleanup. During these days the place
+  where it was the proof says: Removed by you, can be brought back until that day, and offers Bring back.
+  Its keep-for time stands still while it is there. Bring back sends cmd.artifacts.restore, and the artifact has the days
+  again that it had left when it was removed, counted from the day of Bring back. If it was pinned, it is pinned again. So nothing that is brought back goes away
+  the next moment.
+  After the 7 days the content is deleted and the row stays as RAP-052 says, with: Deleted by you, and the date. A run or
+  piece of work that used it keeps its result and shows the same words in the place of the proof.
+  Content that another artifact has too stays for that one.
+  Let it go, at Keep for (RAP-153) and at Unpin (RAP-150), opens this same question and is this same Delete. No other button and no
+  other command removes an artifact before its time.
+  Delete is not offered on a usage row, on a receipt, and on a row whose content is gone already. An artifact without an end
+  to its time can be deleted like the others.
+  A legal hold stops Delete, and the answer names it. A pin does not: the question says that the artifact is pinned, and
+  the yes takes the pin off for now. The request carries that pin as expected_hold_sha256, as RAP-150 asks for Unpin. While a run is reading the artifact, Delete is greyed out and says so.
+  Cleanup lists what can go in three groups: Temporary artifacts, Expired visual recordings, and Stale sessions, which are
+  chats that nobody touched for 60 days. Each has its size and number, Keep and Delete. Keep takes the group off the list
+  until something new is in it. It sends cmd.artifacts.cleanup.keep with the items that the person saw, and
+  artifact_lifecycle_record keeps their names. It removes nothing and changes no keep-for time. Delete asks once for the whole group, with the same facts as above, and sends the same command
+  with every item. An item that changed, is on hold or is in use is left out and named, and the others go. The group stands
+  as one entry under Recently removed, and Bring back returns it to this list.
+  A chat cannot be brought back once it is deleted. So a chat of Stale sessions is not touched for the 7 days: it is neither
+  archived nor deleted. The entry under Recently removed only hides it, and the lists and the search of chats leave out what
+  has such an entry. A chat that was archived before stays archived. No clean-up of worktrees begins because of it (W.8).
+  Bring back takes the entry away, and the chat stands where it stood. When the 7 days are over the server sends
+  cmd.chat.delete with the expected_thread_revision of the entry as expected_owner_revision. The yes for the group is the
+  confirmation_ref that this command asks for, and the entry keeps it with the device that gave it. Permissions are looked at anew. A chat that somebody used
+  since, from a link or another device, is kept and leaves Recently removed. The folder of a worktree stays, as with Delete
+  chat, keep workspace (W.7), and the question names it.
+  Only a person deletes. An assistant that wants something gone asks the person.
+  In viewer mode and when storage cannot be written the buttons are greyed out with storage_read_only.
+  Not yet: artifacts_index.v1 is a projection that can be rebuilt, and no lasting record says that something was removed.
+  SP-3208 is the step that brings artifact_lifecycle_record. Until it is done, Delete, Bring back and Keep are greyed out
+  with handler_unavailable and change nothing.
+gui_related: true
+gui_classification_reason: Describes what a person sees and what their press does.
+split_recommended: false
+depends_on: [RAP-010, RAP-052, RAP-150, RAP-153, SP-3208]
+unblocks: []
+acceptance_criteria:
+  - "Before SP-3208 is done: Delete is greyed out and says why, and the artifact stays. Wrong: it leaves the list and its content is gone."
+  - "A recording that is the proof of one finished piece of work: the question names that work. On day 3 its place offers Bring back, and after 7 days the work is still finished and shows Deleted by you with the date. Wrong: the work is open again, or it shows a broken picture."
+  - "An artifact with 2 days left is brought back on day 6: it has 2 days left. Wrong: its time is over and it is cleaned up the same evening."
+  - "7 days is chosen at an artifact that is 10 days old and has 20 days left, and Let it go is pressed: the question of Delete is shown with its uses as proof, and Bring back on day 3 gives it 20 days. Wrong: it has no day left and goes the same evening."
+  - "A pinned artifact whose time was over long ago is brought back: it is pinned again. Wrong: the pin is lost and it goes."
+  - "The index of artifacts is rebuilt on day 3: the artifact still stands under Recently removed. Wrong: it is back in the list, or gone."
+  - "Keep is pressed at Temporary artifacts with 12 items: the group is off the list, also after a restart, and all 12 are there. With a 13th one it is back with 13. Wrong: it is back after the restart, or something was removed."
+  - "The artifact was pinned in another window while the question was open: nothing is deleted and the new question names the pin. Wrong: the pin is lost without a word."
+  - "An artifact with a legal hold: nothing is deleted and the answer names the hold. Wrong: it goes to Recently removed."
+  - "Two artifacts have the same content and one is deleted: after 7 days the other still opens. Wrong: both are empty."
+  - "A second use as proof appears while the question is open: nothing is deleted and the question names both. Wrong: the old yes counts."
+  - "Temporary artifacts has 12 items and one is being read: 11 go, one is named, and Bring back returns the 11 to the list. Wrong: all or none."
+  - "A stale session has a worktree whose work was merged, and the rule that cleans up archived chats is on: the folder is there on day 3. Wrong: it is gone because the chat was archived for the 7 days."
+  - "A stale session was in the archive already: it goes with the group, and Bring back puts it back into the archive. Wrong: it is left out, or it comes back as an open chat."
+  - "A removed chat is opened from a link on day 4 and gets a new message: on day 8 it is still there. Wrong: it is deleted with the new message."
+  - "Two stale sessions are removed and brought back on day 5: both chats open with every message. Wrong: their messages were deleted on day 1."
+validation_surfaces:
+  - python3 scripts/pm-plan-index.py validate
+  - python3 scripts/pm-shard-plans.py --check --config Plans/sharding_config.json
+  - python3 scripts/pm-plans-verify.py validate-wiring-matrix
+risk_class: proof_disappears_without_a_word
+reasoning_tier: standard
+context_scope: artifact_delete
+implementation_surfaces:
+  - Plans/Runtime_Artifacts_Panel.md
+node_compile_hint:
+  mode: planning_contract
+  create_worknodes: false
+  create_nodeseeds: false
+source_lineage:
+  - "Jared's card of 2026-12-25, plan change D, commit D-Q4; the advised way"
+preserved_exact_tokens:
+  - "RAP-152"
+  - "cmd.artifacts.delete"
+  - "cmd.artifacts.restore"
+  - "cmd.artifacts.cleanup.keep"
+  - "handler_unavailable"
+  - "SP-3208"
+  - "artifact_lifecycle_record"
+  - "Recently removed"
+  - "Bring back"
+  - "expected_hold_sha256"
+  - "expected_owner_revision"
+  - "confirmation_ref"
+  - "expected_thread_revision"
+  - "cmd.chat.delete"
+negative_constraints:
+  - "Do not delete the content of an artifact or a chat before the 7 days are over."
+  - "Do not clear a legal hold."
+owner_hints:
+  - Plans/Runtime_Artifacts_Panel.md
+```
+
+ContractRef: ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-010, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-052, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-153, ContractName:Plans/storage-plan.md#SP-3208, ContractName:Plans/UI_Command_Catalog.md#UCC-255

@@ -93847,6 +93847,171 @@
       "event_test_requirements": [
         "Assert cmd.history.import records a dispatch receipt and emits no unregistered event."
       ]
+    },
+    "catalog.artifacts_delete": {
+      "ui_element_id": "catalog.artifacts_delete",
+      "ui_location": "Settings > History > Artifacts > an artifact > Delete; Settings > History > Cleanup > a group > Delete",
+      "ui_command_id": "cmd.artifacts.delete",
+      "handler_location": "handlers::artifacts::delete",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Moves one artifact, or one group of the cleanup list, to Recently removed, where it stays for 7 days",
+        "Unavailable with a projected disabled reason unless: a person sent it, the lifecycle record exists (SP-3208) and storage can be written",
+        "The answers that change nothing follow Plans/Runtime_Artifacts_Panel.md#RAP-152",
+        "cmd.artifacts.delete must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.artifacts.delete must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.artifacts.delete; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.artifacts_delete.availability",
+      "disabled_reason_projection": "state.commands.artifacts_delete.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.artifacts.delete has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.artifacts.delete.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.artifacts_delete exposes a stable role/name/description matching cmd.artifacts.delete.",
+        "keyboard_access": "catalog.artifacts_delete is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.artifacts_delete preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.artifacts_delete surfaces state.commands.artifacts_delete.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.artifacts_delete.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.artifacts.delete reaches handlers::artifacts::delete with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_delete.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.artifacts_delete.availability and disabled copy reads state.commands.artifacts_delete.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_delete.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.artifacts.delete has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_delete.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.artifacts.delete records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.artifacts_restore": {
+      "ui_element_id": "catalog.artifacts_restore",
+      "ui_location": "Settings > History > Cleanup > Recently removed > Bring back",
+      "ui_command_id": "cmd.artifacts.restore",
+      "handler_location": "handlers::artifacts::restore",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Brings one entry back from Recently removed with the keep-for time and the pin it had",
+        "Unavailable with a projected disabled reason unless: the entry is in Recently removed and storage can be written",
+        "The answers that change nothing follow Plans/Runtime_Artifacts_Panel.md#RAP-152",
+        "cmd.artifacts.restore must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.artifacts.restore must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.artifacts.restore; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.artifacts_restore.availability",
+      "disabled_reason_projection": "state.commands.artifacts_restore.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.artifacts.restore has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.artifacts.restore.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.artifacts_restore exposes a stable role/name/description matching cmd.artifacts.restore.",
+        "keyboard_access": "catalog.artifacts_restore is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.artifacts_restore preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.artifacts_restore surfaces state.commands.artifacts_restore.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.artifacts_restore.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.artifacts.restore reaches handlers::artifacts::restore with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_restore.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.artifacts_restore.availability and disabled copy reads state.commands.artifacts_restore.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_restore.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.artifacts.restore has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_restore.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.artifacts.restore records a dispatch receipt and emits no unregistered event."
+      ]
+    },
+    "catalog.artifacts_cleanup_keep": {
+      "ui_element_id": "catalog.artifacts_cleanup_keep",
+      "ui_location": "Settings > History > Cleanup > a group > Keep",
+      "ui_command_id": "cmd.artifacts.cleanup.keep",
+      "handler_location": "handlers::artifacts::cleanup_keep",
+      "expected_event_types": [],
+      "acceptance_checks": [
+        "Takes one group off the cleanup list until something new is in it, and removes nothing",
+        "Unavailable with a projected disabled reason unless: the lifecycle record exists (SP-3208) and storage can be written",
+        "The answers that change nothing follow Plans/Runtime_Artifacts_Panel.md#RAP-152",
+        "cmd.artifacts.cleanup.keep must have a typed payload/result contract or explicit route/open no-persist disposition",
+        "cmd.artifacts.cleanup.keep must declare state selector, disabled reason, receipt or event effect, and regression evidence before production certification"
+      ],
+      "evidence_required": "Production wiring contract for cmd.artifacts.cleanup.keep; Production certification requires render/control evidence, dispatcher fixture, typed payload/result assertion, projected state selector, disabled-reason proof, receipt/event assertion, accessibility check, and regression test evidence.",
+      "state_selector": "state.commands.artifacts_cleanup_keep.availability",
+      "disabled_reason_projection": "state.commands.artifacts_cleanup_keep.disabled_reason",
+      "effect_contract": {
+        "effect_kind": "receipt",
+        "description": "cmd.artifacts.cleanup.keep has no declared event; dispatch records a command receipt and the owner's typed answer.",
+        "receipt_or_event_refs": [
+          "cmd.artifacts.cleanup.keep.dispatch_receipt"
+        ]
+      },
+      "accessibility_contract": {
+        "role_or_semantics": "catalog.artifacts_cleanup_keep exposes a stable role/name/description matching cmd.artifacts.cleanup.keep.",
+        "keyboard_access": "catalog.artifacts_cleanup_keep is reachable and activatable by keyboard where the control is visible.",
+        "focus_management": "catalog.artifacts_cleanup_keep preserves visible focus and returns focus deterministically after dispatch or error.",
+        "disabled_announcement": "catalog.artifacts_cleanup_keep surfaces state.commands.artifacts_cleanup_keep.disabled_reason to assistive technology when unavailable."
+      },
+      "test_evidence": [
+        {
+          "test_id": "wiring.catalog.artifacts_cleanup_keep.dispatcher",
+          "evidence_kind": "dispatcher_fixture",
+          "requirement": "Dispatching cmd.artifacts.cleanup.keep reaches handlers::artifacts::cleanup_keep with typed args/result contract."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_cleanup_keep.state_projection",
+          "evidence_kind": "state_projection",
+          "requirement": "Availability reads state.commands.artifacts_cleanup_keep.availability and disabled copy reads state.commands.artifacts_cleanup_keep.disabled_reason."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_cleanup_keep.effect",
+          "evidence_kind": "receipt_or_event_assertion",
+          "requirement": "cmd.artifacts.cleanup.keep has no declared event; dispatch records a command receipt and the owner's typed answer."
+        },
+        {
+          "test_id": "wiring.catalog.artifacts_cleanup_keep.accessibility",
+          "evidence_kind": "accessibility_regression",
+          "requirement": "Render/control evidence proves role/name, keyboard activation, focus handling, and disabled-state announcement."
+        }
+      ],
+      "event_test_requirements": [
+        "Assert cmd.artifacts.cleanup.keep records a dispatch receipt and emits no unregistered event."
+      ]
     }
   }
 }
