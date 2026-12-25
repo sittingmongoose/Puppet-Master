@@ -25,7 +25,7 @@ LEAST_SHARE_ON_FILM = .95
 LONGEST_LOSS = .1
 LARGEST_DRIFT = .1
 LATEST_PICTURE = .25
-LEAST_MOVING_PIXELS = 5
+LEAST_MOVING_PIXELS = 8
 
 
 def digest(path):
@@ -148,6 +148,11 @@ def changed(a, b, tolerance=24):
                for i in range(0, len(a), 3))
 
 
+def changes_from_the_farthest(pictures):
+    farthest = max(pictures, key=lambda picture: changed(pictures[0], picture))
+    return [changed(farthest, picture) for picture in pictures]
+
+
 def symbol_faults(maximum, expected):
     if expected == 'motion' and maximum < LEAST_MOVING_PIXELS:
         return [f'the symbol does not move: at most {maximum} pixels change']
@@ -199,7 +204,7 @@ def judge_page(video, page):
         if mine:
             start, end = mine[0][0], mine[-1][0]
             w, h, frames = decode(video, row['captureBox'], 'rgb24', max(0, start - .001), end + .001)
-            delta = [changed(frames[0], f) for f in frames]
+            delta = changes_from_the_farthest(frames)
             faults += symbol_faults(max(delta), expected)
             result.update(start=start, end=end, frames=len(frames), width=w, height=h, max_changed_pixels=max(delta),
                 different_frames=sum(d >= LEAST_MOVING_PIXELS for d in delta))
@@ -322,9 +327,15 @@ def selftest():
     assert number_on(strip([0, 0, *cells[2:]]), 12 * len(cells), 12) is None
     assert number_on(strip([*cells[:-1], 1 - cells[-1]]), 12 * len(cells), 12) is None
 
-    assert symbol_faults(5, 'motion') == symbol_faults(4, 'still') == []
-    only('the symbol does not move', symbol_faults(4, 'motion'))
-    only('the symbol moves', symbol_faults(5, 'still'))
+    def picture(*lit):
+        return b''.join(bytes([255 if pixel in lit else 0] * 3) for pixel in range(40))
+
+    left, middle, right = picture(*range(0, 6)), picture(*range(6, 9)), picture(*range(20, 26))
+    assert changes_from_the_farthest([middle, left, right]) == [9, 0, 12]
+    assert changes_from_the_farthest([left, left]) == [0, 0]
+    assert symbol_faults(8, 'motion') == symbol_faults(7, 'still') == []
+    only('the symbol does not move', symbol_faults(7, 'motion'))
+    only('the symbol moves', symbol_faults(8, 'still'))
 
     recording = dict(encoder='h264_vaapi', stop=dict(status='complete', recording=dict(status='complete')))
     good = dict(ok=True, stopped=None, calibration=dict(calibrated=True), recording=recording, dpr=1)
