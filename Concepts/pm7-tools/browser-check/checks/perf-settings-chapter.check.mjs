@@ -2734,6 +2734,121 @@ export async function wheelPairRoute(t, surface) {
 	}
 }
 
+export const KEY_JUMP = { inputs: ['End', 'PageDown', 'a press in the scroll bar\'s track', 'a search jump'], chapters: ['code', 'general'], bar: 16, track: 0.85 };
+export function keyJumpVerdict(list, label) {
+	return list.map((c) => {
+		const search = c.input === KEY_JUMP.inputs[3], track = c.input === KEY_JUMP.inputs[2];
+		const why = track && !(c.bar > 0) ? 'no scroll bar is drawn to press' : !c.seen ? 'the input was not seen' : c.seen.top > 0 ? `the page stood at ${c.seen.top} px when the input came, not at its top` : track && c.seen.what !== 'settings-document' ? `the press landed on ${c.seen.what}, not on the scroll bar`
+			: c.late && c.seen.waiting ? `${c.seen.waiting} lists or pages still waited in the chapter that should be complete` : !c.late && !c.seen.waiting ? 'nothing was left to draw at the input, so this load proves nothing'
+				: c.got.went == null || c.want.went == null ? 'no row in view to measure from' : c.want.went <= WHEEL_DISTANCE.tol ? 'the input did not move the finished page' : search && c.want.target == null ? 'the searched setting is not in view on the finished page' : '';
+		const at = (x) => search ? `${x.went} px, the setting ${x.target == null ? 'out of view' : `${Math.round(x.target)} px from the top`}` : `${x.went} px`;
+		return { name: `${label}: FO-265 ${c.input} right after ${c.late ? 'a complete' : 'a just-pressed'} ${c.ch} lands where it does on another load's finished page`,
+			ok: !why && Math.abs(c.got.went - c.want.went) <= WHEEL_DISTANCE.tol && (!search || (c.got.target != null && Math.abs(c.got.target - c.want.target) <= WHEEL_DISTANCE.tol)),
+			detail: why || `landed at ${at(c.got)}; the finished page at ${at(c.want)}; ${c.seen.waiting} lists or pages still to draw at the input` };
+	});
+}
+function drawScrollBar(width) {
+	const style = document.createElement('style');
+	style.textContent = `#pm-settings-root #settings-document { scrollbar-width: auto !important; } #pm-settings-root #settings-document::-webkit-scrollbar { width: ${width}px !important; }`;
+	document.head.append(style);
+}
+function sectionHeights() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), tall = (n) => n ? Math.round(n.getBoundingClientRect().height * 10) / 10 : null;
+	return { top: Math.round(sc.scrollTop * 10) / 10, view: sc.clientHeight, height: sc.scrollHeight, sections: [...sc.querySelectorAll('.settings-section[data-section-id]')].map((n) => ({ id: n.dataset.sectionId, at: Math.round((n.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop) * 10) / 10, section: tall(n), list: tall(n.querySelector(':scope > .setting-list')), head: tall(n.querySelector('[data-o55-fill-head]')), rows: n.querySelectorAll('.setting-row').length, waits: !!n.querySelector(':scope > .setting-list:is([data-o55-fill]), [data-o55-fill-head]') })) };
+}
+async function keyJumpInput(t, f, input, target, beforeKey = async () => {}) {
+	const [end, pageDown, track] = KEY_JUMP.inputs;
+	if (input === end || input === pageDown) {
+		const title = await f.locator('#settings-document .o55-group-title').first().boundingBox();
+		await t.page.mouse.click(title.x + 6, title.y + 8);
+		await beforeKey();
+		await t.page.keyboard.press(input);
+	} else if (input === track) {
+		const box = await f.locator('#settings-document').boundingBox();
+		await t.page.mouse.click(box.x + box.width - KEY_JUMP.bar / 2, box.y + box.height * KEY_JUMP.track);
+	} else {
+		const field = f.locator('#pm-settings-root input[placeholder^="Search settings"]').first();
+		await field.click(); await field.fill(target.label);
+		await f.locator(`[data-search-result][data-search-payload*='"id":"${target.id}"']`).first().click();
+	}
+	await atRest(t, f);
+}
+async function keyJumpRead(f, map, input, target) {
+	const at = await f.evaluate(wheelDistanceWhere);
+	const seen = await f.evaluate((search) => window.__pscTrace.inputs.filter((i) => search ? i.kind === 'result' : i.kind === 'key' || i.kind === 'press').pop() || null, input === KEY_JUMP.inputs[3]);
+	return { seen, at: { went: wheelTravel(map, at.rows, input === KEY_JUMP.inputs[0] ? 'end' : null, at.rest), target: target ? at.rows[target.row] ?? null : null } };
+}
+async function searchTarget(t, f, map) {
+	const rows = await f.evaluate((y) => Object.entries(y).sort((a, b) => b[1] - a[1]).map(([row]) => ({ row, label: document.getElementById(row)?.querySelector('.setting-label')?.textContent.trim() })).filter((r) => r.label), map.y);
+	const field = f.locator('#pm-settings-root input[placeholder^="Search settings"]').first();
+	for (const r of rows.slice(2, 40)) {
+		await field.click(); await field.fill(r.label); await atRest(t, f);
+		const id = await f.evaluate((row) => {
+			for (const n of document.querySelectorAll('[data-search-result="setting"]')) { const { id } = JSON.parse(n.dataset.searchPayload); if (row === id || row.endsWith(`-${id}`) || row.endsWith(id)) return id; }
+			return null;
+		}, r.row);
+		if (id) { await field.fill(''); await t.page.keyboard.press('Escape'); return { ...r, id }; }
+	}
+	return null;
+}
+export async function keyJumpRoute(t, surface, ch) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const [end, pageDown, track, search] = KEY_JUMP.inputs;
+	const asked = t.args.inputs ? String(t.args.inputs).split(',') : KEY_JUMP.inputs, unknown = asked.filter((input) => !KEY_JUMP.inputs.includes(input));
+	if (unknown.length) throw new Error(`--set inputs names no input: ${unknown.join(', ')}`);
+	for (const look of looks) {
+		const list = [];
+		let guarded = false;
+		{
+			const other = ch === 'code' ? 'general' : 'code';
+			const open = async (bar, ready) => {
+				const f = await openTracedLoad(t, surface, look);
+				if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+				if (bar) await f.evaluate(drawScrollBar, KEY_JUMP.bar);
+				await openChapter(f, other);
+				if (ready) await openChapter(f, ch);
+				return f;
+			};
+			for (const [bar, inputs] of [[false, [end, pageDown, search]], [true, [track]]].map(([drawnBar, group]) => [drawnBar, group.filter((input) => asked.includes(input))]).filter(([, group]) => group.length)) {
+				const ref = await open(bar, true), map = await ref.evaluate(wheelDistanceMap), want = {};
+				await restAtTop(t, ref);
+				const target = inputs.includes(search) ? await searchTarget(t, ref, map) : null;
+				if (inputs.includes(search) && !target) { await t.check(`${look} ${surface}: a setting far down ${ch} can be searched for`, false, 'no search result for any of its lower rows'); return; }
+				const drawn = bar ? await ref.evaluate(() => { const s = document.querySelector('#pm-settings-root #settings-document'); return s.offsetWidth - s.clientWidth; }) : 0;
+				for (const input of inputs) { await restAtTop(t, ref); await keyJumpInput(t, ref, input, target); want[input] = (await keyJumpRead(ref, map, input, target)).at; }
+				await logTrace(t, ref, `${look} ${surface} keys ${ch} finished`);
+				const done = await open(bar, true);
+				await done.evaluate(wheelDistanceMap);
+				for (const input of inputs) {
+					await restAtTop(t, done); await keyJumpInput(t, done, input, target);
+					const r = await keyJumpRead(done, map, input, target);
+					list.push({ ch, input, late: true, bar: drawn, seen: r.seen, got: r.at, want: want[input] });
+				}
+				await logTrace(t, done, `${look} ${surface} keys ${ch} complete`);
+				for (const input of inputs) {
+					const f = await open(bar, false);
+					await chapterLink(f, ch).click();
+					let before = null;
+					await keyJumpInput(t, f, input, target, async () => { before = await f.evaluate(sectionHeights); });
+					const r = await keyJumpRead(f, map, input, target);
+					if (before) {
+						const landed = await f.evaluate(sectionHeights);
+						await f.evaluate(wheelDistanceMap); await restAtTop(t, f); await atRest(t, f);
+						t.log(`${look} ${surface} keys ${ch} heights, ${input}: ${JSON.stringify({ before, landed, drawn: await f.evaluate(sectionHeights), finished: await ref.evaluate(sectionHeights) })}`);
+					}
+					list.push({ ch, input, late: false, bar: drawn, seen: r.seen, got: r.at, want: want[input] });
+					await logTrace(t, f, `${look} ${surface} keys ${ch} just pressed, ${input}`);
+				}
+			}
+		}
+		t.log(`${look} ${surface} keys and jumps: ${JSON.stringify(list.map((c) => [c.ch, c.input, c.late ? 'complete' : 'fresh', c.want, c.got, c.seen?.waiting, c.seen?.what]))}`);
+		for (const row of keyJumpVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
 export const END_SPACE = { cases: [['code', 'measured'], ['code', 'at once'], ['general', 'measured'], ['general', 'at once'], ['code', 'drawn']], tol: 1, ready: 'pm-settings-heights-ready', wait: 45000 };
 export function endSpaceVerdict(list, label) {
 	return list.map((c) => {
@@ -3621,6 +3736,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 a long wheel right after a chapter is pressed never films an empty chapter area (${surface})`] = (t) => neverBlankRoute(t, surface);
 	tests[`FO-265 reports of skipped sections held back, no section in view is skipped after a long wheel right after General is pressed (${surface})`] = (t) => heldReportsRoute(t, surface);
 	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
+	for (const ch of KEY_JUMP.chapters) tests[`FO-265 keys and jumps right after ${ch} is pressed land where they do on the finished page (${surface})`] = (t) => keyJumpRoute(t, surface, ch);
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const width of NARROW.widths) tests[`FO-265 a ${width} px wide view: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => narrowRoute(t, surface, width);
 	for (const kind of Object.keys(ROW_TEXT.kinds)) tests[`FO-265 row text ${kind}: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => rowTextRoute(t, surface, kind);

@@ -2180,7 +2180,22 @@ const modeSpread = (img, rect) => {
 	assert.equal(reports({ seen: [shown, shown, shown] }).ok, false);
 	assert.equal(reports({ seen: [shown, shown, shown, { ...shown, top: 0 }] }).ok, false, 'a view the wheel did not move proves nothing');
 
-	const { narrowVerdict, rowTextVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const { keyJumpVerdict, narrowVerdict, rowTextVerdict, KEY_JUMP } = await import('../checks/perf-settings-chapter.check.mjs');
+	const [end, , track, search] = KEY_JUMP.inputs;
+	const jump = (o) => keyJumpVerdict([{ ch: 'code', input: end, late: false, bar: 0, seen: { waiting: 12, what: 'End' }, got: { went: 17000, target: null }, want: { went: 17000, target: null }, ...o }], 'basic-dark normal')[0];
+	assert.equal(jump({}).ok, true);
+	assert.equal(jump({ got: { went: 15500, target: null } }).ok, false, 'an End that stops short is red');
+	assert.equal(jump({ seen: null }).ok, false);
+	assert.equal(jump({ seen: { waiting: 12, what: 'PageDown', top: 9 } }).ok, false, 'a page already 9 px down when the key comes is not the case');
+	assert.equal(jump({ seen: { waiting: 0, what: 'End' } }).ok, false, 'a just-pressed case with nothing waiting proves nothing');
+	assert.equal(jump({ late: true, seen: { waiting: 0, what: 'End' } }).ok, true);
+	assert.equal(jump({ late: true }).ok, false, 'a complete case with lists still waiting is not one');
+	assert.equal(jump({ want: { went: 0, target: null }, got: { went: 0, target: null } }).ok, false, 'an input that moves nothing proves nothing');
+	assert.equal(jump({ input: track, bar: 0, seen: { waiting: 12, what: 'settings-document' } }).ok, false, 'no scroll bar, no press');
+	assert.equal(jump({ input: track, bar: 16, seen: { waiting: 12, what: 'setting-row' } }).ok, false, 'a press beside the bar is not a press in it');
+	assert.equal(jump({ input: track, bar: 16, seen: { waiting: 12, what: 'settings-document' } }).ok, true);
+	assert.equal(jump({ input: search, got: { went: 9000, target: 300 }, want: { went: 9000, target: 120 } }).ok, false, 'the searched setting has to stand at the same height');
+	assert.equal(jump({ input: search, got: { went: 9000, target: 120 }, want: { went: 9000, target: 120 } }).ok, true);
 	const never = { ch: 'code', where: 5.5, late: false, wheel: 5000, full: 5000, fullTheme: 'basic-dark', went: 5000, waiting: 9, after: 60, from: 0, theme: 'basic-dark', opened: ['general', 'code'] };
 	const narrow = (o) => narrowVerdict([{ ...never, asked: 720, panel: 720, ...o }], 'basic-dark normal')[0];
 	assert.equal(narrow({}).ok, true);
