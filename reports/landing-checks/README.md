@@ -123,9 +123,12 @@ Concepts-only landings, each checked with `--concepts-only --compare-full`, show
 finding nothing the light check missed; one of the five is recorded at 2026-11-30. Until they exist
 a landing uses `--compare-full` and its full check's exit, and the light check alone decides
 nothing: it never runs `run-gates`, `audit-governance` or the plan-migration check, which is exactly
-what the comparison measures. A new failure from `validate_pm7_build`, `validate_pm7_canon`,
-`validate_pm7_demo_canon` or `validate_pm7_onboarding_rulings` stops such a landing although the
-landing check exits 1: these page checks rarely name the file that broke them.
+what the comparison measures.
+
+The landing check does not stop on a new failure from `validate_pm7_build`, `validate_pm7_canon`,
+`validate_pm7_demo_canon` or `validate_pm7_onboarding_rulings` that names no file of the branch: it
+exits 1, and these page checks rarely name the file that broke them. Until `pm-land.py` stops on one,
+the lander of a `Concepts/` change reads those rows and repairs a new failure before publishing.
 
 The November 21, 2026 trials checked the unchanged commits listed below.
 

@@ -40,7 +40,7 @@ def check(history_base=None):
     for path in PLANS.glob('*.md'):
         text = path.read_text()
         if path.name != 'Decision_Log.md':
-            require(not forbidden.search(text), path.name + ': prototype-only product prose remains')
+            require(not forbidden.search(text), 'Plans/' + path.name + ': prototype-only product prose remains')
         for block in BLOCK.finditer(text):
             if not re.search(r'^plan_unit_id:', block[1], re.M):
                 continue
