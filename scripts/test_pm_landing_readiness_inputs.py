@@ -217,7 +217,8 @@ class ReadinessInputs(F.LandingRun):
 
     def bind_the_artifact(self):
         self.make_receipt = json.dumps({"artifact_hashes": {
-            f"{self.module.READINESS_AUDIT_REL}/{self.artifact}": hashlib.sha256((self.source / self.artifact).read_bytes()).hexdigest()}})
+            f"{self.module.READINESS_AUDIT_REL}/{path.relative_to(self.source).as_posix()}": hashlib.sha256(path.read_bytes()).hexdigest()
+            for path in self.source.rglob("*") if path.is_file() and path.name != "VALIDATOR_RECEIPT.json"}})
         (self.source / "VALIDATOR_RECEIPT.json").write_text(self.make_receipt)
         self.certify()
 
@@ -242,7 +243,7 @@ class ReadinessInputs(F.LandingRun):
         self.bind_the_artifact()
         self.record()
         (self.source / self.artifact).write_text("altered! audit bytes\n")
-        self.assert_refused_before_checks(f"1 of its files changed or are missing, first {self.artifact}")
+        self.assert_refused_before_checks(f"1 of its files changed, are missing or do not belong to it, first {self.artifact}")
 
     def test_a_new_edition_handed_in_by_name_belongs_to_the_certificate_that_comes_in(self):
         self.bind_the_artifact()
@@ -255,6 +256,9 @@ class ReadinessInputs(F.LandingRun):
         self.timeouts.clear()
         self.compare("--readiness-audit-root", str(self.source))
         self.assertNotIn("another certificate edition", self.stderr)
+        code, out = self.run_main("--record-baseline", "--baseline", "baseline.json", "--readiness-audit-root", str(installed))
+        self.assertEqual(code, 3, out + self.stderr)
+        self.assertIn("holds another certificate edition than this tree", self.stderr)
 
     def test_changes_during_exports_stop_before_classifying_failures(self):
         self.record()

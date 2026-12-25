@@ -29,7 +29,7 @@ from urllib.parse import urlparse
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-from pm_readiness_audit import AUDIT_REL, SNAPSHOT_CAPABILITY, audit_input, logical_path, snapshot_for, tree_paths
+from pm_readiness_audit import AUDIT_REL, SNAPSHOT_CAPABILITY, OtherEdition, ask_first, audit_input, logical_path, snapshot_for, tree_paths
 from pm_shared_runs import RUN_COST_FIELDS, SharedRuns, peak_memory_mb, peak_since_the_program_began_mb
 from pm_tree_reads import RAW_CAPTURE_LINK, exact_path_in
 from pm_wiring_inventory import command_handler_bindings, wiring_command_excluded
@@ -80,6 +80,8 @@ def rel(path: Path) -> str:
 
 
 def exact_path(ref: str) -> tuple[Path | None, dict[str, Any] | None]:
+    if Path(ref).is_relative_to(AUDIT_REL):
+        ask_first(ROOT)
     snapshot = snapshot_for(ROOT)
     return exact_path_in(ROOT, ref, pinned=None if snapshot is None else (ROOT / AUDIT_REL, snapshot))
 
@@ -7937,7 +7939,10 @@ def main() -> int:
         args.subcheck_timeout_seconds = DEFAULT_SUBCHECK_TIMEOUT_SECONDS
     if not hasattr(args, "paths"):
         args.paths = []
-    report = COMMANDS[args.command](args)
+    try:
+        report = COMMANDS[args.command](args)
+    except OtherEdition as problem:
+        report = report_status(args.command, [{"error": "other_certificate_edition", "detail": str(problem)}])
     report.update(process_cost())
     write_report(report, args.report)
     output_fields = {"check", "status", "failures", "generated_at_utc"}

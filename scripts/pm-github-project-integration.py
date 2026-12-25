@@ -17,12 +17,12 @@ from pm_emit_only_event_contract import (
     DENIAL, DISPOSITION, deny_admission, disposition_failures,
     input_shape_failures, invalid_input_report, preexisting_registry_unchanged,
 )
+from pm_readiness_audit import ask_first
 from pm_registry_rows import registry_schema_errors
 from pm_schema_verdicts import SchemaVerdicts, content_validator
 
 ROOT = Path(__file__).resolve().parents[1]
 from pm_pnc019_currentness import event_authority_denominator_status  # noqa: E402 - the denominator state comes from the installed edition
-from pm_readiness_audit import ask_first  # noqa: E402
 PAYLOAD = "Plans/github_project_event_payloads.schema.json"
 ADMISSION = "Plans/github_project_event_admission.json"
 EVENTS = {

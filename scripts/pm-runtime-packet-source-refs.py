@@ -16,6 +16,8 @@ import zipfile
 from pathlib import Path
 from typing import Any
 
+from pm_readiness_audit import ask_first
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET_NAME = "PM_Remaining_Runtime_Integration_Final_CORRECTED_2026-08-13"
@@ -97,6 +99,7 @@ def build_index(archive_path: Path) -> dict[str, Any]:
 
 
 def live_root_plan_files() -> list[Path]:
+    ask_first(ROOT)
     return sorted(
         path for path in (ROOT / "Plans").rglob("*")
         if path.is_file()

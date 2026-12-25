@@ -25,11 +25,12 @@ def configure(namespace: dict, *, outdir: str | None, command: str) -> None:
         output=Path(chosen).expanduser().resolve(strict=False)
     elif command=='validate':
         output=resolve_evidence_input(root,LOGICAL)
-        problem=other_edition(root,output)
-        if problem is not None:
-            raise EvidencePathError(problem)
     else:
         raise EvidencePathError('generation requires an explicit --outdir outside the repository')
+    installed=command=='validate' and (not chosen or output==(root/LOGICAL).resolve())
+    problem=other_edition(root,output) if installed else None
+    if problem is not None:
+        raise EvidencePathError(problem)
     if command=='generate':
         if output.is_relative_to(root):
             raise EvidencePathError('raw Event Authority evidence must be outside the repository')
