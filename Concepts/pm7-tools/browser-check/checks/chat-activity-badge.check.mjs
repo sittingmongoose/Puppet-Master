@@ -1,6 +1,6 @@
 // FO-120. Real Orbit renderer and existing work fixtures, on Home and the chat's own page, normal and opaque.
 // Tool stopping bar: a reproduced real false pass or product bug stops; other tool issues go to TOOL-ISSUES.md.
-// --set chat=<5.6 Pro build> --set phase=structure|motion|compare (default structure)
+// --set chat=<5.6 Pro build> --set phase=structure|motion|compare|selftest (default structure)
 // motion: record on Windows/Nas1 at 60 fps; all work glyphs, status rhythms and density tiers. No Mac motion claims.
 // compare: --set base=<pre-fix PM7 build>, short before/after working/complete/waiting film for Jared.
 import { LOOKS } from '../browser-check.config.mjs';
@@ -16,6 +16,7 @@ const STATES = ['working','complete','waiting','failed','failed-running','paused
 const statusFor = s => s==='complete'?'complete':s==='waiting'?'waiting':null;
 const AWAKE = 'pm-still=off';
 const NUMBER_BITS = 20, NUMBER_CELL = 12;
+const CONTROL_TONES = [100, 130], CONTROL_SIZE = 8, CONTROL_EDGE = 2;
 let framesNumbered = 0;
 const list = (s, fallback) => s ? String(s).split(',') : fallback;
 const url = p => (/^[a-z][a-z0-9+.-]*:/i.test(p) ? p : pathToFileURL(p).href) + '?o55=off&' + AWAKE + '&fo120=' + Date.now();
@@ -30,6 +31,8 @@ async function open(t, page, surface, override) {
     f = t.root === t.page ? t.page.mainFrame() : t.root;
   }
   await f.waitForFunction(() => window.__PM56_BOOT_OK && window.PM56_EXT?.ctx && window.PM56_DEMO);
+  const holdsAfter = await f.evaluate(() => String(window.PM_STILL?.after));
+  await t.check('the page never holds its own loops', ['undefined', 'Infinity'].includes(holdsAfter), `it holds them after ${holdsAfter} ms without input`);
   await f.evaluate(() => {
     PM56_DEMO.selectThread('query'); PM56_DEMO.pauseWorking(); PM56_DEMO.setVariant(2, 1);
     if (window.PMW?.chatCol) { PMW.chatCol.show(); PMW.chatCol.setWidth(760); }
@@ -233,7 +236,7 @@ async function structure(t, page, surface) {
 }
 
 async function numberTheFrames(f) {
-  await f.evaluate(([bits,size,before])=>{
+  await f.evaluate(([bits,size,before,tones])=>{
     const strip=document.createElement('div'),cells=Array.from({length:2+2*bits},(_,i)=>{
       const cell=document.createElement('i');cell.style.cssText=`position:absolute;left:${i*size}px;top:0;width:${size}px;height:${size}px;background:#000`;strip.append(cell);return cell;
     });
@@ -245,10 +248,23 @@ async function numberTheFrames(f) {
       last++;
       const digits=Array.from({length:bits},(_,i)=>last>>i&1);
       [1,0,...digits,...digits.map(d=>1-d)].forEach((d,i)=>{cells[i].style.background=d?'#fff':'#000';});
+      const square=document.getElementById('fo120-control'),tone=tones[last%2];if(square)square.style.background=`rgb(${tone},${tone},${tone})`;
       return last;
     };
-  },[NUMBER_BITS,NUMBER_CELL,framesNumbered]);
+  },[NUMBER_BITS,NUMBER_CELL,framesNumbered,CONTROL_TONES]);
   return f.locator('#fo120-frame-number').boundingBox();
+}
+
+async function numberOnScreen(t,strip) {
+  const {width,data}=await t.pixels(),row=Math.floor(strip.y+strip.height/2);
+  const digits=Array.from({length:2+2*NUMBER_BITS},(_,i)=>+(data[(row*width+Math.floor(strip.x+(i+.5)*NUMBER_CELL))*4]>128));
+  return digits.slice(2,2+NUMBER_BITS).reduce((sum,digit,i)=>sum+digit*2**i,0);
+}
+
+async function putControlSquare(symbol) {
+  await symbol.evaluate((e,size)=>{const q=document.createElement('i');q.id='fo120-control';q.style.cssText=`position:absolute;inset:0;margin:auto;width:${size}px;height:${size}px`;e.style.position='relative';e.append(q);},CONTROL_SIZE);
+  const box=await symbol.locator('#fo120-control').boundingBox();
+  return {x:box.x+CONTROL_EDGE,y:box.y+CONTROL_EDGE,width:box.width-2*CONTROL_EDGE,height:box.height-2*CONTROL_EDGE};
 }
 
 // Geometry supports the native film review; it is not a substitute for painted-frame motion evidence.
@@ -277,55 +293,72 @@ async function watchClearance(f, start) {
   },[STAGE+' .orbit-node[data-k="'+await f.evaluate(()=>window.__fo120.nodeKey)+'"] .orbit-node-symbol',start]);
 }
 
+async function interval(t,f,scene,tag,s,{index=6,dense=0,reduced=false,alternating=false,during}={}) {
+  if(s==='complete'){await state(f,'working',await f.evaluate(()=>window.__fo120.savedSteps.length-1));await settled(f);}
+  await t.mark(tag+' begins');const fixture=await state(f,s,index,dense);
+  if(reduced)await reducedEntry(t,f,tag);await settled(f);
+  const r=await inspect(t,f,tag,statusFor(s));
+  const loc=f.locator(STAGE+' .orbit-node[data-k="'+await f.evaluate(()=>window.__fo120.nodeKey)+'"] .orbit-node-symbol');
+  const node=loc.locator('..');
+  await f.waitForFunction(key=>{const n=document.querySelector('.working-card[data-card="primary"] .orbit-node[data-k="'+key+'"]');if(!n)return false;const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));},await f.evaluate(()=>window.__fo120.nodeKey));
+  await t.visible(node,tag+': outer tile is on screen and uncovered');
+  const row={tag,look:scene.look,fixture,...r,numberBox:scene.numberBox,captureBox:await loc.boundingBox(),nativeExpectation:!reduced&&['working','waiting','failed-running'].includes(s)?'motion':'still'};
+  if(alternating)Object.assign(row,{captureBox:await putControlSquare(loc),nativeExpectation:'alternating',tones:CONTROL_TONES});
+  if(!statusFor(s))await t.check(tag+': original work glyph stays on the outer node',r.glyph===fixture.expectedGlyph,JSON.stringify({expected:fixture.expectedGlyph,actual:r.glyph}));
+  if((s==='working'||s==='failed-running')&&!reduced)await t.check(tag+': full inner moving anatomy retained',r.parts.length>0&&r.parts.some(p=>p.name!=='none'),JSON.stringify(r.parts));
+  if(row.nativeExpectation==='motion')await t.check(tag+': the symbol\'s own loop runs',r.parts.some(p=>p.name!=='none'&&p.play==='running'),JSON.stringify(r.parts));
+  await watchClearance(f,true);
+  await t.mark(tag+' steady');
+  // The mandatory reader judges every native GPU-video frame after the run. Keep screenshot polling out of the
+  // film: it would add capture load and sample only a fraction of the encoded frames.
+  await f.waitForTimeout(row.nativeExpectation==='motion'?(s==='working'?2400:2800):1200);
+  await during?.();
+  const {drawn,...clearance}=await watchClearance(f,false);
+  if(alternating)await loc.evaluate(e=>{e.style.position='';document.getElementById('fo120-control').remove();});
+  Object.assign(row,{drawn,clearance});framesNumbered=(drawn.at(-1)?.[0]??framesNumbered)+1;
+  await t.check(tag+': moving tubes stay inside the outer tile and clear of the label',clearance.frames>10&&clearance.missingFrames===0&&clearance.changedGlyphFrames===0&&clearance.minEdge>=0&&clearance.labelOverlap===0,JSON.stringify(clearance));
+  if(row.nativeExpectation==='motion')await t.check(tag+': the loop still runs at the end',clearance.loopStillRuns,JSON.stringify(clearance));
+  await t.mark(tag+' ends');scene.observations.push(row);
+}
+
 async function motion(t,page,surface) {
-  const f=await open(t,page,surface), observations=[];
+  const f=await open(t,page,surface);
   await t.emulate({reducedMotion:'no-preference',forcedColors:'none'});
   await f.evaluate(()=>{document.documentElement.dataset.motion='full';document.body.classList.remove('pm56-reduced');});
-  const numberBox=await numberTheFrames(f);
-  const interval=async(tag,s,index=6,dense=0,reduced=false)=>{
-    if(s==='complete'){await state(f,'working',await f.evaluate(()=>window.__fo120.savedSteps.length-1));await settled(f);}
-    await t.mark(tag+' begins');const fixture=await state(f,s,index,dense);
-    if(reduced)await reducedEntry(t,f,tag);await settled(f);
-    const r=await inspect(t,f,tag,statusFor(s));
-    const loc=f.locator(STAGE+' .orbit-node[data-k="'+await f.evaluate(()=>window.__fo120.nodeKey)+'"] .orbit-node-symbol');
-    const node=loc.locator('..');
-    await f.waitForFunction(key=>{const n=document.querySelector('.working-card[data-card="primary"] .orbit-node[data-k="'+key+'"]');if(!n)return false;const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));},await f.evaluate(()=>window.__fo120.nodeKey));
-    await t.visible(node,tag+': outer tile is on screen and uncovered');
-    const row={tag,fixture,...r,numberBox,captureBox:await loc.boundingBox(),nativeExpectation:!reduced&&['working','waiting','failed-running'].includes(s)?'motion':'still'};
-    if(!statusFor(s))await t.check(tag+': original work glyph stays on the outer node',r.glyph===fixture.expectedGlyph,JSON.stringify({expected:fixture.expectedGlyph,actual:r.glyph}));
-    if((s==='working'||s==='failed-running')&&!reduced)await t.check(tag+': full inner moving anatomy retained',r.parts.length>0&&r.parts.some(p=>p.name!=='none'),JSON.stringify(r.parts));
-    if(row.nativeExpectation==='motion')await t.check(tag+': the symbol\'s own loop runs',r.parts.some(p=>p.name!=='none'&&p.play==='running'),JSON.stringify(r.parts));
-    await watchClearance(f,true);
-    await t.mark(tag+' steady');
-    // The mandatory reader judges every native GPU-video frame after the run. Keep screenshot polling out of the
-    // film: it would add capture load and sample only a fraction of the encoded frames.
-    await f.waitForTimeout(row.nativeExpectation==='motion'?(s==='working'?2400:2800):1200);
-    const {drawn,...clearance}=await watchClearance(f,false);
-    Object.assign(row,{drawn,clearance});framesNumbered=(drawn.at(-1)?.[0]??framesNumbered)+1;
-    await t.check(tag+': moving tubes stay inside the outer tile and clear of the label',clearance.frames>10&&clearance.missingFrames===0&&clearance.changedGlyphFrames===0&&clearance.minEdge>=0&&clearance.labelOverlap===0,JSON.stringify(clearance));
-    if(row.nativeExpectation==='motion')await t.check(tag+': the loop still runs at the end',clearance.loopStillRuns,JSON.stringify(clearance));
-    await t.mark(tag+' ends');observations.push(row);
-  };
+  const scene={numberBox:await numberTheFrames(f),observations:[]};
   await t.mark('clip start');
   for(const name of list(t.args.looks,LOOKS)) {
-    await look(t,f,name);
+    await look(t,f,name);scene.look=name;
+    await interval(t,f,scene,`${page} ${surface} ${name} control`,'paused',{alternating:true});
     const count=await f.evaluate(()=>window.__fo120.savedSteps.length);
-    for(const i of list(t.args.kinds,Array.from({length:count},(_,i)=>i)).map(Number))await interval(`${page} ${surface} ${name} working ${i}`,'working',i);
+    for(const i of list(t.args.kinds,Array.from({length:count},(_,i)=>i)).map(Number))await interval(t,f,scene,`${page} ${surface} ${name} working ${i}`,'working',{index:i});
     // Real scripted-only subjects (MCP, skills) also used to put their glyph beside Pip.
     const extras=await f.evaluate(()=>{const c=PM56_EXT.ctx(),known=new Set(window.__fo120.savedSteps.map(s=>s.icon));return [...new Map(Object.values(c.D.workRuns).flatMap(r=>r.steps).filter(s=>s.icon&&!known.has(s.icon)).map(s=>[s.icon,s])).values()];});
     for(const extra of extras){
       await f.evaluate(extra=>{const a=window.__fo120.savedSteps;window.__fo120.restore=a[6];a[6]={...a[6],...extra};},extra);
-      await interval(`${page} ${surface} ${name} working ${extra.icon}`,'working');
+      await interval(t,f,scene,`${page} ${surface} ${name} working ${extra.icon}`,'working');
       await f.evaluate(()=>{window.__fo120.savedSteps[6]=window.__fo120.restore;});
     }
-    for(const s of STATES.filter(s=>s!=='working'))await interval(`${page} ${surface} ${name} ${s}`,s);
-    for(const dense of [18,24])await interval(`${page} ${surface} ${name} density ${dense}`,'working',6,dense);
+    for(const s of STATES.filter(s=>s!=='working'))await interval(t,f,scene,`${page} ${surface} ${name} ${s}`,s);
+    for(const dense of [18,24])await interval(t,f,scene,`${page} ${surface} ${name} density ${dense}`,'working',{dense});
     await t.emulate({reducedMotion:'reduce'});
-    for(const s of STATES)await interval(`${page} ${surface} ${name} reduced ${s}`,s,6,0,true);
+    for(const s of STATES)await interval(t,f,scene,`${page} ${surface} ${name} reduced ${s}`,s,{reduced:true});
     await t.emulate({reducedMotion:'no-preference'});
   }
   await t.mark('clip end');
-  writeFileSync(join(t.run.dir,`fo120-motion-${page}-${surface}.json`),JSON.stringify(observations,null,2));
+  writeFileSync(join(t.run.dir,`fo120-motion-${page}-${surface}.json`),JSON.stringify(scene.observations,null,2));
+}
+
+async function selftest(t) {
+  const f=await open(t,'home','normal'),scene={numberBox:await numberTheFrames(f),observations:[],look:'basic-dark'};
+  await look(t,f,scene.look);
+  await interval(t,f,scene,'a loop that runs','working');
+  const shown=await numberOnScreen(t,scene.numberBox);
+  await t.check('the screen shows the number that the page wrote down last',shown===framesNumbered,JSON.stringify({shown,framesNumbered}));
+  const heard=new Map(),listening=Object.create(t,{check:{value:async(name,ok)=>{heard.set(name,ok);}}});
+  await interval(listening,f,scene,'a loop that stops','working',{during:()=>f.evaluate(()=>{const style=document.createElement('style');style.textContent='.nx-p{animation-play-state:paused!important}';document.head.append(style);})});
+  const red=[...heard].filter(([,ok])=>!ok).map(([name])=>name);
+  await t.check('a loop that stops during its state is noticed, and nothing else is',red.join()==='a loop that stops: the loop still runs at the end',JSON.stringify(red));
 }
 
 async function compare(t) {
@@ -345,7 +378,8 @@ async function compare(t) {
 export const tests={};
 for(const page of ['home','chat']) for(const surface of ['normal','sandbox']) {
   tests[`${page} ${surface}`]=async t=>{
-    if(String(t.args.phase)==='compare') {if(page==='home'&&surface==='normal')await compare(t);return;}
+    const alone={compare,selftest}[String(t.args.phase)];
+    if(alone){if(page==='home'&&surface==='normal')await alone(t);return;}
     if(!t.app.surfaces().includes(surface)||page==='chat'&&!t.args.chat){t.log('surface/page not selected');return;}
     if(String(t.args.phase)==='motion')await motion(t,page,surface);else await structure(t,page,surface);
   };

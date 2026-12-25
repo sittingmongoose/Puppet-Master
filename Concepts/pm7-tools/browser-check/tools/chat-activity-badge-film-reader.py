@@ -11,17 +11,21 @@ Stopping bar: reproduced real false passes/product bugs stop; other tool issues
 are recorded on TOOL-ISSUES.md. No motion verdict without a finished GPU run
 and a film that shows the page's own frames.
 """
+import contextlib
 import hashlib
+import io
+from itertools import groupby
 import json
 import math
 from pathlib import Path
 import statistics
 import subprocess
 import sys
+import tempfile
 
 REFRESH = 1 / 60
-LEAST_BRIEF_REFRESHES = 30
-LEAST_SHARE_ON_FILM = .95
+LEAST_SHARE_DRAWN = .7
+LARGEST_SHARE_LOST = .05
 LONGEST_LOSS = .1
 LARGEST_DRIFT = .1
 LATEST_PICTURE = .25
@@ -36,15 +40,14 @@ def digest(path):
     return h.hexdigest()
 
 
-def decode(video, box, pixels, start=None, end=None):
+def decode(video, box, pixels, start=0, count=None):
     x, y = math.floor(box['x']), math.floor(box['y'])
     w = math.ceil(box['x'] + box['width']) - x
     h = math.ceil(box['y'] + box['height']) - y
     if min(x, y) < 0 or min(w, h) < 1:
         raise ValueError('invalid capture box')
-    seek = [] if start is None else ['-ss', str(start)]
-    length = [] if end is None else ['-t', str(end - (start or 0))]
-    cmd = ['ffmpeg', '-v', 'error', *seek, '-i', str(video), *length, '-map', '0:v:0',
+    limit = [] if count is None else ['-frames:v', str(count)]
+    cmd = ['ffmpeg', '-v', 'error', '-ss', f'{start:.6f}', '-i', str(video), *limit, '-map', '0:v:0',
            '-vf', f'crop={w}:{h}:{x}:{y}:exact=1',
            '-fps_mode', 'passthrough', '-pix_fmt', pixels, '-f', 'rawvideo', '-']
     r = subprocess.run(cmd, capture_output=True, check=True)
@@ -101,46 +104,48 @@ def page_to_film(drawn, shown):
     return statistics.median(lags)
 
 
-def pictures_of(drawn, film):
-    numbers = {number for number, _ in drawn}
-    return [(at, number) for at, number in film if number in numbers]
+def pictures_of(video, box, film, numbers):
+    mine = [k for k, (_, number) in enumerate(film) if number in numbers]
+    if not mine:
+        return 0, 0, []
+    first, count = mine[0], mine[-1] - mine[0] + 1
+    w, h, pictures = decode(video, box, 'rgb24', (film[first - 1][0] + film[first][0]) / 2 if first else 0, count)
+    if len(pictures) != count:
+        raise ValueError(f'{len(pictures)} pictures decoded where the film holds {count}')
+    return w, h, [(k, pictures[k - first]) for k in mine]
 
 
 def held_against_the_page(drawn, film, lag):
-    mine = pictures_of(drawn, film)
-    shown = first_shown(mine)
+    numbers = {number for number, _ in drawn}
+    shown = {number: at for number, at in first_shown(film).items() if number in numbers}
+    order = [number for number, _ in groupby(number for _, number in film if number is not None) if number in numbers]
     ends = [at for _, at in drawn[1:]] + [drawn[-1][1] + REFRESH]
-    judged = sum(end - at for (_, at), end in zip(drawn, ends) if end - at <= 1.5 * REFRESH) / REFRESH
-    lost, longest, k = 0, 0, 0
-    while k < len(drawn):
-        if drawn[k][0] in shown:
-            k += 1
-            continue
-        first = k
-        while k < len(drawn) and drawn[k][0] not in shown:
-            k += 1
-        again = drawn[k][1] if k < len(drawn) else ends[-1]
-        longest = max(longest, again - drawn[first][1])
-        refreshes = round((again - drawn[max(0, first - 1)][1]) / REFRESH)
-        lost += min(k - first, refreshes - 1 if first else refreshes)
-    share = 1 - lost / judged if judged else 0
+    lasted = ends[-1] - drawn[0][1]
+    gaps, covered = [], drawn[0][1]
+    for (number, at), end in zip(drawn, ends):
+        if number in shown:
+            gaps.append(at - covered)
+            covered = max(end, at + REFRESH)
+    gaps.append(ends[-1] - covered)
+    lost, longest = sum(max(0, gap) for gap in gaps), max(0, *gaps)
+    drew = sum(end - at for (_, at), end in zip(drawn, ends) if end - at <= LONGEST_LOSS) / lasted
     drift = abs(page_to_film(drawn, shown) - lag) if shown else 0
     late = max((shown[number] - lag - end for (number, _), end in zip(drawn, ends) if number in shown), default=0)
     faults = []
-    if judged < LEAST_BRIEF_REFRESHES:
-        faults.append(f'could not be judged: only {judged:.0f} refreshes of the page had a frame of their own')
-    elif share < LEAST_SHARE_ON_FILM:
-        faults.append(f'{lost} of {judged:.0f} pictures that the page drew are not on the film')
+    if drew < LEAST_SHARE_DRAWN:
+        faults.append(f'could not be judged: the page drew in only {drew:.0%} of this time')
+    if lost > LARGEST_SHARE_LOST * lasted:
+        faults.append(f'{lost * 1000:.0f} of {lasted * 1000:.0f} ms of the page are not on the film')
     if longest > LONGEST_LOSS:
-        faults.append(f'{longest * 1000:.0f} ms of the page are not on the film')
-    if any(b < a for (_, a), (_, b) in zip(mine, mine[1:])):
+        faults.append(f'{longest * 1000:.0f} ms in a row are not on the film')
+    if any(b <= a for a, b in zip(order, order[1:])):
         faults.append('the pictures are not in the order in which the page drew them')
     if drift > LARGEST_DRIFT:
         faults.append(f'the pictures stand {drift * 1000:.0f} ms from where the page drew them')
     if late > LATEST_PICTURE:
         faults.append(f'a picture came {late * 1000:.0f} ms after the page had gone on to the next one')
-    return mine, faults, dict(page_frames=len(drawn), on_film=len(shown), judged=round(judged), lost=lost,
-        share_on_film=round(share, 3), longest_loss_ms=round(longest * 1000), drift_ms=round(drift * 1000), latest_ms=round(late * 1000))
+    return faults, dict(page_frames=len(drawn), on_film=len(shown), share_drawn=round(drew, 3), lasted_ms=round(lasted * 1000),
+        lost_ms=round(lost * 1000), longest_loss_ms=round(longest * 1000), drift_ms=round(drift * 1000), latest_ms=round(late * 1000))
 
 
 def changed(a, b, tolerance=24):
@@ -151,6 +156,11 @@ def changed(a, b, tolerance=24):
 def changes_from_the_farthest(pictures):
     farthest = max(pictures, key=lambda picture: changed(pictures[0], picture))
     return [changed(farthest, picture) for picture in pictures]
+
+
+def shows_its_tone(number, picture, tones):
+    own, other = (bytes([tones[(number + k) % 2]]) * len(picture) for k in (0, 1))
+    return changed(own, picture) < LEAST_MOVING_PIXELS <= changed(other, picture)
 
 
 def symbol_faults(maximum, expected):
@@ -189,8 +199,11 @@ def rows_of(page):
             raise ValueError(f"{row['tag']}: the run did not number the frames of this state, or has no capture box")
         if overlap(row['captureBox'], row['numberBox']):
             raise ValueError(f"{row['tag']}: the frame number covers the symbol")
-        if row.get('nativeExpectation') not in ('motion', 'still'):
+        if row.get('nativeExpectation') not in ('motion', 'still', 'alternating'):
             raise ValueError(f"{row['tag']}: neither motion nor stillness is expected here")
+    controlled = {row['look'] for row in page if row['nativeExpectation'] == 'alternating'}
+    if not controlled or any(row['look'] not in controlled for row in page):
+        raise ValueError('a look has no control state, so nothing shows that this film carries small changes')
     return [dict(row, drawn=[(number, milliseconds / 1000) for number, milliseconds in row['drawn']]) for row in page]
 
 
@@ -199,24 +212,21 @@ def judge_page(video, page):
     film = numbered_pictures(video, rows[0]['numberBox'])
     lag = page_to_film([frame for row in rows for frame in row['drawn']], first_shown(film))
     for row in rows:
-        expected = row['nativeExpectation']
-        mine, faults, result = held_against_the_page(row['drawn'], film, lag)
-        if mine:
-            start, end = mine[0][0], mine[-1][0]
-            w, h, frames = decode(video, row['captureBox'], 'rgb24', max(0, start - .001), end + .001)
-            delta = changes_from_the_farthest(frames)
+        expected, drawn = row['nativeExpectation'], row['drawn']
+        w, h, pictures = pictures_of(video, row['captureBox'], film, {number for number, _ in drawn})
+        missed = {k for k, picture in pictures if expected == 'alternating' and not shows_its_tone(film[k][1], picture, row['tones'])}
+        faults, result = held_against_the_page(drawn, [(at, None if k in missed else number) for k, (at, number) in enumerate(film)], lag)
+        if pictures:
+            delta = changes_from_the_farthest([picture for _, picture in pictures])
             faults += symbol_faults(max(delta), expected)
-            result.update(start=start, end=end, frames=len(frames), width=w, height=h, max_changed_pixels=max(delta),
-                different_frames=sum(d >= LEAST_MOVING_PIXELS for d in delta))
-        else:
-            faults.append('no picture of this state is on the film')
+            result.update(start=film[pictures[0][0]][0], end=film[pictures[-1][0]][0], frames=len(pictures), width=w, height=h,
+                max_changed_pixels=max(delta), different_frames=sum(d >= LEAST_MOVING_PIXELS for d in delta))
         print(f"{'FAIL' if faults else 'PASS'} {row['tag']} ({expected}): {'; '.join(faults) or 'as the page drew it'}; "
               f"{result['on_film']} of {result['page_frames']} page frames on the film, {result.get('max_changed_pixels', 0)} pixels change at most")
         yield dict(tag=row['tag'], expectation=expected, **result, faults=faults, ok=not faults)
 
 
-def main():
-    video, run, out = map(Path, sys.argv[1:4])
+def main(video, run, out):
     summary = json.loads((run/'summary.json').read_text())
     encoder = usable(summary)
     probe = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
@@ -260,8 +270,11 @@ def selftest():
                 film.append((2 + (at - start) * speed + late, max(number for number, drew in drawn if drew <= at)))
         return film
 
+    def without(film, *numbers):
+        return [(at, number) for at, number in film if number not in numbers]
+
     def said(drawn, film, lag=None):
-        return held_against_the_page(drawn, film, 2 - drawn[0][1] if lag is None else lag)[1]
+        return held_against_the_page(drawn, film, 2 - drawn[0][1] if lag is None else lag)[0]
 
     def only(what, faults):
         assert len(faults) == 1 and faults[0].startswith(what), (what, faults)
@@ -269,40 +282,45 @@ def selftest():
     steady = page(*[1] * 144)
     assert said(steady, film_of(steady)) == []
     assert said(steady, film_of(steady, lost=range(5, 140, 20))) == []
-    only('8 of 144 pictures that the page drew are not on the film', said(steady, film_of(steady, lost=range(5, 146, 18))))
+    only('133 of 2400 ms of the page are not on the film', said(steady, film_of(steady, lost=range(5, 146, 18))))
     assert said(steady, film_of(steady, lost=range(50, 55))) == []
-    only('117 ms of the page are not on the film', said(steady, film_of(steady, lost=range(50, 57))))
-    only('117 ms of the page are not on the film', said(steady, film_of(steady, lost=range(0, 7))))
-    longer = page(*[1] * 170)
-    only('117 ms of the page are not on the film', said(longer, film_of(longer, lost=[*range(50, 57), 100])))
-    only('117 ms of the page are not on the film', said(longer, film_of(longer, lost=range(163, 170))))
+    for lost in (range(50, 57), range(0, 7), range(137, 144)):
+        only('117 ms in a row are not on the film', said(steady, film_of(steady, lost=lost)))
+    assert len(said(steady, [])) == 2
 
     pausing = page(*[1] * 60, 17, *[1] * 60)
     assert said(pausing, film_of(pausing)) == []
-    only('283 ms of the page are not on the film', said(pausing, [(at, number) for at, number in film_of(pausing) if number != 61]))
-
+    assert len(said(pausing, without(film_of(pausing), 61))) == 2
     busy = page(*[1, 3] * 36)
     assert said(busy, film_of(busy)) == []
-    assert said(busy, film_of(busy, lost=range(2, 144, 4))) == []
-    only('24 of 73 pictures', said(page(*[1, 3] * 72), film_of(page(*[1, 3] * 72), lost=range(1, 288, 3))))
-    assert said(busy, [(at, number) for at, number in film_of(busy) if number != 30]) == []
-    only('2 of 37 pictures', said(busy, [(at, number) for at, number in film_of(busy) if number not in (30, 40)]))
-    slow = page(*[1, 3] * 28)
-    only('could not be judged: only 29 refreshes of the page had a frame of their own', said(slow, film_of(slow)))
-    assert said(page(*[1, 3] * 29), film_of(page(*[1, 3] * 29))) == []
+    assert said(busy, without(film_of(busy), 30, 40)) == []
+    only('150 of 2367 ms', said(busy, without(film_of(busy), 30, 40, 50)))
+    only('133 of 2367 ms', said(busy, without(film_of(busy), *range(3, 34, 4))))
+    for drew, waited, faults in ((26, 21, 0), (25, 22, 1)):
+        stalled = page(*[1] * drew, waited, *[1] * 25)
+        assert len(said(stalled, film_of(stalled))) == faults
+    only('could not be judged: the page drew in only 69% of this time', said(stalled, film_of(stalled)))
+    for refreshes, faults in ((5.9, 0), (6.1, 1)):
+        slow = page(*[refreshes] * 24)
+        assert len(said(slow, film_of(slow))) == faults
 
     fast = page(*[.25] * 576)
     assert said(fast, film_of(fast)) == []
-    only('72 of 145 pictures', said(fast, film_of(fast, rate=30)))
-    only('8 of 145 pictures', said(fast, film_of(fast, lost=[*range(0, 4), *range(140, 144)])))
+    only('1196 of 2413 ms', said(fast, film_of(fast, rate=30)))
+    assert said(fast, film_of(fast, rate=240)) == []
+    only('142 of 2413 ms', said(fast, film_of(fast, rate=240, lost=[*range(100, 120), *range(300, 320)])))
+    only('129 of 2413 ms', said(fast, film_of(fast, lost=[*range(4), *range(140, 144)])))
 
     swapped = film_of(steady)
     swapped[70], swapped[71] = (swapped[70][0], swapped[71][1]), (swapped[71][0], swapped[70][1])
     only('the pictures are not in the order', said(steady, swapped))
+    only('the pictures are not in the order', said(steady, [*film_of(steady), (4.5, 200), (4.6, 144)]))
+    assert said(steady, [*film_of(steady), (4.5, None), (4.6, 144), (4.7, 144), (4.8, 200)]) == []
     only('the pictures stand 110 ms', said(steady, film_of(steady, late=.11)))
     only('the pictures stand 110 ms', said(steady, film_of(steady, late=-.11)))
     assert said(steady, film_of(steady, late=.09)) == said(steady, film_of(steady, late=-.09)) == []
     only('the pictures stand 1', said(steady, film_of(steady, speed=1.1)))
+
     def screen_waits(seconds):
         return [(max(at, 3 + seconds) if number > 60 else at, number) for at, number in film_of(steady)]
 
@@ -310,7 +328,6 @@ def selftest():
     only('a picture came 263 ms after', said(steady, screen_waits(.28)))
     assert said(pausing, [(at + .28 * (number == 61), number) for at, number in film_of(pausing) if number != 61 or at < 3.001]) == []
 
-    assert pictures_of(steady, [(1.9, 0), (1.95, None), *film_of(steady), (9.1, 145)]) == film_of(steady)
     assert page_to_film(steady, first_shown(film_of(steady))) - (2 - steady[0][1]) < 1e-5
     assert page_to_film(steady[:3], {1: 9.0, 2: 9.5, 3: 9.1}) == 9.1 - steady[2][1]
     assert first_shown([(1.0, 4), (1.2, 4), (1.3, None), (1.4, 5)]) == {4: 1.0, 5: 1.4}
@@ -319,10 +336,13 @@ def selftest():
     def strip(digits, ink=(0, 255)):
         return bytes(ink[digit] for _ in range(12) for digit in digits for _ in range(12))
 
-    number = [1, 0, 1, 1, 0, 1]
-    cells = [1, 0, *number, *(1 - d for d in number)]
-    assert number_on(strip(cells), 12 * len(cells), 12) == 0b101101
-    assert number_on(strip(cells, ink=(70, 190)), 12 * len(cells), 12) == 0b101101
+    def cells_of(number, bits):
+        digits = [number >> i & 1 for i in range(bits)]
+        return [1, 0, *digits, *(1 - digit for digit in digits)]
+
+    cells = cells_of(0b110100, 6)
+    assert number_on(strip(cells), 12 * len(cells), 12) == 0b110100
+    assert number_on(strip(cells, ink=(70, 190)), 12 * len(cells), 12) == 0b110100
     assert number_on(strip(cells, ink=(90, 190)), 12 * len(cells), 12) is None
     assert number_on(strip([0, 0, *cells[2:]]), 12 * len(cells), 12) is None
     assert number_on(strip([*cells[:-1], 1 - cells[-1]]), 12 * len(cells), 12) is None
@@ -333,9 +353,17 @@ def selftest():
     left, middle, right = picture(*range(0, 6)), picture(*range(6, 9)), picture(*range(20, 26))
     assert changes_from_the_farthest([middle, left, right]) == [9, 0, 12]
     assert changes_from_the_farthest([left, left]) == [0, 0]
+    assert changed(bytes([100] * 6), bytes([100, 124, 100, 100, 125, 100])) == 1
     assert symbol_faults(8, 'motion') == symbol_faults(7, 'still') == []
     only('the symbol does not move', symbol_faults(7, 'motion'))
     only('the symbol moves', symbol_faults(8, 'still'))
+
+    def square(tone, other, others):
+        return bytes([tone] * 3 * (16 - others) + [other] * 3 * others)
+
+    assert shows_its_tone(4, square(100, 130, 7), (100, 130)) and shows_its_tone(5, square(130, 100, 7), (100, 130))
+    assert not shows_its_tone(5, square(100, 100, 0), (100, 130)) and not shows_its_tone(4, square(100, 130, 8), (100, 130))
+    assert not shows_its_tone(4, square(115, 115, 0), (100, 130)) and not shows_its_tone(4, square(0, 0, 0), (100, 130))
 
     recording = dict(encoder='h264_vaapi', stop=dict(status='complete', recording=dict(status='complete')))
     good = dict(ok=True, stopped=None, calibration=dict(calibrated=True), recording=recording, dpr=1)
@@ -347,15 +375,68 @@ def selftest():
                          ('recording is orphaned', dict(recording={**recording, 'stop': dict(status='complete', recording=dict(status='orphaned'))}))):
         refused(what, usable, {**good, **change})
 
-    row = dict(tag='a state', captureBox=dict(x=0, y=12, width=20, height=20), numberBox=dict(x=0, y=0, width=504, height=12), drawn=[[7, 1500.5], [8, 1517]], nativeExpectation='still')
-    assert rows_of([row]) == [{**row, 'drawn': [(7, 1.5005), (8, 1.517)]}]
+    row = dict(tag='a state', look='a look', captureBox=dict(x=0, y=12, width=20, height=20), numberBox=dict(x=0, y=0, width=504, height=12), drawn=[[7, 1500.5], [8, 1517]], nativeExpectation='still')
+    control = {**row, 'nativeExpectation': 'alternating'}
+    assert rows_of([row, control])[0] == {**row, 'drawn': [(7, 1.5005), (8, 1.517)]}
     for part in ('captureBox', 'numberBox', 'drawn'):
-        refused('did not number the frames', rows_of, [{**row, part: None}])
+        refused('did not number the frames', rows_of, [{**row, part: None}, control])
     for box in (dict(x=0, y=11.5, width=20, height=20), dict(x=503, y=0, width=20, height=20)):
-        refused('the frame number covers the symbol', rows_of, [{**row, 'captureBox': box}])
-    assert len(rows_of([{**row, 'captureBox': dict(x=504, y=0, width=20, height=20)}])) == 1
-    refused('neither motion nor stillness', rows_of, [{**row, 'nativeExpectation': None}])
-    print('PASS chat-activity-badge-film-reader: lost, late, repeated, swapped and unreadable pictures, busy and fast pages, moving and still symbols, unusable runs')
+        refused('the frame number covers the symbol', rows_of, [{**row, 'captureBox': box}, control])
+    assert len(rows_of([{**row, 'captureBox': dict(x=504, y=0, width=20, height=20)}, control])) == 2
+    refused('neither motion nor stillness', rows_of, [{**row, 'nativeExpectation': None}, control])
+    for page_of_rows in ([], [row], [control, {**row, 'look': 'another look'}]):
+        refused('no control state', rows_of, page_of_rows)
+
+    tones, wide = (100, 130), 18 * 12
+    states = dict(motion=range(100, 140), still=range(150, 190), alternating=range(200, 240))
+    film_rows = [dict(tag=name, look='a look', nativeExpectation=name, tones=tones, numberBox=dict(x=0, y=0, width=wide, height=12),
+                      captureBox=dict(x=0, y=16, width=8, height=8), drawn=[[number, number * REFRESH * 1000] for number in numbers]) for name, numbers in states.items()]
+
+    def bar(place):
+        return [50 if x // 2 == place % 4 else 20 for _ in range(8) for x in range(8)]
+
+    def symbol_of(number):
+        moving, still, alternating = (number in numbers for numbers in states.values())
+        return bar(number) if moving else bar(0) if still else [tones[number % 2] if alternating else 255] * 64
+
+    def shot(number, symbol):
+        line = [0] * 18 if number is None else cells_of(number, 8)
+        pixels = [bytes([255 * cell] * 36) for _ in range(12) for cell in line] + [bytes(wide * 3 * 4)]
+        for y in range(8):
+            pixels += [bytes([tone] * 3) for tone in symbol[8 * y:8 * y + 8]] + [bytes((wide - 8) * 3)]
+        return b''.join(pixels)
+
+    def judged(shots, rows=film_rows, summary=good):
+        with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
+            run = Path(folder)
+            video, out = run / 'film.mkv', run / 'out.json'
+            subprocess.run(['ffmpeg', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{wide}x24', '-r', '60', '-i', '-', '-c:v', 'ffv1', '-pix_fmt', 'bgr0', str(video)],
+                           input=b''.join(shot(*one) for one in shots), check=True)
+            (run / 'summary.json').write_text(json.dumps(summary))
+            (run / 'fo120-motion-home-normal.json').write_text(json.dumps(rows))
+            code = main(video, run, out)
+            film = numbered_pictures(video, film_rows[0]['numberBox'])
+            refused('1 pictures decoded where the film holds 2', pictures_of, video, film_rows[0]['captureBox'], [*film, (film[-1][0] + .1, 999)], (244, 999))
+            report = json.loads(out.read_text())
+            assert report['ok'] == (code == 0)
+            return code, [row['tag'] for row in report['rows'] if not row['ok']]
+
+    shots = [(number, symbol_of(number)) for number in range(95, 245)]
+
+    def planted(**symbols):
+        return [(number, symbols.get(f'at_{number}', symbol)) for number, symbol in shots]
+
+    assert judged(shots) == (0, [])
+    assert judged([(number, bar(0) if number in states['motion'] else symbol) for number, symbol in shots]) == (1, ['motion'])
+    assert judged(planted(at_170=bar(1))) == (1, ['still'])
+    assert judged(planted(at_210=[100] * 64, at_211=[100] * 64, at_212=[100] * 64)) == (0, [])
+    assert judged(planted(at_211=[100] * 64, at_213=[100] * 64, at_215=[100] * 64)) == (1, ['alternating'])
+    assert judged([*shots[:75], (None, [255] * 64), *shots[75:]]) == (0, [])
+    assert judged([*shots[:97], (189, [255] * 64), *shots[97:]]) == (1, ['still'])
+    refused('no motion rows', judged, shots, film_rows[1:])
+    refused('no control state', judged, shots, film_rows[:2])
+    refused('did not finish', judged, shots, film_rows, {**good, 'ok': False})
+    print('PASS chat-activity-badge-film-reader: lost, late, repeated, swapped, unreadable and foreign pictures, busy, fast and stalled pages, moving and still symbols, the control square, unusable runs, whole made-up films')
     return 0
 
 
@@ -364,4 +445,4 @@ if __name__ == '__main__':
         sys.exit(selftest())
     if len(sys.argv) != 4:
         sys.exit('usage: chat-activity-badge-film-reader.py VIDEO RUN OUT.json | --selftest')
-    sys.exit(main())
+    sys.exit(main(*map(Path, sys.argv[1:])))
