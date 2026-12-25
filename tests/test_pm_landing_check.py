@@ -2448,7 +2448,7 @@ class PageChecks(OneSubcheckLanding):
         self.recorded_then_touched()
         for self.SUBCHECK in self.PAGES:
             for status, count, *blocks in (("fail", 0, []), ("pass", 1), ("pass", 1, [self.NEW]), (None, 0, []),
-                                           ("skipped", 0, []), ("fail", 1), ("fail", 1, []), ("fail", 0, [self.NEW]),
+                                           ("skipped", 0, []), ("pass", 0, []), ("fail", 1), ("fail", 1, []), ("fail", 0, [self.NEW]),
                                            ("fail", 2, [self.NEW]), ("fail", 1, [self.NEW], [self.NEW]), ("pass", -1),
                                            ("pass", None), ("pass", "0"), ("fail", True, [self.NEW]), ("fail", 3, "bad"),
                                            ("fail", 1, None), ("fail", 1, {"error": "one"}), ("fail", 1, 1)):
@@ -2458,6 +2458,7 @@ class PageChecks(OneSubcheckLanding):
             for entry in (None, [], "pass", 0, {}, {"status": "pass"}, {"failures": 0},
                           {"status": "pass", "failures": 0, "failure_samples": None},
                           {"status": "pass", "failures": 0, "failure_samples": ""},
+                          {"status": "fail", "failures": 1, "failure_samples": [self.NEW]},
                           {"status": "pass", "failures": 0, "failure_samples": [], "returncode": 1}):
                 with self.subTest(page=self.SUBCHECK, entry=entry):
                     self.answer(entry)
