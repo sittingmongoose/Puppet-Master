@@ -5044,6 +5044,170 @@
       }
     },
     {
+      "id": "general.startup.continue-goals",
+      "label": "Goals",
+      "desc": "Opens the Goals you had open on the device you used last.",
+      "type": "toggle",
+      "default": true,
+      "scope": [
+        "global"
+      ],
+      "tier": "advanced",
+      "recommended": true,
+      "search": [
+        "another device",
+        "switch devices",
+        "pick up where you left off",
+        "goal"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "device"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "about_the_screen",
+          "project": "about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "general.startup.continue-chats",
+      "label": "Chats",
+      "desc": "Opens the chats you had open, where you stopped reading.",
+      "type": "toggle",
+      "default": true,
+      "scope": [
+        "global"
+      ],
+      "tier": "advanced",
+      "recommended": true,
+      "search": [
+        "another device",
+        "switch devices",
+        "pick up where you left off",
+        "chat",
+        "thread"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "device"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "about_the_screen",
+          "project": "about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "general.startup.continue-terminals",
+      "label": "Terminals",
+      "desc": "Shows the terminals you had open. A terminal can hold passwords.",
+      "type": "toggle",
+      "default": false,
+      "scope": [
+        "global"
+      ],
+      "tier": "advanced",
+      "recommended": false,
+      "search": [
+        "another device",
+        "switch devices",
+        "pick up where you left off",
+        "terminal"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "device"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "about_the_screen",
+          "project": "about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "general.startup.continue-unsaved-editors",
+      "label": "Unsaved editors",
+      "desc": "Takes text along that you have not saved yet.",
+      "type": "toggle",
+      "default": true,
+      "scope": [
+        "global"
+      ],
+      "tier": "advanced",
+      "recommended": true,
+      "search": [
+        "another device",
+        "switch devices",
+        "pick up where you left off",
+        "unsaved",
+        "editor",
+        "draft"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "device"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "about_the_screen",
+          "project": "about_the_screen"
+        }
+      }
+    },
+    {
+      "id": "general.startup.continue-debug-sessions",
+      "label": "Debug sessions",
+      "desc": "Shows the program you were debugging.",
+      "type": "toggle",
+      "default": false,
+      "scope": [
+        "global"
+      ],
+      "tier": "advanced",
+      "recommended": false,
+      "search": [
+        "another device",
+        "switch devices",
+        "pick up where you left off",
+        "debugger",
+        "breakpoint"
+      ],
+      "layering": {
+        "home": "everywhere",
+        "may_differ_by": [
+          "everywhere",
+          "device"
+        ],
+        "computer_key": null,
+        "combine": "most_specific",
+        "atomic_group": null,
+        "not_offered": {
+          "computer": "about_the_screen",
+          "project": "about_the_screen"
+        }
+      }
+    },
+    {
       "id":
         "general.startup.max-persisted-tabs",
       "label":
