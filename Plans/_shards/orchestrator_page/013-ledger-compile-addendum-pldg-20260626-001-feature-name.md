@@ -2,9 +2,9 @@
 
 Source: `Plans/Orchestrator_Page.md`
 
-Source lines: L1926-L2348
+Source lines: L1926-L2349
 
-Source SHA256: `0e0fc04c305bdd59760ac22d9f8366c01c564ebf261634995a0ab800e4a508b6`
+Source SHA256: `3e0c1a969e8d544a3b52dd898949562d81852ba0a68a96884c1d24a5692cba24`
 
 ---
 
@@ -263,7 +263,8 @@ canonical_text: History rows expose authority-gated actions without mutating imm
   metadata, source ledger atom lineage where applicable, and manifest identity. Export actions support selected
   rows, multi-select bundles, filtered views, zip/archive, JSON, rendered Markdown, rendered HTML, rendered PDF,
   and explicit evidence/redaction profiles. When projection state is stale, compare/export/reopen/send-forward remain
-  blocked until Rebuild succeeds.
+  blocked until Rebuild succeeds. The one exception is the compare of UCC-256 without a connection, which shows the
+  two states that are on the device and says that there may be newer ones.
 gui_related: true
 gui_classification_reason: Defines user-visible row actions, compare/export controls, rebuild affordance, and blocked
   states.

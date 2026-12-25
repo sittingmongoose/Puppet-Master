@@ -4,7 +4,7 @@ Source: `Plans/Containers_Registry_and_Unraid.md`
 
 Source lines: L6133-L6559
 
-Source SHA256: `4dd32cbfc6db960b7f5fd1f1a46491d69fa521403788f373bb2599e0f60b7b1b`
+Source SHA256: `683759e30cf2edebea351c7c90b227ae221fc6af5147d20df17750f64f182e1a`
 
 ---
 
@@ -389,7 +389,7 @@ canonical_text: >-
   diagnosis sub-classification carried inside the canonical reason-code payload for
   runtime_context_missing and runtime_context_unreachable: not_installed, not_running,
   socket_permission, ssh_auth_failed, and wrong_context. Each diagnosis state carries exactly one
-  primary recovery action: not_installed opens setup guidance; not_running offers start-and-retry;
+  primary recovery action: not_installed opens setup guidance; not_running offers start-and-retry (cmd.docker.engine.start, CRAU-142, which asks first for a context over SSH);
   socket_permission opens socket-permission remediation guidance; ssh_auth_failed re-runs SSH
   auth validation with the exact failing ssh-agent/key step disclosed; wrong_context offers
   switch-context. Remote SSH contexts, including the Unraid host path, preflight the

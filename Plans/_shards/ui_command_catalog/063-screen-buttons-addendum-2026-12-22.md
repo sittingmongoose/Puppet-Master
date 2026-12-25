@@ -2,9 +2,9 @@
 
 Source: `Plans/UI_Command_Catalog.md`
 
-Source lines: L22542-L22631
+Source lines: L22542-L22633
 
-Source SHA256: `e9cfb6e884288f20d1d5d26b9b00913f0d0914a95a9a7bddcca9646d335c2e79`
+Source SHA256: `c43db35973dae33fc106555da3490eaeb8f198e9d1b4706a27a0beb0df14b3bc`
 
 ---
 
@@ -20,7 +20,7 @@ owner_doc: Plans/UI_Command_Catalog.md
 canonical_text: >-
   The first table below this unit registers nine commands. Each has one owner unit, which says what the
   person sees, and one handler.
-  The second table names three local actions. They change only this window or the clipboard and have no
+  The second table names four local actions. They change only this window or the clipboard and have no
   command, no handler and no event. ui.mcp.look_for_servers also reads files of other programs and changes none.
   Each of the nine answers with a UICommandResponse (Plans/ui_command_response.schema.json). An answer that
   nothing changed names its reason, and a repeat with the same idempotency_key gives the first answer again
@@ -73,6 +73,7 @@ preserved_exact_tokens:
   - "ui.planning_wizard.open"
   - "ui.clipboard.copy_value"
   - "ui.mcp.look_for_servers"
+  - "ui.skills.read_instructions"
 negative_constraints:
   - "Do not add a second command for a button that one of these serves."
 owner_hints:
@@ -81,8 +82,8 @@ owner_hints:
 
 | Command ID | Label | Description | Payload | Preconditions | disabled_reasons | command_kind | Owner | Sole future handler |
 |---|---|---|---|---|---|---|---|---|
-| `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file, the catalog or a GitHub address | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, idempotency_key }`; source_kind = written, folder, skill_file, archive, catalog_entry or github_address; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog and GitHub only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
-| `cmd.mcp.server.save` | Save MCP Server | Adds or changes one MCP server definition without connecting it | `{ server_id?, expected_revision?, project_id?, label, description?, transport_kind, endpoint_or_command, scope, secret_ref?, enabled, import_source_ref?, idempotency_key }`; transport_kind = stdio, sse or http; endpoint_or_command is a program with arguments for stdio and an address for sse and http; expected_revision is required with server_id | MCP registry writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::save_server` |
+| `cmd.skill.add` | Add Skill | Adds reviewed skills from the form, a folder, a file, the catalog or a GitHub address | `{ source_kind, source_ref, home, project_id?, review_ref?, selected_skill_names[]?, enabled?, collision_answer?, expected_content_sha256?, idempotency_key }`; enabled left out = extensions.skills.auto-enable-new says it for a new skill, and with collision_answer = replace the switch stays as it is; expected_content_sha256 is the content the person saw and is required for Update; source_kind = written, folder, skill_file, archive, catalog_entry or github_address; home = everywhere or project; collision_answer = replace or keep_both | skill store writable | `permission_required`, `storage_read_only`, `unreachable` (catalog and GitHub only) | `domain_action` | `Plans/Skills_System.md#SS-060` | `handlers::skills::add` |
+| `cmd.mcp.server.save` | Save MCP Server | Adds or changes one MCP server definition without connecting it | `{ server_id?, expected_revision?, project_id?, label, description?, transport_kind, endpoint_or_command, scope, secret_ref?, secret_name?, sign_in?, folder_access?, enabled, tools_off[]?, import_source_ref?, idempotency_key }`; scope = global or project; project_id is required for scope = project; enabled is false for a new server; tools_off holds the tool_ref of each tool that is off; tools_off left out = every tool stays as it is, an empty list = every tool is on; sign_in = browser, api_key or none; folder_access = project, project_and_documents or approved_folders; secret_name is the name under which a program gets the secret; what is left out stays as it is, and for a new server sign_in left out = browser; transport_kind = stdio, sse or http; endpoint_or_command is a program with arguments for stdio and an address for sse and http; expected_revision is required with server_id | MCP registry writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/MCP_Integration.md#MI-065` | `handlers::mcp::save_server` |
 | `cmd.permissions.profile.change` | Change Permission Profile | Saves, deletes or puts into use one permission profile of the person's own | `{ operation, profile_id?, expected_revision?, name?, description?, home?, project_id?, tools?, rules[]?, scope_key?, idempotency_key }`; operation = save, delete or use; name, home, tools and rules for save; home = everywhere or project; project_id is required with home project; scope_key for use; expected_revision is required with profile_id | permission profiles writable | `permission_required`, `storage_read_only`, `stale_projection` | `domain_action` | `Plans/Permissions_System.md#PS-169` | `handlers::permissions::profile_change` |
 | `cmd.search.cancel_index_build` | Cancel Index Build | Stops the running search index build and removes its half-made part | `{ project_id, build_id, idempotency_key }`; build_id is the build the strip shows | an index build runs | `stale_projection`, `unreachable` | `domain_action` | `Plans/FinalGUISpec.md#F3-740` | `handlers::search::cancel_index_build` |
 | `cmd.docker.image.pull` | Pull Image | Fetches the newest version of an image from its registry | `{ capability_snapshot_ref, registry_id, account_ref?, repository_name, tag?, image_digest?, platform?, idempotency_key }`; exactly one of tag and image_digest | Docker reachable, registry connected | `permission_required`, `unreachable`, `not_configured` | `domain_action` | `Plans/Containers_Registry_and_Unraid.md#CRAU-139` | `handlers::docker::image_pull` |
@@ -96,5 +97,6 @@ owner_hints:
 | `ui.planning_wizard.open` | Shows the Planning Wizard page | `{ return_context_ref }` | `Plans/Planning_Wizard.md#PWIZ-155` |
 | `ui.clipboard.copy_value` | Copies one id or address | `{ value_kind, value }` | `Plans/FinalGUISpec.md#F3-739` |
 | `ui.mcp.look_for_servers` | Reads the server lists of other programs on this computer | `{ return_context_ref }` | `Plans/MCP_Integration.md#MI-065` |
+| `ui.skills.read_instructions` | Shows the SKILL.md of one skill as text that cannot be changed | `{ skill_id, home, project_id? }` | `Plans/Skills_System.md#SS-062` |
 
 ContractRef: ContractName:Plans/Skills_System.md#SS-060, ContractName:Plans/MCP_Integration.md#MI-065, ContractName:Plans/Permissions_System.md#PS-169, ContractName:Plans/FinalGUISpec.md#F3-740, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-139, ContractName:Plans/Containers_Registry_and_Unraid.md#CRAU-140, ContractName:Plans/Runtime_Artifacts_Panel.md#RAP-150, ContractName:Plans/assistant-chat-design.md#ACD-664, ContractName:Plans/Personas.md#P-146, ContractName:Plans/Wiring_Matrix.md#WM-126

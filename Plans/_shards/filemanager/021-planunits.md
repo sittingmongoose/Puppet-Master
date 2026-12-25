@@ -4,7 +4,7 @@ Source: `Plans/FileManager.md`
 
 Source lines: L642-L4406
 
-Source SHA256: `5ce0fa017e3c11d77286f0d32ddaf503c8749b5aa8f3c2fcea9239beea56fd0a`
+Source SHA256: `b673e9555ea9b0ad5a34fff1cdf54090be9cfac26ba63b9b82e31a0b72f5bb54`
 
 ---
 
@@ -929,7 +929,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileManager.md
 canonical_text: >-
-  Editor save state keeps dirty, read-only, degraded, change-marker, write-lock, stale-disk, changed-on-disk, transient save/reload failure, and recovery attention as orthogonal facts; Save is explicit, save failure leaves dirty state intact with retry, save-as, and reason, and shared buffers remain authoritative.
+  Editor save state keeps dirty, read-only, degraded, change-marker, write-lock, stale-disk, changed-on-disk, transient save/reload failure, and recovery attention as orthogonal facts; Save is explicit unless the person chose an automatic save (F-163), save failure leaves dirty state intact with retry, save-as, and reason, and shared buffers remain authoritative.
 gui_related: true
 gui_classification_reason: This unit covers user-visible dirty/read-only/degraded/change-marker/write-lock/stale-disk facts and save behavior.
 split_recommended: true
@@ -943,7 +943,7 @@ acceptance_criteria:
 - "Where more than one editor holds the same file, the shared buffer stays the authoritative copy of the content."
 - "A save that fails leaves the buffer dirty and shows the reason with retry and save-as."
 - "Dirty, read-only, degraded, change-marker, write-lock, stale-disk and changed-on-disk are tracked as independent facts, so a write-lock on the file does not make the buffer dirty."
-- "Typing in the editor updates the one shared authoritative buffer for that file path without writing the target file, which changes only when Save writes the current buffer to the file path."
+- "Typing in the editor updates the one shared authoritative buffer for that file path without writing the target file, which changes only when Save, or the automatic save of F-163, writes the current buffer to the file path."
 validation_surfaces:
 - python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits
 - python3 scripts/pm-plan-index.py validate
@@ -1432,7 +1432,7 @@ unit_type: requirement
 status: accepted
 owner_doc: Plans/FileManager.md
 canonical_text: >-
-  Editor text behavior includes per-buffer undo/redo, selection and clipboard, optional word wrap, monospace font, UTF-8 editable text, line-ending preservation, explicit Save only, binary/read-only file handling, and user-visible read-only reasons.
+  Editor text behavior includes per-buffer undo/redo, selection and clipboard, optional word wrap, monospace font, UTF-8 editable text, line-ending preservation, explicit Save with the automatic save of F-163 as a choice, binary/read-only file handling, and user-visible read-only reasons.
 gui_related: true
 gui_classification_reason: This unit covers visible text behavior, decode errors, binary/read-only states, and editor settings.
 split_recommended: false
@@ -1470,7 +1470,7 @@ preserved_exact_tokens:
 - File too large
 - read-only reason in UI
 negative_constraints:
-- No auto-save in MVP.
+- No automatic save unless the person chose one in code.editing.autosave (F-163).
 - Hex view is out of scope for MVP.
 compatibility_only_notes: []
 stale_retired_dispositions: []

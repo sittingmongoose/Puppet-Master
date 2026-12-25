@@ -4,7 +4,7 @@ Source: `Plans/assistant-chat-design.md`
 
 Source lines: L3033-L3670
 
-Source SHA256: `bfe0cf9a9c455a72ed3da8dcb738eea0c78d46c0ff153ff5ccfcdefde10e1cdc`
+Source SHA256: `29200a42f2a8a54e4e9e3467e72b9747352aaff3593a246d5f06805c227bb3cd`
 
 ---
 
@@ -306,7 +306,7 @@ Amended 2026-12-01 (DL-2612). The former delete labels and branch-deletion instr
 
 When a thread reaches `completed` or `failed` status while it still has a bound worktree, Assistant Chat performs no automatic unbind or cleanup. The worktree remains available for Merge and PR creation; dirty completed or failed worktrees surface in Source Control with combined status such as `dirty · completed` or `dirty · failed`, while the thread selector keeps the standard worktree icon. Completion may toast: "Thread completed. Worktree has uncommitted changes — merge or clean up when ready."
 
-Amended 2026-12-01 (DL-2612). Completion or failure alone does not trigger cleanup. An enabled Workspace cleanup rule may later remove an eligible worktree. For the settled-or-archived rule, require the current verified archived state from `chat.thread_archived` (Chat's closed lifecycle has `archive` and `unarchive`, with no explicit settle action yet). **Open owner item (Chat explicit settlement):** the settled-only cleanup case is unavailable until Chat defines an explicit settle action and a durable settlement record; only a verified archive qualifies now (no new Chat action or event is added here). Completion, failure, suspension, elapsed time, and a finished turn alone do not prove settlement. Require the current worktree HEAD to be an ancestor of the repository’s resolved default-branch tip, including equality. Skip this rule when either verified archive evidence or default-branch ancestry cannot be established.
+Amended 2026-12-01 (DL-2612). Completion or failure alone does not trigger cleanup. An enabled Workspace cleanup rule may later remove an eligible worktree. For the settled-or-archived rule, require the current verified archived state from `chat.thread_archived` (Chat's closed lifecycle has `archive` and `unarchive`, with no explicit settle action yet). **Open owner item (Chat explicit settlement):** the settled-only cleanup case is unavailable until Chat defines an explicit settle action and a durable settlement record; only a verified archive qualifies now (no new Chat action or event is added here). Completion, failure, suspension, elapsed time, and a finished turn alone do not prove settlement. Require the current worktree HEAD to be an ancestor of the repository’s resolved default-branch tip, including equality. Skip this rule when either verified archive evidence or default-branch ancestry cannot be established. A chat that stands under Recently removed (RAP-152) is hidden for 7 days and is not archived by that; for this rule it counts as what it was.
 
 **Four access paths (all equivalent in outcome):**
 

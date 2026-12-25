@@ -2,9 +2,9 @@
 
 Source: `Plans/Permissions_System.md`
 
-Source lines: L10464-L11483
+Source lines: L10464-L11486
 
-Source SHA256: `651eea23463547c5c7b26a992f90e7e5b2584a3faf1d295325c4aebfc68805cb`
+Source SHA256: `f9afd9df250e43dd3e06283faea8dd0d305ac3b4ef77b9830f01266b60ac68d1`
 
 ---
 
@@ -258,7 +258,10 @@ canonical_text: 'Permissions owns rule matching and durable authority; Settings 
   read_only→plan→regular→full (custom uses the stated Computer fallback), and the one FileSafe switch orders
   On before Off. The per-tool-permissions and web-tool-permissions maps stay per_item: first resolve each
   layer own answer for the exact permission key with existing owner matching/deny semantics, then protectively
-  combine simultaneous Computer-own and Project-own declared answers with deny before ask before allow. This
+  combine simultaneous Computer-own and Project-own declared answers with deny before ask before allow. An
+  entry of the per-tool-permissions map can also be ask_if_protected (SSYS-080). It stands between ask and
+  allow. At each call it becomes ask when the call touches a file that FileSafe protects or when that cannot
+  be told before it runs, and allow otherwise, so no decision ever carries a fourth value. This
   is not per-field profile merging or a reordering of independent granular durable-rule specificity. Do not
   invent extra scalar ask rows or a generic internet-use toggle from imprecise source wording; actual web/network
   policy retains its existing owner contract. Numeric declared limit rows use computer_ceiling through Settings/runtime

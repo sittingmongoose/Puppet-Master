@@ -2,9 +2,9 @@
 
 Source: `Plans/Containers_Registry_and_Unraid.md`
 
-Source lines: L10424-L10612
+Source lines: L10424-L10613
 
-Source SHA256: `4dd32cbfc6db960b7f5fd1f1a46491d69fa521403788f373bb2599e0f60b7b1b`
+Source SHA256: `683759e30cf2edebea351c7c90b227ae221fc6af5147d20df17750f64f182e1a`
 
 ---
 
@@ -138,7 +138,8 @@ canonical_text: >-
   No command of its own exists.
   When the test passes, the registry says Connected with the time.
   When the sign-in was refused, the row offers Sign in again. That is cmd.docker.browser_login for Docker Hub
-  in the browser and cmd.auth_profile.retry for the others. When the address was wrong, the row offers Change
+  in the browser and cmd.auth_profile.sign_in with the profile of that registry for the others. Only a sign-in that was
+  begun and broke off is taken up again with cmd.auth_profile.retry. When the address was wrong, the row offers Change
   address, which is cmd.integration.connection.update. After either, the test runs once more.
   Pull, Push and Browse of this registry stay greyed out until a test has passed. Other registries are not
   touched.

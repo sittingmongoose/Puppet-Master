@@ -2,9 +2,9 @@
 
 Source: `Plans/FinalGUISpec.md`
 
-Source lines: L51160-L55487
+Source lines: L51160-L55501
 
-Source SHA256: `56917644f6bd6b5a2102180ee966c03d5f9bc6db48c3318a19698a4c7aa88737`
+Source SHA256: `46d7fb6a0b556133993123ac071129c65233c6f0c024c1c2a6fa0744f235aef9`
 
 ---
 
@@ -669,6 +669,13 @@ command_payload_definitions:
             lineage, which lists it as required for the Slack webhook destination only. JUDGMENT: required for
             all six providers, with the generic text bound; alternative: required for Slack only and optional
             elsewhere.
+        quiet_hours_policy:
+          type: enum
+          required: false
+          default: urgent_only
+          values: [hold, urgent_only, always]
+          provenance: canon
+          source: "SSYS-081 canonical_text \"the choice of each destination decides\"; a new destination starts at Let urgent alerts through"
         profile:
           {type: contract, ref: Plans/Contracts_V0.md#CV-369/NotificationDestinationProfileV1, discriminator_source: {arg: provider}, required: true, default: none, provenance: canon, source: 'Plans/Decision_Log.md#DL-471, Q-F1 decided by the owner: one arg named profile, typed by CV-369''s NotificationDestinationProfileV1 and matching the selected provider.'}
       owner_request: none
@@ -709,6 +716,13 @@ command_payload_definitions:
           constraints: {min_length: 1, max_length: 256}
           provenance: gap
           gap_note: "same label gap as cmd.notifications.destination.create.display_name; optional here because the update may leave the label unchanged"
+        quiet_hours_policy:
+          type: enum
+          required: false
+          default: none
+          values: [hold, urgent_only, always]
+          provenance: canon
+          source: "SSYS-081 canonical_text \"the choice of each destination decides\"; absent leaves the stored choice as it is"
       owner_request: none
       result:
         response: Plans/ui_command_response.schema.json

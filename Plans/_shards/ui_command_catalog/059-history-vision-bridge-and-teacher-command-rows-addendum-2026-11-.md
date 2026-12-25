@@ -4,7 +4,7 @@ Source: `Plans/UI_Command_Catalog.md`
 
 Source lines: L22383-L22434
 
-Source SHA256: `e9cfb6e884288f20d1d5d26b9b00913f0d0914a95a9a7bddcca9646d335c2e79`
+Source SHA256: `c43db35973dae33fc106555da3490eaeb8f198e9d1b4706a27a0beb0df14b3bc`
 
 ---
 
@@ -22,7 +22,7 @@ Q5 resolution 9b (DL-333): UCC-100, UCC-101 and UCC-102 named these command fami
 | `cmd.history.open_row` | Open | Opens the selected historical document or run by its stable identity, read-only | `history_row_selected` | `navigation_wrapper` |
 | `cmd.history.open_artifacts` | Open Artifacts | Opens the artifacts linked to the selected row | `history_row_selected && row_artifacts_linked` | `navigation_wrapper` |
 | `cmd.history.open_evidence` | Open Evidence | Opens the evidence linked to the selected row | `history_row_selected && row_evidence_linked` | `navigation_wrapper` |
-| `cmd.history.compare_versions` | Compare Versions | Opens the deep compare of the selected document versions: side-by-side rendered diff, metadata and source-lineage pane, and atom/manifest change table; blocked while the projection is stale | `history_document_versions_selected && history_projection_current` | `navigation_wrapper` |
+| `cmd.history.compare_versions` | Compare Versions | Opens the deep compare of the selected document versions: side-by-side rendered diff, metadata and source-lineage pane, and atom/manifest change table; for two states of a test, a Goal, a setting, a backup, a session or an artifact it opens the compare of UCC-256; blocked while the projection is stale, except for UCC-256 without a connection, which shows what the device has | `(history_document_versions_selected && history_projection_current) or (history_subject_states_selected && (history_projection_current or not connected))` | `navigation_wrapper` |
 | `cmd.history.duplicate_as_draft` | Duplicate As Draft | Creates a new draft from the selected historical document; the historical record is not changed | `history_document_selected` | `domain_action` |
 | `cmd.history.reopen_in_wizard` | Reopen In Wizard | Reopens the selected historical document in the Planning Wizard as new mutable state after currentness and authority checks; the record stays immutable | `history_document_selected && history_projection_current && currentness_allows` | `domain_action` |
 | `cmd.history.send_forward` | Send Forward | Sends the selected historical document forward when currentness allows | `history_document_selected && history_projection_current && currentness_allows` | `domain_action` |

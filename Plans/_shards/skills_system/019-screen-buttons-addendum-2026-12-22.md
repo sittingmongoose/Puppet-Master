@@ -2,9 +2,9 @@
 
 Source: `Plans/Skills_System.md`
 
-Source lines: L3004-L3145
+Source lines: L3006-L3153
 
-Source SHA256: `1a083dd4d6cd3837238be9c49c03d079b8f63fbf033f35231b21ea04fdc2f06b`
+Source SHA256: `e3f9cab65eb0b67a3911fa18947d2c8168db13125a2362130fb524ed5da53fdb`
 
 ---
 
@@ -21,6 +21,10 @@ canonical_text: >-
   Add skill on Settings, Skills adds one or more skills. The person writes one in the form, or takes it from a
   folder, a single SKILL.md, a zip or tar.gz file, an entry of the catalog, or a GitHub address (SS-061). It uses
   cmd.skill.add.
+  The form writes one SKILL.md. Its Name and When to use it become name and description, and What to do becomes the text
+  below them. It needs, the tools without which it cannot work, becomes required_tool_refs. It may becomes asks_for, the most
+  that this skill may ask for (section 2.2). The review shows both, for a skill from elsewhere too. asks_for grants nothing: a
+  call beyond it is refused, and one within it is still answered by Permissions.
   The first request has no review_ref. The Skills owner reads and checks the source under SS-035, keeps it
   aside, adds nothing, and returns needs_review with a review_ref and, for each skill, its name, its
   description, its source, its tools and what is wrong with it.
@@ -30,7 +34,8 @@ canonical_text: >-
   The person reads that list, picks the skills, says where they are available and whether they are on, and
   presses Add skill. The second request carries review_ref and the picked skill names. Only then are the
   skills written.
-  The switch for on or off starts as extensions.skills.auto-enable-new says. Adding a skill never starts it,
+  The switch for on or off starts as extensions.skills.auto-enable-new says. With Replace, a request that leaves enabled
+  out keeps the switch of the skill that is replaced (SS-062). Adding a skill never starts it,
   trusts it or signs anything in.
   A skill with a name that is taken needs one answer: Replace, Keep both or Cancel. The same content again
   changes nothing and says: You already have this skill.
@@ -51,6 +56,7 @@ acceptance_criteria:
   - "The file is changed between review and Add: the request is refused and the new content is shown. Wrong: the changed content is written under the old review."
   - "A skill docs-writer exists and another docs-writer comes: the three answers are asked. Wrong: the old one is replaced without a question."
   - "extensions.skills.auto-enable-new is off and the person leaves the switch alone: the new skill arrives off. Wrong: it is on because the person had just reviewed it."
+  - "A skill is written with It may: Only read project files. Its SKILL.md says asks_for: read_project_files, and a call of it that writes a file is refused, also in YOLO. Wrong: the choice is shown in the form and stands nowhere afterwards."
   - "A skill written in the form without a word on when to use it is refused, and the text stays. Wrong: a skill that no chat ever uses."
   - "An archive with a path that leads outside is refused, and the skill folder is as before. Wrong: the harmless half of the archive is written."
   - "Offline: From the catalog and From GitHub are greyed out with the reason and From a folder works. Wrong: the whole button is greyed out."

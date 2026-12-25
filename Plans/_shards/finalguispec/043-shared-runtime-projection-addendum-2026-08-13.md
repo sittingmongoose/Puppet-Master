@@ -4,7 +4,7 @@ Source: `Plans/FinalGUISpec.md`
 
 Source lines: L5420-L27518
 
-Source SHA256: `56917644f6bd6b5a2102180ee966c03d5f9bc6db48c3318a19698a4c7aa88737`
+Source SHA256: `46d7fb6a0b556133993123ac071129c65233c6f0c024c1c2a6fa0744f235aef9`
 
 ---
 
@@ -6592,7 +6592,7 @@ canonical_text: >-
   Agent-Config setup copy separates setup success from operational evidence, exposes stable selection and
   failover reason codes plus requested/effective runtime controls, and owns Default Crew default-config
   confirmation and provider constraint explanation. Default Crew now stores only its Personas in order, which of
-  them is the lead (MS-097), and enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
+  them is the lead, if any (MS-097), and enablement. Per-member model/runtime defaults retire; the invocation sheet still resolves and confirms
   each row, including existing Copilot whole-crew normalization.
 gui_related: true
 gui_classification_reason: >-
@@ -6608,7 +6608,7 @@ acceptance_criteria:
 - "Agent-Config setup copy reports setup success separately from operational evidence, so a finished setup does not read as a passing runtime check."
 - "provider-home paths, scheduler mechanics and overlay configuration internals stay out of setup copy and appear only where a concrete /debug or audit case needs the persisted evidence."
 - "A failover row shows one stable reason code (manual_pin, provider_default, preferred_account_retained, highest_priority_eligible, lowest_pressure_eligible, auth_surface_match or server_profile_default) beside the requested and effective runtime."
-- "Default Crew stores only its Personas in order, the lead among them and its enablement, with no per-member model or runtime defaults left in it."
+- "Default Crew stores only its Personas in order, the lead among them, if there is one, and its enablement, with no per-member model or runtime defaults left in it."
 validation_surfaces:
 - "python3 scripts/pm-plan-migration.py validate --run-dir Plans/.plan_migration/pds-20260611-002-atomize-planunits"
 - "python3 scripts/pm-plan-index.py validate"

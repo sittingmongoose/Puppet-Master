@@ -2,9 +2,9 @@
 
 Source: `Plans/Runtime_Artifacts_Panel.md`
 
-Source lines: L4531-L4603
+Source lines: L4531-L4607
 
-Source SHA256: `38606be038340c05df30ba7f376bc00411f2c2245592ed81cad18ff9312f236e`
+Source SHA256: `f5feacf570a926c0f3b338319efd26f0a99532824c8a3753a802dfe5dd1696a0`
 
 ---
 
@@ -26,7 +26,10 @@ canonical_text: >-
   A pinned artifact shows Pinned in place of its expires-in line. After Unpin the line shows what the
   retention rule says now.
   Unpin on an artifact whose time is already over asks first: This artifact is past its time and will be
-  removed. Keep it or let it go.
+  removed. Keep it or let it go. Let it go opens the question of Delete and sends cmd.artifacts.delete with the pin that the
+  person saw (RAP-152). So the artifact stands under Recently removed for 7 days, and Bring back gives it its pin again.
+  cmd.artifacts.pin with pinned false is refused for such an artifact, unless another hold keeps it, because this button never
+  removes anything.
   Pinning twice gives one hold. Unpinning an artifact that is not pinned changes nothing and says so.
   The buttons are not offered on a row that has no expiry, on a usage row and on a row whose content is gone.
   In viewer mode and when storage cannot be written they are greyed out with storage_read_only. An artifact
@@ -44,6 +47,7 @@ acceptance_criteria:
   - "Unpin on an artifact with a legal hold: the legal hold stays and so does the artifact. Wrong: both holds are cleared."
   - "Two presses on Pin give one hold, and one Unpin clears it. Wrong: the artifact stays because a second hold is left."
   - "Unpin after the time is over asks before anything is removed. Wrong: it is removed at once."
+  - "Let it go is pressed there: the artifact is under Recently removed, and Bring back on day 3 pins it again. Wrong: the pin is cleared and the next clean-up removes it without a way back."
   - "A usage row shows no Pin. Wrong: it shows one that is greyed out for ever."
   - "Viewer mode: greyed out with storage_read_only. Wrong: the row says Pinned until the page is loaded again."
 validation_surfaces:

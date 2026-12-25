@@ -2,9 +2,9 @@
 
 Source: `Plans/Formatters_System.md`
 
-Source lines: L283-L1109
+Source lines: L288-L1114
 
-Source SHA256: `1a6f8cad4e269ed16142af0a5ab18ffc94b9179f6368b8b87b850dd331a658f7`
+Source SHA256: `7cb0ecf858952e39d967da943840ae71edb1a2b8af115540a149a111d9f93a9e`
 
 ---
 
@@ -76,7 +76,7 @@ plan_unit_id: FS-003
 unit_type: requirement
 status: accepted
 owner_doc: Plans/Formatters_System.md
-canonical_text: A Formatter is a stateless external command that transforms a file in place after hosted file-write/edit tools succeed, and the formatter trigger event is the File.Edited-equivalent internal event carrying file path and extension for write, edit, patch, and multiedit operations.
+canonical_text: A Formatter is a stateless external command that transforms a file in place after hosted file-write/edit tools succeed or, when the person chose it, at the person's own save and paste (FS-076). For the assistant's edits the formatter trigger event is the File.Edited-equivalent internal event carrying file path and extension for write, edit, patch, and multiedit operations.
 gui_related: false
 gui_classification_reason: This unit defines runtime formatter and event semantics, not GUI presentation.
 split_recommended: false
@@ -87,7 +87,7 @@ acceptance_criteria:
 - The behavior is addressable through this fine-grained PlanUnit instead of broad FS-001 coverage.
 - ContractRefs, anchors or aliases, exact tokens, examples, negative constraints, compatibility notes, stale/retired dispositions, owner boundaries, and source lineage remain traceable.
 - No WorkNodes, NodeSeeds, executable queues, final node manifests, or production build tasks are created.
-- "A formatter runs only after the hosted file-write or edit tool has succeeded, and transforms the file in place."
+- "For an edit of the assistant, a formatter runs only after the hosted file-write or edit tool has succeeded, and transforms the file in place. For the person's own save and paste FS-076 says when it runs."
 - "The formatter trigger is the File.Edited-equivalent internal event raised for a write, edit, patch or multiedit operation."
 - "That trigger event carries the file path and the file extension, which are what formatter matching reads."
 - "A formatter carries no state between invocations: each run is an external command over the file as it stands."
