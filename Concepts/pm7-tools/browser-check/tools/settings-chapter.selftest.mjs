@@ -2343,6 +2343,7 @@ const modeSpread = (img, rect) => {
 	const jump = (o) => keyJumpVerdict([{ ch: 'code', input: end, late: false, bar: 0, seen: { waiting: 12, what: 'End' }, got: { went: 17000, target: null }, want: { went: 17000, target: null }, ...o }], 'basic-dark normal')[0];
 	assert.equal(jump({}).ok, true);
 	assert.equal(jump({ got: { went: 15500, target: null } }).ok, false, 'an End that stops short is red');
+	assert.equal(jump({ input: KEY_JUMP.inputs[4], want: { went: 2376, target: null }, got: { went: 2231, target: null } }).ok, false, 'three PageDowns that land 145 px off are red');
 	assert.equal(jump({ seen: null }).ok, false);
 	assert.equal(jump({ seen: { waiting: 12, what: 'PageDown', top: 9 } }).ok, false, 'a page already 9 px down when the key comes is not the case');
 	assert.equal(jump({ seen: { waiting: 0, what: 'End' } }).ok, false, 'a just-pressed case with nothing waiting proves nothing');
@@ -2354,6 +2355,24 @@ const modeSpread = (img, rect) => {
 	assert.equal(jump({ input: track, bar: 16, seen: { waiting: 12, what: 'settings-document' } }).ok, true);
 	assert.equal(jump({ input: search, got: { went: 9000, target: 300 }, want: { went: 9000, target: 120 } }).ok, false, 'the searched setting has to stand at the same height');
 	assert.equal(jump({ input: search, got: { went: 9000, target: 120 }, want: { went: 9000, target: 120 } }).ok, true);
+	const { landedThenStill, endThenVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const at = (y) => ({ a: y, b: y + 100 });
+	const film = (...rows) => rows.map((y, n) => [n * 100, at(y)]);
+	assert.deepEqual(landedThenStill(film(0, 0, 300, 792, 792, 792, 792, 792), 100), { shown: true, landed: true, after: 200, moved: 0 }, 'a smooth scroll lands and stays');
+	assert.equal(landedThenStill(film(0, 0, 792, 792, 792, 792, 0, 0), 100).moved, 792, 'a late jump after the landing is seen');
+	assert.equal(landedThenStill(film(0, 0, 0, 0, 0, 0), 100).shown, false, 'a lost input never shows');
+	const endPair = (o) => endThenVerdict([{ ch: 'code', input: 'End then PageUp', sent: true, waiting: 9, heard: 0, known: true, moves: true, shown: true, landed: true, after: 90, moved: 0, off: 0, ...o }], 'basic-dark normal').map((row) => row.ok);
+	assert.deepEqual(endPair({}), [true, true]);
+	assert.deepEqual(endPair({ moved: 786 }), [false, true]);
+	assert.deepEqual(endPair({ off: 1890 }), [true, false]);
+	assert.deepEqual(endPair({ shown: false }), [false, true]);
+	assert.deepEqual(endPair({ waiting: 0 }), [false, false]);
+	assert.deepEqual(endPair({ heard: 1 }), [false, false]);
+	assert.deepEqual(endPair({ known: false }), [false, false]);
+	assert.deepEqual(endPair({ input: 'End and stay', end: 0 }), [true, true, true]);
+	assert.deepEqual(endPair({ input: 'End and stay', end: 6 }), [true, true, false]);
+	assert.deepEqual(endPair({ input: 'End and stay', end: 0, waiting: 0 }), [false, false, false]);
+
 	const never = { ch: 'code', where: 5.5, late: false, wheel: 5000, full: 5000, fullTheme: 'basic-dark', went: 5000, waiting: 9, after: 60, from: 0, theme: 'basic-dark', opened: ['general', 'code'] };
 	const narrow = (o) => narrowVerdict([{ ...never, asked: 720, panel: 720, ...o }], 'basic-dark normal')[0];
 	assert.equal(narrow({}).ok, true);

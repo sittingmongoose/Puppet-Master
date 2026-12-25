@@ -2760,7 +2760,7 @@ export async function wheelPairRoute(t, surface) {
 	}
 }
 
-export const KEY_JUMP = { inputs: ['End', 'PageDown', 'a press in the scroll bar\'s track', 'a search jump'], chapters: ['code', 'general'], bar: 16, track: 0.85 };
+export const KEY_JUMP = { inputs: ['End', 'PageDown', 'a press in the scroll bar\'s track', 'a search jump', 'three PageDowns'], chapters: ['code', 'general'], bar: 16, track: 0.85, repeat: { presses: 3, apart: 80, after: 300 } };
 export function keyJumpVerdict(list, label) {
 	return list.map((c) => {
 		const search = c.input === KEY_JUMP.inputs[3], track = c.input === KEY_JUMP.inputs[2];
@@ -2782,13 +2782,21 @@ function sectionHeights() {
 	const sc = document.querySelector('#pm-settings-root #settings-document'), tall = (n) => n ? Math.round(n.getBoundingClientRect().height * 10) / 10 : null;
 	return { top: Math.round(sc.scrollTop * 10) / 10, view: sc.clientHeight, height: sc.scrollHeight, sections: [...sc.querySelectorAll('.settings-section[data-section-id]')].map((n) => ({ id: n.dataset.sectionId, at: Math.round((n.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop) * 10) / 10, section: tall(n), list: tall(n.querySelector(':scope > .setting-list')), head: tall(n.querySelector('[data-o55-fill-head]')), rows: n.querySelectorAll('.setting-row').length, waits: !!n.querySelector(':scope > .setting-list:is([data-o55-fill]), [data-o55-fill-head]') })) };
 }
-async function keyJumpInput(t, f, input, target, beforeKey = async () => {}) {
-	const [end, pageDown, track] = KEY_JUMP.inputs;
-	if (input === end || input === pageDown) {
-		const title = await f.locator('#settings-document .o55-group-title').first().boundingBox();
-		await t.page.mouse.click(title.x + 6, title.y + 8);
+const titleSpot = async (f) => { const box = await f.locator('#settings-document .o55-group-title').first().boundingBox(); return { x: box.x + 6, y: box.y + 8 }; };
+const atMs = (t, from, ms) => t.page.waitForTimeout(Math.max(0, ms - (Date.now() - from)));
+async function keyJumpInput(t, f, input, target, beforeKey = async () => {}, pressed = null, spot = null) {
+	const [end, pageDown, track, , thrice] = KEY_JUMP.inputs;
+	if (input === end || input === pageDown || input === thrice) {
+		const at = spot || await titleSpot(f);
+		await t.page.mouse.click(at.x, at.y);
 		await beforeKey();
-		await t.page.keyboard.press(input);
+		if (input !== thrice) await t.page.keyboard.press(input);
+		else if (pressed === null) for (let n = 0; n < KEY_JUMP.repeat.presses; n++) { await t.page.keyboard.press(pageDown); await atRest(t, f); }
+		else {
+			await atMs(t, pressed, KEY_JUMP.repeat.after);
+			const first = Date.now();
+			for (let n = 0; n < KEY_JUMP.repeat.presses; n++) { await atMs(t, first, n * KEY_JUMP.repeat.apart); await t.page.keyboard.press(pageDown); }
+		}
 	} else if (input === track) {
 		const box = await f.locator('#settings-document').boundingBox();
 		await t.page.mouse.click(box.x + box.width - KEY_JUMP.bar / 2, box.y + box.height * KEY_JUMP.track);
@@ -2801,7 +2809,7 @@ async function keyJumpInput(t, f, input, target, beforeKey = async () => {}) {
 }
 async function keyJumpRead(f, map, input, target) {
 	const at = await f.evaluate(wheelDistanceWhere);
-	const seen = await f.evaluate((search) => window.__pscTrace.inputs.filter((i) => search ? i.kind === 'result' : i.kind === 'key' || i.kind === 'press').pop() || null, input === KEY_JUMP.inputs[3]);
+	const seen = await f.evaluate(([search, back]) => window.__pscTrace.inputs.filter((i) => search ? i.kind === 'result' : i.kind === 'key' || i.kind === 'press').at(-back) || null, [input === KEY_JUMP.inputs[3], input === KEY_JUMP.inputs[4] ? KEY_JUMP.repeat.presses : 1]);
 	return { seen, at: { went: wheelTravel(map, at.rows, input === KEY_JUMP.inputs[0] ? 'end' : null, at.rest), target: target ? at.rows[target.row] ?? null : null } };
 }
 async function searchTarget(t, f, map) {
@@ -2817,13 +2825,104 @@ async function searchTarget(t, f, map) {
 	}
 	return null;
 }
+export const END_THEN = { inputs: ['End then PageUp', 'End then the wheel up', 'End and stay'], after: 240, apart: 150, views: 2, still: 300, tail: 1000, tol: 1 };
+const rowsApart = (a, b) => { const both = Object.keys(a).filter((id) => id in b); return both.length ? Math.round(Math.max(...both.map((id) => Math.abs(a[id] - b[id]))) * 10) / 10 : null; };
+export function landedThenStill(frames, second) {
+	const first = frames.findIndex(([at]) => at >= second), before = frames[Math.max(0, first - 1)]?.[1];
+	const differs = (a, b) => { const apart = rowsApart(a, b); return apart === null || apart > END_THEN.tol; };
+	const start = first < 0 ? -1 : frames.findIndex(([, rows], n) => n >= first && differs(rows, before));
+	if (start < 0) return { shown: false, landed: false, after: null, moved: null };
+	const end = frames.at(-1)[0];
+	const land = frames.findIndex(([at, rows], n) => n >= start && end - at >= END_THEN.still && frames.slice(n + 1).filter(([later]) => later <= at + END_THEN.still).every(([, next]) => !differs(next, rows)));
+	if (land < 0) return { shown: true, landed: false, after: null, moved: null };
+	const moved = frames.slice(land + 1).reduce((worst, [, rows]) => Math.max(worst, rowsApart(rows, frames[land][1]) ?? Infinity), 0);
+	return { shown: true, landed: true, after: Math.round(frames[land][0] - second), moved };
+}
+export function endThenVerdict(list, label) {
+	return list.flatMap((c) => {
+		const why = !c.sent ? 'the inputs were not all seen' : !c.waiting ? 'nothing was left to draw at the first key, so this load proves nothing' : c.heard ? 'every height was already known at the first key, so this load proves nothing'
+			: !c.known ? 'the heights were not all known in time' : !c.moves ? 'the inputs did not move the finished page' : '';
+		const name = `${label}: FO-265 ${c.input} right after a just-pressed ${c.ch}`;
+		return [
+			{ name: `${name}: the last input shows and no row moves again`, ok: !why && c.shown && c.landed && c.moved <= END_THEN.tol,
+				detail: why || (!c.shown ? 'the last input never showed' : !c.landed ? 'the rows never came to stand' : `the rows stood ${c.after} ms after the last input and then moved ${c.moved} px at most until ${END_THEN.tail} ms after every height was known`) },
+			{ name: `${name}: at rest the rows stand where they stand on the finished page`, ok: !why && c.off !== null && c.off <= END_THEN.tol,
+				detail: why || (c.off === null ? 'no row of the finished page is in view' : `${c.off} px from the finished page, ${c.waiting} lists or pages still to draw at the first key`) },
+			...(c.input !== END_THEN.inputs[2] ? [] : [{ name: `${name}: the end is where End lands once every page is mounted`, ok: !why && c.end <= END_THEN.tol,
+				detail: why || `${c.end} px apart, scroll position and height: ${c.ends}` }])
+		];
+	});
+}
+function watchRows() {
+	const view = () => document.querySelector('#pm-settings-root #settings-document');
+	const read = () => {
+		const sc = view(), box = sc.getBoundingClientRect(), rows = {};
+		for (const node of sc.querySelectorAll('.setting-list > .setting-row[id], .settings-section[data-section-id], .workspace-block[id]')) {
+			const own = node.getBoundingClientRect();
+			if (!own.height || own.bottom <= box.top || own.top >= box.bottom || node.closest('details:not([open])')) continue;
+			let slide = 0;
+			for (let n = node; n && n !== sc; n = n.parentElement) { const { transform } = getComputedStyle(n); if (transform !== 'none') slide += new DOMMatrixReadOnly(transform).m42; }
+			rows[node.id || node.dataset.sectionId] = Math.round((own.top - slide - box.top) * 10) / 10;
+		}
+		return rows;
+	};
+	const seen = window.__pscRows = { frames: [], inputs: [], on: true, read };
+	const note = () => { if (seen.on) seen.inputs.push({ at: performance.now(), heard: window.__pscPasses || 0, waiting: view().querySelectorAll('[data-o55-fill], [data-o55-fill-head], [data-workspace-mounted="false"]').length }); };
+	window.addEventListener('keydown', note, true);
+	window.addEventListener('wheel', note, { capture: true, passive: true });
+	window.addEventListener('click', (e) => { if (e.target.closest?.('.domain-link')) seen.pressed = performance.now(); }, true);
+	const task = new MessageChannel(), next = () => requestAnimationFrame(() => task.port2.postMessage(0));
+	task.port1.onmessage = () => { if (!seen.on) return; seen.frames.push([performance.now(), read()]); next(); };
+	seen.frames.push([performance.now(), read()]);
+	next();
+}
+const endOfView = () => { const s = document.querySelector('#pm-settings-root #settings-document'); return [s.scrollTop, s.scrollHeight]; };
+async function endAgain(t, f, input, spot) {
+	const landed = await f.evaluate(endOfView);
+	await f.evaluate(wheelDistanceMap); await restAtTop(t, f);
+	await endThen(t, f, input, null, spot); await atRest(t, f);
+	const again = await f.evaluate(endOfView);
+	return { end: Math.round(Math.max(...landed.map((v, n) => Math.abs(v - again[n])))), ends: `${landed.join(' / ')} landed, ${again.join(' / ')} with every page mounted` };
+}
+async function endThen(t, f, input, pressed, spot) {
+	const [end, pageUp] = [KEY_JUMP.inputs[0], END_THEN.inputs[0]];
+	await t.page.mouse.click(spot.x, spot.y);
+	if (pressed !== null) await atMs(t, pressed, END_THEN.after);
+	const first = Date.now();
+	await t.page.keyboard.press(end);
+	if (input === END_THEN.inputs[2]) return;
+	if (pressed === null) await atRest(t, f); else await atMs(t, first, END_THEN.apart);
+	if (input === pageUp) await t.page.keyboard.press('PageUp'); else await t.page.mouse.wheel(0, -Math.round(spot.view * END_THEN.views));
+}
+export async function endThenCase(t, surface, look, ch, input, open) {
+	const ref = await open(false, true);
+	await ref.evaluate(wheelDistanceMap); await restAtTop(t, ref);
+	const spot = { ...(await titleSpot(ref)), view: (await ref.locator('#settings-document').boundingBox()).height };
+	await ref.evaluate(watchRows);
+	await endThen(t, ref, input, null, spot); await atRest(t, ref);
+	const want = await ref.evaluate(() => { const s = window.__pscRows; s.on = false; return { rows: s.read(), frames: s.frames }; });
+	const f = await open(false, false);
+	await f.evaluate(watchRows);
+	await chapterLink(f, ch).click();
+	const pressed = Date.now();
+	await endThen(t, f, input, pressed, spot);
+	const known = await passAfter(f, 0) && await f.waitForFunction(() => !document.querySelector('#pm-settings-root #settings-document [data-o55-fill]:not(details:not([open]) *), #pm-settings-root #settings-document [data-o55-fill-head]:not(details:not([open]) *)'), null, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+	await t.page.waitForTimeout(END_THEN.tail);
+	await atRest(t, f);
+	const got = await f.evaluate(() => { const s = window.__pscRows; s.on = false; return { rows: s.read(), frames: s.frames, inputs: s.inputs, pressed: s.pressed }; });
+	const first = got.inputs[0], second = input === END_THEN.inputs[2] ? first : got.inputs[1], still = second ? landedThenStill(got.frames, second.at) : { shown: false, landed: false, after: null, moved: null };
+	await logTrace(t, f, `${look} ${surface} keys ${ch} just pressed, ${input}`);
+	const stayed = input === END_THEN.inputs[2] ? await endAgain(t, f, input, spot) : {};
+	return { ...stayed, ch, input, sent: !!second, waiting: first?.waiting ?? 0, heard: first?.heard ?? 0, known, moves: want.frames.length > 0 && (rowsApart(want.frames[0][1], want.rows) ?? Infinity) > END_THEN.tol, off: rowsApart(got.rows, want.rows), ...still, pressToEnd: first && got.pressed ? Math.round(first.at - got.pressed) : null, apart: second ? Math.round(second.at - first.at) : null };
+}
 export async function keyJumpRoute(t, surface, ch) {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
 	await t.viewport(1920, 1080); await muteSound(t.page);
 	await t.emulate({ reducedMotion: 'no-preference' });
 	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
-	const [end, pageDown, track, search] = KEY_JUMP.inputs;
-	const asked = t.args.inputs ? String(t.args.inputs).split(',') : KEY_JUMP.inputs, unknown = asked.filter((input) => !KEY_JUMP.inputs.includes(input));
+	const [end, pageDown, track, search, thrice] = KEY_JUMP.inputs;
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const every = [...KEY_JUMP.inputs, ...END_THEN.inputs], asked = t.args.inputs ? String(t.args.inputs).split(',') : every, unknown = asked.filter((input) => !every.includes(input));
 	if (unknown.length) throw new Error(`--set inputs names no input: ${unknown.join(', ')}`);
 	for (const look of looks) {
 		const list = [];
@@ -2838,14 +2937,17 @@ export async function keyJumpRoute(t, surface, ch) {
 				if (ready) await openChapter(f, ch);
 				return f;
 			};
-			for (const [bar, inputs] of [[false, [end, pageDown, search]], [true, [track]]].map(([drawnBar, group]) => [drawnBar, group.filter((input) => asked.includes(input))]).filter(([, group]) => group.length)) {
+			for (const [bar, inputs] of [[false, [end, pageDown, search, thrice]], [true, [track]]].map(([drawnBar, group]) => [drawnBar, group.filter((input) => asked.includes(input))]).filter(([, group]) => group.length)) {
 				const ref = await open(bar, true), map = await ref.evaluate(wheelDistanceMap), want = {};
 				await restAtTop(t, ref);
 				const target = inputs.includes(search) ? await searchTarget(t, ref, map) : null;
 				if (inputs.includes(search) && !target) { await t.check(`${look} ${surface}: a setting far down ${ch} can be searched for`, false, 'no search result for any of its lower rows'); return; }
 				const drawn = bar ? await ref.evaluate(() => { const s = document.querySelector('#pm-settings-root #settings-document'); return s.offsetWidth - s.clientWidth; }) : 0;
+				await restAtTop(t, ref);
+				const spot = inputs.includes(thrice) ? await titleSpot(ref) : null;
 				for (const input of inputs) { await restAtTop(t, ref); await keyJumpInput(t, ref, input, target); want[input] = (await keyJumpRead(ref, map, input, target)).at; }
 				await logTrace(t, ref, `${look} ${surface} keys ${ch} finished`);
+				const finished = await ref.evaluate(sectionHeights);
 				const done = await open(bar, true);
 				await done.evaluate(wheelDistanceMap);
 				for (const input of inputs) {
@@ -2857,13 +2959,14 @@ export async function keyJumpRoute(t, surface, ch) {
 				for (const input of inputs) {
 					const f = await open(bar, false);
 					await chapterLink(f, ch).click();
+					const pressed = Date.now();
 					let before = null;
-					await keyJumpInput(t, f, input, target, async () => { before = await f.evaluate(sectionHeights); });
+					await keyJumpInput(t, f, input, target, input === thrice ? undefined : async () => { before = await f.evaluate(sectionHeights); }, pressed, input === thrice ? spot : null);
 					const r = await keyJumpRead(f, map, input, target);
 					if (before) {
 						const landed = await f.evaluate(sectionHeights);
 						await f.evaluate(wheelDistanceMap); await restAtTop(t, f); await atRest(t, f);
-						t.log(`${look} ${surface} keys ${ch} heights, ${input}: ${JSON.stringify({ before, landed, drawn: await f.evaluate(sectionHeights), finished: await ref.evaluate(sectionHeights) })}`);
+						t.log(`${look} ${surface} keys ${ch} heights, ${input}: ${JSON.stringify({ before, landed, drawn: await f.evaluate(sectionHeights), finished })}`);
 					}
 					list.push({ ch, input, late: false, bar: drawn, seen: r.seen, got: r.at, want: want[input] });
 					await logTrace(t, f, `${look} ${surface} keys ${ch} just pressed, ${input}`);
@@ -2872,6 +2975,19 @@ export async function keyJumpRoute(t, surface, ch) {
 		}
 		t.log(`${look} ${surface} keys and jumps: ${JSON.stringify(list.map((c) => [c.ch, c.input, c.late ? 'complete' : 'fresh', c.want, c.got, c.seen?.waiting, c.seen?.what]))}`);
 		for (const row of keyJumpVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+		const pairs = [];
+		for (const input of END_THEN.inputs.filter((name) => asked.includes(name))) {
+			const open = async (bar, ready) => {
+				const f = await openTracedLoad(t, surface, look);
+				if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+				await openChapter(f, ch === 'code' ? 'general' : 'code');
+				if (ready) await openChapter(f, ch);
+				return f;
+			};
+			pairs.push(await endThenCase(t, surface, look, ch, input, open));
+		}
+		t.log(`${look} ${surface} End then: ${JSON.stringify(pairs)}`);
+		for (const row of endThenVerdict(pairs, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
 	}
 }
 
