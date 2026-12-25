@@ -427,14 +427,13 @@ class OldEdition(unittest.TestCase):
         self.assertFalse([path for path in named if path.endswith(".schema.json")])
         found = {}
         for path in SCRIPTS.glob("*.py"):
-            text = path.read_text(encoding="utf-8")
-            if not path.name.startswith("test_") and [walk for walk in walks.finditer(text) if "rglob" in walk[0] or "os.walk" in walk[0] or "**" in walk[0]
-                                                      if (walk[1] or "").strip("'\"") != "*.schema.json"]:
-                found[path.name] = text
-        self.assertEqual(set(found), set(WALKS_PLANS_BY_ITSELF))
+            for walk in walks.finditer(path.read_text(encoding="utf-8")) if not path.name.startswith("test_") else ():
+                if ("rglob" in walk[0] or "os.walk" in walk[0] or "**" in walk[0]) and (walk[1] or "").strip("'\"") != "*.schema.json":
+                    found.setdefault(path.name, []).append(walk[0])
+        self.assertEqual({name: len(there) for name, there in found.items()}, dict.fromkeys(WALKS_PLANS_BY_ITSELF, 1), found)
         for name, words in WALKS_PLANS_BY_ITSELF.items():
             with self.subTest(name):
-                self.assertIn(words, found[name])
+                self.assertIn(words, (SCRIPTS / name).read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
