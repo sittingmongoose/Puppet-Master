@@ -3840,6 +3840,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const width of NARROW.widths) tests[`FO-265 a ${width} px wide view: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => narrowRoute(t, surface, width);
 	for (const kind of Object.keys(ROW_TEXT.kinds)) tests[`FO-265 row text ${kind}: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => rowTextRoute(t, surface, kind);
+	for (const name of Object.keys(AFTER_CHANGE.appearance)) tests[`FO-265 appearance, ${name}: a long wheel goes as far as on the finished page (${surface})`] = (t) => afterChangeRoute(t, surface, 'appearance', name);
 	for (const name of Object.keys(AFTER_CHANGE.widths)) tests[`FO-265 width, ${name}: a long wheel goes as far as on the finished page (${surface})`] = (t) => afterChangeRoute(t, surface, 'widths', name);
 	tests[`FO-265 the hidden copies are gone and the heap is reported beside main (${surface})`] = (t) => memoryRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
