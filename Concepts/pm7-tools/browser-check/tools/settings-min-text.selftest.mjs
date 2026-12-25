@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DRAWN_WORDS, enteredCounts, fullLineMatrix, LINE_SIZES, retiredRecording, retiredWordsDrawn, tests } from '../checks/settings-min-text.check.mjs';
+import { DRAWN_WORDS, enteredCounts, fullLineMatrix, LINE_SIZES, retiredControlsOf, retiredRecording, retiredWordsDrawn, tests, unnamedRetiredRows } from '../checks/settings-min-text.check.mjs';
 import { LOOKS } from '../browser-check.config.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
 
@@ -47,6 +47,17 @@ test('a retired word is drawn only by an element that says it is something else'
 	assert.deepEqual(faults('z.other', 'z.other'), []);
 	assert.equal(faults('x.gone', 'x.gone').length, 1, 'the retired control');
 	assert.equal(faults('pick', 'z.other', 'y.gone').length, 1, 'the other row with the same words retires its control too');
+});
+
+test('a retired row may name its control by action, and a row naming neither is a wrong entry', () => {
+	const cells = { c: { 'm › t': [['button|Never']] } };
+	const controls = retiredControlsOf({ actions: { 'button|Never': 'share' } });
+	const words = retiredRecording(cells, new Set(['m › t']), new Map(), new Map([['m › t', controls]]));
+	const faults = (action) => retiredWordsDrawn(words, [{ word: 'Never', says: action, settings: [], actions: [action], where: 'other', tag: 'button' }]);
+	assert.equal(faults('share').length, 1, 'the retired action');
+	assert.deepEqual(faults('another'), []);
+	assert.deepEqual(unnamedRetiredRows(cells.c['m › t'], controls), []);
+	assert.deepEqual(unnamedRetiredRows(cells.c['m › t'], retiredControlsOf({})), ['button|Never']);
 });
 
 test('every retired word at fault is named', () => {

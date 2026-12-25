@@ -318,6 +318,12 @@ export const DRAWN_WORDS = async ([words, openers]) => {
 		}
 		return ids;
 	};
+	const actionsSaid = (el) => {
+		const actions = [];
+		const control = el.closest(CONTROL);
+		for (let at = el; at; at = at === control ? null : at.parentElement) if (at.getAttribute('data-action')) actions.push(at.getAttribute('data-action'));
+		return actions;
+	};
 	const pairName = (el) => {
 		const value = el.closest('.pm51-kv-row > :nth-child(2), dd');
 		if (!value) return '';
@@ -352,7 +358,7 @@ export const DRAWN_WORDS = async ([words, openers]) => {
 		}
 		for (const { el, word } of found) {
 			if (found.some((x) => x.word === word && x.el !== el && el.contains(x.el))) continue;
-			hits.push({ word, settings: [...settingsSaid(el), ...(trigger ? settingsSaid(trigger) : [])], says: saysWhatItIs(el), tag: el.tagName.toLowerCase() });
+			hits.push({ word, settings: [...settingsSaid(el), ...(trigger ? settingsSaid(trigger) : [])], actions: [...actionsSaid(el), ...(trigger ? actionsSaid(trigger) : [])], says: saysWhatItIs(el), tag: el.tagName.toLowerCase() });
 		}
 	};
 	for (const root of document.querySelectorAll('#panel-settings, #pm-settings-portals, .pm51-popout, .drawer-wrap, .overlay')) scan(root, null);
@@ -693,6 +699,14 @@ const rowRuleKey = (where, row) => JSON.stringify([where, row]);
 
 const wordsOf = (row) => row.slice(row.indexOf('|') + 1);
 
+const actionControl = (action) => `action:${action}`;
+export const retiredControlsOf = ({ controls = {}, actions = {} }) => ({
+	...Object.fromEntries(Object.entries(actions).map(([row, action]) => [row, actionControl(action)])),
+	...controls,
+});
+export const unnamedRetiredRows = (rows, controls) => rows.map(([row]) => row).filter((row) => !controls[row]);
+const ACTIONS_DRAWN = ([actions]) => actions.filter((action) => document.querySelector(`[data-action="${CSS.escape(action)}"]`));
+
 export function retiredRecording(cells, retiredStates, listedRetired, controlsByState) {
 	const words = new Map();
 	for (const states of Object.values(cells)) {
@@ -715,7 +729,7 @@ export function retiredWordsDrawn(words, hits) {
 		const own = [];
 		const nameless = [];
 		for (const hit of hits.filter((h) => h.word === word)) {
-			const control = hit.settings.find((id) => retired.has(id));
+			const control = [...hit.settings, ...(hit.actions || []).map(actionControl)].find((id) => retired.has(id));
 			if (control) own.push(`${hit.where} [${hit.tag} ${control}]`);
 			else if (!hit.says && !hit.settings.length) nameless.push(`${hit.where} [${hit.tag}]`);
 		}
@@ -889,6 +903,7 @@ for (const surface of ['normal', 'sandbox']) {
 		const rowRenames = new Map();
 		const movedRows = new Map();
 		const retiredControls = new Set();
+		const retiredActions = new Set();
 		const stateControls = new Map();
 		let retiredWords = new Map();
 		/* one baseline entry exactly as the baseline stores it: the state the cell records, then the row key */
@@ -903,8 +918,9 @@ for (const surface of ['normal', 'sandbox']) {
 			const map = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
 			for (const r of map.retired || []) {
 				retiredStates.add(r.state);
-				stateControls.set(r.state, r.controls || {});
+				stateControls.set(r.state, retiredControlsOf(r));
 				for (const setting of Object.values(r.controls || {})) retiredControls.add(setting);
+				for (const [row, action] of Object.entries(r.actions || {})) if (!r.controls?.[row]) retiredActions.add(action);
 			}
 			for (const r of map.rowRenames || []) rowRenames.set(rowRuleKey(r.state, r.from), r.to);
 			for (const r of map.lineCounts || []) {
@@ -917,7 +933,7 @@ for (const surface of ['normal', 'sandbox']) {
 				const next = {};
 				for (const [k, rows] of Object.entries(baseline.cells[id])) {
 					if (retiredStates.has(k)) {
-						for (const [row] of rows) if (!stateControls.get(k)[row]) mapErrors.push(`${id}: retired state ${k} records ${row} and names no setting for it`);
+						for (const row of unnamedRetiredRows(rows, stateControls.get(k))) mapErrors.push(`${id}: retired state ${k} records ${row} and names no setting or action for it`);
 						continue;
 					}
 					let k2 = k;
@@ -1016,6 +1032,7 @@ for (const surface of ['normal', 'sandbox']) {
 					const states = await walkSettings(t, f, async (where, ws) => {
 						await f.evaluate(LAYOUT_ALL);
 						for (const x of await f.evaluate(SETTING_ROWS, [controlIds])) if (x.row || x.controls) controlsDrawn.set(x.id, where);
+						for (const action of await f.evaluate(ACTIONS_DRAWN, [[...retiredActions]])) controlsDrawn.set(actionControl(action), where);
 						const r = await f.evaluate(LINES, [ratio, [...(wants.get(where) || [])], ws]);
 						if (retiredWords.size) wordHits.push(...(await f.evaluate(DRAWN_WORDS, [[...retiredWords.keys()], MENU_OPENERS])).map((hit) => ({ ...hit, where })));
 						return { where, rows: r.rows };
@@ -1143,11 +1160,11 @@ for (const surface of ['normal', 'sandbox']) {
 							await t.check(`${id}: the recorded words of every retired row are drawn nowhere else (${retiredWords.size} texts)`, bad.length === 0,
 								bad.join(' | ') || [...retiredWords.keys()].join(', '));
 						}
-						if (controlIds.length) {
+						if (controlIds.length || retiredActions.size) {
 							const drawn = [...controlsDrawn].map(([setting, where]) => `${setting} is drawn in ${where}`);
 							const kept = controlIds.filter((setting) => !pageRetired.has(setting)).map((setting) => `${setting} is not a setting the page retires`);
-							await t.check(`${id}: every retired row's control is drawn nowhere (${controlIds.length} settings)`, drawn.length === 0 && kept.length === 0,
-								[...drawn, ...kept].join(' | ') || controlIds.join(', '));
+							await t.check(`${id}: every retired row's control is drawn nowhere (${controlIds.length} settings${retiredActions.size ? `, ${retiredActions.size} actions` : ''})`, drawn.length === 0 && kept.length === 0,
+								[...drawn, ...kept].join(' | ') || [...controlIds, ...retiredActions].join(', '));
 						}
 						if (listedHere) {
 							const unproven = [
