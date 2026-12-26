@@ -3295,6 +3295,13 @@ async function endThen(t, f, input, pressed, spot) {
 	if (pressed === null) await atRest(t, f); else await atMs(t, first, END_THEN.apart);
 	if (input === pageUp) await t.page.keyboard.press('PageUp'); else await t.page.mouse.wheel(0, -Math.round(spot.view * END_THEN.views));
 }
+function endGeometry() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
+	const last = [...sc.querySelectorAll('[data-workspace-block]')].at(-1), space = sc.querySelector('.settings-end-space');
+	const round = (value) => Math.round(value * 1000) / 1000;
+	return { top: round(sc.scrollTop), height: sc.scrollHeight, client: sc.clientHeight, painted: round(view.height), zoom: Number(getComputedStyle(document.body).zoom) || 1,
+		gap: last ? round(view.bottom - last.getBoundingClientRect().bottom) : null, space: space ? round(space.getBoundingClientRect().height) : null };
+}
 export async function endThenCase(t, surface, look, ch, input, open) {
 	const ref = await open(false, true);
 	await ref.evaluate(wheelDistanceMap); await restAtTop(t, ref);
@@ -3315,7 +3322,9 @@ export async function endThenCase(t, surface, look, ch, input, open) {
 	const first = got.inputs[0], second = input === END_THEN.inputs[2] ? first : got.inputs[1], still = second ? landedThenStill(got.frames, second.at, input === END_THEN.inputs[2]) : { shown: false, landed: false, after: null, moved: null };
 	if (t.args.endTrace) for (const line of await f.evaluate(endTraceReport)) t.log(`end trace ${look} ${surface} ${input}: ${line}`);
 	await logTrace(t, f, `${look} ${surface} keys ${ch} just pressed, ${input}`);
-	const stayed = input === END_THEN.inputs[2] ? await endAgain(t, f, input, spot) : {};
+	const rest = input === END_THEN.inputs[2] ? await f.evaluate(endGeometry) : null;
+	const more = rest ? await t.page.keyboard.press('End').then(() => atRest(t, f)).then(() => f.evaluate(endGeometry)) : null;
+	const stayed = rest ? { ...await endAgain(t, f, input, spot), rest, more, again: await f.evaluate(endGeometry) } : {};
 	return { ...stayed, ch, input, sent: !!second, waiting: first?.waiting ?? 0, heard: first?.heard ?? 0, known, moves: want.frames.length > 0 && (rowsApart(want.frames[0][1], want.rows) ?? Infinity) > END_THEN.tol, off: rowsApart(got.rows, want.rows), ...still, pressToEnd: first && got.pressed ? Math.round(first.at - got.pressed) : null, apart: second ? Math.round(second.at - first.at) : null };
 }
 const everyListDrawn = (f) => f.waitForFunction(() => !document.querySelector('#pm-settings-root #settings-document [data-o55-fill]:not(details:not([open]) *), #pm-settings-root #settings-document [data-o55-fill-head]:not(details:not([open]) *)'), null, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
