@@ -249,6 +249,8 @@ STALENESS_ERROR_PREFIXES = ("current_snapshot_",)
 STALE_WHERE_THE_BRANCH_EDITED = {"event_authority_closure_token_ledger_stale": ("stale_pins", "broken_pins")}
 OLD_CHECKSUM_OF_ONE_FILE = "event_authority_closure_frozen_pin_stale"
 PLAN_DOCUMENT_RE = re.compile(r"Plans/[^/]+\.md")
+BETWEEN_WORDS_RE = re.compile(r"[\s\"'`()\[\]{}<>,;|=]")
+AFTER_A_PATH_RE = re.compile(r"(?:#.*|:.*|[.!?]+)\Z", re.DOTALL)
 FAULTS_BY_NAME = frozenset({"checks", *(by_document for by_document, _never_stale in STALE_WHERE_THE_BRANCH_EDITED.values())})
 CURRENT_SNAPSHOT_EXACT_RE = re.compile(r"\Acurrent_snapshot_.+_exact_mismatch\Z")
 # The readiness validator checks the Spec Lock hash of every file it certifies, one kind per family:
@@ -1570,6 +1572,39 @@ def growth_key(row: dict[str, Any]) -> str:
 def blocking_names(blocking: list[dict[str, Any]], messages: list[str | None]) -> list[str]:
     return sorted([row["key"] if "key" in row else growth_key(row) for row in blocking]
                   + [message for message in messages if message])
+
+
+def every_string(value: Any) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, (dict, list)):
+        for inner in (value.values() if isinstance(value, dict) else value):
+            yield from every_string(inner)
+
+
+def files_named(row: Any, branch_paths: list[str], root: Path) -> dict[str, str]:
+    named = set(branch_paths)
+    for value in every_string(row):
+        text = strip_root(value, root)
+        for said in (text, *BETWEEN_WORDS_RE.split(text)):
+            named.update((said, AFTER_A_PATH_RE.sub("", said)))
+    return {path: hashlib.sha256((root / path).read_bytes()).hexdigest() for path in named
+            if plain_repository_path(path) and os.path.isfile(root / path)}
+
+
+def blocking_evidence(blocking: list[dict[str, Any]], items: list[dict[str, Any]], root: Path) -> dict[str, Any]:
+    evidence: dict[str, Any] = {row["key"] if "key" in row else growth_key(row): {"says": [], "files": {}}
+                                for row in blocking}
+    branch_paths = {row["key"]: row["branch_paths"] for row in blocking if row.get("branch_paths")}
+    for item in items:
+        if item["key"] in evidence:
+            row = item["_raw"]
+            said = canonical(what_is_said(row, root))
+            evidence[item["key"]]["says"].append(hashlib.sha256(said.encode("utf-8")).hexdigest())
+            evidence[item["key"]]["files"].update(files_named(row, branch_paths.get(item["key"], []), root))
+    for entry in evidence.values():
+        entry["says"].sort()
+    return evidence
 
 
 def exit_code(
@@ -3271,23 +3306,17 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 raw = item.get("_raw") if isinstance(item.get("_raw"), dict) else {}
                 fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
                 snapshot_backstop = (raw.get("terminal_run_id") or fields.get("terminal_run_id")) == snapshot_run_id
-        of_the_renewed_certificate = bool(args.renewed_certificate) and says_the_certificate_is_wrong(item, fresh)
+        of_the_renewed_certificate = args.renewed_certificate and says_the_certificate_is_wrong(item, fresh)
         never_excused = snapshot_backstop or of_the_renewed_certificate
         if never_excused:
             item["stale"] = False
-        if item["stale"] or not rule_two or never_excused:
-            standing = None
-            standing_counts = None
-        elif closure_split:
-            standing = standing_of(run_nonstale_closure_counts[name], baseline_nonstale_counts[name],
-                                   on_record.get(id(item)))
-            standing_counts = (baseline_nonstale_counts[name], run_nonstale_closure_counts[name])
-        else:
-            standing = standing_of(run_counts[name], baseline_counts.get(name), on_record.get(id(item)))
-            standing_counts = (baseline_counts.get(name), run_counts[name])
-        covered = (on_record[id(item)] if standing == UNKNOWN_PRE_EXISTING
-                   else None if standing or item["stale"] or not rule_two or never_excused
-                   else unknown_covered.get((item["check"], item["subcheck"])))
+        standing = standing_counts = covered = None
+        if rule_two and not item["stale"] and not never_excused:
+            standing_counts = ((baseline_nonstale_counts[name], run_nonstale_closure_counts[name]) if closure_split
+                               else (baseline_counts.get(name), run_counts[name]))
+            standing = standing_of(standing_counts[1], standing_counts[0], on_record.get(id(item)))
+            covered = (on_record[id(item)] if standing == UNKNOWN_PRE_EXISTING
+                       else None if standing else unknown_covered.get((item["check"], item["subcheck"])))
         if covered is not None:
             standing = UNKNOWN_PRE_EXISTING
         if standing == UNKNOWN_PRE_EXISTING:
@@ -3414,6 +3443,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 "kept_check_reports": str(keep_dir) if keep_dir else None,
                 "blocking": len(blocking),
                 "blocking_rows": blocking_names(blocking, [inventory_message, pointer_message]),
+                "blocking_evidence": blocking_evidence(blocking, items, root),
             },
             indent=1,
             sort_keys=True,

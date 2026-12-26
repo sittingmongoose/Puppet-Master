@@ -7,6 +7,7 @@ import argparse
 import ast
 import datetime as datetime_module
 import fcntl
+import glob
 import importlib.util
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -65,8 +66,16 @@ PAGE_NO_ANSWER_ERRORS = (
     "subcheck_exception")
 PAGE_ROWS_IN_RUN_GATES = 50
 COULD_NOT_RUN = "could not run"
-RULING_SCHEMA = "pm.landing_ruling.v1"
-RULER = "Jared"
+FILED_RUNS = SHARED.with_name("agent-reports") / "v1/writers"
+RUN_SCHEMA = "agent-reports/run@1"
+READERS_WORD_SCHEMA = "pm.landing_readers_word.v1"
+READERS_WORD_LABEL_RE = re.compile(r"reader's word on the blocking rows, SHA-256 ([0-9a-f]{64})")
+ONLY_A_REPAIR = {
+    **dict.fromkeys((name.replace("-", "_") for name in PAGE_CHECKS), "a page check always stops"),
+    **dict.fromkeys(("check_shards", "shards"), "the shards are generated again"),
+    **dict.fromkeys(("verify_spec_lock", "spec_lock"), "the Spec Lock is not a reader's to judge"),
+}
+LOCKED_FILE_RE = re.compile(r"Plans/(?:Spec_Lock\.json|ledgers/(?:p6/|.*deferred).*)")
 SHARD = ("python3", "-B", "scripts/pm-shard-plans.py", "--check", "--config",
          "Plans/sharding_config.json")
 # Roots used by the aggregates, the separate migration check, and the PM7 build check.
@@ -1054,11 +1063,17 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
         probe += "-"
     for _, url in targets:
         require_literal_push_target(root, probe, url)
-    ruling = require_publishable(root, lease, commit, issued, receipt)
-    if ruling is not None:
-        write_json(lease_record_path(lease, commit), {**issued, "ruling": ruling})
+    facts = require_publishable(root, lease, commit, issued, receipt)
+    write_json(lease_record_path(lease, commit), {**issued, **facts})
+    if "lapsed_certificate" in facts:
+        say(f"This landing leaves an open debt: the event certificate has lapsed, {len(facts['lapsed_certificate']['documents'])} "
+            "of its sources changed. Its renewal is the next work of its lane")
     destinations = [(f"remote {', '.join(names)} ({url})", url) for names, url in targets]
     say("Push targets:\n" + "\n".join(f"  {label}" for label, _ in destinations))
+    certificate_before = None
+    if "renewed_certificate" in facts:
+        require_same_hold_at(LOCK_DIR, "publish", "the renewed certificate is installed", expected_hold)
+        certificate_before = install_certificate(facts["renewed_certificate"], commit)
     push_errors: dict[str, str] = {}
     blocked: Optional[str] = None
     for label, url in destinations:
@@ -1079,11 +1094,13 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
         failures.append(blocked)
     warnings: list[str] = []
     verified: dict[str, str] = {}
+    unread_targets = []
     for label, url in destinations:
         push_error = push_errors.get(url)
         try:
             tip = pushed_main(root, url)
         except Refusal as exc:
+            unread_targets.append(label)
             if push_error:
                 failures.append(push_error)
             failures.append(f"{label}: could not verify main: {exc}")
@@ -1105,6 +1122,8 @@ def publish_main(root: Path, lease: str, commit: str, *, receipt=None) -> int:
             failures.append(f"could not update local tracking refs: {exc}")
     if failures:
         report = ["publishing the landed commit to every push target failed:", *failures, *warnings]
+        if certificate_before and not verified and not unread_targets:
+            report.append(put_certificate_back(certificate_before, facts["renewed_certificate"]))
         if verified:
             retry = ["python3", "-B", str(Path(__file__).resolve()), "publish"]
             if Path(root).resolve() != Path(SHARED).resolve():
@@ -1405,58 +1424,147 @@ def validate_concepts_report(folder, result, head, main, shard):
         raise Refusal("Concepts-only receipt exit disagrees with the results of its checks")
 
 
-def ruled_rows(ruling):
-    rows = ruling.get("blocking_rows")
-    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-        raise Refusal("its blocking_rows is not a list of rows")
-    for row in rows:
-        if not isinstance(row.get("key"), str) or not isinstance(row.get("reason"), str) or not row["reason"].strip():
-            raise Refusal(f"a row has no key or no reason: {row.get('key')!r}")
-    return Counter(row["key"] for row in rows)
-
-
 def named_keys(keys):
     listed = sorted(keys.elements())
     return "; ".join(listed[:20]) + (f"; and {len(listed) - 20} more" if len(listed) > 20 else "")
 
 
-def require_ruling(folder, record):
-    path = folder / "ruling.json"
-    rows = read_json(folder / "landing-check.json").get("blocking_rows")
-    if not isinstance(rows, list) or not rows or not all(isinstance(row, str) for row in rows):
-        raise Refusal("receipt checker exit 2 blocks publication, and its report does not name the blocking rows, "
-                      "so no ruling can cover them: check the branch again")
-    blocking = Counter(rows)
-    needed = (f"Only a ruling of {RULER} in {path} that names every blocking row lets it land. "
-              f"The report's {len(rows)} blocking rows: {named_keys(blocking)}")
-    if not path.is_file():
-        raise Refusal(f"receipt checker exit 2 blocks publication. {needed}")
+def filed_review(path):
+    if path.parents[3:4] != (FILED_RUNS,):
+        raise Refusal(f"it is not a filed run under {FILED_RUNS}")
     raw = path.read_bytes()
+    run = json.loads(raw)
+    task, review = run["task"], run["review"] or {}
+    if run["schema"] != RUN_SCHEMA or run["id"] != path.stem:
+        raise Refusal("it is not a run as agent-report files it")
+    if task["type"] != "review" or run["outcome"] != "done" or review.get("verdict") not in ("pass", "fail"):
+        raise Refusal("it is not a finished review")
+    replaced = [other.stem for other in path.parents[1].glob("*/*.json")
+                if run["id"].encode() in (filed := other.read_bytes()) and json.loads(filed).get("corrects") == run["id"]]
+    if run.get("void") or replaced:
+        raise Refusal("it was withdrawn or corrected" + "".join(f" by {name}" for name in replaced))
+    reviewed = [*FILED_RUNS.glob(f"*/runs/*/{glob.escape(str(review.get('of')))}.json")]
+    if not reviewed:
+        raise Refusal(f"the run it reviewed is not filed: {review.get('of')}")
+    if not task["id"] or task["id"] in {read_json(built)["task"]["id"] for built in reviewed}:
+        raise Refusal(f"the reader's task is the author's or has no name: {task['id']!r}")
+    return run, hashlib.sha256(raw).hexdigest()
+
+
+def readers_word(filed):
+    run, digest = filed_review(filed)
+    named = [(row["path"], match[1]) for row in run["evidence"] if (match := READERS_WORD_LABEL_RE.fullmatch(row["label"]))]
+    if len(named) != 1:
+        raise Refusal("its evidence names no single reader's word with its SHA-256")
+    [(path, expected_digest)] = named
+    raw = Path(path).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_digest:
+        raise Refusal(f"the reader's word {path} is not the one the run names by SHA-256")
+    word = json.loads(raw)
+    _path, _folder, receipt_raw, receipt = read_landing_receipt(word["receipt"])
+    for key, expected in {"schema_id": READERS_WORD_SCHEMA, "commit": receipt["head"], "base": receipt["base"],
+                          "receipt_sha256": hashlib.sha256(receipt_raw).hexdigest(),
+                          "report_sha256": receipt["report_sha256"]}.items():
+        if word.get(key) != expected:
+            raise Refusal(f"its {key} is {word.get(key)!r}; expected {expected!r}")
+    evidence = json.loads(receipt_report(receipt, "read receipt"))["blocking_evidence"]
+    for row in word["rows"]:
+        if not all(isinstance(row.get(field), str) and row[field].strip() for field in ("key", "reason", "place")):
+            raise Refusal(f"a row has no key, no reason or no place: {row.get('key')!r}")
+        if row["key"] not in evidence:
+            raise Refusal(f"it names a row that did not block: {row['key']}")
+    return {"run": str(filed), "run_sha256": digest, "reader": run["task"]["id"], "word": path, "sha256": expected_digest,
+            "commit": word["commit"], "base": word["base"], "rows": word["rows"], "evidence": evidence}
+
+
+def still_said(word, key, evidence, record):
+    seen = word["evidence"].get(key)
+    return (any(row["key"] == key for row in word["rows"]) and seen == evidence[key]
+            and (seen["files"] or (word["commit"], word["base"]) == (record["head"], record["base"])))
+
+
+def only_a_repair(key, evidence):
+    _check, subcheck, error, path = [*key.split("|"), "", "", ""][:4]
+    if key not in evidence:
+        return "it is not a row of a check"
+    if error in PAGE_NO_ANSWER_ERRORS:
+        return "the check gave no answer"
+    if any(LOCKED_FILE_RE.fullmatch(name) for name in (path, *evidence[key]["files"])):
+        return "it names a locked file"
+    return ONLY_A_REPAIR.get(subcheck)
+
+
+def require_readers_word(folder, record, report, filed_runs):
+    rows, evidence = report.get("blocking_rows"), report.get("blocking_evidence")
+    if (not isinstance(rows, list) or not rows or not all(isinstance(row, str) for row in rows)
+            or not isinstance(evidence, dict)):
+        raise Refusal("receipt checker exit 2 blocks publication, and its report does not name the blocking rows with what "
+                      "they say, so no reader can judge them: check the branch again")
+    stops = f"receipt checker exit 2 blocks publication with {len(rows)} rows"
+    repairs = [f"{key} ({reason})" for key in rows if (reason := only_a_repair(key, evidence))]
+    if repairs:
+        raise Refusal(f"{stops}. Only a repair on the branch lets these land: {named_keys(Counter(repairs))}")
+    words = []
+    for filed in filed_runs:
+        try:
+            words.append(readers_word(Path(filed)))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, Refusal) as exc:
+            raise Refusal(f"{stops}, and the review {filed} does not cover them: {exc!r}") from exc
+    unread = [key for key in rows if not any(still_said(word, key, evidence, record) for word in words)]
+    if unread:
+        raise Refusal(f"{stops}. Repair the branch, or let an independent reader judge each row and pass the filed review "
+                      f"to verify with --readers-word. No word covers: {named_keys(Counter(unread))}")
+    used = [{**{name: value for name, value in word.items() if name != "evidence"},
+             "rows": [row for row in word["rows"] if row["key"] in rows and still_said(word, row["key"], evidence, record)]}
+            for word in words]
+    used = [word for word in used if word["rows"]]
+    for word in used:
+        say("\n".join([f"{len(word['rows'])} of {len(rows)} blocking rows land on the word of the reader {word['reader']}, "
+                       f"filed in {word['run']}, SHA-256 {word['sha256']}:",
+                       *(f"  {row['key']}: {row['reason']} ({row['place']})" for row in word["rows"])]))
+    return used
+
+
+def certificate_files(folder):
+    return {path.relative_to(folder).as_posix(): file_hash(path) if path.is_file() else None
+            for path in (folder, *folder.rglob("*"))}
+
+
+def require_judged_certificate(renewed):
+    folder = Path(renewed["folder"])
+    if certificate_files(folder) != renewed["files"]:
+        raise Refusal(f"the renewed certificate in {folder} is not the one the check judged: check the branch again")
+
+
+def install_certificate(renewed, commit):
+    installed = SHARED / READINESS
+    incoming, before = (LEASE_DIR / f"certificate-{state}-{commit}" for state in ("incoming", "before"))
+    if certificate_files(installed) == renewed["files"]:
+        return before if before.is_dir() else None
+    shutil.rmtree(incoming, ignore_errors=True)
+    shutil.copytree(renewed["folder"], incoming, copy_function=shutil.copyfile)
+    if certificate_files(incoming) != renewed["files"]:
+        raise Refusal(f"the copy of the renewed certificate in {incoming} is not the one the check judged; nothing was pushed")
+    if installed.is_dir():
+        installed.rename(before)
     try:
-        ruling = json.loads(raw)
-        if not isinstance(ruling, dict):
-            raise Refusal("it is not a JSON object")
-        for key, expected in {"schema_id": RULING_SCHEMA, "commit": record["head"], "base": record["base"],
-                              "receipt_sha256": file_hash(folder / "record.json"),
-                              "report_sha256": record["report_sha256"], "ruled_by": RULER}.items():
-            if ruling.get(key) != expected:
-                raise Refusal(f"its {key} is {ruling.get(key)!r}; expected {expected!r}")
-        for key in ("words", "words_from"):
-            if not isinstance(ruling.get(key), str) or not ruling[key].strip():
-                raise Refusal(f"its {key} is empty")
-        ruled = ruled_rows(ruling)
-        if blocking - ruled:
-            raise Refusal(f"it does not name {named_keys(blocking - ruled)}")
-        if ruled - blocking:
-            raise Refusal(f"it names rows that do not block: {named_keys(ruled - blocking)}")
-    except (ValueError, Refusal) as exc:
-        raise Refusal(f"receipt checker exit 2 blocks publication, and the ruling does not cover it: {exc}. {needed}") from exc
-    applied = {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest(),
-               **{key: ruling[key] for key in ("ruled_by", "words", "words_from", "blocking_rows")}}
-    say("\n".join([f"Checker exit 2 is covered by {RULER}'s ruling: \"{applied['words']}\" ({applied['words_from']})",
-                   f"  {path}, SHA-256 {applied['sha256']}, {len(rows)} blocking rows:",
-                   *(f"  {row['key']}: {row['reason']}" for row in applied["blocking_rows"])]))
-    return applied
+        incoming.rename(installed)
+    except OSError:
+        before.rename(installed)
+        raise
+    say(f"Installed the renewed event certificate from {renewed['folder']}; the one before is in {before}")
+    return before
+
+
+def put_certificate_back(before, renewed):
+    installed = SHARED / READINESS
+    if certificate_files(installed) != renewed["files"]:
+        return f"nothing was pushed, and by now another certificate is installed; the one before this landing is in {before}"
+    refused = before.with_name(before.name.replace("-before-", "-not-landed-"))
+    installed.rename(refused)
+    before.rename(installed)
+    shutil.rmtree(refused)
+    return "nothing was pushed, so the certificate that was installed before is back"
 
 
 def stopping_concepts_checks(folder, record):
@@ -1470,21 +1578,27 @@ def stopping_concepts_checks(folder, record):
               if page["result"] != "pass")]
 
 
-def require_landable(folder, record):
+def require_landable(folder, record, filed_runs):
     code, shard = record["exit_code"], record["shard_exit_code"]
     if shard != 0:
-        raise Refusal(f"receipt shard check exit {shard} blocks publication, and no ruling covers it: read "
+        raise Refusal(f"receipt shard check exit {shard} blocks publication, and no reader's word covers it: read "
                       f"{folder / 'shards.json'}, regenerate the shards on the branch and check it again")
-    if code in (0, 1):
-        return None
-    if code == 2 and record.get("kind") != CONCEPTS_ONLY:
-        return require_ruling(folder, record)
-    stopped = "".join(f"; {reason}" for reason in stopping_concepts_checks(folder, record))
-    way_out = (f"No ruling covers a Concepts-only landing: read the reports in {folder}, repair the branch and check it again"
-               if code == 2 else
-               f"The check could not run, which says nothing about the branch: read the reports and the .stderr files in {folder} "
-               "and check it again")
-    raise Refusal(f"receipt checker exit {code} blocks publication{stopped}. {way_out}")
+    if code == 3 or (code == 2 and record.get("kind") == CONCEPTS_ONLY):
+        stopped = "".join(f"; {reason}" for reason in stopping_concepts_checks(folder, record))
+        way_out = (f"No reader's word covers a Concepts-only landing: read the reports in {folder}, repair the branch and "
+                   "check it again" if code == 2 else
+                   "The check could not run, which says nothing about the branch: read the reports and the .stderr files in "
+                   f"{folder} and check it again")
+        raise Refusal(f"receipt checker exit {code} blocks publication{stopped}. {way_out}")
+    if light_only(record):
+        return {}
+    report = read_json(folder / "landing-check.json")
+    facts = {name: report[name] for name in ("renewed_certificate", "lapsed_certificate") if report.get(name)}
+    if "renewed_certificate" in facts:
+        require_judged_certificate(facts["renewed_certificate"])
+    if code == 2:
+        facts["readers_words"] = require_readers_word(folder, record, report, filed_runs)
+    return facts
 
 
 def light_only(record):
@@ -1492,7 +1606,7 @@ def light_only(record):
 
 
 def remote_check(folder, host, ref, head, tree, base, main=None, rows=False, *,
-                 concepts_only=False, compare_full=False, drift_standing=False):
+                 concepts_only=False, compare_full=False, renewed_certificate=None):
     subreaper = enable_child_subreaper()
     main = base if main is None else main
     root, inputs = prepare_remote(folder, ref, head, tree, base, main, concepts_only=concepts_only)
@@ -1534,6 +1648,8 @@ def remote_check(folder, host, ref, head, tree, base, main=None, rows=False, *,
                     "--keep-check-reports", str(folder / "subchecks")]
             if rows:
                 args += ["--row-report", str(folder / "rows.json")]
+            if renewed_certificate:
+                args += ["--renewed-certificate", renewed_certificate]
             code, seconds = capture(args, root, report, folder / "landing-check.stderr")
             result = {"argv": args, "exit_code": code, "report": str(report), "report_sha256": file_hash(report),
                       "check_seconds": seconds}
@@ -1558,7 +1674,7 @@ def remote_check(folder, host, ref, head, tree, base, main=None, rows=False, *,
     path = folder / "record.json"
     record = {"schema": 2, "host": host, "machine": socket.gethostname(), "topic": ref,
               "head": head, "tree": tree, "base": base, "worktree": str(root),
-              "full": True, "clean": True, "drift_standing": bool(drift_standing),
+              "full": True, "clean": True,
               "job": job_name(folder), **result, **mode_fields, "export_reports": bound_export_reports(folder),
               "started_utc": started, "ended_utc": ended,
               "cleanup_receipt": str(cleanup_receipt(folder)),
@@ -1708,8 +1824,6 @@ def verify_record(folder, record, host, ref, head, tree, base):
         raise Refusal("receipt has no recorded shard check exit")
     if not isinstance(record.get("ignored_inputs"), dict):
         raise Refusal("receipt has no ignored input inventory")
-    if "drift_standing" in record and type(record.get("drift_standing")) is not bool:
-        raise Refusal("receipt drift_standing is not a boolean")
     kind = record.get("kind")
     if kind not in (None, CONCEPTS_ONLY):
         raise Refusal(f"unknown landing receipt kind: {kind!r}")
@@ -2128,15 +2242,15 @@ def transport_failure(folder, host):
 
 
 def start_remote_job(folder, host, ref, head, tree, base, main=None, rows=False, *,
-                     concepts_only=False, compare_full=False, drift_standing=False):
+                     concepts_only=False, compare_full=False, renewed_certificate=None):
     name = job_name(folder)
     tail = [base if main is None else main] + (["rows"] if rows else [])
     if concepts_only:
         tail.append("--concepts-only")
     if compare_full:
         tail.append("--compare-full")
-    if drift_standing:
-        tail.append("--drift-standing")
+    if renewed_certificate:
+        tail += ["--renewed-certificate", renewed_certificate]
     launch = ssh(host, "long-job", "start", name, "--log", folder / "check.log", "--",
                  *helper(folder, host, "check", ref, head, tree, base, *tail),
                  capture_output=False, check=False)
@@ -2399,14 +2513,16 @@ def host_check_admission(branch, host, lander):
 
 
 def check_topic(root, branch, host, base=None, *, host_wait_minutes=HOST_WAIT_MINUTES,
-                concepts_only=False, compare_full=False, drift_standing=False):
+                concepts_only=False, compare_full=False, renewed_certificate=None):
     ref = check_ref(branch)
     head = sha(revision(root, ref + "^{commit}"), "topic tip")
     lander = current_lander()
     host_check_admission(branch, host, lander)
     options = {}
-    if drift_standing:
-        options["drift_standing"] = True
+    if renewed_certificate:
+        if concepts_only:
+            raise Refusal("the light check reads no event certificate: check the renewed certificate without --concepts-only")
+        options["renewed_certificate"] = renewed_certificate
     if concepts_only:
         # Reject an ineligible branch before waiting for a check slot, then recheck the pin after waiting.
         require_concepts_diff(root, origin_refs(root, MAIN_REF)[MAIN_REF], head)
@@ -2476,8 +2592,10 @@ def pinned_check(root, branch, host, base, ref, head, before_start=None, **optio
         if (record.get("kind") == CONCEPTS_ONLY) != bool(options.get("concepts_only")) or (
                 "concepts_comparison" in record) != bool(options.get("compare_full")):
             raise Refusal("remote receipt kind does not match the requested check")
-        if (record.get("drift_standing") is True) != bool(options.get("drift_standing")):
-            raise Refusal("remote receipt drift_standing does not match the requested check")
+        argv, asked = record.get("argv", []), options.get("renewed_certificate")
+        judged = argv[argv.index("--renewed-certificate") + 1] if "--renewed-certificate" in argv else None
+        if judged != (str(asked) if asked else None):
+            raise Refusal(f"the remote check judged the branch with {judged!r}; asked was {str(asked) if asked else None!r}")
         require_concepts_scope(root, record, main, head)
     except TransportFailure:
         raise
@@ -2732,7 +2850,7 @@ def bucket_of_key(key: str) -> str:
     return key.rpartition("|")[0]
 
 
-DRIFT_STANDING_ERRORS = frozenset({
+LAPSED_CERTIFICATE_ERRORS = frozenset({
     "event_authority_closure_token_ledger_stale",
     "event_authority_closure_frozen_pin_stale",
 })
@@ -2743,16 +2861,9 @@ def error_of_bucket(bucket: str) -> str:
     return parts[2] if len(parts) >= 3 else ""
 
 
-def drift_standing_bucket(bucket: str) -> bool:
-    return error_of_bucket(bucket) in DRIFT_STANDING_ERRORS
-
-
-def drift_standing_key(key: str) -> bool:
-    return drift_standing_bucket(bucket_of_key(key))
-
-
-def excused_batch_row(rows: Optional[list[dict[str, Any]]], key: str, own: Collection[str], drift_standing: bool) -> bool:
-    return excused_key_rows(rows, own) or (drift_standing and drift_standing_key(key))
+def says_the_certificate_lapsed(rows: Optional[list[dict[str, Any]]], key: str) -> bool:
+    return (bool(rows) and error_of_bucket(bucket_of_key(key)) in LAPSED_CERTIFICATE_ERRORS
+            and all(row.get("stale") is True for row in rows))
 
 
 CLOSURE_REGISTRY = "Plans/.audits/_semantic_closure_registry.jsonl"
@@ -4267,7 +4378,7 @@ def extra_difference_lines(differences: Sequence[tuple[str, str]]) -> list[str]:
 
 def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], previous: dict[str, Any],
                       previous_rows: Optional[dict[str, Any]], own: Collection[str],
-                      total: int, drift_standing: bool = False,
+                      total: int,
                       batch_evidence: Optional[BatchEvidence] = None) -> Optional[tuple[str, str]]:
     """Why this member's report is not the previous member's: the first difference, or None when it is.
 
@@ -4278,14 +4389,14 @@ def strict_difference(report: dict[str, Any], rows: Optional[dict[str, Any]], pr
     producer positively identified a validator without a complete export, it is sampled the same way in both reports,
     and its total is unchanged. Anything else judges this landing alone.
     """
-    differences = strict_differences(report, rows, previous, previous_rows, own, total, drift_standing,
+    differences = strict_differences(report, rows, previous, previous_rows, own, total,
                                    batch_evidence)
     return differences[0] if differences else None
 
 
 def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], previous: dict[str, Any],
                        previous_rows: Optional[dict[str, Any]], own: Collection[str],
-                       total: int, drift_standing: bool = False,
+                       total: int,
                        batch_evidence: Optional[BatchEvidence] = None,
                        excused_lines: Optional[list[str]] = None,
                        excused_counts: Optional[Counter] = None) -> list[tuple[str, str]]:
@@ -4459,10 +4570,10 @@ def strict_differences(report: dict[str, Any], rows: Optional[dict[str, Any]], p
                     own_file_buckets[bucket_of_key(a_row)] = (count + occurrences, names | named)
                     excused_counts["own-file staleness"] += occurrences
                     continue
-                if drift_standing and drift_standing_key(a_row):
-                    excused_counts["DRIFT-STANDING"] += occurrences
+                if says_the_certificate_lapsed(side_rows.get(a_row), a_row):
+                    excused_counts["lapsed-certificate"] += occurrences
                     if excused_lines is not None:
-                        excused_lines.extend([f"excused by the DRIFT-STANDING rule: {a_row}"] * occurrences)
+                        excused_lines.extend([f"excused by the lapsed-certificate rule: {a_row}"] * occurrences)
                     continue
                 if gone_side:
                     differences.append(("batch_rows_differ",
@@ -4777,10 +4888,11 @@ def lease_record_path(lease: str, commit: str) -> Path:
 
 
 def record_publish_lease(lock_dir: Path, lease: str, commit: str, identity: dict[str, Any],
-                         receipt: Path, raw: bytes) -> dict[str, Any]:
+                         receipt: Path, raw: bytes, filed_runs: Sequence[Path]) -> dict[str, Any]:
     doc = {"schema": LEASE_SCHEMA, "lease": lease, "commit": commit, "issued_utc": iso(),
            "lock_dir": str(lock_dir), "identity": identity,
-           "receipt": str(receipt), "receipt_sha256": hashlib.sha256(raw).hexdigest()}
+           "receipt": str(receipt), "receipt_sha256": hashlib.sha256(raw).hexdigest(),
+           "readers_words_filed": [str(filed) for filed in filed_runs]}
     LEASE_DIR.mkdir(parents=True, exist_ok=True)
     write_json(lease_record_path(lease, commit), doc)
     return doc
@@ -4825,10 +4937,8 @@ def batch_rows(fields: dict[str, Any]) -> tuple[list[dict[str, str]], list[str]]
     malformed: list[str] = []
     for row in fields.get("batch-landing") or []:
         parts = row.split()
-        if (len(parts) in (3, 4) and valid_full_sha(parts[1]) and parts[2].strip()
-                and (len(parts) == 3 or parts[3] == "drift-standing")):
-            rows.append({"branch": parts[0], "sha": parts[1], "receipt": parts[2].strip(),
-                         "drift_standing": len(parts) == 4, "text": row})
+        if len(parts) == 3 and valid_full_sha(parts[1]):
+            rows.append({"branch": parts[0], "sha": parts[1], "receipt": parts[2]})
         else:
             malformed.append(row)
     return rows, malformed
@@ -5050,7 +5160,7 @@ def batch_check_lines(report: dict[str, Any]) -> list[str]:
     return lines
 
 
-EXCUSE_RULES = ("own-file staleness", "DRIFT-STANDING", "reopened closure-row", "snapshot-lag")
+EXCUSE_RULES = ("own-file staleness", "lapsed-certificate", "reopened closure-row", "snapshot-lag")
 
 
 def no_trigger_line(excused_lines: Sequence[str]) -> str:
@@ -5068,7 +5178,6 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
                        earlier: Sequence[dict[str, Any]], earlier_unread: Sequence[str],
                        own_base: Optional[str], head: str,
                        check_source: Optional[str], total: int,
-                       drift_standing: bool = False,
                        export_context: Optional[tuple[Sequence[dict[str, Any]], Sequence[dict[str, Any]]]] = None) -> tuple[int, list[str], list[tuple[str, str]]]:
     """One member's report against its predecessor's bound receipt: (exit code, lines, the difference or None).
 
@@ -5156,7 +5265,7 @@ def judge_batch_member(shared: Path, start: str, code: int, report: Optional[dic
         evidence = BatchEvidence(shared, head, start, own, export_context[0], export_context[1], own_base)
     excused_lines: list[str] = []
     excused_counts: Counter = Counter()
-    differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total, drift_standing,
+    differences = strict_differences(report, rows, previous["report"], previous["rows"], own, total,
                                      evidence, excused_lines, excused_counts)
     lines.extend(excused_lines)
     if not differences and own_base:
@@ -5201,8 +5310,6 @@ def batch_receipt(path: Path) -> dict[str, Any]:
             raise Refusal(f"receipt {label} must be a full 40-character SHA, never a moving name: {record[key]!r}")
     if record["exit_code"] not in (0, 1, 2, 3):
         raise Refusal(f"receipt exit_code is not a landing check exit: {record['exit_code']!r}")
-    if "drift_standing" in record and type(record.get("drift_standing")) is not bool:
-        raise Refusal(f"receipt drift_standing is not a boolean: {record['drift_standing']!r}")
     return record
 
 
@@ -5254,40 +5361,20 @@ def receipt_rows(record: dict[str, Any]) -> tuple[Optional[dict[str, Any]], bool
     return (doc if isinstance(doc, dict) and doc.get("schema_id") == ROW_REPORT_SCHEMA else None), asked
 
 
-def receipt_drift_standing(record: dict[str, Any], who: str) -> bool:
-    if "drift_standing" not in record:
-        return False
-    value = record["drift_standing"]
-    if type(value) is not bool:
-        raise Refusal(f"{who}: its receipt's drift_standing is {value!r}, not a JSON Boolean. repair the holder, "
-                      "then rerun")
-    return value
-
-
-def require_marker_agreement(row: dict[str, Any], record: dict[str, Any]) -> None:
-    flag = receipt_drift_standing(record, f"batch-landing row {row['text']!r}")
-    if flag != bool(row.get("drift_standing")):
-        raise Refusal(f"batch-landing row {row['text']!r} and its receipt disagree about drift-standing: "
-                      f"the row marker is {bool(row.get('drift_standing'))}, the receipt's drift_standing is "
-                      f"{flag}. repair the holder, then rerun")
-
-
-def older_marker_problems(rows: Sequence[dict[str, Any]]) -> list[str]:
+def older_receipt_problems(rows: Sequence[dict[str, Any]]) -> list[str]:
     problems = []
     for row in rows:
         who = f"{row['branch']} {row['sha'][:12]}"
         try:
             record = json.loads(Path(row["receipt"]).read_bytes())
         except (OSError, ValueError) as exc:
-            problems.append(f"{who}: its receipt {row['receipt']} cannot be read to check its drift-standing marker: {exc}")
+            problems.append(f"{who}: its receipt {row['receipt']} cannot be read: {exc}")
             continue
         if not isinstance(record, dict):
             problems.append(f"{who}: its receipt {row['receipt']} is not a JSON object")
             continue
         if record.get("head") != row["sha"]:
             problems.append(f"{who}: its receipt names commit {record.get('head')!r}, not the row's {row['sha']}")
-            continue
-        require_marker_agreement(row, record)
     return problems
 
 
@@ -5320,7 +5407,6 @@ def earlier_member(row: dict[str, str], start: str) -> tuple[Optional[dict[str, 
     if record.get("exit_code") not in (0, 1):
         return None, (f"{who}: its receipt records landing checker exit {record.get('exit_code')!r}, so it did not "
                       "land as a batch member")
-    require_marker_agreement(row, record)
     try:
         report_text = receipt_report(record, f"{who}'s receipt")
     except Refusal as exc:
@@ -5415,11 +5501,11 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
         raise Refusal(f"the receipt's commit {resolved_head} is not a descendant of the batch's current main "
                       f"{predecessor}: the push would not be a fast-forward")
     require_concepts_scope(shared, record, predecessor, resolved_head)
-    marker_problems = older_marker_problems(earlier_rows)
+    receipt_problems = older_receipt_problems(earlier_rows)
     if light_only(record):
         try:
-            if marker_problems:
-                raise Refusal("; ".join(marker_problems))
+            if receipt_problems:
+                raise Refusal("; ".join(receipt_problems))
             require_concepts_batch(shared, start, resolved_head, predecessor, record, earlier_rows)
         except Refusal as exc:
             say(f"This landing cannot stay in the batch: {exc}")
@@ -5446,7 +5532,7 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
     # The strict rule compares a member with the one before it, so only the last row's receipt is read: the earlier
     # ones were each enforced when they landed, and re-hashing one the comparison does not read adds nothing.
     earlier: list[dict[str, Any]] = []
-    earlier_unread: list[str] = older_marker_problems(earlier_rows[:-1])
+    earlier_unread: list[str] = older_receipt_problems(earlier_rows[:-1])
     if earlier_rows:
         member, why = earlier_member(earlier_rows[-1], start)
         if member is None:
@@ -5463,8 +5549,7 @@ def batch_check(shared: Path, lock_dir: Path, receipt_path: Path, check_source: 
                       earlier[-1].get("exports", []) if earlier else [])
     code_out, lines, _difference = judge_batch_member(shared, start, code, report, rows, rows_unread, earlier,
                                                       earlier_unread, own_base, resolved_head, source_text,
-                                                      len(earlier_rows) + 1,
-                                                      record.get("drift_standing") is True, export_context)
+                                                      len(earlier_rows) + 1, export_context)
     for line in lines:
         say(line)
     return code_out
@@ -5654,14 +5739,14 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
         raise Refusal(f"this verification pins origin/main at {predecessor}, but holder.txt lists no `batch-landing` "
                       f"row and its batch-start is {start}: the record of what landed inside the batch is gone. Repair "
                       "the holder with every landing, then rerun")
-    marker_problems = older_marker_problems(rows)
+    receipt_problems = older_receipt_problems(rows)
     if light_only(record):
-        if marker_problems:
-            raise Refusal("this landing cannot stay in the batch: " + "; ".join(marker_problems))
+        if receipt_problems:
+            raise Refusal("this landing cannot stay in the batch: " + "; ".join(receipt_problems))
         require_concepts_batch(shared, start, head, predecessor, record, rows)
         return
     earlier: list[dict[str, Any]] = []
-    earlier_unread: list[str] = older_marker_problems(rows[:-1])
+    earlier_unread: list[str] = older_receipt_problems(rows[:-1])
     if rows:
         member, why = earlier_member(rows[-1], start)
         if member is None:
@@ -5681,7 +5766,7 @@ def require_batch_judgment(shared: Path, start: str, head: str, predecessor: str
                       earlier[-1].get("exports", []) if earlier else [])
     _code, lines, differences = judge_batch_member(shared, start, record["exit_code"], report, rows_doc, rows_unread,
                                                    earlier, earlier_unread, predecessor if rows else None, head, None,
-                                                   total, record.get("drift_standing") is True, export_context)
+                                                   total, export_context)
     if differences:
         summary = [f"{len(differences)} differences; the first decides"] if len(differences) > 1 else []
         summary.extend([line for line in lines if line.startswith("excused rows: ")][-1:])
@@ -5788,10 +5873,10 @@ def require_publishable(root, lease, commit, issued, receipt):
     if not is_ancestor(root, base, lease):
         raise Refusal(f"receipt base {base} must be on the publication lease {lease}")
     verify_record(folder, record, record["host"], record["topic"], commit, revision(root, commit + "^{tree}"), base)
-    ruling = require_landable(folder, record)
+    facts = require_landable(folder, record, issued.get("readers_words_filed") or ())
     if concepts:
         verify_concepts_publication(root, lease, commit, path, folder, raw, record)
-    return ruling
+    return facts
 
 
 def verify_concepts_publication(root, lease, head, path, folder, raw, record):
@@ -5814,7 +5899,7 @@ def verify_concepts_publication(root, lease, head, path, folder, raw, record):
         require_verified_batch_member(root, start, lease, head, record, receipt_folder=folder)
 
 
-def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=False):
+def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=False, filed_runs=()):
     route = "verify"
     if batch_close:
         route = "verify --batch-close"
@@ -5855,7 +5940,10 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
                           "a batch, check with --base <full batch-start> so the receipt is judged against the batch.")
         require_verified_batch_member(SHARED, checked_batch, pinned, head, record, entry, receipt_folder=folder,
                                       emit=False)
-    require_landable(folder, record)
+    facts = require_landable(folder, record, filed_runs)
+    if batch_start is not None and "renewed_certificate" in facts:
+        raise Refusal("a landing that installs a renewed event certificate is never part of a batch: close the batch, then "
+                      "land it alone")
     if git(SHARED, "symbolic-ref", "--quiet", "HEAD", check=False).stdout.strip() != MAIN_REF:
         raise Refusal("shared checkout must be on main")
     shared_head = revision(SHARED, "HEAD^{commit}")
@@ -5897,7 +5985,7 @@ def verify_receipt(path, commit=None, base=None, batch_start=None, batch_close=F
         require_single_landing(pinned, holder)
         against = f"{checked_base} on {host}"
     require_same_hold_at(LOCK_DIR, route, "the lease is issued", entry_hold)
-    record_publish_lease(LOCK_DIR, pinned, head, entry_hold, path, raw)
+    record_publish_lease(LOCK_DIR, pinned, head, entry_hold, path, raw, filed_runs)
     say(f"Verified {head} against {against}. Landing checker exit {record['exit_code']}.")
     say(f"PUBLISH_LEASE={pinned}")
     if record.get("kind") == CONCEPTS_ONLY:
@@ -5940,7 +6028,7 @@ def worker_main(argv):
     check.add_argument("rows", nargs="?", default="")
     check.add_argument("--concepts-only", action="store_true")
     check.add_argument("--compare-full", action="store_true")
-    check.add_argument("--drift-standing", action="store_true")
+    check.add_argument("--renewed-certificate")
     cleanup = jobs.add_parser("cleanup")
     cleanup.add_argument("host", choices=HOSTS)
     args = parser.parse_args(argv)
@@ -5956,8 +6044,8 @@ def worker_main(argv):
             return 0
         try:
             options = {"concepts_only": True, "compare_full": args.compare_full} if args.concepts_only else {}
-            if args.drift_standing:
-                options["drift_standing"] = True
+            if args.renewed_certificate:
+                options["renewed_certificate"] = args.renewed_certificate
             remote_check(folder, args.host, args.ref, args.head, args.tree, args.base, args.main, args.rows == "rows",
                          **options)
         finally:
@@ -5990,14 +6078,17 @@ def main(argv=None):
                            help="check shards, path references and the four page checks on a Concepts-only change")
         check.add_argument("--compare-full", action="store_true",
                            help="also run the full landing check and use its exit for the landing")
-        check.add_argument("--drift-standing", action="store_true",
-                           help="record stream E's DRIFT-STANDING OK for this branch (pm-ea-lead or DG5, "
-                                "codex-ea-c12-dg5, for a named round that ends in P's re-install) in the receipt; "
-                                "the holder row carries the same approval as its fourth token, drift-standing")
+        check.add_argument("--renewed-certificate", type=Path, metavar="DIR",
+                           help="the renewed event certificate this branch brings, in a folder on the share: the check judges "
+                                "the branch with it, and publish installs exactly that one")
+
         verify = commands.add_parser("verify", help="read-only verification under the hand lander's lock")
         mode = verify.add_mutually_exclusive_group(required=True)
         mode.add_argument("--receipt", type=Path)
         mode.add_argument("--rollback-check", action="store_true", help="check paths before a hand rollback")
+        verify.add_argument("--readers-word", action="append", default=[], metavar="RUN",
+                            help="the filed run of an independent review whose evidence names the reader's word on the "
+                                 "blocking rows; once for each review")
         verify.add_argument("--commit")
         verify.add_argument("--base")
         verify.add_argument("--batch-start", metavar="SHA", help="verify a batch member: the receipt's base must be this "
@@ -6047,8 +6138,8 @@ def main(argv=None):
             if args.compare_full and not args.concepts_only:
                 check.error("--compare-full requires --concepts-only")
             options = {"host_wait_minutes": args.host_wait_minutes}
-            if args.drift_standing:
-                options["drift_standing"] = True
+            if args.renewed_certificate:
+                options["renewed_certificate"] = args.renewed_certificate.resolve()
             if args.base is not None:
                 options["base"] = args.base
             if args.concepts_only:
@@ -6075,7 +6166,7 @@ def main(argv=None):
                          "the batch's current main, not a batch member")
         if args.batch_close and args.base is not None:
             verify.error("--batch-close takes no --base: its base is the origin/main the batch's last landing pushed")
-        return verify_receipt(args.receipt, args.commit, args.base, args.batch_start, args.batch_close)
+        return verify_receipt(args.receipt, args.commit, args.base, args.batch_start, args.batch_close, args.readers_word)
     except (Refusal, OSError, ValueError, KeyError, TypeError) as exc:
         print(f"pm-land: {exc}", file=sys.stderr)
         return 3

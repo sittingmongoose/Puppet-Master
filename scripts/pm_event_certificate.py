@@ -35,7 +35,7 @@ def lapse(root: Path, edition: Path, now: datetime) -> dict[str, Any] | None:
         recorded_at = datetime.fromisoformat(inventory["generated_at_utc"])
     except (OSError, ValueError, KeyError, TypeError):
         return None
-    changed = [path for path, stored in sorted(recorded.items()) if checksum(root / path) != stored]
+    changed = [path for path, stored in recorded.items() if checksum(root / path) != stored]
     if not changed:
         return None
     documents = [first_change(root, path, recorded[path]) for path in changed]

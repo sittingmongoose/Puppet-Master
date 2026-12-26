@@ -57,9 +57,9 @@ class LandingWithACertificate(F.LandingRun):
             "artifact_hashes": {f"{self.module.READINESS_AUDIT_REL}/{self.artifact}": "a" * 64},
         }))
 
-    def certify(self, *paths):
+    def certify(self, *paths, certificate=None):
         rows = [{"path": path, "sha256": hashlib.sha256((self.repo / path).read_bytes()).hexdigest()} for path in paths]
-        (self.source / "CURRENT_EVENT_SOURCE_INVENTORY.json").write_text(
+        ((certificate or self.source) / "CURRENT_EVENT_SOURCE_INVENTORY.json").write_text(
             json.dumps({"generated_at_utc": self.RECORDED, "sources": rows}))
 
 
@@ -313,6 +313,37 @@ class LapsedCertificate(LandingWithACertificate):
         self.assertEqual((debt["recorded_at"], debt["commit"], debt["since"], debt["age_days"]),
                          (self.RECORDED, base, "2026-12-06T08:00:00+00:00", 4.67))
 
+    def test_a_change_that_came_with_a_merge_is_the_merges(self):
+        self.certify("Plans/Base.md")
+        line = self.git("branch", "--show-current").strip()
+        self.git("checkout", "-qb", "side")
+        self.commit_at("2026-12-03T00:00:00Z", "Plans/Base.md", "written on a branch")
+        self.git("checkout", "-q", line)
+        self.commit_at("2026-12-04T00:00:00Z", "Plans/Second.md", "second")
+        with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": "2026-12-07T00:00:00Z"}):
+            self.git("merge", "-q", "--no-ff", "-m", "merged", "side")
+        self.assertEqual((self.debt()["commit"], self.debt()["age_days"]), (self.git("rev-parse", "HEAD").strip(), 4.0))
+
+    def test_an_inventory_nobody_can_read_gives_no_debt(self):
+        for text in ("{", "[]", "{}", '{"sources": [{}]}', '{"sources": [], "generated_at_utc": "yesterday"}'):
+            with self.subTest(text=text):
+                (self.source / "CURRENT_EVENT_SOURCE_INVENTORY.json").write_text(text)
+                self.assertIsNone(self.debt())
+        (self.source / "CURRENT_EVENT_SOURCE_INVENTORY.json").unlink()
+        self.assertIsNone(self.debt())
+
+    def test_the_message_names_five_changed_sources_and_counts_the_rest(self):
+        for count, named in ((5, "5 of its sources changed: a, b, c, d, e. Its renewal"),
+                             (6, "6 of its sources changed: a, b, c, d, e and 1 more. Its renewal"),
+                             (7, "7 of its sources changed: a, b, c, d, e and 2 more. Its renewal")):
+            with self.subTest(count=count):
+                self.assertIn(named, self.module.describe_lapse({
+                    "recorded_at": self.RECORDED, "since": self.RECORDED, "commit": None, "age_days": 1.0,
+                    "documents": [{"path": path} for path in "abcdefg"[:count]]}))
+        self.assertIn(", first by commit 0123456789ab: 1 of", self.module.describe_lapse({
+            "recorded_at": self.RECORDED, "since": self.RECORDED, "commit": "0123456789abcdef" * 2 + "01234567", "age_days": 1.0,
+            "documents": [{"path": "a"}]}))
+
     def test_a_change_committed_before_the_certificate_was_recorded_counts_from_the_recording(self):
         self.certify("Plans/Base.md")
         commit = self.commit_at("2026-11-02T00:00:00Z", "Plans/Base.md", "written long ago, landed now")
@@ -325,6 +356,12 @@ class LapsedCertificate(LandingWithACertificate):
             self.git("commit", "-qm", "deleted")
         self.assertEqual((self.debt()["commit"], self.debt()["age_days"]),
                          (self.git("rev-parse", "HEAD").strip(), 3.0))
+
+    def test_a_source_that_became_a_folder_is_a_debt_too(self):
+        self.certify("Plans/Base.md")
+        (self.repo / "Plans/Base.md").unlink()
+        (self.repo / "Plans/Base.md").mkdir()
+        self.assertEqual([row["path"] for row in self.debt()["documents"]], ["Plans/Base.md"])
 
     def test_a_source_whose_recorded_text_no_commit_holds_counts_from_the_recording(self):
         self.certify("Plans/Base.md")
@@ -393,8 +430,17 @@ class RenewedCertificate(LandingWithACertificate):
         self.assertEqual((code, report["blocking"], report["new"]), (0, 0, []))
         self.assertEqual(report["renewed_certificate"],
                          {"folder": str(self.new), "files": self.module.readiness_edition_hashes(self.new)})
+        self.assertEqual(self.module._load_pm_land().certificate_files(self.new), report["renewed_certificate"]["files"])
         self.assertEqual(self.judged()[0], 2)
         self.assertIsNone(self.judged()[1]["renewed_certificate"])
+
+    def test_the_report_names_the_folder_of_a_renewed_certificate_in_full_and_a_file_is_none(self):
+        self.landing_with(installed=[], renewed=[])
+        nearby = os.path.relpath(self.new)
+        self.assertEqual(self.judged("--renewed-certificate", nearby)[1]["renewed_certificate"]["folder"], str(self.new))
+        code, _out = self.compare("--renewed-certificate", str(self.new / self.artifact))
+        self.assertEqual(code, 3)
+        self.assertIn("the renewed certificate is not a folder", self.stderr)
 
     def test_every_row_about_the_renewed_certificate_stops_the_landing_whatever_would_excuse_the_installed_one(self):
         self.certify("Plans/Base.md")
@@ -403,6 +449,8 @@ class RenewedCertificate(LandingWithACertificate):
             with self.subTest(row=row):
                 code, report = self.landing_with(installed=[], renewed=[row])
                 self.assertEqual((code, report["blocking"]), (2, 2), report["on_branch"])
+                named = "Plans/LEDGER.jsonl" if "Plans/LEDGER.jsonl" in row.values() else self.module.READINESS_AUDIT_REL
+                self.assertEqual([item["branch_paths"] for item in report["on_branch"]], [[named]] * 2)
                 (self.repo / "baseline.json").unlink()
 
     def test_a_row_the_baseline_holds_of_the_installed_certificate_stops_the_landing_with_the_renewed_one(self):
@@ -418,6 +466,12 @@ class RenewedCertificate(LandingWithACertificate):
         self.assertEqual(self.landing_with(installed=row, renewed=row)[0], 2)
         self.assertEqual(self.judged()[0], 1)
 
+    def test_only_a_name_of_the_certificates_own_kind_is_about_the_certificate_when_the_row_is_old(self):
+        for error, about in (("event_authority_closure_input_drift", True), ("no_event_authority_row", False)):
+            item = {"check": "run-gates", "subcheck": self.RG_READINESS, "error": error, "stale": False}
+            with self.subTest(error=error):
+                self.assertIs(self.module.says_the_certificate_is_wrong(item, False), about)
+
     def test_old_and_stale_readiness_rows_that_are_not_about_the_certificate_are_judged_as_usual(self):
         old = {"error": "pnc019_denominator_open", "path": "Plans/Base.md"}
         self.readiness([old], [old])
@@ -426,6 +480,48 @@ class RenewedCertificate(LandingWithACertificate):
         stale = {"error": "pnc019_source_hash_stale", "path": "Plans/LEDGER.jsonl"}
         self.readiness([old], [old, stale])
         self.assertEqual(self.judged("--renewed-certificate", str(self.new))[0], 1)
+
+    def test_a_new_row_of_another_check_says_nothing_about_the_renewed_certificate(self):
+        self.record()
+        self.touch("Plans/LEDGER.jsonl")
+        self.stub(gates={self.RG_READINESS: [], "lint_path_refs": [
+            {"error": "wrong_owner", "path": "Plans/Base.md"}, {"error": "event_authority_word_missing", "path": "Plans/Base.md"}]},
+                  audit={self.AG_READINESS: []})
+        code, report = self.judged("--renewed-certificate", str(self.new))
+        self.assertEqual((code, len(report["new"]), report["blocking_rows"]), (1, 2, []))
+
+    def test_a_renewed_certificate_that_is_current_pays_the_debt_of_the_installed_one(self):
+        self.certify("Plans/Base.md")
+        self.record()
+        self.touch("Plans/Base.md")
+        self.assertEqual([row["path"] for row in self.judged()[1]["lapsed_certificate"]["documents"]], ["Plans/Base.md"])
+        self.certify("Plans/Base.md", certificate=self.new)
+        self.assertIsNone(self.judged("--renewed-certificate", str(self.new))[1]["lapsed_certificate"])
+        self.module.target_readiness_snapshot_support = lambda root: False
+        self.assertIsNotNone(self.judged()[1]["lapsed_certificate"])
+
+    def test_a_certificate_that_changes_while_it_is_copied_ends_without_a_result(self):
+        self.record()
+        copy, inputs = self.module.copy_readiness_edition, self.module.readiness_audit_inputs
+
+        def torn(live, snapshot):
+            copy(live, snapshot)
+            (snapshot / self.artifact).chmod(0o600)
+            (snapshot / self.artifact).write_text("torn\n")
+
+        def changed(live, snapshot):
+            (live / self.artifact).write_text("changed\n")
+            copy(live, snapshot)
+
+        for name, copied, argv in (("torn", torn, ()), ("torn", torn, ("--renewed-certificate", str(self.new))), ("changed", changed, ())):
+            with self.subTest(name=name, argv=argv), mock.patch.object(self.module, "copy_readiness_edition", copied):
+                self.assertEqual(self.compare(*argv)[0], 3)
+                self.assertIn("edition changed while taking its snapshot", self.stderr)
+        (self.source / self.artifact).write_text("original audit bytes\n")
+        with mock.patch.object(self.module, "readiness_audit_inputs", lambda root, snapshot=None: {
+                **inputs(root, snapshot), **({"files": {}} if snapshot else {})}):
+            self.assertEqual(self.compare()[0], 3)
+        self.assertIn("changed while taking the snapshot", self.stderr)
 
     def test_the_baseline_still_has_to_be_of_the_installed_certificate(self):
         self.record()

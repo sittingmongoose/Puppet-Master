@@ -158,6 +158,31 @@ os.listdir = _fixture_listdir
 '''
 
 
+def said_by(*keys, files=("Plans/evidence.md",), said="1"):
+    return {key: {"says": [said * 64] * keys.count(key), "files": {path: "2" * 64 for path in files}} for key in keys}
+
+
+def file_a_readers_word(test, keys=("row one",), word=(), review=(), build=(), name="1"):
+    record = land.read_json(test.path)
+    writer = land.FILED_RUNS / "vm.lead/runs/2026-12-26"
+    writer.mkdir(parents=True, exist_ok=True)
+    said = land.FILED_RUNS / f"word-{name}.json"
+    land.write_json(said, {
+        "schema_id": land.READERS_WORD_SCHEMA, "commit": record["head"], "base": record["base"],
+        "receipt": str(test.path), "receipt_sha256": land.file_hash(test.path), "report_sha256": record["report_sha256"],
+        "rows": [{"key": key, "reason": "the new name is meant", "place": "Plans/evidence.md:1"} for key in keys], **dict(word)})
+    built = {"schema": land.RUN_SCHEMA, "id": "vm.lead--build-1", "task": {"id": "the author", "type": "build"}, **dict(build)}
+    land.write_json(writer / "vm.lead--build-1.json", built)
+    run = {"schema": land.RUN_SCHEMA, "id": f"vm.lead--review-{name}", "task": {"id": "the reader", "type": "review"},
+           "outcome": "done", "review": {"of": "vm.lead--build-1", "verdict": "fail"},
+           "evidence": [{"label": "T3 thread", "path": "thread:the reader"},
+                        {"label": f"reader's word on the blocking rows, SHA-256 {land.file_hash(said)}", "path": str(said)}],
+           **dict(review)}
+    filed = writer / f"vm.lead--review-{name}.json"
+    land.write_json(filed, run)
+    return filed
+
+
 class LandingFixture(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="test-pm-land-")
@@ -183,6 +208,8 @@ class LandingFixture(unittest.TestCase):
         )
         if hasattr(land, "LEASE_DIR"):
             settings["LEASE_DIR"] = self.evidence / "scratch/landing-lease"
+        settings["FILED_RUNS"] = self.root / "agent-reports/v1/writers"
+        self.filed = []
         patches = patch.multiple(land, **settings)
         patches.start()
         self.addCleanup(patches.stop)
@@ -258,6 +285,7 @@ class LandingFixture(unittest.TestCase):
         land.write_json(report, {"schema_id": "pm.landing_check.report.v1", "commit": self.head,
                                  "base": self.base, "blocking": int(code == 2),
                                  "blocking_rows": ["row one"] if code == 2 else [],
+                                 "blocking_evidence": said_by("row one") if code == 2 else {},
                                  "subcheck_timeout_seconds": land.TIMEOUT})
         record = {"schema": 2, "host": "nas1", "machine": socket.gethostname(), "topic": self.ref,
                   "worktree": str(self.remote), "full": True, "clean": True, "job": land.job_name(self.folder),
@@ -274,14 +302,8 @@ class LandingFixture(unittest.TestCase):
         witness.write_text(land.file_hash(self.path) + "\n", encoding="ascii")
         return record
 
-    def rule(self, keys=("row one",), **changes):
-        record = land.read_json(self.path)
-        ruling = {"schema_id": "pm.landing_ruling.v1", "commit": self.head, "base": self.base,
-                  "receipt_sha256": land.file_hash(self.path), "report_sha256": record["report_sha256"],
-                  "ruled_by": "Jared", "words": "A to this question", "words_from": "card, 2026-12-25",
-                  "blocking_rows": [{"key": key, "reason": "gone with the next edition"} for key in keys]}
-        ruling.update(changes)
-        land.write_json(self.folder / "ruling.json", ruling)
+    def let_a_reader_judge(self, *args, **changes):
+        self.filed = [file_a_readers_word(self, *args, **changes)]
 
     def receipt_of_another_landing(self, base, head):
         folder = self.runs / f"landing-{head}"
@@ -304,7 +326,7 @@ class LandingFixture(unittest.TestCase):
         else:
             path = self.path if commit == self.head else LandingFixture.receipt_of_another_landing(self, lease, commit)
             land.record_publish_lease(land.LOCK_DIR, lease, commit, land.hold_identity(land.LOCK_DIR, holder),
-                                      path, path.read_bytes())
+                                      path, path.read_bytes(), self.filed)
         return lease, commit
 
     def publish(self, lease=None, commit=None, **kwargs):
@@ -321,7 +343,7 @@ class LandingFixture(unittest.TestCase):
 
     def verify(self, commit=None, base=None):
         with patch.object(land, "ssh", side_effect=self.local_verify):
-            return land.verify_receipt(self.path, commit, base)
+            return land.verify_receipt(self.path, commit, base, filed_runs=self.filed)
 
     def cleanup(self, state="done", status_exit=0, **status):
         name = land.job_name(self.folder)
@@ -350,6 +372,13 @@ class LandingFixture(unittest.TestCase):
         result = subprocess.run(["python3", "-B", str(script), "--help"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
         self.assertIn("{check,verify,batch-status,batch-check,publish,copy-inputs}", result.stdout)
+        for command, option, purpose in (
+                ("check", "--renewed-certificate DIR", "the check judges the branch with it, and publish installs exactly that one"),
+                ("verify", "--readers-word RUN", "names the reader's word on the blocking rows; once for each review")):
+            with (patch.dict(os.environ, {"COLUMNS": "4000"}), redirect_stdout(io.StringIO()) as told,
+                  self.assertRaisesRegex(SystemExit, "^0$")):
+                land.main([command, "--help"])
+            self.assertRegex(told.getvalue(), f"\n  {option}\\s+.*{purpose}")
         for removed in ("run", "inventory", "preflight", "fetch-main", "push-main", "_remote"):
             with self.subTest(command=removed):
                 result = subprocess.run(["python3", "-B", str(script), removed], capture_output=True, text=True)
@@ -713,7 +742,6 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
         self.assertEqual((record["exit_code"], record["head"], record["tree"]), (2, self.head, self.tree))
         self.assertEqual(record["ignored_inputs"], self.manifest)
         self.assertEqual(record["cleanup_receipt"], str(fresh_run / "cleanup-receipt.json"))
-        self.assertIs(record["drift_standing"], False)
         self.assertEqual(land.receipt_witness(fresh_run).read_text().strip(), land.file_hash(path))
 
     def test_a_batch_members_remote_check_asks_for_the_row_report_and_binds_it(self):
@@ -812,7 +840,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
         export.write_text(json.dumps({"argv": ["validate-audit-closure"], "report": {"failures": []},
                                       "timed_out": False, "error": None}), encoding="utf-8")
         bound = dict(record, export_reports=[{"path": str(export), "sha256": land.file_hash(export)}])
-        main_shape = {key: value for key, value in record.items() if key not in ("export_reports", "drift_standing")}
+        main_shape = {key: value for key, value in record.items() if key != "export_reports"}
         self.assertEqual(self.single_landing_verdict(fresh_run, main_shape), "accepted")
         self.assertEqual(self.single_landing_verdict(fresh_run, bound), "accepted")
         export.unlink()
@@ -844,31 +872,70 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": commit,
         export.unlink()
         self.assertEqual(self.single_landing_verdict(copied, bound), "accepted")
 
-    def test_a_drift_standing_remote_check_records_the_flag_in_its_receipt(self):
+    def test_the_remote_check_is_run_with_the_renewed_certificate_and_only_when_asked(self):
         self.cleanup()
-        fresh_run = self.runs / "fresh-drift"
-        fresh_run.mkdir()
+        for number, certificate in enumerate((None, "/mnt/renewed")):
+            fresh_run = self.runs / f"fresh-{number}"
+            fresh_run.mkdir()
+            asked = []
 
-        def fake_capture(args, cwd, stdout, stderr):
-            if args == land.SHARD:
-                stdout.write_text("{}")
+            def fake_capture(args, cwd, stdout, stderr):
+                asked.append(list(args))
+                land.write_json(stdout, {"schema_id": "pm.landing_check.report.v1", "commit": self.head, "base": self.base,
+                                         "blocking": 0, "subcheck_timeout_seconds": 1800})
                 return 0, 1
-            land.write_json(stdout, {"schema_id": "pm.landing_check.report.v1", "commit": self.head,
-                                     "base": self.base, "blocking": 0, "subcheck_timeout_seconds": 1800})
-            return 0, 2
 
-        with patch.object(land, "capture", side_effect=fake_capture), \
-                patch.object(land, "enable_child_subreaper", return_value=False):
-            land.remote_check(fresh_run, "nas1", self.ref, self.head, self.tree, self.base,
-                              drift_standing=True)
-        path = fresh_run / "record.json"
-        record = land.read_json(path)
-        self.assertIs(record["drift_standing"], True)
-        land.verify_record(fresh_run, record, "nas1", self.ref, self.head, self.tree, self.base)
-        record["drift_standing"] = False
-        land.write_json(path, record)
-        with self.assertRaisesRegex(land.Refusal, "receipt SHA-256 changed|witness disagrees"):
-            land.remote_verify(fresh_run, land.receipt_witness(fresh_run).read_text().strip())
+            with patch.object(land, "capture", side_effect=fake_capture), \
+                    patch.object(land, "enable_child_subreaper", return_value=False):
+                land.remote_check(fresh_run, "nas1", self.ref, self.head, self.tree, self.base,
+                                  renewed_certificate=certificate)
+            self.git(self.clone, "worktree", "remove", "--force", str(self.remote))
+            self.assertEqual(asked[1][-2:] == ["--renewed-certificate", certificate], certificate is not None, asked[1])
+            record = land.read_json(fresh_run / "record.json")
+            self.assertEqual("--renewed-certificate" in record["argv"], certificate is not None)
+            self.assertIsInstance(record["shard_seconds"], (int, float))
+
+    def test_the_renewed_certificate_goes_from_the_command_line_to_the_check_on_the_other_computer(self):
+        folder = self.root / "renewed"
+        for asked in ([], ["--renewed-certificate", os.path.relpath(folder)]):
+            with self.subTest(asked=asked):
+                with (patch.object(land, "check_topic", return_value=0) as check, redirect_stdout(io.StringIO())):
+                    self.assertEqual(land.main(["check", self.branch, *asked]), 0)
+                given = check.call_args.kwargs.get("renewed_certificate")
+                self.assertEqual(given, folder if asked else None)
+                with patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 0)) as ssh:
+                    land.start_remote_job(self.folder, "nas1", self.ref, self.head, self.tree, self.base,
+                                          renewed_certificate=given)
+                sent = [str(part) for part in ssh.call_args_list[0].args]
+                sent = sent[sent.index("check"):]
+                with (patch.object(land, "remote_check") as remote, redirect_stdout(io.StringIO()),
+                      patch.object(land.Path, "absolute", return_value=self.folder / "worker.py")):
+                    self.assertEqual(land.worker_main(sent), 0)
+                self.assertEqual(remote.call_args.kwargs, {"renewed_certificate": str(folder)} if asked else {})
+
+    def test_a_receipt_of_a_check_with_another_certificate_than_the_asked_one_is_refused(self):
+        def ran_with(*certificate):
+            def start(folder, host, *args, **kwargs):
+                self.make_record(1)
+                record = land.read_json(self.path)
+                land.write_json(self.path, {**record, "argv": [*record.get("argv", []), *certificate]})
+                land.receipt_witness(self.folder).write_text(land.file_hash(self.path) + "\n", encoding="ascii")
+            return start
+
+        asked, other = ("--renewed-certificate", "/mnt/renewed"), ("--renewed-certificate", "/mnt/other")
+        for ran, options, reason in (
+                (asked, {"renewed_certificate": Path("/mnt/renewed")}, None), ((), {}, None),
+                ((), {"renewed_certificate": Path("/mnt/renewed")}, "with None; asked was '/mnt/renewed'"),
+                (asked, {}, "with '/mnt/renewed'; asked was None"),
+                (other, {"renewed_certificate": Path("/mnt/renewed")}, "with '/mnt/other'; asked was '/mnt/renewed'")):
+            with (self.subTest(ran=ran, options=options), patch.object(land, "new_run", return_value=self.folder),
+                  patch.object(land, "start_remote_job", side_effect=ran_with(*ran)),
+                  patch.object(land, "cleanup_after_check"), redirect_stdout(io.StringIO())):
+                if reason is None:
+                    land.pinned_check(self.shared, self.branch, "nas1", None, self.ref, self.head, **options)
+                    continue
+                with self.assertRaisesRegex(land.Refusal, reason):
+                    land.pinned_check(self.shared, self.branch, "nas1", None, self.ref, self.head, **options)
 
     def test_transport_failure_preserves_evidence_and_avoids_cleanup(self):
         output = io.StringIO()
@@ -1337,48 +1404,228 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
         return output.getvalue()
 
-    def test_publish_prints_and_keeps_the_ruling_that_let_the_landing_through(self):
+    def test_publish_prints_and_keeps_the_readers_word_that_let_the_landing_through(self):
         self.make_blocked_record("row one", "row two")
-        self.rule(("row one", "row two"))
+        self.let_a_reader_judge(("row one", "row two"))
         self.lease_after_verify()
-        ruling = self.folder / "ruling.json"
-        digest = land.file_hash(ruling)
-        self.assertNotIn("ruling", land.read_json(land.lease_record_path(self.base, self.head)))
+        (filed,), word = self.filed, land.FILED_RUNS / "word-1.json"
+        self.assertNotIn("readers_words", land.read_json(land.lease_record_path(self.base, self.head)))
         said = self.publish_after_merge()
-        for text in ('"A to this question" (card, 2026-12-25)', digest, "row one: gone with the next edition", "row two: "):
+        for text in ("2 of 2 blocking rows land on the word of the reader the reader", str(filed), land.file_hash(word),
+                     "row one: the new name is meant (Plans/evidence.md:1)", "row two: "):
             self.assertIn(text, said)
-        ruling.unlink()
-        self.assertEqual(land.read_json(land.lease_record_path(self.base, self.head))["ruling"], {
-            "path": str(ruling), "sha256": digest, "ruled_by": "Jared", "words": "A to this question",
-            "words_from": "card, 2026-12-25",
-            "blocking_rows": [{"key": key, "reason": "gone with the next edition"} for key in ("row one", "row two")]})
+        self.assertEqual(land.read_json(land.lease_record_path(self.base, self.head))["readers_words"], [{
+            "run": str(filed), "run_sha256": land.file_hash(filed), "reader": "the reader", "word": str(word),
+            "sha256": land.file_hash(word), "commit": self.head, "base": self.base,
+            "rows": [{"key": key, "reason": "the new name is meant", "place": "Plans/evidence.md:1"}
+                     for key in ("row one", "row two")]}])
 
-    def test_the_ruling_is_kept_before_the_first_push(self):
+    def test_the_readers_word_is_kept_before_the_first_push(self):
         self.make_record(2)
-        self.rule()
+        self.let_a_reader_judge()
         self.lease_after_verify()
         self.git(self.shared, "merge", "--ff-only", self.head)
         with (patch.object(land, "push_targets", return_value=[(["gone"], str(self.root / "no-such.git"))]),
               redirect_stdout(io.StringIO()), self.assertRaisesRegex(land.Refusal, "push exited")):
             land.publish_main(self.shared, self.base, self.head)
-        self.assertEqual(land.read_json(land.lease_record_path(self.base, self.head))["ruling"]["words"], "A to this question")
+        self.assertEqual(land.read_json(land.lease_record_path(self.base, self.head))["readers_words"][0]["reader"], "the reader")
 
-    def test_publish_reads_the_ruling_as_it_stands_then(self):
-        self.make_blocked_record("row one", "row two")
-        self.rule(("row one", "row two"))
+    def test_publish_reads_the_review_and_the_readers_word_as_they_stand_then(self):
+        self.make_record(2)
+        self.let_a_reader_judge()
         self.lease_after_verify()
         self.git(self.shared, "merge", "--ff-only", self.head)
-        ruling = self.folder / "ruling.json"
-        kept = ruling.read_bytes()
-        ruling.unlink()
-        with self.assertRaisesRegex(land.Refusal, "checker exit 2 blocks publication"):
+        word, withdrawal = land.FILED_RUNS / "word-1.json", self.filed[0].with_name("vm.lead--review-1-withdrawn.json")
+        kept = word.read_bytes()
+        word.write_bytes(kept + b" ")
+        with self.assertRaisesRegex(land.Refusal, "is not the one the run names"):
             land.publish_main(self.shared, self.base, self.head)
-        self.rule(("row one",))
-        with self.assertRaisesRegex(land.Refusal, "does not name row two"):
+        word.write_bytes(kept)
+        land.write_json(withdrawal, {**land.read_json(self.filed[0]), "id": withdrawal.stem, "corrects": "vm.lead--review-1",
+                                     "void": {"reason": "read the wrong commit"}})
+        with self.assertRaisesRegex(land.Refusal, "withdrawn or corrected by vm.lead--review-1-withdrawn"):
             land.publish_main(self.shared, self.base, self.head)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
-        ruling.write_bytes(kept)
+        withdrawal.unlink()
         self.publish_after_merge()
+
+    def renewed(self, **files):
+        folder = self.root / "renewed"
+        for name, text in {"VALIDATOR_RECEIPT.json": "new", "closure/EVIDENCE.json": "new", **files}.items():
+            self.put(folder, name, text)
+        return {"folder": str(folder), "files": land.certificate_files(folder)}
+
+    def make_certificate_record(self, code=1, **facts):
+        self.installed = self.shared / land.READINESS
+        self.put(self.installed, "VALIDATOR_RECEIPT.json", "old")
+        self.make_record(code)
+        report = self.folder / "landing-check.json"
+        land.write_json(report, {**land.read_json(report), **facts})
+        record = {**land.read_json(self.path), "report_sha256": land.file_hash(report),
+                  "ignored_inputs": land.guarded_input_manifest(self.shared, self.head)}
+        land.write_json(self.path, record)
+        land.receipt_witness(self.folder).write_text(land.file_hash(self.path) + "\n", encoding="ascii")
+        self.git(self.clone, "worktree", "remove", "--force", str(self.remote))
+
+    def test_publish_installs_exactly_the_renewed_certificate_the_check_judged_and_keeps_the_one_before(self):
+        renewed = self.renewed()
+        self.make_certificate_record(renewed_certificate=renewed)
+        self.lease_after_verify()
+        self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "old")
+        said = self.publish_after_merge()
+        self.assertEqual(land.certificate_files(self.installed), renewed["files"])
+        before = land.LEASE_DIR / f"certificate-before-{self.head}"
+        self.assertEqual((before / "VALIDATOR_RECEIPT.json").read_text(), "old")
+        self.assertIn(f"Installed the renewed event certificate from {renewed['folder']}; the one before is in {before}", said)
+        self.assertEqual(land.read_json(land.lease_record_path(self.base, self.head))["renewed_certificate"], renewed)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(land.publish_main(self.shared, self.base, self.head), 0)
+        self.assertEqual((before / "VALIDATOR_RECEIPT.json").read_text(), "old")
+
+    def test_a_renewed_certificate_that_is_not_the_judged_one_any_more_stops_the_landing(self):
+        renewed = self.renewed()
+        self.make_certificate_record(renewed_certificate=renewed)
+        for change in (lambda folder: self.put(folder, "VALIDATOR_RECEIPT.json", "other"),
+                       lambda folder: self.put(folder, "one-more.json", "{}"), shutil.rmtree):
+            with self.subTest(change=change):
+                change(Path(renewed["folder"]))
+                self.assert_no_lease("is not the one the check judged: check the branch again")
+                self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "old")
+                self.git(self.shared, "reset", "--keep", self.base)
+                shutil.rmtree(renewed["folder"], ignore_errors=True)
+                self.assertEqual(self.renewed(), renewed)
+
+    def publish_to(self, *targets):
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        with (patch.object(land, "push_targets", return_value=[([name], str(url)) for name, url in targets]),
+              redirect_stdout(io.StringIO()), self.assertRaises(land.Refusal) as refused):
+            land.publish_main(self.shared, self.base, self.head)
+        return str(refused.exception)
+
+    def test_a_push_that_reached_nobody_puts_the_certificate_before_back(self):
+        self.make_certificate_record(renewed_certificate=self.renewed())
+        self.lease_after_verify()
+        self.git(self.origin, "config", "receive.denyNonFastForwards", "true")
+        hook = self.put(self.origin, "hooks/pre-receive", "#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        self.assertIn("the certificate that was installed before is back", self.publish_to(("origin", self.origin)))
+        self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "old")
+        self.assertEqual([*land.LEASE_DIR.glob("certificate-*")], [])
+        hook.unlink()
+        self.publish_after_merge()
+        self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "new")
+
+    def test_a_push_that_reached_one_of_two_readable_targets_keeps_the_renewed_certificate(self):
+        self.make_certificate_record(renewed_certificate=self.renewed())
+        self.lease_after_verify()
+        second = self.root / "second.git"
+        self.git(self.root, "clone", "-q", "--bare", str(self.origin), str(second))
+        hook = self.put(second, "hooks/pre-receive", "#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        self.assertNotIn("is back", self.publish_to(("origin", self.origin), ("second", second)))
+        self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "new")
+
+    def test_a_certificate_that_stood_there_before_this_landing_stays_when_nothing_was_pushed(self):
+        renewed = self.renewed()
+        self.make_certificate_record(renewed_certificate=renewed)
+        self.lease_after_verify()
+        shutil.copytree(renewed["folder"], self.installed, dirs_exist_ok=True)
+        hook = self.put(self.origin, "hooks/pre-receive", "#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        self.assertNotIn("is back", self.publish_to(("origin", self.origin)))
+        self.assertEqual(land.certificate_files(self.installed), renewed["files"])
+
+    def test_the_renewed_certificate_is_not_installed_after_the_lock_changed_hands(self):
+        self.make_certificate_record(renewed_certificate=self.renewed())
+        self.lease_after_verify()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        real = land.require_publishable
+
+        def then_somebody_else_holds_the_lock(*args):
+            facts = real(*args)
+            self.write_holder("agent: other\nbranch: fix/other\ntime: now\n")
+            return facts
+
+        with (patch.object(land, "require_publishable", side_effect=then_somebody_else_holds_the_lock),
+              patch.object(land, "install_certificate") as install, redirect_stdout(io.StringIO()),
+              self.assertRaisesRegex(land.Refusal, "before the renewed certificate is installed")):
+            land.publish_main(self.shared, self.base, self.head)
+        install.assert_not_called()
+
+    def test_a_push_that_reached_one_target_or_an_unread_one_keeps_the_renewed_certificate(self):
+        self.make_certificate_record(renewed_certificate=self.renewed())
+        self.lease_after_verify()
+        self.assertNotIn("is back", self.publish_to(("origin", self.origin), ("gone", self.root / "no-such.git")))
+        self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "new")
+        self.git(self.origin, "update-ref", land.MAIN_REF, self.base)
+        self.assertNotIn("is back", self.publish_to(("gone", self.root / "no-such.git")))
+        self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "new")
+
+    def test_a_publish_that_died_around_the_swap_is_finished_or_undone_by_the_next_one(self):
+        renewed = self.renewed()
+        self.make_certificate_record(renewed_certificate=renewed)
+        self.lease_after_verify()
+        before = land.LEASE_DIR / f"certificate-before-{self.head}"
+        self.installed.rename(before)
+        hook = self.put(self.origin, "hooks/pre-receive", "#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        for died in ("before the new one stood", "after it"):
+            with self.subTest(died=died):
+                self.assertIn("installed before is back", self.publish_to(("origin", self.origin)))
+                self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "old")
+                shutil.copytree(self.installed, before)
+                shutil.copytree(renewed["folder"], self.installed, dirs_exist_ok=True)
+        hook.unlink()
+        self.publish_after_merge()
+        self.assertEqual(land.certificate_files(self.installed), renewed["files"])
+        self.assertEqual((before / "VALIDATOR_RECEIPT.json").read_text(), "old")
+
+    def test_the_certificate_before_is_back_before_the_refused_one_is_deleted(self):
+        renewed = self.renewed()
+        installed, before = self.shared / land.READINESS, land.LEASE_DIR / f"certificate-before-{self.head}"
+        shutil.copytree(renewed["folder"], installed)
+        self.put(before, "VALIDATOR_RECEIPT.json", "old")
+        with patch.object(land.shutil, "rmtree", side_effect=OSError("busy")), self.assertRaisesRegex(OSError, "busy"):
+            land.put_certificate_back(before, renewed)
+        self.assertEqual((installed / "VALIDATOR_RECEIPT.json").read_text(), "old")
+
+    def test_the_certificate_before_is_not_put_over_one_that_somebody_else_installed(self):
+        self.make_certificate_record(renewed_certificate=self.renewed())
+        self.lease_after_verify()
+        hook = self.put(self.origin, "hooks/pre-receive",
+                        f"#!/bin/sh\necho other > {shlex.quote(str(self.installed / 'VALIDATOR_RECEIPT.json'))}\nexit 1\n")
+        hook.chmod(0o755)
+        self.assertIn("by now another certificate is installed", self.publish_to(("origin", self.origin)))
+        self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "other\n")
+        self.assertEqual((land.LEASE_DIR / f"certificate-before-{self.head}" / "VALIDATOR_RECEIPT.json").read_text(), "old")
+
+    def test_a_certificate_that_cannot_be_put_in_place_stops_the_landing_before_the_push(self):
+        self.make_certificate_record(renewed_certificate=self.renewed())
+        self.lease_after_verify()
+        self.git(self.shared, "merge", "--ff-only", self.head)
+        real = Path.rename
+
+        def rename(path, target):
+            if "incoming" in path.name:
+                raise OSError("no room")
+            return real(path, target)
+
+        with patch.object(Path, "rename", rename), redirect_stdout(io.StringIO()), self.assertRaisesRegex(OSError, "no room"):
+            land.publish_main(self.shared, self.base, self.head)
+        with (patch.object(land.shutil, "copyfile", side_effect=lambda source, target: Path(target).write_text("torn")),
+              redirect_stdout(io.StringIO()), self.assertRaisesRegex(land.Refusal, "is not the one the check judged; nothing was pushed")):
+            land.publish_main(self.shared, self.base, self.head)
+        self.assertEqual((self.installed / "VALIDATOR_RECEIPT.json").read_text(), "old")
+        self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.base)
+
+    def test_a_landing_that_leaves_a_lapsed_certificate_says_so_and_keeps_the_debt_in_its_record(self):
+        lapsed = {"recorded_at": "2026-12-25T02:14:09Z", "since": "2026-12-26T00:00:00+00:00", "commit": self.head,
+                  "age_days": 0.1, "documents": [{"path": "Plans/Decision_Log.md", "commit": self.head}]}
+        self.make_certificate_record(code=1, lapsed_certificate=lapsed, renewed_certificate=None)
+        self.lease_after_verify()
+        self.assertIn("leaves an open debt: the event certificate has lapsed, 1 of its sources changed", self.publish_after_merge())
+        kept = land.read_json(land.lease_record_path(self.base, self.head))
+        self.assertEqual((kept["lapsed_certificate"], "renewed_certificate" in kept), (lapsed, False))
 
     def test_publish_refuses_a_receipt_or_report_changed_after_verify(self):
         self.lease_after_verify()
@@ -1466,6 +1713,12 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
             self.assertEqual(land.verify_receipt(self.path, self.head, self.base), 0)
         self.assertIn(f"PUBLISH_LEASE={self.base}", output.getvalue())
 
+    def test_a_lease_that_was_not_recorded_is_not_announced(self):
+        with (patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()) as output,
+              patch.object(land, "record_publish_lease", side_effect=OSError("no room")), self.assertRaisesRegex(OSError, "no room")):
+            land.verify_receipt(self.path)
+        self.assertNotIn("Verified", output.getvalue())
+
     def test_verify_takes_a_receipt_named_through_a_parent_folder(self):
         recorded, self.path = self.path, self.folder / ".." / self.folder.name / self.path.name
         self.lease_after_verify()
@@ -1475,11 +1728,11 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
     def test_every_refusal_says_the_way_out(self):
         for code, shard, words in ((3, 0, ("could not run", ".stderr", "check it again")),
                                    (0, 1, ("shards.json", "regenerate the shards", "check it again")),
-                                   (2, 0, ("ruling.json", "row one"))):
+                                   (2, 0, ("Repair the branch", "--readers-word", "row one"))):
             with self.subTest(code=code, shard=shard):
                 record = self.make_record(code, shard_exit_code=shard)
                 with self.assertRaises(land.Refusal) as refused:
-                    land.require_landable(self.folder, record)
+                    land.require_landable(self.folder, record, ())
                 for word in words:
                     self.assertIn(word, str(refused.exception))
 
@@ -1507,90 +1760,242 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
                 self.make_record(code)
                 self.lease_after_verify()
 
-    def test_verify_refuses_a_check_that_could_not_run_even_with_a_ruling(self):
+    def test_verify_refuses_a_check_that_could_not_run_even_with_a_readers_word(self):
         self.make_record(3)
-        self.rule()
+        self.let_a_reader_judge()
         self.assert_no_lease("checker exit 3 blocks publication")
 
-    def test_verify_refuses_a_red_shard_check_even_with_a_ruling(self):
+    def test_verify_refuses_a_red_shard_check_even_with_a_readers_word(self):
         for code in (0, 1, 2, 3):
             with self.subTest(code=code):
                 self.make_record(code, shard_exit_code=1)
-                self.rule()
+                self.let_a_reader_judge()
                 self.assert_no_lease("shard check exit 1 blocks publication")
 
-    def test_verify_refuses_checker_exit_two_without_a_ruling_and_names_the_rows(self):
+    def test_verify_refuses_checker_exit_two_without_a_readers_word_and_names_the_rows(self):
         self.make_record(2)
-        reason = self.assert_no_lease("checker exit 2 blocks publication")
-        self.assertIn(str(self.folder / "ruling.json"), reason)
-        self.assertIn("row one", reason)
+        self.assertIn("No word covers: row one", self.assert_no_lease("checker exit 2 blocks publication with 1 rows"))
+        self.git(self.shared, "reset", "--keep", self.base)
+        with (patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()),
+              self.assertRaisesRegex(land.Refusal, "No word covers: row one")):
+            land.verify_receipt(self.path)
 
-    def make_blocked_record(self, *keys):
+    def make_blocked_record(self, *keys, evidence=None):
         self.make_record(2)
         report = self.folder / "landing-check.json"
         document = land.read_json(report)
-        document.update(blocking=len(keys), blocking_rows=list(keys))
+        document.update(blocking=len(keys), blocking_rows=list(keys),
+                        blocking_evidence=said_by(*keys) if evidence is None else evidence)
         land.write_json(report, document)
         record = land.read_json(self.path)
         record["report_sha256"] = land.file_hash(report)
         land.write_json(self.path, record)
         land.receipt_witness(self.folder).write_text(land.file_hash(self.path) + "\n", encoding="ascii")
 
-    def test_a_ruling_that_names_every_blocking_row_issues_the_lease(self):
+    def test_a_readers_word_on_every_blocking_row_issues_the_lease_whatever_the_review_says_of_the_change(self):
         self.make_blocked_record("row one", "row two", "row two")
-        self.rule(("row two", "row one", "row two"))
-        said = self.lease_after_verify()
-        self.assertIn("covered by Jared's ruling", said)
-        self.assertIn("3 blocking rows", said)
+        for verdict in ("pass", "fail"):
+            with self.subTest(verdict=verdict):
+                self.let_a_reader_judge(("row two", "row one"), review={"review": {"of": "vm.lead--build-1", "verdict": verdict}})
+                self.assertIn("2 of 3 blocking rows land on the word of", self.lease_after_verify())
 
-    def test_a_ruling_with_a_row_missing_or_a_row_too_many_is_refused(self):
-        self.make_blocked_record("row one", "row two", "row two")
-        for keys, reason in ((("row one", "row two"), "does not name row two"),
-                             (("row two", "row two"), "does not name row one"),
-                             (("row one", "row two", "row two", "row three"), "do not block: row three"),
-                             ((), "does not name row one; row two; row two")):
-            with self.subTest(keys=keys):
-                self.rule(keys)
-                self.assert_no_lease(reason)
+    def test_two_reviews_may_each_judge_a_part_of_the_rows(self):
+        self.make_blocked_record("row one", "row two")
+        self.filed = [file_a_readers_word(self, ("row one",)), file_a_readers_word(self, ("row two",), name="2")]
+        self.lease_after_verify()
+        for filed in ([self.filed[0]], [self.filed[1]]):
+            with self.subTest(filed=filed), patch.object(self, "filed", filed):
+                self.git(self.shared, "reset", "--keep", self.base)
+                land.lease_record_path(self.base, self.head).unlink(missing_ok=True)
+                self.assert_no_lease("No word covers: row " + ("two" if filed[0].stem.endswith("1") else "one"))
 
-    def test_a_ruling_for_another_receipt_or_without_jareds_words_is_refused(self):
+    def test_verify_takes_the_filed_reviews_from_the_command_line(self):
+        self.make_blocked_record("row one", "row two")
+        filed = [file_a_readers_word(self, ("row one",)), file_a_readers_word(self, ("row two",), name="2")]
+        words = [part for run in filed for part in ("--readers-word", str(run))]
+        with patch.object(land, "ssh", side_effect=self.local_verify), redirect_stdout(io.StringIO()):
+            self.assertEqual(land.main(["verify", "--receipt", str(self.path), *words]), 0)
+        issued = land.read_json(land.lease_record_path(self.base, self.head))
+        self.assertEqual((issued["readers_words_filed"], issued["lock_dir"]), ([*map(str, filed)], str(land.LOCK_DIR)))
+        self.assertEqual(datetime.fromisoformat(issued["issued_utc"]).utcoffset(), timedelta(0))
+
+    def test_a_readers_word_for_another_check_or_without_reason_and_place_is_refused(self):
         self.make_record(2)
-        for field, value in (("schema_id", "pm.landing_ruling.v0"), ("commit", self.base), ("base", self.head),
-                             ("receipt_sha256", "0" * 64), ("report_sha256", "0" * 64), ("ruled_by", "the lead"),
-                             ("words", " "), ("words", None), ("words_from", ""), ("blocking_rows", None),
-                             ("blocking_rows", [{"key": "row one", "reason": " "}]), ("blocking_rows", ["row one"])):
+        row = {"key": "row one", "reason": "meant", "place": "Plans/a.md:1"}
+        for field, value, reason in (
+                ("schema_id", "pm.landing_ruling.v1", "its schema_id is"), ("commit", self.base, "its commit is"),
+                ("base", self.head, "its base is"), ("receipt_sha256", "0" * 64, "its receipt_sha256 is"),
+                ("report_sha256", "0" * 64, "its report_sha256 is"), ("receipt", str(self.root / "record.json"), "outside the landing"),
+                ("receipt", None, "TypeError"), ("rows", None, "TypeError"), ("rows", ["row one"], "AttributeError"),
+                *(("rows", [{**row, part: value}], "no key, no reason or no place") for part in row for value in (None, "", " \n", 1)),
+                ("rows", [{**row, "key": "row three"}], "a row that did not block: row three")):
             with self.subTest(field=field, value=value):
-                self.rule(**{field: value})
-                self.assert_no_lease(f"the ruling does not cover it: .*{field if field != 'blocking_rows' else 'row'}")
-        for text in ("{", "[]"):
-            with self.subTest(text=text):
-                (self.folder / "ruling.json").write_text(text, encoding="utf-8")
-                self.assert_no_lease("the ruling does not cover it")
-        self.rule()
-        self.git(self.shared, "reset", "--keep", self.base)
+                self.let_a_reader_judge(word={field: value})
+                self.assert_no_lease(f"does not cover them: .*{reason}")
+                self.git(self.shared, "reset", "--keep", self.base)
+        self.let_a_reader_judge()
         self.lease_after_verify()
 
-    def test_a_report_without_named_blocking_rows_cannot_be_ruled_on(self):
+    def test_only_a_finished_review_by_another_task_than_the_authors_counts(self):
+        self.make_record(2)
+        self.let_a_reader_judge()
+        word = land.read_json(self.filed[0])["evidence"][1]
+        reviewed = {"of": "vm.lead--build-1", "verdict": "pass"}
+        for change, reason in (
+                ({"review": {"task": {"id": "the reader", "type": "build"}}}, "not a finished review"),
+                ({"review": {"outcome": "failed"}}, "not a finished review"),
+                ({"review": {"review": {**reviewed, "verdict": "cannot-verify"}}}, "not a finished review"),
+                ({"review": {"review": None}}, "not a finished review"),
+                ({"review": {"void": {"reason": "wrong"}}}, "withdrawn or corrected"),
+                ({"review": {"review": {**reviewed, "of": "vm.lead--build-2"}}}, "is not filed: vm.lead--build-2"),
+                ({"review": {"review": {**reviewed, "of": "vm.lead--build-?"}}}, "is not filed"),
+                ({"review": {"review": {**reviewed, "of": None}}}, "is not filed: None"),
+                ({"review": {"task": {"id": "the author", "type": "review"}}}, "the reader's task is the author's or has no name"),
+                ({"build": {"task": {"id": "the reader", "type": "build"}}}, "the reader's task is the author's or has no name"),
+                ({"review": {"task": {"id": "", "type": "review"}}}, "the reader's task is the author's or has no name"),
+                ({"review": {"schema": "agent-reports/run@2"}}, "not a run as agent-report files it"),
+                ({"review": {"id": "vm.lead--review-9"}}, "not a run as agent-report files it"),
+                ({"review": {"evidence": []}}, "names no single reader's word"),
+                ({"review": {"evidence": [word, word]}}, "names no single reader's word"),
+                ({"review": {"evidence": [{**word, "label": word["label"] + " or so"}]}}, "names no single reader's word"),
+                ({"review": {"evidence": [{**word, "label": word["label"] + "0"}]}}, "names no single reader's word"),
+                ({"review": {"evidence": [{**word, "label": word["label"][:-64] + "0" * 64}]}}, "is not the one the run names"),
+                ({"review": {"evidence": [{**word, "path": str(self.root / "gone.json")}]}}, "FileNotFoundError")):
+            with self.subTest(change=change):
+                self.let_a_reader_judge(**change)
+                self.assert_no_lease(f"does not cover them: .*{reason}")
+                self.git(self.shared, "reset", "--keep", self.base)
+        self.let_a_reader_judge()
+        for broken, reason in (("{", "JSONDecodeError"), ("{}", "KeyError")):
+            with self.subTest(broken=broken), patch.object(self, "filed", [self.put(self.filed[0].parent, "vm.lead--torn.json", broken)]):
+                self.assert_no_lease(f"does not cover them: .*{reason}")
+                self.git(self.shared, "reset", "--keep", self.base)
+                self.filed[0].unlink()
+        elsewhere = self.root / "elsewhere.json"
+        shutil.copyfile(self.filed[0], elsewhere)
+        self.filed = [elsewhere]
+        self.assert_no_lease("it is not a filed run under")
+
+    def test_no_filed_copy_of_the_reviewed_run_may_be_the_readers(self):
+        self.make_record(2)
+        self.let_a_reader_judge()
+        built = land.read_json(self.filed[0].with_name("vm.lead--build-1.json"))
+        for day in ("2026-12-25", "2026-12-27"):
+            with self.subTest(day=day):
+                copy = self.put(self.filed[0].parents[1], f"{day}/vm.lead--build-1.json",
+                                json.dumps({**built, "task": {"id": "the reader", "type": "build"}}))
+                self.assert_no_lease("the reader's task is the author's or has no name")
+                self.git(self.shared, "reset", "--keep", self.base)
+                copy.write_text(json.dumps(built))
+        self.lease_after_verify()
+
+    def test_a_correction_counts_on_whatever_day_it_is_filed(self):
+        self.make_record(2)
+        self.let_a_reader_judge()
+        run = land.read_json(self.filed[0])
+        for day in ("2026-12-25", "2026-12-26", "2026-12-27"):
+            with self.subTest(day=day):
+                correction = self.put(self.filed[0].parents[1], f"{day}/vm.lead--fix-1.json",
+                                      json.dumps({**run, "id": "vm.lead--fix-1", "corrects": run["id"]}))
+                self.assert_no_lease("withdrawn or corrected by vm.lead--fix-1")
+                self.git(self.shared, "reset", "--keep", self.base)
+                correction.unlink()
+        self.lease_after_verify()
+
+    def test_a_correction_of_another_run_leaves_the_review_alone(self):
+        self.make_record(2)
+        self.let_a_reader_judge()
+        run = land.read_json(self.filed[0])
+        land.write_json(self.filed[0].with_name("vm.lead--fix-2.json"), {**run, "corrects": "vm.lead--review-10", "note": run["id"]})
+        self.put(self.filed[0].parents[1], "2026-12-25/torn.json", "{")
+        self.lease_after_verify()
+
+    def judged_again(self, evidence, key="row one", **landing):
+        record = {**land.read_json(self.path), **landing}
+        with redirect_stdout(io.StringIO()) as self.told:
+            return land.require_readers_word(self.folder, record, {"blocking_rows": [key], "blocking_evidence": evidence}, self.filed)
+
+    def test_the_word_holds_on_a_later_commit_while_the_row_and_the_files_it_names_say_the_same(self):
+        self.make_record(2)
+        self.let_a_reader_judge()
+        later = "f" * 40
+        (word,) = self.judged_again(said_by("row one"), head=later)
+        self.assertEqual((word["commit"], [row["key"] for row in word["rows"]]), (self.head, ["row one"]))
+        self.make_blocked_record("row one", "row two")
+        self.let_a_reader_judge(("row one", "row two"))
+        (word,) = self.judged_again(said_by("row one"), head=later)
+        self.assertEqual([row["key"] for row in word["rows"]], ["row one"])
+        self.assertNotIn("evidence", word)
+        self.make_record(2)
+        self.let_a_reader_judge()
+        same = said_by("row one")["row one"]
+        for name, evidence in (("the file changed", {**same, "files": {"Plans/evidence.md": "3" * 64}}),
+                               ("a file is gone", {**same, "files": {}}),
+                               ("it names one more", {**same, "files": {**same["files"], "Plans/b.md": "2" * 64}}),
+                               ("it says another thing", {**same, "says": ["4" * 64]}),
+                               ("it is there twice", {**same, "says": same["says"] * 2})):
+            with self.subTest(name=name), self.assertRaisesRegex(land.Refusal, "No word covers: row one"):
+                self.judged_again({"row one": evidence}, head=later)
+        with self.assertRaisesRegex(land.Refusal, "No word covers: row two"):
+            self.judged_again(said_by("row two"), key="row two", head=later)
+
+    def test_the_record_names_only_the_reader_whose_word_still_holds(self):
+        self.make_blocked_record("row one", evidence=said_by("row one", said="3"))
+        self.let_a_reader_judge()
+        with patch.object(self, "path", self.receipt_of_another_landing(self.base, self.base)):
+            report = Path(land.read_json(self.path)["report"])
+            land.write_json(report, {**land.read_json(report), "blocking_evidence": said_by("row one")})
+            land.write_json(self.path, {**land.read_json(self.path), "report_sha256": land.file_hash(report)})
+            self.filed.append(file_a_readers_word(self, name="2"))
+        used = self.judged_again(said_by("row one"))
+        self.assertEqual([(Path(word["run"]).stem, len(word["rows"])) for word in used],
+                         [("vm.lead--review-2", 1)])
+        self.assertEqual(re.findall(r"vm.lead--review-\d", self.told.getvalue()), ["vm.lead--review-2"])
+
+    def test_the_word_on_a_row_that_names_no_file_holds_for_that_commit_and_base_alone(self):
+        nowhere = said_by("row one", files=())
+        self.make_blocked_record("row one", evidence=nowhere)
+        self.let_a_reader_judge()
+        self.assertEqual(len(self.judged_again(nowhere)), 1)
+        for landing in ({"head": "f" * 40}, {"base": "f" * 40}):
+            with self.subTest(landing=landing), self.assertRaisesRegex(land.Refusal, "No word covers: row one"):
+                self.judged_again(nowhere, **landing)
+
+    def test_rows_only_a_repair_lets_land_are_refused_before_any_word_is_read(self):
+        page, plain = "run-gates|validate_pm7_canon|L-2||aa", "run-gates|lint_path_refs|missing|Plans/a.md|aa"
+        cases = [(page, {}, "a page check always stops"), ("audit-governance|shards|shard_hash_stale|Plans/a.md|aa", {}, "generated again"),
+                 ("run-gates|check_shards|shard_hash_stale|Plans/a.md|aa", {}, "generated again"),
+                 ("run-gates|verify_spec_lock|missing|Plans/a.md|aa", {}, "not a reader's to judge"),
+                 ("audit-governance|spec_lock|missing|Plans/a.md|aa", {}, "not a reader's to judge"),
+                 ("run-gates|lint_path_refs|missing|Plans/Spec_Lock.json|aa", {}, "names a locked file"),
+                 ("run-gates|lint_path_refs|missing|Plans/ledgers/p6/w-1/a.json|aa", {}, "names a locked file"),
+                 (plain, {"Plans/ledgers/v2/pldg-1/state/deferred_item.json": "2" * 64}, "names a locked file"),
+                 *((f"run-gates|lint_path_refs|{error}||aa", {}, "gave no answer") for error in land.PAGE_NO_ANSWER_ERRORS)]
+        for key, files, reason in cases:
+            with self.subTest(key=key, files=files), self.assertRaisesRegex(land.Refusal, f"Only a repair .*{re.escape(key)} .*{reason}"):
+                land.require_readers_word(self.folder, self.record, {
+                    "blocking_rows": [plain, key], "blocking_evidence": {plain: {"says": [], "files": {}}, key: {"says": [], "files": files}}}, ["unread"])
+        with self.assertRaisesRegex(land.Refusal, "Only a repair .*the inventory is old .it is not a row of a check"):
+            land.require_readers_word(self.folder, self.record, {"blocking_rows": ["the inventory is old"], "blocking_evidence": {}}, ["unread"])
+
+    def test_the_audits_own_ledger_and_the_open_ledgers_are_a_readers_to_judge(self):
+        for path in ("Plans/.audits/event-authority-2026-08-12/individual-disposition/LEDGER.jsonl",
+                     "Plans/ledgers/v2/pldg-1/ledger.json", "Plans/Spec_Lock_Notes.md", "Plans/Spec_Lock.json.md"):
+            key = f"audit-governance|implementation_readiness|a_row|{path}|aa"
+            with self.subTest(path=path):
+                self.assertIsNone(land.only_a_repair(key, {key: {"says": [], "files": {path: "2" * 64}}}))
+
+    def test_a_report_without_named_blocking_rows_cannot_be_judged_by_a_reader(self):
         self.make_blocked_record()
-        self.rule(())
+        self.let_a_reader_judge(())
         self.assert_no_lease("does not name the blocking rows")
         record = land.read_json(self.path)
-        for rows in (None, [], "row one", {"row one": 1}, [1], ["row one", None], [{"key": "row one"}]):
-            with self.subTest(rows=rows):
-                land.write_json(self.folder / "landing-check.json", {"blocking_rows": rows})
+        for rows, evidence in ((None, {}), ([], {}), ("row one", {}), ({"row one": 1}, {}), ([1], {}), (["row one", None], {}),
+                               ([{"key": "row one"}], {}), (["row one"], None)):
+            with self.subTest(rows=rows, evidence=evidence):
+                land.write_json(self.folder / "landing-check.json", {"blocking_rows": rows, "blocking_evidence": evidence})
                 with self.assertRaisesRegex(land.Refusal, "does not name the blocking rows"):
-                    land.require_landable(self.folder, record)
-
-    def test_every_row_of_a_ruling_needs_a_key_and_a_reason_in_words(self):
-        row = {"key": "row one", "reason": "gone with the next edition"}
-        self.assertEqual(land.ruled_rows({"blocking_rows": [row, row]}), {"row one": 2})
-        for rows in (None, "row one", 1, {}, row, ["row one"], [row, None]):
-            with self.subTest(rows=rows), self.assertRaisesRegex(land.Refusal, "is not a list of rows"):
-                land.ruled_rows({"blocking_rows": rows})
-        for part in ({"key": None}, {"key": 1}, {"key": ["row one"]}, {"reason": None}, {"reason": 1}, {"reason": ["gone"]},
-                     {"reason": ""}, {"reason": " \n"}):
-            with self.subTest(part=part), self.assertRaisesRegex(land.Refusal, "a row has no key or no reason"):
-                land.ruled_rows({"blocking_rows": [row, {**row, **part}]})
+                    land.require_landable(self.folder, record, ())
 
     def test_a_refusal_names_twenty_rows_and_counts_the_rest(self):
         rows = [f"row {number:02}" for number in range(25)]
@@ -1605,9 +2010,9 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
                 self.assertEqual(land.stopping_concepts_checks(
                     self.folder, {"kind": land.CONCEPTS_ONLY, "concepts_comparison": {}, "exit_code": code}), named)
 
-    def test_verify_after_cleanup_is_read_only_for_a_ruled_checker_exit_two(self):
+    def test_verify_after_cleanup_is_read_only_for_a_judged_checker_exit_two(self):
         self.make_record(2)
-        self.rule()
+        self.let_a_reader_judge()
         self.cleanup()
         self.assertFalse(self.remote.exists())
         self.assertTrue(land.receipt_witness(self.folder).is_file())
@@ -1615,7 +2020,7 @@ print(json.dumps({{"schema_id": "pm.landing_check.report.v1", "commit": {self.he
                  self.shared / ".git/FETCH_HEAD", self.clone / ".git/index"]
         before = {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in files}
         with patch.object(land, "ssh", side_effect=self.local_verify):
-            self.assertEqual(land.main(["verify", "--receipt", str(self.path)]), 0)
+            self.assertEqual(land.main(["verify", "--receipt", str(self.path), "--readers-word", str(self.filed[0])]), 0)
         self.assertEqual(before, {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in files})
         self.assertEqual(set(self.folder.iterdir()), set(files[:-4]))
         self.assertFalse(self.remote.exists())
@@ -3787,6 +4192,40 @@ class BatchCheckTests(BatchFixture):
         self.assertEqual(code, 0, out)
         self.assertIn("no trigger", out)
 
+    def test_a_full_member_reads_the_receipt_of_every_earlier_member(self):
+        rows, sha, receipts = [], self.member1, [self.m1]
+        for number in (2, 3, 4):
+            rows.append(f"fix/{number - 1} {sha} {receipts[-1]}")
+            self.set_main(sha)
+            self.put(f"src/{number}.txt", "more\n")
+            sha = self.commit(f"member {number} of 4")
+            receipts.append(self.member(f"m{number}", head=sha, totals=self.totals, counts=self.counts))
+        self.holder(start=self.base, rows=rows)
+        earlier, malformed = land.batch_rows(land.holder_verdict(self.lock)["fields"])
+        self.assertEqual((len(earlier), malformed), (3, []))
+
+        def judged():
+            code, out = self.batch_check("--receipt", receipts[3], "--repo", self.shared, "--check-source", self.source_file(),
+                                         "--lock-dir", self.lock)
+            try:
+                land.require_batch_judgment(self.shared, self.base, sha, earlier[-1]["sha"], land.read_json(Path(receipts[3])),
+                                            earlier, 4, receipt_folder=Path(receipts[3]).parent)
+            except land.Refusal as exc:
+                return code, out, str(exc)
+            return code, out, None
+
+        code, out, refused = judged()
+        self.assertEqual((code, refused), (0, None), out + self.stderr)
+        for receipt in receipts[:2]:
+            kept = Path(receipt).read_bytes()
+            with self.subTest(receipt=receipt):
+                Path(receipt).write_text("{", encoding="utf-8")
+                code, out, refused = judged()
+                self.assertEqual(code, 1, out)
+                self.assertIn(f"its receipt {receipt} cannot be read", out)
+                self.assertIn(f"its receipt {receipt} cannot be read", refused)
+            Path(receipt).write_bytes(kept)
+
     def test_a_member_three_deep_names_its_predecessor_by_place(self):
         """The predecessor's place comes from the landings the batch has, not from the one receipt it reads: member 3
         names member 2 of 3 (review R7-N3)."""
@@ -4037,23 +4476,16 @@ class BatchCheckTests(BatchFixture):
         self.assertEqual(code, 1, out)
         self.assertIn("a new row is not governance staleness", out)
 
-    def drift_flagged_receipt(self, report, rows):
-        receipt = self.current(report, rows)
-        record = json.loads(Path(receipt).read_text(encoding="utf-8"))
-        record["drift_standing"] = True
-        land.write_json(Path(receipt), record)
-        return receipt
-
-    def drift_gone_case(self, name, error, extra_error=None):
+    def lapsed_case(self, name, error, extra_error=None, stale=(True,)):
         subcheck = "audit-governance/implementation_readiness"
         bucket = f"audit-governance|implementation_readiness|{error}|"
         key = f"{bucket}|28798c5094b8"
-        rows = [self.row(key)]
-        counts = {bucket: 1}
+        rows = [self.row(key, stale=value) for value in stale]
+        counts = {bucket: len(rows)}
         gone = [bucket]
         if extra_error:
             extra_bucket = f"audit-governance|implementation_readiness|{extra_error}|"
-            rows.append(self.row(f"{extra_bucket}|aaaaaaaaaaaa"))
+            rows.append(self.row(f"{extra_bucket}|aaaaaaaaaaaa", stale=True))
             counts[extra_bucket] = 1
             gone.append(extra_bucket)
         m1 = self.member(f"m1-{name}", head=self.member1, totals={subcheck: len(rows)}, counts=counts,
@@ -4064,85 +4496,86 @@ class BatchCheckTests(BatchFixture):
         current = self.report(f"m2-{name}.json", totals={subcheck: 0}, counts={}, gone_ids=gone)
         return current, current_rows, key
 
-    def test_a_gone_drift_standing_row_bucket_and_total_pass_with_the_receipt_flag(self):
-        for error in ("event_authority_closure_token_ledger_stale",
-                      "event_authority_closure_frozen_pin_stale"):
+    def test_a_lapsed_certificate_row_that_is_gone_or_new_leaves_the_batch_together(self):
+        for error in ("event_authority_closure_frozen_pin_stale", "event_authority_closure_token_ledger_stale"):
             with self.subTest(error=error):
-                current, rows, _key = self.drift_gone_case(error.split("closure_")[-1], error)
-                code, out = self.check(current, rows=rows,
-                                       receipt=self.drift_flagged_receipt(current, rows))
+                current, rows, _key = self.lapsed_case(error.split("closure_")[-1], error)
+                code, out = self.check(current, rows=rows)
                 self.assertEqual(code, 0, out)
                 self.assertIn("no trigger", out)
 
-    def test_the_same_drift_standing_difference_is_a_knockout_without_the_receipt_flag(self):
-        current, rows, key = self.drift_gone_case("unflagged", "event_authority_closure_token_ledger_stale")
-        code, out = self.check(current, rows=rows)
-        self.assertEqual(code, 1, out)
-        self.assertIn("TRIGGER batch_rows_differ", out)
-        self.assertIn(key, out)
+    def test_the_same_row_knocks_out_when_the_check_did_not_call_it_stale(self):
+        for name, stale in (("wrong", (False,)), ("one-of-two", (True, False))):
+            with self.subTest(name=name):
+                current, rows, key = self.lapsed_case(name, "event_authority_closure_frozen_pin_stale", stale=stale)
+                code, out = self.check(current, rows=rows)
+                self.assertEqual(code, 1, out)
+                self.assertIn("TRIGGER batch_rows_differ", out)
+                self.assertIn(key, out)
 
-    def test_a_third_error_kind_still_knocks_out_with_the_receipt_flag(self):
-        current, rows, _key = self.drift_gone_case(
+    def test_a_key_the_reports_give_no_row_for_does_not_say_that_the_certificate_lapsed(self):
+        key = "audit-governance|implementation_readiness|event_authority_closure_frozen_pin_stale||1"
+        for rows, expected in ((None, False), ([], False), ([{"stale": True}], True)):
+            self.assertEqual(land.says_the_certificate_lapsed(rows, key), expected, rows)
+
+    def test_a_stale_row_of_a_third_error_kind_still_knocks_out(self):
+        current, rows, _key = self.lapsed_case(
             "third-kind", "event_authority_closure_token_ledger_stale", "audit_closure_validator_error")
-        code, out = self.check(current, rows=rows,
-                               receipt=self.drift_flagged_receipt(current, rows))
+        code, out = self.check(current, rows=rows)
         self.assertEqual(code, 1, out)
         self.assertIn("TRIGGER batch_rows_differ", out)
         self.assertIn("audit_closure_validator_error", out)
 
-    def test_a_total_beyond_the_excused_buckets_net_change_knocks_out_with_the_receipt_flag(self):
+    def test_a_total_beyond_the_excused_buckets_net_change_knocks_out(self):
         subcheck = "audit-governance/implementation_readiness"
         error = "event_authority_closure_token_ledger_stale"
         bucket = f"audit-governance|implementation_readiness|{error}|"
         key = f"{bucket}|28798c5094b8"
-        m1 = self.member("m1-drift-total", head=self.member1, totals={subcheck: 0}, counts={},
+        m1 = self.member("m1-lapsed-total", head=self.member1, totals={subcheck: 0}, counts={},
                          subchecks={subcheck: {"reported": 0, "complete": True, "rows": []}})
         self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
-        current_rows = self.rows_file("m2-drift-total.rows.json", {
-            subcheck: {"reported": 3, "complete": True, "rows": [self.row(key), self.row(key), self.row(key)]}})
-        current = self.report("m2-drift-total.json", totals={subcheck: 3}, counts={bucket: 2})
-        code, out = self.check(current, rows=current_rows,
-                               receipt=self.drift_flagged_receipt(current, current_rows))
+        current_rows = self.rows_file("m2-lapsed-total.rows.json", {
+            subcheck: {"reported": 3, "complete": True, "rows": [self.row(key, stale=True)] * 3}})
+        current = self.report("m2-lapsed-total.json", totals={subcheck: 3}, counts={bucket: 2})
+        code, out = self.check(current, rows=current_rows)
         self.assertEqual(code, 1, out)
         self.assertIn("TRIGGER batch_buckets_differ", out)
         self.assertIn(bucket, out)
 
-    def test_a_drift_standing_key_counted_twice_prints_twice_before_the_verdict(self):
+    def test_a_lapsed_certificate_key_counted_twice_prints_twice_before_the_verdict(self):
         subcheck = "audit-governance/implementation_readiness"
         bucket = "audit-governance|implementation_readiness|event_authority_closure_token_ledger_stale|"
         key = f"{bucket}|28798c5094b8"
-        m1 = self.member("m1-drift-twice", head=self.member1, totals={subcheck: 2}, counts={bucket: 2},
-                         subchecks={subcheck: {"reported": 2, "complete": True, "rows": [self.row(key), self.row(key)]}})
+        m1 = self.member("m1-lapsed-twice", head=self.member1, totals={subcheck: 2}, counts={bucket: 2},
+                         subchecks={subcheck: {"reported": 2, "complete": True, "rows": [self.row(key, stale=True)] * 2}})
         self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
-        current_rows = self.rows_file("m2-drift-twice.rows.json", {
+        current_rows = self.rows_file("m2-lapsed-twice.rows.json", {
             subcheck: {"reported": 0, "complete": True, "rows": []}})
-        current = self.report("m2-drift-twice.json", totals={subcheck: 0}, counts={}, gone_ids=[bucket])
-        code, out = self.check(current, rows=current_rows,
-                               receipt=self.drift_flagged_receipt(current, current_rows))
+        current = self.report("m2-lapsed-twice.json", totals={subcheck: 0}, counts={}, gone_ids=[bucket])
+        code, out = self.check(current, rows=current_rows)
         self.assertEqual(code, 0, out)
         lines = out.splitlines()
-        self.assertEqual(lines.count(f"excused by the DRIFT-STANDING rule: {key}"), 2, out)
+        self.assertEqual(lines.count(f"excused by the lapsed-certificate rule: {key}"), 2, out)
         self.assertTrue(lines[-1].startswith("no trigger: "), lines[-1])
-        self.assertEqual(lines[-2], f"excused by the DRIFT-STANDING rule: {key}", lines[-3:])
+        self.assertEqual(lines[-2], f"excused by the lapsed-certificate rule: {key}", lines[-3:])
 
-    def test_a_refused_drift_key_counted_twice_prints_the_counts_then_the_first_difference_last(self):
+    def test_a_refused_batch_prints_the_counts_of_the_excused_rows_then_the_first_difference_last(self):
         subcheck = "audit-governance/implementation_readiness"
         bucket = "audit-governance|implementation_readiness|event_authority_closure_token_ledger_stale|"
         key = f"{bucket}|28798c5094b8"
         third = "audit-governance|implementation_readiness|audit_closure_validator_error|"
-        m1 = self.member("m1-drift-third", head=self.member1, totals={subcheck: 3}, counts={bucket: 2, third: 1},
+        m1 = self.member("m1-lapsed-third", head=self.member1, totals={subcheck: 3}, counts={bucket: 2, third: 1},
                          subchecks={subcheck: {"reported": 3, "complete": True,
-                                               "rows": [self.row(key), self.row(key), self.row(f"{third}|aaaaaaaaaaaa")]}})
+                                               "rows": [*[self.row(key, stale=True)] * 2, self.row(f"{third}|aaaaaaaaaaaa")]}})
         self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
-        current_rows = self.rows_file("m2-drift-third.rows.json", {
+        current_rows = self.rows_file("m2-lapsed-third.rows.json", {
             subcheck: {"reported": 0, "complete": True, "rows": []}})
-        current = self.report("m2-drift-third.json", totals={subcheck: 0}, counts={}, gone_ids=[bucket, third])
-        code, out = self.check(current, rows=current_rows,
-                               receipt=self.drift_flagged_receipt(current, current_rows))
+        current = self.report("m2-lapsed-third.json", totals={subcheck: 0}, counts={}, gone_ids=[bucket, third])
+        code, out = self.check(current, rows=current_rows)
         self.assertEqual(code, 1, out)
         lines = out.splitlines()
-        self.assertEqual(lines.count(f"excused by the DRIFT-STANDING rule: {key}"), 2, out)
-        self.assertEqual(lines[-3], "excused rows: 2 DRIFT-STANDING", lines[-4:])
+        self.assertEqual(lines.count(f"excused by the lapsed-certificate rule: {key}"), 2, out)
+        self.assertEqual(lines[-3], "excused rows: 2 lapsed-certificate", lines[-4:])
         self.assertTrue(lines[-2].startswith("TRIGGER batch_rows_differ: "), lines[-2])
         self.assertIn(third, lines[-2])
         self.assertTrue(lines[-1].startswith("this landing is judged alone"), lines[-1])
@@ -4158,60 +4591,18 @@ class BatchCheckTests(BatchFixture):
             return str(exc)
         return None
 
-    def flag_receipt(self, receipt, value):
-        record = json.loads(Path(receipt).read_text(encoding="utf-8"))
-        record["drift_standing"] = value
-        land.write_json(Path(receipt), record)
-
-    def test_a_predecessor_receipt_with_a_non_boolean_drift_standing_is_refused(self):
-        current = self.report("m2-yes.json", totals=self.totals, counts=self.counts)
-        rows = self.rows_for(current, name="m2-yes.rows.json")
-        receipt = self.current(current, rows)
-        code, out = self.check(current, rows=rows, receipt=receipt)
-        self.assertEqual(code, 0, out)
-        self.assertIsNone(self.verify_route(receipt))
-        self.flag_receipt(self.m1, "yes")
-        code, out = self.check(current, rows=rows, receipt=receipt)
-        self.assertEqual(code, 3, out)
-        self.assertIn("not a JSON Boolean", self.stderr)
-        refusal = self.verify_route(receipt)
-        self.assertIsNotNone(refusal)
-        self.assertIn("not a JSON Boolean", refusal)
-
-    def test_an_older_holder_row_whose_marker_disagrees_with_its_receipt_is_refused(self):
-        m2 = self.member("m2-older", head=self.head, totals=self.totals, counts=self.counts)
-        self.set_main(self.head)
-        self.put("src/third.txt", "three\n")
-        head3 = self.commit("member 3")
-        first_row = f"fix/a {self.member1} {self.m1}"
-        self.holder(start=self.base, rows=[first_row, f"fix/b {self.head} {m2}"])
-        current = self.report("m3-older.json", totals=self.totals, counts=self.counts, commit=head3)
-        rows = self.rows_for(current, name="m3-older.rows.json")
-        receipt = self.receipt("m3-older.record.json", current, rows, head3, self.base)
-        code, out = self.check(current, rows=rows, receipt=receipt)
-        self.assertEqual(code, 0, out)
-        self.assertIsNone(self.verify_route(receipt, pinned=self.head, head=head3))
-        self.flag_receipt(self.m1, True)
-        code, out = self.check(current, rows=rows, receipt=receipt)
-        self.assertEqual(code, 3, out)
-        self.assertIn("disagree about drift-standing", self.stderr)
-        self.assertIn(first_row, self.stderr)
-        refusal = self.verify_route(receipt, pinned=self.head, head=head3)
-        self.assertIsNotNone(refusal)
-        self.assertIn("disagree about drift-standing", refusal)
-
-    def test_drift_standing_bucket_counts_that_trade_places_knock_out_with_the_receipt_flag(self):
+    def test_lapsed_certificate_bucket_counts_that_trade_places_knock_out(self):
         subcheck = "audit-governance/implementation_readiness"
         token = "audit-governance|implementation_readiness|event_authority_closure_token_ledger_stale|"
         frozen = "audit-governance|implementation_readiness|event_authority_closure_frozen_pin_stale|"
-        rows = [self.row(f"{token}|111111111111"), self.row(f"{frozen}|222222222222")]
-        m1 = self.member("m1-drift-trade", head=self.member1, totals={subcheck: 2}, counts={token: 1, frozen: 1},
+        rows = [self.row(f"{token}|111111111111", stale=True), self.row(f"{frozen}|222222222222", stale=True)]
+        m1 = self.member("m1-lapsed-trade", head=self.member1, totals={subcheck: 2}, counts={token: 1, frozen: 1},
                          subchecks={subcheck: {"reported": 2, "complete": True, "rows": rows}})
         self.holder(start=self.base, rows=[f"fix/a {self.member1} {m1}"])
-        current_rows = self.rows_file("m2-drift-trade.rows.json", {
+        current_rows = self.rows_file("m2-lapsed-trade.rows.json", {
             subcheck: {"reported": 2, "complete": True, "rows": rows}})
-        current = self.report("m2-drift-trade.json", totals={subcheck: 2}, counts={token: 2}, gone_ids=[frozen])
-        receipt = self.drift_flagged_receipt(current, current_rows)
+        current = self.report("m2-lapsed-trade.json", totals={subcheck: 2}, counts={token: 2}, gone_ids=[frozen])
+        receipt = self.current(current, current_rows)
         code, out = self.check(current, rows=current_rows, receipt=receipt)
         self.assertEqual(code, 1, out)
         self.assertIn("TRIGGER batch_buckets_differ", out)
@@ -4221,34 +4612,31 @@ class BatchCheckTests(BatchFixture):
         self.assertIsNotNone(refusal)
         self.assertIn("bucket", refusal)
 
-    def test_a_holder_row_marker_that_disagrees_with_its_receipt_is_refused(self):
-        current = self.report("m2.json", totals=self.totals, counts=self.counts)
-        rows = self.rows_for(current)
-        for receipt_flag, marker in ((False, True), (True, False)):
-            with self.subTest(receipt_flag=receipt_flag, marker=marker):
-                if receipt_flag:
-                    record = json.loads(Path(self.m1).read_text(encoding="utf-8"))
-                    record["drift_standing"] = True
-                    land.write_json(Path(self.m1), record)
-                row = f"fix/a {self.member1} {self.m1}" + (" drift-standing" if marker else "")
-                self.holder(start=self.base, rows=[row])
-                code, _out = self.check(current, rows=rows)
-                self.assertEqual(code, 3)
-                self.assertIn("drift-standing", self.stderr)
-                self.assertIn(row, self.stderr)
-                self.assertIn("repair the holder, then rerun", self.stderr)
-                record = json.loads(Path(self.m1).read_text(encoding="utf-8"))
-                record.pop("drift_standing", None)
-                land.write_json(Path(self.m1), record)
+    def test_a_batch_row_has_a_full_commit(self):
+        for commit, known in ((self.member1, True), (self.member1[:12], False), ("HEAD", False)):
+            rows, malformed = land.batch_rows({"batch-landing": [f"fix/a {commit} {self.m1}"]})
+            self.assertEqual((bool(rows), bool(malformed)), (known, not known), commit)
 
-    def test_an_unknown_fourth_batch_row_token_is_refused(self):
+    def test_a_torn_receipt_of_the_landing_before_is_told_once(self):
         current = self.report("m2.json", totals=self.totals, counts=self.counts)
-        row = f"fix/a {self.member1} {self.m1} sometimes"
-        self.holder(start=self.base, rows=[row])
-        code, _out = self.check(current)
-        self.assertEqual(code, 3)
-        self.assertIn("cannot read", self.stderr)
-        self.assertIn(row, self.stderr)
+        self.holder(start=self.base, rows=[f"fix/a {self.member1} {self.m1}"])
+        receipt = self.current(current)
+        Path(self.m1).write_text("{", encoding="utf-8")
+        code, out = self.check(current, receipt=receipt)
+        self.assertEqual(code, 1, out)
+        for told in (out, self.verify_route(receipt)):
+            self.assertEqual(told.count(str(self.m1)), 1, told)
+
+    def test_a_fourth_batch_row_token_is_refused(self):
+        current = self.report("m2.json", totals=self.totals, counts=self.counts)
+        for token in ("sometimes", "drift-standing"):
+            with self.subTest(token=token):
+                row = f"fix/a {self.member1} {self.m1} {token}"
+                self.holder(start=self.base, rows=[row])
+                code, _out = self.check(current)
+                self.assertEqual(code, 3)
+                self.assertIn("cannot read", self.stderr)
+                self.assertIn(row, self.stderr)
 
     def test_a_member_whose_receipt_records_no_row_report_cannot_batch(self):
         current = self.report("m2.json", totals={"run-gates/lint-x": 2}, counts=self.counts)
@@ -4579,7 +4967,7 @@ class BatchCheckTests(BatchFixture):
                                 "--check-source", self.source_file(), "--lock-dir", self.lock)
 
     def build_archived_pair_with_bound_exports(self, prev_name, curr_name, own_paths, fixture_key,
-                                               solo_name=None, verifiable_edges=True):
+                                               solo_name=None, verifiable_edges=True, certificate_lapsed=False):
         archive = Path("/mnt/Cursor/PuppetMaster-Evidence/scratch/landing-remote")
         prev_dir, curr_dir = archive / prev_name, archive / curr_name
         if not ((prev_dir / "landing-check.json").is_file() and (curr_dir / "landing-check.json").is_file()
@@ -4692,6 +5080,11 @@ class BatchCheckTests(BatchFixture):
         prev_rep["commit"], prev_rep["base"] = predecessor, self.base
         curr_rep["commit"], curr_rep["base"] = head, self.base
         prev_rows["base"], curr_rows["base"] = self.base, self.base
+        if certificate_lapsed:
+            for entry in (*prev_rows["subchecks"].values(), *curr_rows["subchecks"].values()):
+                for row in entry.get("rows") or []:
+                    if land.error_of_bucket(land.bucket_of_key(row["key"])) in land.LAPSED_CERTIFICATE_ERRORS:
+                        row["stale"] = True
         prev_report_path = self.report_file(f"{prev_name}.bound.json", json.dumps(prev_rep))
         prev_rows_path = self.report_file(f"{prev_name}.bound.rows.json", json.dumps(prev_rows))
         prev_receipt = self.receipt(f"{prev_name}.bound.record.json", prev_report_path, prev_rows_path,
@@ -4703,10 +5096,7 @@ class BatchCheckTests(BatchFixture):
                                     head, self.base, code=1, export_docs=exports_curr)
         return curr_receipt
 
-    def run_bound_pair_check(self, curr_receipt, drift=False):
-        record = json.loads(Path(curr_receipt).read_text(encoding="utf-8"))
-        record["drift_standing"] = bool(drift)
-        land.write_json(Path(curr_receipt), record)
+    def run_bound_pair_check(self, curr_receipt):
         return self.batch_check("--receipt", curr_receipt, "--repo", self.shared,
                                 "--check-source", self.source_file(), "--lock-dir", self.lock)
 
@@ -4777,7 +5167,7 @@ class BatchCheckTests(BatchFixture):
         self.assertIn(f"{hist_b}|01944e033f73", trigger_lines[2])
         self.assertIn(f"{rg_hist_b}|1c53dcb22927", trigger_lines[7])
 
-    def test_dec3_wizard_gaps_real_pair_stays_with_bound_exports_and_drift_flag(self):
+    def test_dec3_wizard_gaps_real_pair_stays_with_bound_exports_and_a_lapsed_certificate(self):
         own_paths = (
             "Plans/PRD_Builder.md",
             "Plans/Planning_Ledger_System.md",
@@ -4790,19 +5180,19 @@ class BatchCheckTests(BatchFixture):
             "Plans/plans_to_code_handoff.schema.json",
             "Plans/prd_planning_runtime_contracts.json",
         )
-        curr_receipt = self.build_archived_pair_with_bound_exports(
+        build = lambda lapsed: self.build_archived_pair_with_bound_exports(
             "plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac",
             "plans-wizard-gaps-464c1f9a-24d5730986b7-f2b9239942aa",
-            own_paths, "wizard_gaps")
-        code, out = self.run_bound_pair_check(curr_receipt, drift=True)
+            own_paths, "wizard_gaps", certificate_lapsed=lapsed)
+        code, out = self.run_bound_pair_check(build(True))
         self.assertEqual(code, 1, out)
         self.assertNotIn("TRIGGER ", out)
         self.assertIn("no trigger", out)
         self.assertIn("excused by the snapshot-lag rule", out)
-        self.assertIn("excused by the DRIFT-STANDING rule", out)
-        self.assertIn("excused by the own-file staleness, DRIFT-STANDING and snapshot-lag rules, so this landing may "
+        self.assertIn("excused by the lapsed-certificate rule", out)
+        self.assertIn("excused by the own-file staleness, lapsed-certificate and snapshot-lag rules, so this landing may "
                       "stay.", out)
-        code, out = self.run_bound_pair_check(curr_receipt, drift=False)
+        code, out = self.run_bound_pair_check(build(False))
         triggers = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
         self.assertEqual(code, 1, out)
         self.assertTrue(triggers, out)
@@ -4886,21 +5276,22 @@ class BatchCheckTests(BatchFixture):
         self.assertIn("historical_successor_terminal_current_snapshot_invalid", out)
         self.assertIn("current_snapshot_pilot_report_json_exact_mismatch", out)
 
-    def test_dec3_c_census_real_pair_stays_with_bound_exports_and_drift_flag(self):
-        curr_receipt = self.build_archived_pair_with_bound_exports(
+    def test_dec3_c_census_real_pair_stays_with_bound_exports_and_a_lapsed_certificate(self):
+        build = lambda lapsed: self.build_archived_pair_with_bound_exports(
             "plans-ea-census-a-ab238e76-d782a9a06755-c9b3ef335a77",
             "plans-c-census-on-2b105e4b-b06a295182fd-cd7ed8ed66ce",
-            None, "c_census", solo_name="plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac")
-        code, out = self.run_bound_pair_check(curr_receipt, drift=True)
+            None, "c_census", solo_name="plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac",
+            certificate_lapsed=lapsed)
+        code, out = self.run_bound_pair_check(build(True))
         self.assertEqual(code, 1, out)
         self.assertNotIn("TRIGGER ", out)
         self.assertIn("no trigger", out)
         self.assertIn("excused by the reopened closure-row rule (5 PNC-019, 7 own-edit staleness)", out)
         self.assertIn("excused by the snapshot-lag rule", out)
-        self.assertIn("excused by the DRIFT-STANDING rule", out)
-        self.assertIn("excused by the own-file staleness, DRIFT-STANDING, reopened closure-row and snapshot-lag rules, "
+        self.assertIn("excused by the lapsed-certificate rule", out)
+        self.assertIn("excused by the own-file staleness, lapsed-certificate, reopened closure-row and snapshot-lag rules, "
                       "so this landing may stay.", out)
-        code, out = self.run_bound_pair_check(curr_receipt, drift=False)
+        code, out = self.run_bound_pair_check(build(False))
         triggers = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
         self.assertEqual(code, 1, out)
         self.assertTrue(triggers, out)
@@ -4914,8 +5305,8 @@ class BatchCheckTests(BatchFixture):
             "plans-ea-census-a-ab238e76-d782a9a06755-c9b3ef335a77",
             "plans-c-census-on-2b105e4b-b06a295182fd-cd7ed8ed66ce",
             None, "c_census", solo_name="plans-c-census-on-2b105e4b-bc7cb1e4a51e-62254f21faac",
-            verifiable_edges=False)
-        code, out = self.run_bound_pair_check(curr_receipt, drift=True)
+            verifiable_edges=False, certificate_lapsed=True)
+        code, out = self.run_bound_pair_check(curr_receipt)
         triggers = [line for line in out.splitlines() if line.startswith("TRIGGER ")]
         self.assertEqual(code, 1, out)
         self.assertTrue(triggers, out)
@@ -5473,7 +5864,7 @@ class BatchClassRuleTests(BatchFixture):
                       out)
         self.assertEqual(len([line for line in out.splitlines() if line.startswith("excused by the ")]), 1, out)
         self.assertIn("excused by the own-file staleness rule, so this landing may stay.", out)
-        self.assertNotIn("DRIFT-STANDING", out)
+        self.assertNotIn("lapsed-certificate", out)
         self.assertNotIn("snapshot-lag", out)
 
     def test_a_closing_successor_counts_only_through_an_edge_that_verifies_by_the_validators_rules(self):
@@ -6504,18 +6895,16 @@ class BatchClassRuleTests(BatchFixture):
                 self.assertIn("contradicts the bound validate-audit-closure export", out)
                 self.assertIsNotNone(refusal)
 
-    def concepts_receipt(self, name, head, concepts_base, drift=None):
+    def concepts_receipt(self, name, head, concepts_base):
         report = self.report_file(f"{name}.concepts.json", "{}")
         record = {"schema": 2, "host": "nas1", "kind": land.CONCEPTS_ONLY, "head": head, "base": self.base,
                   "exit_code": 0, "report": str(report), "report_sha256": land.file_hash(report),
                   "concepts_base": concepts_base, "shard_exit_code": 0}
-        if drift is not None:
-            record["drift_standing"] = drift
         path = self.reports / f"{name}.record.json"
         land.write_json(path, record)
         return path
 
-    def test_concepts_only_members_check_every_holder_marker_before_either_judgment(self):
+    def test_concepts_only_members_read_every_older_receipt_before_either_judgment(self):
         self.put("Concepts/a.html", "a\n")
         member1 = self.commit("concepts member 1")
         self.put("Concepts/b.html", "b\n")
@@ -6523,20 +6912,14 @@ class BatchClassRuleTests(BatchFixture):
         self.set_main(member2)
         self.put("Concepts/c.html", "c\n")
         member3 = self.commit("concepts member 3")
-        first = self.concepts_receipt("concepts-1", member1, self.base, drift=False)
-        second = self.concepts_receipt("concepts-2", member2, member1, drift=False)
+        first = self.concepts_receipt("concepts-1", member1, self.base)
+        second = self.concepts_receipt("concepts-2", member2, member1)
         third = self.concepts_receipt("concepts-3", member3, member2)
-        cases = (
-            ("agreeing markers", "", False, None),
-            ("marker on an unapproved older row", " drift-standing", False, "disagree about drift-standing"),
-            ("non-Boolean older receipt", "", "not-a-bool", "not a JSON Boolean"),
-        )
-        for name, marker, first_flag, refusal in cases:
-            with self.subTest(name=name):
-                record = json.loads(first.read_text(encoding="utf-8"))
-                record["drift_standing"] = first_flag
-                land.write_json(first, record)
-                self.holder(start=self.base, rows=[f"fix/a {member1} {first}{marker}", f"fix/b {member2} {second}"])
+        self.holder(start=self.base, rows=[f"fix/a {member1} {first}", f"fix/b {member2} {second}"])
+        for readable in (True, False):
+            with self.subTest(readable=readable):
+                if not readable:
+                    first.write_text("{", encoding="utf-8")
                 judged = []
                 with patch.object(land, "require_concepts_batch", side_effect=lambda *args: judged.append(args)):
                     code, out = self.batch_check("--receipt", third, "--repo", self.shared, "--lock-dir", self.lock)
@@ -6549,23 +6932,16 @@ class BatchClassRuleTests(BatchFixture):
                                                     receipt_folder=third.parent)
                     except land.Refusal as exc:
                         verified = str(exc)
-                if refusal is None:
-                    self.assertEqual(code, 0, out + self.stderr)
-                    self.assertIsNone(verified)
-                    self.assertEqual(len(judged), 2)
-                else:
-                    self.assertEqual(code, 3, out + self.stderr)
-                    self.assertIn(refusal, self.stderr)
-                    self.assertIn("repair the holder, then rerun", self.stderr)
-                    self.assertIsNotNone(verified)
-                    self.assertIn(refusal, verified)
-                    self.assertIn("repair the holder, then rerun", verified)
-                    self.assertEqual(judged, [])
+                self.assertEqual((code, len(judged)), (0, 2) if readable else (1, 0), out + self.stderr)
+                self.assertEqual(verified is None, readable, verified)
+                if not readable:
+                    self.assertIn(f"its receipt {first} cannot be read", out + self.stderr)
+                    self.assertIn(f"its receipt {first} cannot be read", verified)
 
-    def test_check_topic_forwards_drift_standing_with_the_concepts_options(self):
-        self.put("Concepts/a.html", "a\n")
-        head = self.commit("concepts topic")
-        self.git(self.shared, "branch", "-f", "fix/concepts", head)
+    def test_check_topic_forwards_the_renewed_certificate_and_refuses_it_for_the_light_check(self):
+        self.put("scripts/a.py", "a\n")
+        head = self.commit("full topic")
+        self.git(self.shared, "branch", "-f", "fix/full", head)
         seen = []
 
         class FreeHost:
@@ -6575,20 +6951,16 @@ class BatchClassRuleTests(BatchFixture):
             def until_free(self):
                 pass
 
-        for options in ({"drift_standing": True}, {"drift_standing": True, "concepts_only": True},
-                        {"drift_standing": True, "concepts_only": True, "compare_full": True}):
-            with self.subTest(options=options):
-                seen.clear()
-                with (patch.object(land, "origin_refs", return_value={land.MAIN_REF: self.base}),
-                      patch.object(land, "require_concepts_diff"),
-                      patch.object(land, "host_check_admission"),
-                      patch.object(land, "HostWait", FreeHost),
-                      patch.object(land, "pinned_check", side_effect=lambda *args, **kwargs: seen.append(kwargs))):
-                    self.assertEqual(land.check_topic(self.shared, "fix/concepts", "nas1", **options), 0)
-                self.assertEqual(len(seen), 1)
-                self.assertIs(seen[0].get("drift_standing"), True)
-                self.assertEqual(bool(seen[0].get("concepts_only")), bool(options.get("concepts_only")))
-                self.assertEqual(bool(seen[0].get("compare_full")), bool(options.get("compare_full")))
+        with (patch.object(land, "origin_refs", return_value={land.MAIN_REF: self.base}),
+              patch.object(land, "host_check_admission"), patch.object(land, "HostWait", FreeHost),
+              patch.object(land, "require_concepts_diff"),
+              patch.object(land, "pinned_check", side_effect=lambda *args, **kwargs: seen.append(kwargs))):
+            for asked in ({}, {"renewed_certificate": "/mnt/renewed"}):
+                self.assertEqual(land.check_topic(self.shared, "fix/full", "nas1", **asked), 0)
+                self.assertEqual(seen.pop().get("renewed_certificate"), asked.get("renewed_certificate"))
+            with self.assertRaisesRegex(land.Refusal, "renewed certificate"):
+                land.check_topic(self.shared, "fix/full", "nas1", concepts_only=True, renewed_certificate="/mnt/renewed")
+        self.assertEqual(seen, [])
 
     def test_a_retained_reopened_row_that_moved_with_the_registry_stays(self):
         (code, out, refusal), old_key, new_key = self.retained_closure_pair("line-move", 3, 3)
@@ -7259,6 +7631,20 @@ class BatchVerifyTests(unittest.TestCase):
             self.assertEqual(self.verify(), 0)
         self.assertIn(f"Verified {head} against batch-start {self.base}", output.getvalue())
 
+    def test_a_batch_takes_no_landing_that_installs_a_renewed_certificate(self):
+        member1, head = self.history()
+        self.holder(self.base, [self.row("fix/a", member1)])
+        renewed = self.root / "renewed"
+        self.put(renewed, "VALIDATOR_RECEIPT.json", "new")
+        self.receipt(head)
+        report = self.folder / "landing-check.json"
+        land.write_json(report, {**land.read_json(report), "renewed_certificate": {
+            "folder": str(renewed), "files": land.certificate_files(renewed)}})
+        land.write_json(self.path, {**land.read_json(self.path), "report_sha256": land.file_hash(report)})
+        land.receipt_witness(self.folder).write_text(land.file_hash(self.path) + "\n", encoding="ascii")
+        with redirect_stdout(io.StringIO()), self.assertRaisesRegex(land.Refusal, "is never part of a batch"):
+            self.verify()
+
     def test_a_member_after_a_three_commit_landing_is_accepted(self):
         """One `batch-landing` row names one landing, whatever the fast-forward carried: member 1 pushed 3 commits."""
         member1, head = self.history(commits=3)
@@ -7386,13 +7772,6 @@ class BatchVerifyTests(unittest.TestCase):
         self.holder(self.base, [self.row("fix/a", member1), "fix/b nope"])
         self.receipt(head)
         with self.assertRaisesRegex(land.Refusal, "cannot read"):
-            self.verify()
-
-    def test_verify_refuses_a_holder_row_marker_that_disagrees_with_its_receipt(self):
-        member1, head = self.history()
-        self.holder(self.base, [self.row("fix/a", member1) + " drift-standing"])
-        self.receipt(head)
-        with self.assertRaisesRegex(land.Refusal, "disagree about drift-standing.*repair the holder, then rerun"):
             self.verify()
 
     def test_verify_batch_start_refuses_a_predecessor_export_outside_its_folder(self):
@@ -7533,16 +7912,17 @@ class BatchVerifyTests(unittest.TestCase):
         self.assertIn("closing follow-up of the batch at", output.getvalue())
         self.assertIn(f"PUBLISH_LEASE={member1}", output.getvalue())
 
-    def judged(self, closing):
+    def judged(self, closing, filed_runs=()):
         with (patch.object(land, "LOCK_DIR", self.lock),
               patch.object(land, "ssh", return_value=subprocess.CompletedProcess([], 0, "", "")),
               redirect_stdout(io.StringIO())):
-            return land.verify_receipt(self.path, None, None, None if closing else self.base, closing)
+            return land.verify_receipt(self.path, None, None, None if closing else self.base, closing, filed_runs)
 
     def change_receipt(self, code, shard=0):
         report = self.folder / "landing-check.json"
         rows = ["row one"] if code == 2 else []
-        land.write_json(report, {**land.read_json(report), "blocking": len(rows), "blocking_rows": rows})
+        land.write_json(report, {**land.read_json(report), "blocking": len(rows), "blocking_rows": rows,
+                                 "blocking_evidence": said_by(*rows)})
         record = {**land.read_json(self.path), "exit_code": code, "shard_exit_code": shard,
                   "report_sha256": land.file_hash(report)}
         land.write_json(self.path, record)
@@ -7566,7 +7946,7 @@ class BatchVerifyTests(unittest.TestCase):
             self.change_receipt(1)
             self.assertEqual(self.judged(closing), 0)
 
-    def test_a_ruling_covers_a_closing_follow_up_but_no_member(self):
+    def test_a_readers_word_covers_a_closing_follow_up_but_no_member(self):
         member1, member_head = self.history()
         self.holder(self.base, [self.row("fix/a", member1)])
         for closing in (False, True):
@@ -7574,13 +7954,13 @@ class BatchVerifyTests(unittest.TestCase):
             if not closing:
                 self.receipt(self.head)
             self.change_receipt(2)
-            LandingFixture.rule(self, base=base)
+            filed = [file_a_readers_word(self)]
             with self.subTest(closing=closing):
                 if closing:
-                    self.assertEqual(self.judged(closing), 0)
+                    self.assertEqual(self.judged(closing, filed_runs=filed), 0)
                 else:
                     with self.assertRaisesRegex(land.Refusal, "may only stay on exit 0 or 1"):
-                        self.judged(closing)
+                        self.judged(closing, filed_runs=filed)
 
     def test_a_closing_follow_up_may_not_carry_another_landing(self):
         member1, _head = self.history()
@@ -8085,7 +8465,7 @@ class CheckBatchBaseTests(unittest.TestCase):
 
 class ConceptsLandingTests(unittest.TestCase):
     setUp = LandingFixture.setUp
-    rule = LandingFixture.rule
+    let_a_reader_judge = LandingFixture.let_a_reader_judge
     publish = LandingFixture.publish
     issue_lease = LandingFixture.issue_lease
     git = LandingFixture.git
@@ -8191,7 +8571,7 @@ class ConceptsLandingTests(unittest.TestCase):
         with patch.object(land, "ssh", side_effect=self.local_verify):
             self.assertEqual(self.publish(self.base, self.head, receipt=self.path), 0)
         self.assertEqual(land.revision(self.origin, land.MAIN_REF), self.head)
-        self.assertNotIn("ruling", land.read_json(land.lease_record_path(self.base, self.head)))
+        self.assertNotIn("readers_words", land.read_json(land.lease_record_path(self.base, self.head)))
 
     def test_a_concepts_landing_published_without_its_receipt_option_is_judged_the_same(self):
         self.topic("Concepts/page.html")
@@ -8254,7 +8634,7 @@ class ConceptsLandingTests(unittest.TestCase):
 
     def assert_page_stop(self, code, reason, **options):
         self.assertEqual(self.concept_receipt(**options)["exit_code"], code)
-        self.rule()
+        self.let_a_reader_judge()
         with redirect_stdout(io.StringIO()) as output, self.assertRaisesRegex(land.Refusal, reason):
             self.verify(self.head, self.base)
         self.assertNotIn("PUBLISH_LEASE", output.getvalue())
@@ -8269,13 +8649,13 @@ class ConceptsLandingTests(unittest.TestCase):
         self.topic("Concepts/page.html")
         for name in land.PAGE_CHECKS:
             with self.subTest(name=name):
-                self.assert_page_stop(2, rf"checker exit 2 blocks publication; {name}: fail \(exit 1\)\. No ruling covers",
+                self.assert_page_stop(2, rf"checker exit 2 blocks publication; {name}: fail \(exit 1\)\. No reader's word covers",
                                       pages={name: (1, self.RED)})
 
     def test_the_full_check_alone_judges_a_red_page_it_was_asked_about(self):
         self.topic("Concepts/page.html")
         red = {land.PAGE_CHECKS[1]: (1, self.RED)}
-        self.assert_page_stop(2, "checker exit 2 blocks publication; the full check's blocking rows: row one. No ruling",
+        self.assert_page_stop(2, "checker exit 2 blocks publication; the full check's blocking rows: row one. No reader's word",
                               full=2, pages=red)
         record = self.concept_receipt(full=1, pages=red)
         self.assertEqual((record["exit_code"], record["concepts_comparison"]["exit_code"]), (1, 2))
@@ -8400,7 +8780,7 @@ class ConceptsLandingTests(unittest.TestCase):
 
     def test_a_red_path_check_is_named_with_the_way_out(self):
         self.topic("Concepts/page.html")
-        self.assert_page_stop(2, r"checker exit 2 blocks publication; lint-path-refs: exit 1\. No ruling covers", lint=1)
+        self.assert_page_stop(2, r"checker exit 2 blocks publication; lint-path-refs: exit 1\. No reader's word covers", lint=1)
 
     def test_page_checks_run_at_the_same_time_as_run_gates_runs_them(self):
         together = threading.Barrier(len(land.PAGE_CHECKS), timeout=20)
@@ -8464,21 +8844,6 @@ class ConceptsLandingTests(unittest.TestCase):
                                       self.base, self.base, False, concepts_only=True, compare_full=True)
         self.assertIn("Landing checker exit 0", output.getvalue())
         self.assertIn("Concepts-only comparison exit 0", output.getvalue())
-
-    def test_pinned_check_refuses_a_receipt_whose_drift_standing_is_not_the_requested_one(self):
-        self.topic("Concepts/page.html")
-        self.concept_receipt()
-        for requested in (True, False):
-            with self.subTest(requested=requested):
-                record = land.read_json(self.path)
-                record["drift_standing"] = not requested
-                land.write_json(self.path, record)
-                with (patch.object(land, "new_run", return_value=self.folder),
-                      patch.object(land, "start_remote_job"),
-                      patch.object(land, "verify_record"),
-                      patch.object(land, "cleanup_after_check"), redirect_stdout(io.StringIO()),
-                      self.assertRaisesRegex(land.Refusal, "drift_standing does not match the requested check")):
-                    land.check_topic(self.shared, self.branch, "nas1", concepts_only=True, drift_standing=requested)
 
     def test_publish_rejects_light_member_after_a_full_batch_predecessor(self):
         self.put(self.shared, "scripts/first.py", "full check\n")

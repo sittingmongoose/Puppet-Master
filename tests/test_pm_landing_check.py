@@ -10,8 +10,10 @@ from __future__ import annotations
 import argparse
 import ast
 import contextlib
+from datetime import datetime, timedelta, timezone
 import hashlib
 import importlib.util
+import io
 import itertools
 import json
 import os
@@ -1219,9 +1221,9 @@ class EndToEnd(unittest.TestCase):
         self.touch_path(self.module.DEFAULT_BASELINE)
         self.assertEqual(self.git("diff", "--name-only", f"{self.base}..HEAD").split(), [self.module.DEFAULT_BASELINE])
         self.stub_checks([], [row])
-        code, out = self.compare()
-        self.assertEqual(code, 2, out)
-        self.assertIn("current_snapshot_inventory_json_exact_mismatch", out)
+        code, out = self.compare("--json")
+        self.assertEqual((code, [(named["error"], named["branch_paths"]) for named in json.loads(out)["on_branch"]]),
+                         (2, [("current_snapshot_inventory_json_exact_mismatch", [self.module.DEFAULT_BASELINE])]), out)
 
     HISTORICAL_LAG = {
         "path": "Plans/.plan_migration/pds-20260611-002-atomize-planunits/final_validation_summary.json",
@@ -2075,6 +2077,17 @@ class RuleOneStalenessKinds(unittest.TestCase):
 
 
 class RuleOneOnABranch(LandingRun):
+    def test_staleness_the_baseline_never_printed_stays_staleness(self):
+        printed, stale = [registry_row(n) for n in range(50)], pnc_stale("Plans/Base.md")
+        self.stub(gates={self.RG_READINESS: ([*printed, stale], 51)})
+        self.record()
+        self.touch("Plans/Base.md")
+        self.stub(gates={self.RG_READINESS: ([stale, *printed], 51)})
+        code, out = self.compare("--json")
+        report = json.loads(out)
+        self.assertEqual((code, report["unknown_pre_existing"]), (1, []))
+        self.assertEqual([(row["error"], row.get("standing")) for row in report["on_branch"]], [("pnc019_source_hash_stale", None)])
+
     def test_source_drift_on_an_edited_document_is_staleness_and_exits_one(self):
         """The row the two 2026-09-21 shared-checkout landings stopped on: an edited document's
         currentness hash, named only in source_path."""
@@ -2929,6 +2942,132 @@ class EveryCauseOfExitTwo(OneSubcheckLanding):
                          {"exit_code", "apply_pm7_inventory"})
 
 
+class WhatAReaderJudged(OneSubcheckLanding):
+    def setUp(self):
+        super().setUp()
+        for known in ("Plans/Named.md", "Plans/With a space.md", "Plans/Quiet.md"):
+            self.touch(known)
+        self.base = self.git("rev-parse", "HEAD").strip()
+
+    def evidence(self, *rows, **how):
+        code, report, _refs = self.landing([], list(rows), **how)
+        self.assertEqual(code, 2)
+        self.assertEqual(sorted(report["blocking_evidence"]), sorted(set(report["blocking_rows"])))
+        return report["blocking_evidence"]
+
+    def files(self, row, **how):
+        entry, = self.evidence(row, **how).values()
+        return entry["files"]
+
+    def sums(self, *paths):
+        return {path: hashlib.sha256((self.repo / path).read_bytes()).hexdigest() for path in paths}
+
+    def test_a_blocking_row_comes_with_every_file_it_names(self):
+        for name, said in (("alone", "Plans/Named.md"), ("with a line", "Plans/Named.md:7: no owner"),
+                           ("with a heading", "Plans/Named.md#a-part"), ("at the end of a sentence", "no owner in Plans/Named.md."),
+                           ("in quotes", "no owner in `Plans/Named.md`, says the map"), ("deep inside", {"seen": [{"at": "Plans/Named.md"}]}),
+                           ("under the project folder", f"{self.repo}/Plans/Named.md")):
+            with self.subTest(name=name):
+                (self.repo / "baseline.json").unlink(missing_ok=True)
+                files = self.files({"path": "Plans/Touched.md", "error": "wrong_owner", "detail": said})
+                self.assertEqual(files, self.sums("Plans/Named.md", "Plans/Touched.md"))
+        (self.repo / "baseline.json").unlink()
+        self.assertEqual(self.files({"path": "Plans/With a space.md", "error": "wrong_owner", "detail": "Plans/Touched.md"}),
+                         self.sums("Plans/With a space.md", "Plans/Touched.md"))
+        (self.repo / "baseline.json").unlink()
+        self.assertEqual(self.files({"path": "Plans/Touched.md", "error": "wrong_owner",
+                                     "detail": "Plans/With a space.md: no owner\nin its second part"}),
+                         self.sums("Plans/With a space.md", "Plans/Touched.md"))
+
+    def test_a_file_that_is_not_there_or_outside_the_project_is_not_named(self):
+        for said in ("Plans/Gone.md", "../outside.md", "/etc/hostname", "Plans", "Plans/../Plans/Base.md"):
+            with self.subTest(said=said):
+                (self.repo / "baseline.json").unlink(missing_ok=True)
+                self.assertEqual(self.files({"path": "Plans/Touched.md", "error": "wrong_owner", "detail": said}),
+                                 self.sums("Plans/Touched.md"))
+
+    def test_a_row_found_twice_says_so_twice_and_what_it_says_tells_two_rows_apart(self):
+        said = lambda count: {"path": "Plans/Touched.md", "error": "wrong_owner", "count": count}
+        one, = self.evidence(said(3)).values()
+        (self.repo / "baseline.json").unlink()
+        two, = self.evidence(said(3), said(3)).values()
+        self.assertEqual((len(one["says"]), two["says"]), (1, one["says"] * 2))
+        (self.repo / "baseline.json").unlink()
+        other, = self.evidence(said(4)).values()
+        self.assertNotEqual(other["says"], one["says"])
+
+    def test_two_findings_under_one_key_say_the_same_in_any_order(self):
+        rows = [{"path": "Plans/Touched.md", "error": "wrong_owner", "actual": actual} for actual in ("chat", "goals", "usage")]
+        entry, = self.evidence(*rows).values()
+        self.assertEqual(len(set(entry["says"])), 3)
+        (self.repo / "baseline.json").unlink()
+        again, = self.evidence(*reversed(rows)).values()
+        self.assertEqual(again["says"], entry["says"])
+
+    def test_a_file_the_row_means_without_its_path_is_named_too(self):
+        self.assertEqual(self.files({"path": "Plans/Named.md", "error": "wrong_owner", "span_id": "Touched-S0004"}),
+                         self.sums("Plans/Named.md", "Plans/Touched.md"))
+
+    def test_the_report_says_everything_a_later_reader_of_it_needs(self):
+        old, new = ({"path": path, "error": "wrong_owner"} for path in ("Plans/Named.md", "Plans/Touched.md"))
+        self.landing([old], [old, new])
+        with tempfile.TemporaryDirectory() as kept:
+            code, out = self.compare("--json", "--keep-check-reports", kept)
+        report = json.loads(out)
+        self.assertEqual(out, json.dumps(report, indent=1, sort_keys=True) + "\n")
+        key = "run-gates|lint_path_refs|wrong_owner|Plans/Touched.md|-"
+        row = {"check": "run-gates", "subcheck": "lint_path_refs", "error": "wrong_owner", "path": "Plans/Touched.md",
+               "fields": {}, "key": key, "stale": False}
+        commands, without = self.module.target_export_commands(True)
+        measured = {name: report.pop(name) for name in ("generated_at_utc", "baseline_currency", "blocking_evidence", "readiness_audit_inputs")}
+        self.assertLess(datetime.now(timezone.utc) - datetime.fromisoformat(measured["generated_at_utc"]), timedelta(minutes=5))
+        self.assertTrue(measured["baseline_currency"]["rule_two_applies"])
+        self.assertEqual([*measured["blocking_evidence"]], [key])
+        self.assertEqual(measured["readiness_audit_inputs"], self.module.readiness_audit_inputs(self.repo))
+        self.assertEqual((code, report), (2, {
+            "schema_id": "pm.landing_check.report.v1", "commit": self.git("rev-parse", "HEAD").strip(), "base": self.base,
+            "baseline_commit": self.base, "baseline_records_findings": True, "branch_paths": ["Plans/Touched.md"], "branch_units": 0,
+            "readiness_audit_source": str(self.repo / self.module.READINESS_AUDIT_REL), "renewed_certificate": None,
+            "lapsed_certificate": None, "derived_paths_excluded": [], "subchecks_compared_by_total_only": [], "validator_pairs": [],
+            "exports": {"complete_export_commands": sorted(commands), "no_complete_export": without, "subchecks": [],
+                        "compared_with_baseline_exports": []},
+            "checks": {
+                "run-gates": {"status": "fail", "failure_total": 2, "baseline_failure_total": 1,
+                              "subchecks": {"lint_path_refs": {"reported": 2, "sampled": 2}}},
+                "audit-governance": {"status": "pass", "failure_total": 0, "baseline_failure_total": 0, "subchecks": {}},
+                "plan-migration-validate": {"status": "pass", "failure_total": 0, "baseline_failure_total": 0,
+                                            "subchecks": {"": {"reported": 0, "sampled": 0}}}},
+            "new": [row], "on_branch": [{**row, "branch_paths": ["Plans/Touched.md"]}], "pre_existing": [], "unknown_pre_existing": [],
+            "grown_buckets": [], "grown_subchecks": [{"check": "run-gates", "subcheck": "lint_path_refs", "baseline_reported": 1,
+                                                      "reported": 2, "sampled": 2, "stale": False, "truncated": False}],
+            "rename_excuse_lost": {}, "excused_by_kind": {}, "resolved_buckets": [],
+            "subcheck_totals": {"plan-migration-validate/-": 0, "run-gates/lint_path_refs": 2}, "validator_costs": [],
+            "bucket_counts": {"run-gates|lint_path_refs|wrong_owner|Plans/Named.md": 1,
+                              "run-gates|lint_path_refs|wrong_owner|Plans/Touched.md": 1},
+            "changed_on_branch": 0, "infrastructure": [], "subcheck_timeout_seconds": 1800,
+            "kept_check_reports": str(Path(kept).resolve()), "blocking": 1, "blocking_rows": [key]}))
+
+    def test_the_help_says_what_a_renewed_certificate_is_for(self):
+        with (patch.dict(os.environ, {"COLUMNS": "4000"}), patch.object(sys, "argv", ["pm-landing-check.py", "--help"]),
+              contextlib.redirect_stdout(io.StringIO()) as told, self.assertRaisesRegex(SystemExit, "^0$")):
+            self.module.main()
+        self.assertRegex(told.getvalue(), r"\n  --renewed-certificate DIR\s+judge the branch with the renewed event certificate in DIR")
+
+    def test_a_count_that_grew_names_no_file_and_a_plain_message_has_no_entry(self):
+        row = {"error": "wrong_owner", "path": "Plans/Base.md"}
+        code, report, _refs = self.landing([row], [row, row], stale_baseline=True)
+        self.assertEqual((code, report["blocking_evidence"]), (2, {
+            "run-gates|lint_path_refs|wrong_owner|Plans/Base.md|grew from 1 to 2": {"says": [], "files": {}}}))
+        (self.repo / "baseline.json").unlink()
+        code, report, _refs = self.landing([], [], touched=self.module.PM7_INVENTORY)
+        self.assertEqual((code, report["blocking_rows"], report["blocking_evidence"]),
+                         (2, [self.module.PM7_INVENTORY_MESSAGE], {}))
+
+    def test_a_landing_with_nothing_that_stops_has_no_evidence(self):
+        code, report, _refs = self.landing([], [])
+        self.assertEqual((code, report["blocking_evidence"]), (0, {}))
+
+
 class SwappedFaults(OneSubcheckLanding):
     def test_a_new_fault_blocks_when_an_old_one_of_the_same_file_and_kind_disappears(self):
         code, report, new = self.landing(
@@ -3183,6 +3322,15 @@ class StaleLedgerPins(OneSubcheckLanding):
         self.git("commit", "-qm", "deleted")
         self.stub(gates={self.SUBCHECK: [frozen_pin("Plans/Base.md")]})
         self.assertEqual(self.compare()[0], 2)
+
+    def test_only_the_path_of_a_plan_document_makes_an_old_checksum_staleness(self):
+        for row, excused in (({"path": "Plans/A.md"}, {}), ({"path": "Plans/A.md.txt"}, None), ({}, None)):
+            document = row.get("path", "None")
+            (self.repo / document).parent.mkdir(exist_ok=True)
+            (self.repo / document).write_text("edited")
+            with self.subTest(row=row):
+                self.assertEqual(self.module.faults_no_edit_explains(
+                    self.module.OLD_CHECKSUM_OF_ONE_FILE, row, [document], self.repo), excused)
 
     def test_an_old_checksum_of_a_plan_document_the_branch_left_alone_is_reported_as_new(self):
         code, report, _new = self.landing([], [frozen_pin("Plans/Base.md")])

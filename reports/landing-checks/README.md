@@ -64,7 +64,7 @@ flag anywhere in the checkout. It also checks the full ignored inventory by path
 ignored collisions at newly tracked paths. The closure registry's decision inputs are read with the validator's LF-only lines; a receipt written before that correction can omit an input first discovered inside a literal U+2028 or similar separator. That receipt is outside the compatibility boundary and is refused with a diagnostic naming the LF-only binding and requiring a new check; the input is never waived. File metadata changes during the
 inventory trigger one re-scan. Verification exits 0 when the receipt matches and its result may
 land, and reports the original checker exit. It names and refuses a mismatch, a red shard check,
-checker exit 3, and checker exit 2 without a ruling ("A ruling on a blocked check" below). Exit 1 is
+checker exit 3, and checker exit 2 without a reader's word ("A ruling on a blocked check" below). Exit 1 is
 still judged by the rules below. `publish` asks the same again before it pushes.
 
 `verify` refuses to run at all unless the landing lock is held: `held/holder.txt` must exist and
@@ -300,6 +300,39 @@ A changed edition or unreadable input stops the run before it issues a compariso
 baseline. Malformed audit JSON remains a validator finding while its bytes are bound.
 There is no staleness exception or pre-existing classification for an input mismatch. Restore the
 recorded input edition; never re-record a baseline to make a pending landing pass.
+
+### A certificate that lapsed, and one that comes with the landing
+
+That edition is the event certificate: it records the checksum of every source it was made from. A
+landing that edits one of those sources makes it lapse. That is staleness ("What counts as governance
+staleness" below), so the landing goes on, and it leaves **an open debt**. Every full check, with or
+without the edit, compares the certificate with the checked tree. While a source differs, the check
+prints `OPEN DEBT: the event certificate ... has lapsed for N days`, with the first commit on `main`'s own line
+that changed a source and the documents that differ, and writes the same into the report as
+`lapsed_certificate`. `publish` says it too and keeps it in the lease record. The renewal is the next
+work of the certificate's lane; nobody has to remember it. The short form of a Concepts-only check
+reads no certificate and doesn't show the debt.
+
+A branch can bring its renewed certificate along. Put the new edition in a folder on the share and
+check the branch with `pm-land.py check --renewed-certificate DIR`:
+
+- The checks read the edition from `DIR`. The baseline stays bound to the installed one, so the
+  comparison is with the same recorded `main` as always.
+- Every row in which the readiness checks say something about the certificate stops the landing, whether the
+  baseline has it or not. So does every new readiness row that isn't staleness. A renewed certificate
+  has to be right, not only no worse. If no readiness check gave all its rows, the check could not run (exit 3).
+- The report names the folder and the checksum of every file as `renewed_certificate`. `verify` and
+  `publish` refuse a folder that isn't exactly that any more.
+- `publish` installs exactly those files in the shared checkout right before its first push. It keeps
+  the certificate that was there in `scratch/landing-lease/certificate-before-<commit>` of the evidence
+  store. If no push target took the commit, it puts that one back. If it can't read a target, it leaves the
+  renewed certificate in place, because the commit may be there: run the same `publish` again.
+- If `publish` died between the two steps, run it again with the same arguments. If the landing is
+  given up instead, or is rolled back later, move `certificate-before-<commit>` back to its place under
+  the same lock. Until then every check of another branch ends with exit 3, because the installed
+  certificate isn't the one the baseline names.
+- The follow-up of that landing records the baseline again with the new certificate. A batch takes no
+  landing with a renewed certificate, and neither does the Concepts-only check.
 
 Older baselines without this field cannot establish input equivalence and the new checker refuses
 them. Adopt the recorder during a scheduled refresh between landings, using a full worktree on the idle machine
@@ -566,14 +599,19 @@ them by error kind.
 
 A bucket of one of these kinds that grew is staleness too, so it does not stop the landing either.
 
-**Stale pins of the Event Authority token ledger.** One `event_authority_closure_token_ledger_stale` row
+**Stale pins of the Event Authority certificate.** One `event_authority_closure_token_ledger_stale` row
 stands for every token whose pin no longer matches its document. It prints 20 of them and lists all of them
 by document in `stale_pins`. The row is staleness only when the branch edited every document listed there.
 A pin on a document the branch did not edit is old when the baseline's row lists the same token under that
 document. Any other one stops the landing, if the branch edited a listed document or the ledger itself
 (`ledger`). A pin that is wrong rather than stale is in `broken_pins` and is never staleness. A row without
-these lists, from an older validator, is not staleness either. `event_authority_closure_frozen_pin_stale` is
-not staleness, whatever the branch edited.
+these lists, from an older validator, is not staleness either.
+
+`event_authority_closure_frozen_pin_stale` is the same for one document as a whole: the certificate's
+checksum of it is no longer the checksum of the file. It is staleness when the row's `path` is a
+document directly under `Plans/` that the branch edited and that still exists. For any other path, and
+for a document the branch deleted, it stops the landing. What such a landing leaves behind is under "A
+certificate that lapsed, and one that comes with the landing" above.
 
 Audit closure reports stale hashes and other findings under `audit_closure_validator_error`.
 On capable targets (`landing_closure_export_v1`), `validate-audit-closure` writes a complete export and
@@ -925,7 +963,7 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    `.plan_index` where required.
 3. Run `pm-land.py check` for that branch before taking the lock; the controller never needs
    it. Use the **recorded checker exit**. Stop on 2 or 3; `verify` refuses both, and lets exit 2
-   through only with a ruling ("A ruling on a blocked check" below).
+   through only with an independent reader's word ("A ruling on a blocked check" below).
    For exit 1, compare changed pre-existing rows with the baseline and rerun any timed-out
    subchecks on their own in a full checkout at the checked SHA with the same inputs. Resolve
    what the report names using the baseline and staleness rules above. A red remote shard check
@@ -969,7 +1007,7 @@ Anyone who writes a checker input in the shared checkout, including readiness re
    After a completed fast-forward, a publication that fails is retried with the same arguments
    under the same hold: the original `PUBLISH_LEASE`, `$PM_LAND_COMMIT` and, for a Concepts-only
    landing, the same `--receipt`. `publish` first reads the receipt that `verify` accepted, its
-   reports and its ruling again and refuses what may not land as they stand then, on every
+   reports and the readers' words again and refuses what may not land as they stand then, on every
    retry too. The hold is part of the check: `verify` records who held the
    lock when it printed the lease — the holder's own `agent:`, `branch:` and `commit:` lines and
    the `held/` directory the hold was created as — and the receipt with its SHA-256 in
@@ -1021,24 +1059,55 @@ Anyone who writes a checker input in the shared checkout, including readiness re
 
 ### A ruling on a blocked check
 
-`verify` prints no lease for a receipt with checker exit 3 or a red shard check, whatever lies beside
-it, and `publish` pushes none. For checker exit 2 both go on only when `ruling.json` in the receipt's
-folder is right in every point as they read it:
+A stop has three ways out. None of them waits for a person.
 
-- `schema_id` is `pm.landing_ruling.v1`; `commit` and `base` are the receipt's `head` and `base`.
-- `receipt_sha256` is the checksum of `record.json` and `report_sha256` the one the receipt records, so
-  a ruling never covers a second check of the same branch.
-- `ruled_by` is `Jared`. `words` quotes him and `words_from` says where he said it. The tool can't
-  prove a quotation: the lander answers for it.
-- `blocking_rows` lists `{"key": ..., "reason": ...}` for exactly the names in the report's
-  `blocking_rows`, each as often as the report lists it. One missing, one too many or one without a
-  reason is refused.
+1. **Repair.** The branch is changed and checked again.
+2. **The program proves it.** The landing check itself sees that a row is old, that it is staleness, or that a
+   renewed certificate is right, and reports it without stopping.
+3. **An independent reader's word** on each row that is left.
 
-A refusal prints the names. `publish` prints the words, their source, the rows with their reasons and
-the checksum of `ruling.json`, and writes them into the lease record before its first push, so what let
-a blocked change through can be read later. A Concepts-only landing and a batch member can't be ruled
-on: they need exit 0 or 1. With `--compare-full` the refusal names the full check's blocking rows. A report made before the checker wrote `blocking_rows` can't be ruled on either; check the
-branch again.
+Without one of them the change stays out, and its lane repairs it. If a check itself is wrong, it gets its own
+repair with its own test, and that lands first.
+
+**What only a repair lets land.** `verify` prints no lease for a receipt with checker exit 3 or a red
+shard check, and `publish` pushes none. The same goes for a Concepts-only landing and a batch member with checker
+exit 2. A reader's word is never read for these rows either:
+
+- a page check, or a check that gave no answer;
+- a row of the shard check or of the Spec Lock check;
+- a row that names `Plans/Spec_Lock.json`, a file under `Plans/ledgers/p6/`, or a deferred ledger. The
+  audit's own `LEDGER.jsonl` and the other ledgers are not locked, so a reader can judge a row about them;
+- a changed settings inventory or a snapshot pointer nobody can read: the report names them in `blocking_rows`, but
+  they are no row of a check.
+
+**How a reader gives the word.** The review of the change is a run in `agent-report`, with the build as
+the run it reviewed. The reader writes one JSON file on the share:
+
+- `schema_id` is `pm.landing_readers_word.v1`; `commit` and `base` are the receipt's `head` and `base`;
+- `receipt` is the path of `record.json`, `receipt_sha256` its checksum and `report_sha256` the one the
+  receipt records;
+- `rows` lists `{"key": ..., "reason": ..., "place": ...}` for each row the reader lets land: the name as
+  the report's `blocking_rows` gives it, why it is right, and the file and line where that can be seen.
+
+The filed run names that file in its `evidence`, with the label `reader's word on the blocking rows,
+SHA-256 <checksum of the file>`. The lander passes the filed run: `pm-land.py verify ... --readers-word
+/mnt/Cursor/agent-reports/v1/writers/<writer>/runs/<day>/<run>.json`, once for each review.
+
+**What makes it count.** The run is a finished review (`outcome` is `done`, the verdict is `pass` or
+`fail`). It is not void, and no later run of its writer corrects it. The run it reviewed is filed and
+belongs to another task. The word fits its receipt and its report, and names no row that didn't block there. The
+verdict on the whole change doesn't matter here: a reader who fails it for another reason has still
+judged the row. That the change itself passed its review is the lead's to see to, as before.
+
+**After a rebase.** The report says for each blocking row what it says and which files it names, with
+their checksums (`blocking_evidence`). A word on a row holds for a later check as long as the name of the
+row, what it says and every one of those files are the same as in the report the reader read. A row that names no file is
+covered for the same commit and base only.
+
+`verify` stores the filed runs in the lease record. `publish` reads them again, prints each row with its
+reason and place, and writes them with the checksums into the lease record before its first push. So
+what let a blocked change through can be read later. Each use of way 2 with a certificate and of way 3 also
+gets a line in the lead's report.
 
 ### Locked fast-forward, publish and rollback commands
 
@@ -1282,7 +1351,7 @@ must agree in all of these:
 
 The full evidence for each allowed difference is in the corresponding bound row report, and
 `batch-check` and `verify --batch-start` print each with the rule that excuses it (`own-file
-staleness`, `DRIFT-STANDING`, `reopened closure-row`, `snapshot-lag`; what they print is under
+staleness`, `lapsed-certificate`, `reopened closure-row`, `snapshot-lag`; what they print is under
 "What the judgment prints" below). One is governance
 staleness in buckets that name a file this member's own branch touched (the `own-file staleness`
 rule): the rows added, changed or gone between the two reports must all be stale rows (`stale`
@@ -1291,25 +1360,18 @@ whole-bucket classification) whose `names` are all paths in this member's own ra
 only by its detail text is not enough, and a row naming another member's file is not this member's
 to excuse.
 
-While Jared's DRIFT-STANDING stands, a branch with stream E's OK (pm-ea-lead or DG5,
-codex-ea-c12-dg5), given for a named round that ends in P's re-install, is checked with
-`pm-land.py check --drift-standing`, and the receipt records `drift_standing: true`. With that flag,
-and only then, rows of `event_authority_closure_token_ledger_stale` or
-`event_authority_closure_frozen_pin_stale` may differ between batch members (the `DRIFT-STANDING`
-rule). There is no separate bucket-count allowance: every complete bucket, these two included, must
-equal the predecessor's count moved by exactly the rows added to and gone from that bucket, and every
-subcheck total by exactly the rows added and gone, so two DRIFT-STANDING buckets that trade counts
-with the same row keys are a difference. The holder row records the same approval by carrying
-`drift-standing` as its optional fourth token. A `drift_standing` field on any receipt must be a JSON
-Boolean (a receipt without it reads as false, as older receipts do). `batch-check` and
-`verify --batch-start` read the receipt of every `batch-landing` row in the batch, not only the
-predecessor's, and refuse with exit 3 and "repair the holder, then rerun" a row whose marker and
-receipt disagree or whose receipt holds a `drift_standing` that is not a Boolean; an older row's
-receipt that cannot be read, or that names another commit than its row, is a difference and the
-landing is judged alone. They read every row's marker before either judgment runs, so the same
-refusal holds when this member or a row is a Concepts-only landing, and `check --concepts-only
---drift-standing` records `drift_standing: true` in the light receipt as the full check does. The tool records the approval; it does not check who gave it or when the
-round ends.
+Rows of `event_authority_closure_token_ledger_stale` and `event_authority_closure_frozen_pin_stale` may
+differ between batch members when the landing check called them staleness (`stale` in the row report):
+each member may edit other documents of the same certificate (the `lapsed-certificate` rule). One such row that is
+not stale is a difference. There is no separate bucket-count allowance: every complete bucket, these two
+included, must equal the predecessor's count moved by exactly the rows added to and gone from that
+bucket, and every subcheck total by exactly the rows added and gone, so two of these buckets that trade
+counts with the same row keys are a difference.
+
+`batch-check` and `verify --batch-start` read the receipt of every `batch-landing` row in the batch, not
+only the predecessor's. An older row's receipt that cannot be read, or that names another commit than its
+row, is a difference and the landing is judged alone. They read every receipt before either judgment runs,
+also when this member or a row is a Concepts-only landing.
 
 `pm-land.py check` also binds every complete keyed subcheck export (`subchecks/exports/*.json`) by
 path and SHA-256 in `record.json`, and `batch-check` and `verify --batch-start` read exports only
@@ -1462,7 +1524,7 @@ does not read it as touched, and the landing is judged alone.
 #### What the judgment prints
 
 `batch-check` and `verify --batch-start` print one line `excused by the <rule> rule: <row key>` for
-every excused occurrence of the `DRIFT-STANDING`, `reopened closure-row` and `snapshot-lag` rules,
+every excused occurrence of the `lapsed-certificate`, `reopened closure-row` and `snapshot-lag` rules,
 so a key counted twice prints twice; a reopened closure-row line carries the counts of each trace in
 parentheses, as in `excused by the reopened closure-row rule (5 PNC-019, 7 own-edit staleness):
 <row key>`. The `own-file staleness` rule prints one line per bucket, `excused by the own-file
@@ -1473,7 +1535,7 @@ On a pass, the verdict `no trigger: ...` follows the excused lines and names eve
 none when the two reports agree outright; only the `judge first: ...` lines a landing still owes
 print after it. On a difference, `batch-check` prints after the excused lines `<n> differences; the
 first decides` and the others (at most 49 more `TRIGGER` lines, then `<k> more differences`), then
-the counts line `excused rows: <n> own-file staleness in <b> buckets, <n> DRIFT-STANDING, <n>
+the counts line `excused rows: <n> own-file staleness in <b> buckets, <n> lapsed-certificate, <n>
 reopened closure-row, <n> snapshot-lag` (only the rules used; `excused rows: none` when none), then
 the first difference `TRIGGER <code>: <reason>.` and the verdict `this landing is judged alone: ...`
 as its last two lines.
