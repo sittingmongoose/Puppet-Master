@@ -432,13 +432,18 @@ const o55fsOpen = n => !n.closest('details:not([open])');
 const o55fsBareIn = (sc, view) => [...sc.querySelectorAll('.settings-section')].filter(s => o55fsOpen(s) && o55fsInView(s.getBoundingClientRect(), view) && o55fsBare(s));
 function o55fsShowNow(s) { s.style.contentVisibility = 'visible'; o55fsLaid.add(s); }
 function o55fsShowNear(sc) {
+  const skipped = () => o55fsBareIn(sc, sc.getBoundingClientRect());
+  const first = skipped();
+  if (!first.length) return 0;
   const shown = [];
-  for (let pass = 0; pass < 4; pass++) {
-    const now = o55fsBareIn(sc, sc.getBoundingClientRect());
-    if (!now.length) break;
-    now.forEach(o55fsShowNow);
-    shown.push(...now);
-  }
+  PLACE.correct(() => {
+    for (let pass = 0; pass < 4; pass++) {
+      const now = pass ? skipped() : first;
+      if (!now.length) break;
+      now.forEach(o55fsShowNow);
+      shown.push(...now);
+    }
+  });
   o55fsShowFor(shown);
   return shown.length;
 }

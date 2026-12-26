@@ -1898,13 +1898,26 @@ const modeSpread = (img, rect) => {
 		const frames = [], all = []; let hear = null;
 		const sc = { getBoundingClientRect: () => ({ top: 0, bottom: 1000 }), querySelectorAll: () => all }, skips = (s) => s.style.contentVisibility !== 'visible' && s.far;
 		const section = (top, height, over = {}) => { const s = { top, height, far: true, closed: false, ...over, style: { contentVisibility: '', removeProperty() { this.contentVisibility = ''; } }, getAttribute: () => null, removeAttribute: () => {}, closest: () => s.closed || null }; s.getBoundingClientRect = () => { assert.ok(!s.closed, 'a section in a closed disclosure is not measured: the browser would have to lay out what it keeps folded away'); return ({ top: s.top, bottom: s.top + s.height, height: s.height }); }; s.firstElementChild = { checkVisibility: ({ contentVisibilityAuto }) => { assert.ok(!s.closed, 'nor asked about'); return !(contentVisibilityAuto && skips(s)); } }; all.push(s); return s; };
-		const api = new Function('root', 'requestAnimationFrame', `${show}\nreturn { near: o55fsShowNear, unlaid: o55fsUnlaid };`)({ addEventListener: (type, fn) => { hear = fn; } }, (fn) => frames.push(fn));
-		return { sc, section, ...api, tell: (s) => hear({ target: s, skipped: skips(s) }), frame: () => frames.splice(0).forEach((fn) => fn()), shown: () => all.filter((s) => s.style.contentVisibility === 'visible') };
+		const reading = { y: 160, changes: [] };
+		const place = { correct(change) { const at = reading.y; change(); reading.changes.push(reading.y - at); reading.y = at; } };
+		const api = new Function('root', 'requestAnimationFrame', 'PLACE', `${show}\nreturn { near: o55fsShowNear, unlaid: o55fsUnlaid };`)({ addEventListener: (type, fn) => { hear = fn; } }, (fn) => frames.push(fn), place);
+		return { sc, section, ...api, reading, tell: (s) => hear({ target: s, skipped: skips(s) }), frame: () => frames.splice(0).forEach((fn) => fn()), shown: () => all.filter((s) => s.style.contentVisibility === 'visible') };
 	};
 	{ const b = browser(), inView = b.section(200, 300), below = b.section(1200, 300), drawn = b.section(600, 300, { far: false }), folded = b.section(100, 50, { closed: true });
 		assert.deepEqual([b.near(b.sc), b.shown()], [1, [inView]], 'a section the browser skips is shown before the frame that brings it into view, although the browser has not said yet that it skips it; one out of view, one it draws and one in a closed disclosure stay as they are');
 		assert.equal(b.near(b.sc), 0, 'one that is shown is not shown twice'); b.frame(); assert.deepEqual(b.shown(), [inView], 'it is still shown in the next frame'); b.frame(); assert.deepEqual(b.shown(), [], 'and handed back in the one after');
 		assert.equal(b.near(b.sc), 1, 'handed back and skipped again it is shown again, although the browser does not say so a second time'); assert.ok(below && drawn && folded); }
+	{ const b = browser(), first = b.section(-700, 833), next = b.section(1080, 500);
+		const shrink = (section, amount) => {
+			let value = '';
+			Object.defineProperty(section.style, 'contentVisibility', { get: () => value, set(v) { value = v; b.reading.y -= amount; next.top -= amount; } });
+		};
+		shrink(first, 244.609375); shrink(next, 60);
+		assert.equal(b.near(b.sc), 2, 'the first reveal brings another skipped section into this frame');
+		assert.equal(b.reading.y, 160, 'revealing skipped sections cannot reverse a native scroll step');
+		assert.deepEqual(b.reading.changes, [-304.609375], 'one position covers every reveal in the frame');
+		assert.equal(b.near(b.sc), 0);
+		assert.deepEqual(b.reading.changes, [-304.609375], 'an ordinary frame without a reveal does not read a position'); }
 	{ const b = browser(), older = b.section(100, 300), oldest = b.section(500, 300); older.firstElementChild = { checkVisibility: () => true }; oldest.firstElementChild = {};
 		assert.deepEqual([b.near(b.sc), b.unlaid(b.sc)], [0, false], 'a browser that doesn\'t know the question scrolls as if there were no guard, without an error'); }
 	{ const b = browser(), first = b.section(0, 900), second = b.section(1100, 400); const real = b.sc.getBoundingClientRect; let asked = 0; b.sc.getBoundingClientRect = () => { if (++asked === 2) second.top = 700; return real(); };
