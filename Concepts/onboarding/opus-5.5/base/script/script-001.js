@@ -215,16 +215,25 @@ window.PMLayers = (() => {
       else e.stopImmediatePropagation();
     }
   }
+  const outside = (layer, node) => layer.outside && !contains(layer, node) && (typeof layer.outside !== 'function' || layer.outside(node));
   function press(e) {
     pressed = null;
     const layer = top();
     if (!layer || e.button !== 0 || list().some(item => item.passive && item.rank >= layer.rank && item.el.contains(e.target))) return;
-    const backdrop = layer.backdrop === e.target;
-    if (!backdrop && (!layer.outside || contains(layer, e.target) || typeof layer.outside === 'function' && !layer.outside(e.target))) return;
-    const switching = !backdrop && e.target.closest('[aria-haspopup]') && (!layer.parent || layer.parent.contains(e.target));
-    if (!switching) { pressed = e.pointerId; stop(e); }
-    if (backdrop && layer.nudge) layer.nudge();
-    else dismiss(layer, !switching, 'outside');
+    if (list().some(item => item.backdrop === e.target)) {
+      const own = layer.backdrop === e.target;
+      if (!own && !outside(layer, e.target)) return;
+      pressed = e.pointerId;
+      stop(e);
+      if (own && layer.nudge) layer.nudge();
+      else dismiss(layer, true, 'outside');
+      return;
+    }
+    for (const item of list().reverse()) {
+      if (item.passive) continue;
+      if (!outside(item, e.target)) break;
+      dismiss(item, false, 'outside');
+    }
   }
   window.addEventListener('keydown', key, true);
   window.addEventListener('pointerdown', press, true);

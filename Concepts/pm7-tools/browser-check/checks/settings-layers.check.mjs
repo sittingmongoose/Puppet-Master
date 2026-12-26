@@ -138,6 +138,23 @@ export const tests = {
 		await spent(t, f, () => f.locator(drawer).click({ position: { x: 20, y: 200 } }), 'Backdrop press');
 		await t.check('A backdrop press closes only the picker', !await read(f, '.o55-pick-pop:not(.is-closing)') && await read(f, drawer) === 1);
 	},
+	async 'A press outside a popup closes it and reaches the control it lands on'(t) {
+		const f = await settings(t);
+		await visit(f, 'code', 'testing', 'profiles');
+		const active = () => f.evaluate(() => document.querySelector('[data-continuous-workspace-body="testing"] .pm51-mgr > .pm51-tabs .manager-tab.active')?.dataset.tab);
+		const other = await f.locator('[data-continuous-workspace-body="testing"] .manager-tab:not(.active)').first().getAttribute('data-tab');
+		await f.locator('[data-continuous-workspace-body="testing"] [aria-haspopup="menu"]:visible').first().click();
+		await live(f, popup);
+		await f.locator('[data-continuous-workspace-body="testing"] .manager-tab[data-tab="' + other + '"]').click();
+		await closed(f, popup);
+		await t.check('The tab pressed outside an open menu is chosen', await active() === other, JSON.stringify({ asked: other, active: await active() }));
+		await f.locator('#pmnStack').click();
+		await live(f, '#pmnPanel[data-open]');
+		await f.locator('#pm-settings-root .domain-link[data-domain="general"]').click();
+		await closed(f, '#pmnPanel[data-open]');
+		const domain = await f.evaluate(() => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain);
+		await t.check('The chapter pressed outside the open bell is opened', domain === 'general', JSON.stringify({ domain }));
+	},
 	async 'Shell controls stay live and keys pass to other pages'(t) {
 		const f = await settings(t);
 		await registry(f);
