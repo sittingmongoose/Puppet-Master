@@ -16,11 +16,11 @@ EXCERPT_LIMIT = 8000
 FIRST_WORDS_LIMIT = 600
 RED_WITHOUT_FINDINGS_ERROR = "validator_failed_without_reported_failures"
 SAYS_NOTHING_OF_A_FAULT = frozenset({
-    "schema_id", "check", "status", "failures", "returncode", "command_exit_code",
-    "stderr", "stdout_excerpt", "stderr_excerpt", "elapsed_ms", *RUN_COST_FIELDS,
+    "schema_id", "check", "status", "returncode", "command_exit_code",
+    "stderr", "stdout_excerpt", "stderr_excerpt",
 })
 VALUE_KEYS = {"actual", "expected", "actual_count", "expected_count"}
-VOLATILE_KEYS = {"timestamp", "elapsed_seconds", "duration_seconds"}
+VOLATILE_KEYS = {"timestamp", "duration_seconds", "elapsed_ms", *RUN_COST_FIELDS}
 HASH_RE = re.compile(r"\b[0-9a-f]{32,}\b")
 TIME_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?")
 
@@ -83,10 +83,14 @@ def report_status(name: str, failures: list[dict[str, Any]], **extra: Any) -> di
     }
 
 
+def passed(entry: Any) -> bool:
+    return isinstance(entry, dict) and entry.get("status") == "pass"
+
+
 def without_passed_entries(value: Any) -> Any:
-    if not isinstance(value, list):
-        return value
-    return [entry for entry in value if not (isinstance(entry, dict) and entry.get("status") == "pass")]
+    if isinstance(value, dict):
+        return {name: entry for name, entry in value.items() if not passed(entry)}
+    return [entry for entry in value if not passed(entry)] if isinstance(value, list) else value
 
 
 def its_first_words(report: Any, root: Path) -> dict[str, str]:
@@ -94,7 +98,7 @@ def its_first_words(report: Any, root: Path) -> dict[str, str]:
     if isinstance(report, dict):
         told = [report.get("status"), {
             field: without_passed_entries(value) for field, value in report.items()
-            if field not in SAYS_NOTHING_OF_A_FAULT or (field == "failures" and not isinstance(value, list))}]
+            if (not isinstance(value, list) if field == "failures" else field not in SAYS_NOTHING_OF_A_FAULT and not passed(value))}]
     said = scrub(" ".join(canonical(scrub(part, root, keep_said_values=True)) for part in told), root)
     return {"report_says": said[:FIRST_WORDS_LIMIT], "report_digest": hashlib.sha256(said.encode()).hexdigest()[:12]}
 
@@ -157,19 +161,20 @@ def read_answer(
     where = extra_failure_fields or {}
 
     def unusable(error: str, detail: str, said: dict[str, Any]) -> tuple[None, dict[str, Any]]:
-        return None, report_status(check_name, [{"error": error, "detail": detail, "returncode": proc.returncode, **said, **where}])
+        return None, report_status(check_name, [{"error": error, "detail": detail, **said, **where}])
+
+    def wrong_form(detail: str) -> tuple[None, dict[str, Any]]:
+        return unusable("validator_output_contract_invalid", detail, {"returncode": proc.returncode, **its_first_words(report, root)})
 
     try:
         report = json.loads(proc.stdout)
     except (ValueError, RecursionError) as exc:
         return unusable("validator_output_not_json", str(exc), _ended_with(proc))
     if not isinstance(report, dict):
-        return unusable("validator_output_contract_invalid", f"the report is a {type(report).__name__}, not an object",
-                        its_first_words(report, root))
+        return wrong_form(f"the report is a {type(report).__name__}, not an object")
     report = read_as(report)
     if not isinstance(report.get("failures", []), list):
-        return unusable("validator_output_contract_invalid",
-                        f"its failures are a {type(report['failures']).__name__}, not a list", its_first_words(report, root))
+        return wrong_form(f"its failures are a {type(report['failures']).__name__}, not a list")
     report = with_a_finding_for_red(report, proc.returncode, root=root, **where)
     if proc.stderr:
         report.setdefault("stderr", proc.stderr[-EXCERPT_LIMIT:])

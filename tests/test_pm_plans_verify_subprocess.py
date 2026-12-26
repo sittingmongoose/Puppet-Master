@@ -27,6 +27,7 @@ SPEC.loader.exec_module(pm_plans_verify)
 pm_tree_reads = sys.modules["pm_tree_reads"]
 pm_shared_runs = sys.modules["pm_shared_runs"]
 pm_validator_answers = sys.modules["pm_validator_answers"]
+RUN_COST_FIELDS = pm_shared_runs.RUN_COST_FIELDS
 RAW_CAPTURE_LINK = pm_tree_reads.RAW_CAPTURE_LINK
 
 
@@ -287,6 +288,10 @@ class ClassifyValidatorResultTests(unittest.TestCase):
         self.assertEqual(failure["returncode"], -9)
         self.assertEqual(failure["likely_cause"], "external_oom_or_signal_kill")
         self.assertEqual(failure["run_dir"], "Plans/x")
+
+    def test_a_signal_without_a_name_is_called_by_its_number(self) -> None:
+        row, = pm_plans_verify.parse_validator_json("x-check", self._proc(returncode=-40))["failures"]
+        self.assertEqual((row["signal"], row["signal_name"]), (40, "SIG40"))
 
     def test_no_output_classified_explicitly(self) -> None:
         proc = self._proc(returncode=0, stdout="   \n  ", stderr="boom")
@@ -1300,8 +1305,8 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
 
     def aggregate(self, command, answer):
         arguments = argparse.Namespace(subcheck_timeout_seconds=17, quiet_progress=True, jobs=1)
-        with (mock.patch.object(pm_plans_verify, "_run_subprocess_check", side_effect=lambda *_, **__: dict(answer)),
-              mock.patch.object(pm_plans_verify, "_run_inprocess_check", side_effect=lambda *_, **__: dict(answer))):
+        answers, _scripts = self.script_answers(int(answer.get("status") != "pass"), json.dumps(answer))
+        with answers, mock.patch.object(pm_plans_verify, "cmd_verify_spec_lock", side_effect=lambda _arguments: dict(answer)):
             return command(arguments)
 
     def script_answers(self, returncode, text):
@@ -1341,7 +1346,7 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
     def test_every_check_of_both_programs_gets_one_finding_that_is_counted_and_names_this_program(self):
         for command, specs in self.AGGREGATES:
             names = [name for name, _command, _namespace in specs(17)]
-            for _code, answer in (*self.RED[:5], (0, {"status": "fail", "failures": None})):
+            for _code, answer in self.RED[:5]:
                 with self.subTest(command=command.__name__, answer=answer):
                     report = self.aggregate(command, answer)
                     self.assertEqual([block["check"] for block in report["failures"]], names)
@@ -1460,8 +1465,28 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
                     self.assertEqual(pm_validator_answers.scrub({field: value}, ROOT, keep_said_values=True), {field: said})
         for nested in ([{"actual": "a"}], {"row": {"actual": "a"}}):
             self.assertEqual(pm_validator_answers.scrub(nested, ROOT, keep_said_values=True), nested)
-        measured = dict.fromkeys(("generated_at_utc", "read_at_utc", "timestamp", "elapsed_seconds", "duration_seconds"), 4)
-        self.assertEqual(pm_validator_answers.scrub({**measured, "count": 4}, ROOT), {"count": 4})
+        measured = dict.fromkeys(("generated_at_utc", "read_at_utc", "timestamp", "duration_seconds", "elapsed_ms", *RUN_COST_FIELDS), 4)
+        self.assertEqual(pm_validator_answers.scrub({**measured, "count": 4, "nested": [measured]}, ROOT), {"count": 4, "nested": [{}]})
+
+    def test_a_moment_is_a_moment_in_every_way_it_is_written(self):
+        for moment in ("2026-12-25T20:00:00Z", "2026-12-25 20:00:00", "2026-12-25T20:00:00.123456+00:00", "2026-12-25T20:00:00-0500",
+                       "2026-12-25T20:00:00.1", "2026-12-25T20:00:00+05:30"):
+            self.assertEqual(pm_validator_answers.scrub(f"seen {moment}, once", ROOT), "seen <time>, once")
+        for other in ("2026-12-25", "20:00:00", "2026-12-25T20:00"):
+            self.assertEqual(pm_validator_answers.scrub(other, ROOT), other)
+
+    def test_an_aggregate_that_measures_other_costs_says_the_same(self):
+        def said(cost, **changed):
+            entry = {"status": "fail", "failures": 1, "returncode": 1, **dict.fromkeys(RUN_COST_FIELDS, cost), **changed}
+            passed = {"status": "pass", "failures": 0, "failure_samples": [], "words": cost, **dict.fromkeys(RUN_COST_FIELDS, cost)}
+            return [self.finding({"status": "fail", "failures": [], **where, "elapsed_ms": cost})
+                    for where in ({"checks": {"links": entry, "ids": passed}}, {"links": entry, "ids": passed})]
+        self.assertEqual(said(1), said(2.5))
+        self.assertEqual([row["report_says"] for row in said(1)],
+                         ['"fail" {"checks":{"links":{"failures":1,"returncode":1,"status":"fail"}}}',
+                          '"fail" {"links":{"failures":1,"returncode":1,"status":"fail"}}'])
+        for one, other in zip(said(1), said(1, failures=2)):
+            self.assertNotEqual(one["report_digest"], other["report_digest"])
 
     def test_another_fault_is_another_finding(self):
         long = "the same first words " * 40
@@ -1472,7 +1497,8 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
         rows = [json.dumps(self.finding(document, code), sort_keys=True) for code, document in reports]
         rows += [json.dumps(self.finding({"status": "fail", "why": "one"}, code), sort_keys=True) for code in (0, 2)]
         self.assertEqual(len(set(rows)), len(rows))
-        self.assertEqual(self.finding(reports[2][1])["report_says"], self.finding(reports[3][1])["report_says"])
+        first_words = self.finding(reports[2][1])["report_says"]
+        self.assertEqual((first_words, len(first_words)), (self.finding(reports[3][1])["report_says"], 600))
 
     def test_the_same_fault_in_another_folder_or_at_another_time_is_the_same_finding(self):
         def seen(folder, moment, digest, cost):
@@ -1486,6 +1512,10 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
         first = seen("one", "2026-12-25T20:00:00Z", "a", 1)
         self.assertEqual(first, seen("another", "2026-12-26 05:11:22", "b", 2))
         self.assertIn('"registry":"Plans/a.json"', first["report_says"])
+        for document in (lambda root: [f"{root}/Plans/a.json", f"in {root}"], lambda root: {"failures": f"{root}/Plans/a.json is gone from {root}"}):
+            one, another = (self.finding(document(root), root=root) for root in (Path("/work/one"), Path("/work/another")))
+            self.assertEqual(one, another)
+            self.assertNotIn("/work", one["report_says"])
 
     def test_a_finding_stays_small_whatever_the_report_holds(self):
         rows = [{"path": f"Plans/doc_{number}.md", "state": "checked"} for number in range(5000)]
@@ -1519,6 +1549,11 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
             own, kept = report["failures"]
             self.assertEqual((own["error"], own["returncode"], own["report_says"], kept, report["status"]),
                              (self.ERROR, returncode, '"pass" {}', "a", "fail"))
+
+    def test_a_report_that_brings_its_own_stderr_keeps_it(self):
+        report = pm_plans_verify.parse_validator_json(
+            "some-check", subprocess.CompletedProcess([], 0, '{"status": "pass", "stderr": "its own"}', "of the process"))
+        self.assertEqual(report["stderr"], "its own")
 
     def test_the_words_a_script_leaves_on_stderr_stay_with_the_report(self):
         for stderr, kept in (("x" * 9000, "x" * 8000), ("", None)):
@@ -1594,13 +1629,17 @@ class ScriptsWithTheirOwnWordForGreenTests(unittest.TestCase):
         command = pm_plans_verify.cmd_validate_touch_closure
         for document in ({"valid": True, "failures": []}, {"valid": True, "status": "pass", "failures": []}):
             self.assertEqual(self.answer(command, document, 0), ("pass", []))
-        for code, document in ((1, {"valid": True}), (0, {"valid": True, "status": "fail"}), (0, {"valid": False, "status": "pass"}),
+        for code, document in ((1, {"valid": True}), (0, {"valid": True, "status": None}),
+                               (0, {"valid": True, "status": "fail"}), (0, {"valid": False, "status": "pass"}),
                                (0, {"valid": 1}), (0, {}), (1, {"valid": False, "failures": []})):
             with self.subTest(code=code, document=document):
                 status, (row,) = self.answer(command, document, code)
                 self.assertEqual((status, row["error"], row["returncode"]), ("fail", self.ERROR, code))
         report = self.whole_answer(command, {"valid": False, "failures": ["a", "b"], "checked": 4}, 1)
-        self.assertEqual(report, {"check": "validate-touch-closure", "valid": False, "status": "fail", "failures": ["a", "b"], "checked": 4})
+        self.assertEqual(report, {"check": "validate-touch-closure", "valid": False, "raw_status": None, "status": "fail",
+                                  "failures": ["a", "b"], "checked": 4})
+        words = [self.answer(command, {"valid": False, "status": status}, 1)[1][0]["report_says"] for status in ("fail", "skipped")]
+        self.assertEqual(words, [f'"fail" {{"raw_status":"{status}","valid":false}}' for status in ("fail", "skipped")])
 
     def test_the_picture_policy_counts_not_applicable_as_green_and_keeps_its_own_row(self):
         command = pm_plans_verify.cmd_validate_gui_asset_policy
@@ -1647,7 +1686,7 @@ class ScriptsWithTheirOwnWordForGreenTests(unittest.TestCase):
         command = pm_plans_verify.cmd_validate_audit_closure
         with tempfile.TemporaryDirectory() as folder:
             registry = Path(folder, "registry.jsonl")
-            registry.write_text('{"closure_status": "reopened", "closure_id": "a", "finding_key": "b\u00e9"}\n\n{"closure\n'
+            registry.write_text('{"closure_status": "reopened", "closure_id": "a", "finding_key": "b\u2028\u00e9"}\n\n{"closure\n'
                                 + "[" * 200_000 + '\n{"closure_status": "closed", "closure_id": "c"}\n',
                                 encoding="utf-8")
             with mock.patch.object(pm_plans_verify, "ROOT", Path(folder)):
@@ -1666,7 +1705,7 @@ class ScriptsWithTheirOwnWordForGreenTests(unittest.TestCase):
                     *unread, reopened = rows({"status": "pass", "errors": [], "registry": registry_answer}, 0)
                     self.assertEqual(unread, [broken, nested])
                     self.assertEqual((reopened["error"], reopened["rows"]), (
-                        "audit_closure_reopened_rows_present", [{"line": 1, "closure_id": "a", "finding_key": "b\u00e9"}]))
+                        "audit_closure_reopened_rows_present", [{"line": 1, "closure_id": "a", "finding_key": "b\u2028\u00e9"}]))
                 self.assertEqual([row["error"] for row in rows({"status": "pass", "errors": 4}, 0)], ["validator_output_contract_invalid"])
                 counted = {"row_count": 4, "status_counts": {"closed": 4}}
                 registry.write_text("", encoding="utf-8")

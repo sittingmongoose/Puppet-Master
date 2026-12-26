@@ -554,10 +554,9 @@ def run_named_check(
         print(f"[pm-plans-verify] start {name}", file=sys.stderr, flush=True)
     started = time.monotonic()
     if name in _INPROCESS_AGGREGATE_CHECKS:
-        report = _run_inprocess_check(name, func, namespace, timeout_seconds=timeout_seconds)
+        report = with_a_finding_for_red(_run_inprocess_check(name, func, namespace, timeout_seconds=timeout_seconds), **_about_this_program(name))
     else:
         report = _run_subprocess_check(name, namespace, timeout_seconds=timeout_seconds)
-    report = with_a_finding_for_red(report, **_about_this_program(name))
     elapsed_ms = int((time.monotonic() - started) * 1000)
     report.setdefault("elapsed_ms", elapsed_ms)
     if progress:
@@ -7110,9 +7109,11 @@ def cmd_validate_working_notebook_contracts(args: argparse.Namespace) -> dict[st
         return {**about, "error": "working_notebook_check_failed", **said}
 
     def read_as(raw: dict[str, Any]) -> dict[str, Any]:
+        if "failures" in raw:
+            return raw
         parts = without_passed_entries(raw.get("checks", []))
-        if "failures" in raw or not isinstance(parts, list):
-            return {"failures": parts, **raw}
+        if not isinstance(parts, list):
+            return {**raw, "failures": parts}
         if "unexpected_error" in raw:
             parts.append({"unexpected_error": raw["unexpected_error"]})
         return {**raw, "failures": [finding(fault) for part in parts for fault in one_by_one(part)]}
@@ -7216,7 +7217,8 @@ def cmd_validate_touch_closure(args: argparse.Namespace) -> dict[str, Any]:
         return timeout_report
     report = parse_validator_json(
         "validate-touch-closure", proc, extra_failure_fields={"path": rel(validator)},
-        read_as=lambda raw: {**raw, "status": "pass" if raw.get("valid") is True and raw.get("status", "pass") == "pass" else "fail"})
+        read_as=lambda raw: {**raw, "raw_status": raw.get("status"),
+                             "status": "pass" if raw.get("valid") is True and raw.get("status", "pass") == "pass" else "fail"})
     return {**report, "check": "validate-touch-closure"}
 
 

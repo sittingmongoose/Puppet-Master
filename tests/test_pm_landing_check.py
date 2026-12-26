@@ -2735,23 +2735,26 @@ class AnswersOfTheProgramsTheLandingCheckStarts(OneSubcheckLanding):
     GREEN = """print('{"status": "pass", "failures": []}')"""
     TO_THE_REPORT_FILE = "import sys\ntarget = sys.argv[sys.argv.index('--report') + 1]\nopen(target, 'w').write(%r)\n"
 
-    def judged(self, check, body, touched="Plans/Touched.md"):
+    def judged(self, check, body, touched="Plans/Touched.md", *, on_the_base=None, compared_with=()):
         self.base = self.git("rev-parse", "HEAD").strip()
         self.stub()
+        plain, script = self.module.run_check, Path(self.repo, self.MIGRATION if check == "plan-migration-validate" else self.VERIFIER)
+        script.parent.mkdir(exist_ok=True)
+
+        def runs(program):
+            def run_check(name, *args, **kwargs):
+                if name != check or program is None:
+                    return plain(name, *args, **kwargs)
+                script.write_text(program, encoding="utf-8")
+                return M.run_check(name, self.repo, "Plans/.plan_migration/run-017", 30, supports_jobs=False)
+            self.module.run_check = run_check
+
+        runs(on_the_base)
         self.record()
         self.touch(touched)
-        plain, script = self.module.run_check, self.MIGRATION if check == "plan-migration-validate" else self.VERIFIER
-        Path(self.repo, script).parent.mkdir(exist_ok=True)
-        Path(self.repo, script).write_text(body, encoding="utf-8")
-
-        def run_check(name, *args, **kwargs):
-            if name != check:
-                return plain(name, *args, **kwargs)
-            return M.run_check(name, self.repo, "Plans/.plan_migration/run-017", 30, supports_jobs=False)
-
-        self.module.run_check = run_check
-        code, out = self.compare("--json")
-        rows = json.loads(out)["new"] if code != 3 else []
+        runs(body)
+        code, self.answered = self.compare("--json", *compared_with)
+        rows = json.loads(self.answered)["new"] if code != 3 else []
         self.git("checkout", "-q", "--", ".")
         return code, [(row["check"], row["error"], row["path"], row["fields"].get("returncode")) for row in rows]
 
@@ -2777,6 +2780,21 @@ class AnswersOfTheProgramsTheLandingCheckStarts(OneSubcheckLanding):
                             self.judged(check, self.TO_THE_REPORT_FILE % answer + f"sys.exit({code})", touched),
                             (expected, [(check, M.RED_WITHOUT_FINDINGS_ERROR, self.VERIFIER, code)]))
 
+    def test_a_red_aggregate_of_the_base_is_the_same_one_whatever_the_next_run_costs(self):
+        def written(cost, failures):
+            entry = {"status": "fail", "failures": failures, "failure_samples": [], "returncode": 1, **dict.fromkeys(M.RUN_COST_FIELDS, cost)}
+            passed = {**entry, "status": "pass", "failures": 0, "warnings": cost}
+            answer = {"status": "fail", "failures": [], "elapsed_ms": cost, **({"checks": {"links": entry, "ids": passed}}
+                                                                               if check == "run-gates" else {"links": entry, "ids": passed})}
+            return self.TO_THE_REPORT_FILE % json.dumps(answer) + "sys.exit(1)"
+
+        for check, touched in itertools.product(("run-gates", "audit-governance"), (self.VERIFIER, "Plans/Touched.md")):
+            with self.subTest(check, touched=touched):
+                own = int(touched == self.VERIFIER)
+                self.assertEqual(self.judged(check, written(2.5, 1), touched, on_the_base=written(1, 1)), (own, []))
+                self.assertEqual(self.judged(check, written(4, 2), touched, on_the_base=written(3, 1)), (
+                    own + 1, [(check, M.RED_WITHOUT_FINDINGS_ERROR, self.VERIFIER, 1)]))
+
     def test_the_finding_names_files_from_the_checkout_it_judges(self):
         Path(self.repo, self.MIGRATION).parent.mkdir(exist_ok=True)
         Path(self.repo, self.MIGRATION).write_text(
@@ -2787,6 +2805,18 @@ class AnswersOfTheProgramsTheLandingCheckStarts(OneSubcheckLanding):
     def test_a_failure_of_an_aggregate_that_is_no_block_is_a_finding(self):
         answer = '{"status": "fail", "failures": ["oh"]}'
         self.assertEqual(self.judged("run-gates", self.TO_THE_REPORT_FILE % answer + "sys.exit(1)"), (1, [("run-gates", "oh", "", None)]))
+
+    def test_a_finding_of_the_aggregate_itself_is_counted_and_in_the_row_report(self):
+        block = {"check": "ids", "status": "fail", "failures": ["a"]}
+        for failures, own in (([], 1), (["oh", "no"], 2), ([block, "oh"], 1), ([block], None)):
+            with self.subTest(failures=failures), tempfile.TemporaryDirectory(prefix="pm-row-report-") as folder:
+                answer = self.TO_THE_REPORT_FILE % json.dumps({"status": "fail", "failures": failures}) + "sys.exit(1)"
+                rows_file = Path(folder, "rows.json")
+                self.judged("run-gates", answer, compared_with=("--row-report", str(rows_file)))
+                total = json.loads(self.answered)["checks"]["run-gates"]["failure_total"]
+                rows = json.loads(rows_file.read_text(encoding="utf-8"))["subchecks"].get("run-gates/-")
+                self.assertEqual(total, (own or 0) + failures.count(block))
+                self.assertEqual(rows and (rows["reported"], rows["complete"], len(rows["rows"])), own and (own, True, own))
 
     def test_a_program_that_did_not_answer_could_not_run(self):
         killed = "import os\nos.kill(os.getpid(), 9)\n"

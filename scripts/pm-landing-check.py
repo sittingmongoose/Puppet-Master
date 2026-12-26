@@ -1695,6 +1695,7 @@ def extract(check: str, report: dict[str, Any], root: Path,
     for block in report.get("failures") or []:
         if not isinstance(block, dict) or block.get("error") == RED_WITHOUT_FINDINGS_ERROR:
             items.append(normalize(check, "", block, root, context, snapshot_run_dir))
+            counts[""] = dict.fromkeys(("reported", "sampled"), counts.get("", {"reported": 0})["reported"] + 1)
             continue
         subcheck = str(block.get("check", ""))
         sampled = block.get("failures") or []
