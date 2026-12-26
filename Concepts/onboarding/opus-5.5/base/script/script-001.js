@@ -119,7 +119,8 @@ window.PMLayers = (() => {
   const top = () => list().findLast(layer => !layer.passive);
   const focus = node => node?.isConnected && node.focus({ preventScroll: true });
   let search, hover, pressed, placeNotices;
-  const watch = new MutationObserver(() => {
+  const watch = new MutationObserver(reconcile);
+  function reconcile() {
     for (const layer of list().reverse()) {
       if (!layer.el.isConnected || layer.anchor && !layer.anchor.isConnected) {
         if (layers.has(layer.el)) {
@@ -130,8 +131,9 @@ window.PMLayers = (() => {
       }
     }
     sync();
-  });
+  }
   function sync() {
+    if (watch.takeRecords().some(record => record.removedNodes.length)) queueMicrotask(reconcile);
     watch.disconnect();
     const next = new Set(), stack = list(), paths = new Set();
     const modal = stack.findLast(layer => layer.scope);
@@ -170,7 +172,8 @@ window.PMLayers = (() => {
       focus(back?.isConnected && !back.closest('[inert]') ? back : under?.el.querySelector('button:not([disabled]),input:not([disabled])') || last.fallback);
     }
     for (const child of list().reverse()) if (child.parent === el) dismiss(child, false);
-    sync();
+    try { last.releases?.forEach(release => release()); }
+    finally { sync(); }
   }
   function dismiss(layer, restore = true, why = 'escape') {
     if (!layer || !layers.has(layer.el)) return;
@@ -182,7 +185,7 @@ window.PMLayers = (() => {
     if (!options.anchor?.nodeType) options = { ...options, anchor: null };
     const parent = options.parent === undefined ? list().findLast(item => item.el !== el && item.el.contains(options.anchor || el))?.el : options.parent;
     const rank = Math.max(order.indexOf(options.level || 'page'), layers.get(parent)?.rank || 0);
-    const layer = { el, parent, rank, ...options };
+    const layer = { el, parent, rank, releases: layers.get(el)?.releases, ...options };
     if (layer.passive) layer.back = layers.get(el)?.back || document.activeElement;
     if (options.level === 'editor') el.style.zIndex = height[options.level];
     layers.set(el, layer);
@@ -237,6 +240,11 @@ window.PMLayers = (() => {
     if (layer?.blur && !contains(layer, e.target)) dismiss(layer, false, 'blur');
   }, true);
   return { root, open, forget, list, top, dismiss, holds: node => held.has(node), get: el => layers.get(el),
+    onRelease(el, release) {
+      const layer = layers.get(el);
+      if (!layer) { release(); return; }
+      (layer.releases ||= new Set()).add(release);
+    },
     mount(el, options, host = root()) { host.append(el); return open(el, options); },
     notices(handler) { placeNotices = handler; }, search(handler) { search = handler; }, hover(handler) { hover = handler; } };
 })();

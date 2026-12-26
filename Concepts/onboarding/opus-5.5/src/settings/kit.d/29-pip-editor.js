@@ -206,7 +206,6 @@
       if (why && why.textContent !== w) why.textContent = w;
     }
   }
-  /* One editor in a host; destroy drops the registry subscription and the play timer */
   /* the dock follows the stage's own place: shown while less than 40 % of the stage is in the sheet's view (an
      IntersectionObserver with the viewport as root measures through the sheet's scroller, which clips the stage) */
   function dockWatch(host) {
@@ -254,7 +253,7 @@
     const undock = dockWatch(host);
     let off = () => {}, dead = false;
     if (R && typeof R.on === 'function') {
-      const un = R.on('change', () => { if (!host.isConnected) { destroy(); return; } paint(host); });
+      const un = R.on('change', () => paint(host));
       if (typeof un === 'function') off = un;
     }
     function destroy() {
@@ -275,7 +274,7 @@
     const wrap = PM51.panel({ title: say('title', 'Customize Pip'), eyebrow: say('kicker', 'Pip'), icon: 'sliders', size: 'wide', width: 960 /* Refine: room for the parts and the picture side by side, the picture no narrower than it was */, cls: 'pipe-panel', closeLabel: say('done', 'Done'),
       summary: say('lead', 'Choose where Pip appears in the chat and in setup, the faces it makes and how it moves. A change applies at once and is saved for this Project.'), body: body() });
     if (!wrap) return false;
-    bind(wrap);
+    layers.onRelease(wrap, bind(wrap).destroy);
     return true;
   }
 
@@ -308,11 +307,10 @@
       + `<footer class="pipe-pop-foot"><button type="button" class="btn primary pipe-pop-done" data-pipe-pop="close" data-pip-local="ui.settings.pip_editor.close">${esc(say('done', 'Done'))}</button></footer></div>`;
     root.querySelectorAll('button').forEach(el => el.setAttribute('data-pm-hover-exempt', 'true'));
     const dialog = root.querySelector('.pipe-pop-dialog');
-    let dead = false, session = { destroy() {} };
+    let dead = false;
     function close(restore) {
       if (dead) return; dead = true;
       layers.forget(root);
-      session.destroy();
       root.remove();
       if (popApi && popApi.close === close) popApi = null;
       if (restore !== false) restoreFocus(opts);
@@ -324,7 +322,7 @@
     if (reducedMotion()) root.dataset.open = 'true';
     layers.mount(root, { group: document.getElementById('pm-settings-root'), popup: true, level: 'editor', scope: document.body,
       backdrop: root.querySelector('[data-pipe-pop="scrim"]'), close });
-    session = bind(dialog);
+    layers.onRelease(root, bind(dialog).destroy);
     if (!reducedMotion()) requestAnimationFrame(() => { if (root.isConnected) root.dataset.open = 'true'; });
     const x = root.querySelector('[data-pipe-pop="close"]');
     if (x) { try { x.focus(); } catch (e) { /* the dialog is still the trap */ } }

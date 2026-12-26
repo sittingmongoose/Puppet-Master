@@ -21,7 +21,7 @@ async function settings(t) {
 
 async function visit(f, domain, workspace, tab) {
 	await f.evaluate(([d, w]) => window.PM51.go(d, w), [domain, workspace]);
-	await f.waitForSelector('[data-continuous-workspace-body="' + workspace + '"][data-workspace-mounted=true]', { state: 'attached' });
+	await f.locator('[data-continuous-workspace-body="' + workspace + '"][data-workspace-mounted=true]').first().waitFor({ state: 'attached' });
 	if (tab) await f.evaluate(([w, a]) => { window.PM51.setTab(w, a); window.PM51.refresh(w, { swap: false }); }, [workspace, tab]);
 }
 

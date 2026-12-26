@@ -184,7 +184,7 @@ PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft
   });
   if (typeof ResizeObserver === 'function') { fit = new ResizeObserver(fitRail); fit.observe(win.querySelector('.o55g-head')); }
   wrap._o55Wizard = api;
-  wrap._pmCleanup = () => { stopLook?.(); fit?.disconnect(); secretInputs.clear(); };
+  layers.onRelease(wrap, () => { stopLook?.(); fit?.disconnect(); secretInputs.clear(); });
   paint();
   return api;
 };

@@ -601,10 +601,13 @@
       + PM51.advanced(PM51.section({ title: 'Import and export', body: '<div class="pm51-notif-inline">' + PM51.btn({ label: 'Export events', icon: 'download', small: true, action: 'pm51-notifications-export-events' }) + PM51.btn({ label: 'Import events', icon: 'upload', small: true, action: 'pm51-notifications-import-events' }) + '</div>' }));
   }
   /* Event hero sheet: what it is, where it goes, how it sounds, how loud it is; custom events can be renamed or removed. */
-  let eventSheet = null;
   const eventFacts = e => [{ label: 'Priority', value: e.priority || 'Normal' }, { label: 'Goes to', value: eventGoesTo(e) }, { label: 'Sound', value: eventSoundName(e) }];
-  function eventPanel(id) {
-    const e = eventById(id); if (!e) return;
+  function eventPanel(id, current) {
+    const e = eventById(id);
+    if (!e) {
+      if (current) closeDrawerWrap(current);
+      return;
+    }
     const data = { event: e.id };
     const where = PM51.rows([
       { label: 'Alert is on', help: 'Off means it is never delivered anywhere.', control: PM51.toggle(!!e.enabled, { action: 'pm51-notifications-event-toggle', data, label: `${e.name} alerts` }) },
@@ -614,10 +617,11 @@
     const priority = PM51.segmented(e.priority || 'Normal', PRIORITIES, { action: 'pm51-notifications-event-priority', data, label: 'Priority' }) + `<p class="pm51-ps-help pm51-priority-help">${h(priorityMeta(e.priority || 'Normal'))}</p>`;
     const details = e.custom ? PM51.panelSection('Details',
       PM51.field('Name', PM51.input(e.name, { action: 'pm51-notifications-event-name', data, label: 'Event name' }), 'Scripts and automations raise this event by its name.')
-      + PM51.field('When it fires', PM51.input(e.description || '', { action: 'pm51-notifications-event-desc', data, label: 'When it fires', placeholder: 'e.g. Raised by the nightly report script' }))
+      + PM51.field('When it fires', PM51.input(e.description || '', { action: 'pm51-notifications-event-desc', data: { ...data, draft: 'description' }, label: 'When it fires', placeholder: 'e.g. Raised by the nightly report script' }))
       + '<div class="pm51-notif-inline">' + PM51.btn({ label: 'Remove event', icon: 'trash', danger: true, small: true, action: 'pm51-notifications-event-remove', data }) + '</div>',
       'Only custom events can be renamed or removed.', { icon: 'edit' }) : '';
-    const wrap = PM51.panel({
+    PM51.panel({
+      current, redraw: wrap => eventPanel(id, wrap),
       icon: 'bell', eyebrow: e.custom ? 'Custom event' : 'Event', title: e.name, summary: e.description || '',
       status: { label: e.enabled ? 'On' : 'Off', tone: e.enabled ? 'ready' : 'off' }, facts: eventFacts(e),
       body: PM51.panelSection('Where it goes', where, 'Pick every place this alert should arrive.', { icon: 'route' })
@@ -626,18 +630,6 @@
         + details,
       primaryLabel: 'Done', onPrimary: () => save()
     });
-    eventSheet = { id: e.id, wrap };
-  }
-  /* Keep the open sheet's header honest after a change made from either the sheet or the row behind it. */
-  function refreshEventSheet(e) {
-    const s = eventSheet; if (!s || s.id !== e.id || !s.wrap.isConnected) return;
-    const facts = eventFacts(e);
-    s.wrap.querySelectorAll('.pm51-hero-facts dd').forEach((dd, i) => { if (facts[i]) dd.textContent = String(facts[i].value); });
-    const st = s.wrap.querySelector('.pm51-hero-status'); if (st) st.innerHTML = PM51.status(e.enabled ? 'On' : 'Off', e.enabled ? 'ready' : 'off');
-    const title = s.wrap.querySelector('.pm51-panel-title'); if (title) title.textContent = e.name;
-    const sum = s.wrap.querySelector('.pm51-hero-summary'); if (sum) sum.textContent = e.description || '';
-    const ph = s.wrap.querySelector('.pm51-priority-help'); if (ph) ph.textContent = priorityMeta(e.priority || 'Normal');
-    const dlg = s.wrap.querySelector('.drawer'); if (dlg) dlg.setAttribute('aria-label', e.name);
   }
   function renameEvent(e, name) {
     const old = e.name; if (!name || name === old) return;
@@ -1000,7 +992,6 @@
     e.enabled = !e.enabled; el.classList.toggle('on', e.enabled); el.setAttribute('aria-checked', e.enabled ? 'true' : 'false'); saveState();
     const fromBody = inBody(el); PM51.refresh(ID, { swap: false });
     if (fromBody) refocus(`[data-action="pm51-notifications-event-toggle"][data-event="${cssEscape(e.id)}"]`);
-    refreshEventSheet(e);
   });
   PM51.on('notifications-event-dest', el => {
     const e = eventById(ds(el, 'event')); const d = dests().find(x => x.id === ds(el, 'dest')); if (!e || !d) return;
@@ -1013,44 +1004,47 @@
     const turnedOn = arrives && on && !e.enabled;
     if (turnedOn) e.enabled = true;
     el.classList.toggle('on', on); el.setAttribute('aria-checked', on ? 'true' : 'false'); saveState();
-    PM51.refresh(ID, { swap: false }); refreshEventSheet(e);
+    PM51.refresh(ID, { swap: false });
     if (turnedOn) PM51.toast(`${e.name} is on`, `It arrives in ${d.name}${e.destinations.length > 1 ? ` and ${e.destinations.length - 1} other place${e.destinations.length > 2 ? 's' : ''}` : ''}.`, 'info');
   });
-  /* One handler for every event-sound dropdown: row, Event sounds list, and the sheet. The body re-renders so
-     metas and the library's "Used by" follow; the sheet only swaps its own preview button and facts. */
   PM51.onChange('notifications-event-sound', el => {
     const e = eventById(ds(el, 'event')); if (!e) return;
     e.sound = el.value || 'None'; saveState();
-    const label = el.closest('.pm51-dd')?.querySelector('.pm51-dd-value'); const opt = el.options[el.selectedIndex]; if (label && opt) label.textContent = opt.textContent;
-    const pick = el.closest('.pm51-sound-pick'); const btn = pick && pick.querySelector('.pm51-sound-inline-play');
-    if (btn) btn.outerHTML = playButton(e.sound !== 'None' ? soundByName(e.sound) : null, { labelled: btn.classList.contains('pm51-btn') });
     const fromBody = inBody(el); PM51.refresh(ID, { swap: false });
     if (fromBody) refocus(`select[data-action="pm51-notifications-event-sound"][data-event="${cssEscape(e.id)}"]`);
-    refreshEventSheet(e);
   });
   PM51.on('notifications-event-priority', el => {
     const e = eventById(ds(el, 'event')); if (!e) return;
     e.priority = PRIORITIES.includes(ds(el, 'value')) ? ds(el, 'value') : 'Normal'; saveState();
     el.parentElement.querySelectorAll('button').forEach(b => { const on = b === el; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    PM51.refresh(ID, { swap: false }); refreshEventSheet(e);
+    PM51.refresh(ID, { swap: false });
   });
   /* Typing only previews the title; the rename (and its propagation into groups and history) happens on a validated commit. */
-  PM51.onInput('notifications-event-name', el => { const s = eventSheet; const t = s && s.wrap.isConnected ? s.wrap.querySelector('.pm51-panel-title') : null; if (t) t.textContent = String(el.value || '').trim() || (eventById(ds(el, 'event')) || {}).name || ''; });
+  PM51.onInput('notifications-event-name', el => {
+    const title = el.closest('.drawer-wrap')?.querySelector('.pm51-panel-title');
+    if (title) title.textContent = el.value.trim() || eventById(ds(el, 'event'))?.name || '';
+  });
   PM51.onChange('notifications-event-name', el => {
     const e = eventById(ds(el, 'event')); if (!e) return;
     const name = String(el.value || '').trim();
     if (!name) { el.value = e.name; PM51.toast('Keep a name', 'An event needs a name so scripts can raise it.', 'info'); }
     else if (nameTaken(name, e)) { el.value = e.name; PM51.toast('That name is taken', `There is already an event called ${name}. Pick another name.`, 'info'); }
     else renameEvent(e, name);
-    saveState(); PM51.refresh(ID, { swap: false }); refreshEventSheet(e);
+    saveState(); PM51.refresh(ID, { swap: false });
   });
-  PM51.onInput('notifications-event-desc', el => { const e = eventById(ds(el, 'event')); if (!e) return; e.description = String(el.value || '').trim(); saveState(); refreshEventSheet(e); });
+  PM51.onInput('notifications-event-desc', el => {
+    const e = eventById(ds(el, 'event')); if (!e) return;
+    e.description = el.value.trim();
+    saveState();
+    const wrap = el.closest('.drawer-wrap');
+    if (wrap) eventPanel(e.id, wrap);
+  });
   PM51.on('notifications-event-remove', el => {
     const e = eventById(ds(el, 'event')); if (!e) return;
     PM51.confirm(`Remove ${e.name}?`, 'Nothing is delivered for it any more, and notification agents stop watching it. Scripts that raise it are not changed.', 'Remove', () => {
       N().events = events().filter(x => x.id !== e.id);
       (N().agents || []).forEach(g => { g.events = (g.events || []).filter(n => n !== e.name); });
-      eventSheet = null; PM51.setTab(ID, 'events'); save(); PM51.toast('Alert removed', `${e.name} is gone.`);
+      PM51.setTab(ID, 'events'); save(); PM51.toast('Alert removed', `${e.name} is gone.`);
     }, true);
   });
   PM51.on('notifications-group', el => groupPanel(ds(el, 'id')));
@@ -1184,7 +1178,7 @@
   /* ---------- actions: history & page ------------------------------------- */
   PM51.on('notifications-history', el => historyPanel(Number(ds(el, 'index'))));
   PM51.on('notifications-reset', () => PM51.confirm('Reset notification defaults?', 'Destinations, events, sounds, and quiet hours go back to the example defaults. Uploaded recordings are forgotten.', 'Reset', () => {
-    settingsSoundPreview.clearFiles(); state.notifications = clone(D.notifications); migrateEvents(); migrateAgents(); PM51.s().o55NotifV2 = false; PM51.s().o55NotifSoundsV1 = false; PM51.s().o55NotifSoundsV2 = false; barsTried.clear(); barsRun++; appPreview.stop(); migrateV2(); migrateSounds(); syncAppSounds(); state.soundPlaying = null; eventSheet = null; PM51.setSel(ID, 'in-app'); save(); PM51.toast('Notifications reset', 'Defaults are back.');
+    settingsSoundPreview.clearFiles(); state.notifications = clone(D.notifications); migrateEvents(); migrateAgents(); PM51.s().o55NotifV2 = false; PM51.s().o55NotifSoundsV1 = false; PM51.s().o55NotifSoundsV2 = false; barsTried.clear(); barsRun++; appPreview.stop(); migrateV2(); migrateSounds(); syncAppSounds(); state.soundPlaying = null; PM51.setSel(ID, 'in-app'); save(); PM51.toast('Notifications reset', 'Defaults are back.');
   }, true));
   PM51.on('notifications-help', () => PM51.panel({
     icon: 'info', title: 'How notifications work',

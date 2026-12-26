@@ -259,31 +259,31 @@
      confers completion: default host-unavailable stays pending with retry. No key or kit material exists in the DOM,
      the clipboard, storage, events, or logs here — not even as an example. */
   const ownerSeam = () => ((typeof window !== 'undefined' && window.O55 && O55.ownerResults) || null);
-  let activeHandoff = null;
+  const activeHandoff = () => settingsLayers().findLast(layer => layer.handoff && !layer.handoff.settled)?.handoff;
   function handoff(title, subtitle, steps, opts, onDone) {
     if (typeof opts === 'function') { onDone = opts; opts = {}; }
     opts = opts || {};
-    if (activeHandoff && activeHandoff.wrap && activeHandoff.wrap.isConnected === false) activeHandoff = null;
-    if (activeHandoff && !activeHandoff.settled) return;
+    if (activeHandoff()) return;
     const O = ownerSeam();
     const project = window.PM7_SETTINGS_TOME && PM7_SETTINGS_TOME.project();
     const subject = O && O.protectedContext && O.protectedContext(project && project.id);
     const req = O && subject ? O.begin(opts.operation || 'cmd.backup.recovery_key.export', subject) : null;
-    const H = activeHandoff = { req, opts, onDone, stepUp: false, settled: false, wrap: null };
-    const wrap = H.wrap = PM51.panel({
+    const H = { req, opts, onDone, stepUp: false, settled: false };
+    const wrap = PM51.panel({
       title, subtitle, pill: PM51.status('Protected handoff', 'info'),
       body: PM51.panelSection('What happens', PM51.steps(steps.map(s => ({ title: s.title, desc: s.desc, status: 'Waiting', tone: 'info' }))))
         + PM51.panelSection('Confirm', `<div class="pm51-backup-actions">${PM51.btn({ label: "Confirm it's you", small: true, icon: 'key', action: 'pm51-backup-handoff-stepup' })}${PM51.btn({ label: 'Check again', small: true, icon: 'test', action: 'pm51-backup-handoff-retry' })}</div>`)
         + `<div class="pm51-handoff-note" data-key="handoff-note">${PM51.note('The key or kit is shown only to you, once, on this device. Nothing is saved or switched on until the protected handoff answers.', 'info')}</div>`,
-      primaryLabel: 'Done', onPrimary: () => { H.settled = true; activeHandoff = null; return true; }
+      primaryLabel: 'Done', onPrimary: () => { H.settled = true; return true; }
     });
+    layers.get(wrap).handoff = H;
     H.markAll = (status, tone) => { wrap.querySelectorAll('.pm51-step-end .pm51-status').forEach(el => { el.outerHTML = PM51.status(status, tone || 'ready'); }); };
     H.note = (text, tone) => { const n = wrap.querySelector('[data-key="handoff-note"]'); if (n) n.innerHTML = PM51.note(text, tone || 'info'); };
     H.hero = (text, tone) => { const hs = wrap.querySelector('.pm51-hero-status .pm51-status'); if (hs) hs.outerHTML = PM51.status(text, tone || 'info'); };
   }
   function attemptHandoff() {
-    const H = activeHandoff;
-    if (!H || H.settled || (H.wrap && H.wrap.isConnected === false)) return;
+    const H = activeHandoff();
+    if (!H) return;
     const O = ownerSeam();
     if (!H.stepUp) { H.note("Confirm it's you first. The handoff runs only for you, on this device.", 'info'); return; }
     if (!O || !H.req) { H.hero('Waiting for the protected handoff', 'info'); H.note('The protected handoff is not available in this preview, so nothing is saved or switched on yet. Try again when a host is available.', 'info'); return; }
@@ -304,7 +304,7 @@
       H.hero('Handoff did not finish', 'attention');
       H.markAll('Not completed', 'attention');
       H.note('The handoff did not finish. Nothing was saved, tested, rotated, or re-encrypted. You can try again.', 'attention');
-      H.settled = true; activeHandoff = null;
+      H.settled = true;
       H.onDone && H.onDone(false);
       refresh();
       return;
@@ -315,18 +315,18 @@
       H.hero('Handoff proof missing', 'attention');
       H.markAll('Not completed', 'attention');
       H.note('The handoff answer was missing its proof. Nothing was saved, tested, rotated, or re-encrypted.', 'attention');
-      H.settled = true; activeHandoff = null;
+      H.settled = true;
       H.onDone && H.onDone(false);
       refresh();
       return;
     }
     H.hero('Handoff finished', 'ready');
     H.markAll('Checked', 'ready');
-    H.settled = true; activeHandoff = null;
+    H.settled = true;
     H.onDone && H.onDone(true);
     refresh();
   }
-  PM51.on('backup-handoff-stepup', () => { const H = activeHandoff; if (!H || H.settled) return; H.stepUp = true; H.note("Identity confirmation requested. Waiting for the protected owner to verify it…", 'info'); attemptHandoff(); });
+  PM51.on('backup-handoff-stepup', () => { const H = activeHandoff(); if (!H) return; H.stepUp = true; H.note("Identity confirmation requested. Waiting for the protected owner to verify it…", 'info'); attemptHandoff(); });
   PM51.on('backup-handoff-retry', () => { attemptHandoff(); });
   const today = () => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
   function checkKit() {

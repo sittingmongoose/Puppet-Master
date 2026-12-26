@@ -691,8 +691,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
   PM51.on('commands-example', el => { const w = PM51.wizardOf(el); const x = EXAMPLES.find(e => e.id === ds(el, 'example')); if (!w || !x) return; Object.assign(w.draft, { example: x.id, name: x.name, description: x.description, template: x.template, argumentsHint: x.argumentsHint }); w.next(); });
 
   /* ---------- command hero sheet ------------------------------------------- */
-  let sheet = null;
-  function sheetFor(id) { return sheet && sheet.isConnected && sheet.dataset.command === id ? sheet : null; }
+  const sheetFor = id => settingsLayers().findLast(({ el }) => el.dataset.command === id)?.el;
   function syncSheet(c) {
     const w = sheetFor(c.id); if (!w) return;
     const dd = w.querySelectorAll('.pm51-hero-facts dd');
@@ -709,7 +708,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     const c = commandById(id); if (!c) return;
     const keys = keysFor(c); const n = overrideCount(c);
     const summary = `Type ${c.name} in chat or pick it from the command palette.${keys ? ` Press ${keys} to run it anywhere.` : ''}`;
-    sheet = PM51.panel({
+    const sheet = PM51.panel({
       title: c.name, subtitle: c.description || 'No description yet.', icon: 'terminal', eyebrow: 'Your command', size: 'wide', summary,
       status: missingPersona(c) ? { label: 'Needs you', tone: 'attention' } : { label: c.enabled ? 'On' : 'Off', tone: c.enabled ? 'ready' : 'off' },
       facts: [{ label: 'Where it’s available', value: scopeLabel(c.scope) }, { label: 'Shortcut', value: keys || 'None' }, { label: 'Overrides', value: n ? `${n} set` : 'None' }],

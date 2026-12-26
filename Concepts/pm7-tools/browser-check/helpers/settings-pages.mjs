@@ -33,7 +33,7 @@ export async function listPages(f, wanted = null) {
 	const domains = await f.evaluate(() => [...new Set([...document.querySelectorAll('#pm-settings-root .domain-link[data-domain]')].map((el) => el.getAttribute('data-domain')))]);
 	for (const domain of domains) {
 		await f.evaluate((d) => window.PM51.go(d, '__domain__'), domain);
-		await f.waitForSelector('#pm-settings-root .workspace-tab[data-workspace]', { state: 'attached' });
+		await f.locator('#pm-settings-root .workspace-tab[data-workspace]').first().waitFor({ state: 'attached' });
 		const spaces = await f.evaluate(() => [...document.querySelectorAll('#pm-settings-root .workspace-tab[data-workspace]')].map((el) => el.getAttribute('data-workspace')));
 		for (const ws of spaces) {
 			if (wanted && !wanted.includes(ws)) continue;

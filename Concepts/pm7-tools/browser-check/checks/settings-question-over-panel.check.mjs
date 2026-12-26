@@ -32,7 +32,7 @@ const HELPERS = () => {
 		if (!el) return false;
 		el.scrollIntoView({ block: 'nearest' });
 		el.focus({ preventScroll: true });
-		if (where === 'drawer') q.asker = el;
+		if (where === 'drawer') q.asker = new WeakRef(el);
 		el.click();
 		return true;
 	};
@@ -97,7 +97,7 @@ const HELPERS = () => {
 			covered,
 			scroll: s ? Math.round(s.scrollTop) : 0,
 			values: d ? JSON.stringify(q.fields(d).map((el) => el.value)) : '[]',
-			atAsker: !!q.asker && document.activeElement === q.asker,
+			atAsker: document.activeElement === q.asker?.deref(),
 			focusInQuestion: !!o && o.contains(document.activeElement),
 		};
 	};

@@ -71,6 +71,83 @@ export const tests = {
 			await cdp.detach();
 		}
 	},
+	async 'Closing live editors releases their subscriptions and panel pointers'(t) {
+		const f = await open(t);
+		const session = await t.page.context().newCDPSession(f === t.page.mainFrame() ? t.page : f).catch(() => t.page.context().newCDPSession(t.page));
+		try {
+			await f.evaluate(() => { window.closedEditors = []; });
+			for (const [domain, ws, tab, name] of [
+				['general', 'notifications', 'events', 'notifications-event'],
+				['code', 'commands', 'commands', 'commands-open'],
+			]) {
+				await goPage(f, { domain, ws, tab });
+				await f.evaluate(([workspace, selector]) => {
+					const control = document.querySelector('[data-continuous-workspace-body="' + workspace + '"] ' + selector);
+					if (!control) throw Error('Missing opener ' + selector);
+					control.click();
+					const layer = window.PMLayers.top();
+					if (!layer?.el.matches('.drawer-wrap')) throw Error('No panel for ' + selector);
+					window.closedEditors.push(new WeakRef(layer.el));
+					window.PMLayers.dismiss(layer);
+				}, [ws, action(name)]);
+			}
+			await f.evaluate(() => {
+				for (let i = 0; i < 2; i++) {
+					if (!window.PM_PIP_EDITOR.open()) throw Error('Pip did not open');
+					const layer = window.PMLayers.top();
+					if (!layer?.el.matches('.drawer-wrap')) throw Error('Pip panel missing');
+					window.closedEditors.push(new WeakRef(layer.el));
+					if (i) {
+						layer.el.remove();
+						const popup = window.PM_PIP_EDITOR.popup();
+						window.closedEditors.push(new WeakRef(popup.root));
+					} else window.PMLayers.dismiss(layer);
+				}
+			});
+			await frames(f);
+			const active = await f.evaluate(() => window.PMLayers.list().filter(layer => layer.el.matches('.drawer-wrap, .pipe-pop')).map(layer => layer.el.isConnected && layer.el.matches('.pipe-pop')));
+			await t.check('Only the replacement survives a removal and mount in one turn', active.length === 1 && active[0], JSON.stringify(active));
+			await close(t, f, '.pipe-pop');
+			await frames(f);
+			await session.send('HeapProfiler.collectGarbage');
+			await session.send('HeapProfiler.collectGarbage');
+			const held = await f.evaluate(() => {
+				const live = window.closedEditors.map(ref => !!ref.deref());
+				delete window.closedEditors;
+				return live;
+			});
+			for (const [i, name] of ['Event', 'Command', 'Pip dismissed', 'Pip removed', 'Pip popup'].entries()) {
+				await t.check(name + ' is no longer held', held[i] === false, JSON.stringify(held));
+			}
+		} finally {
+			await session.detach();
+		}
+	},
+	async 'A cleared event description can be entered again in the open header'(t) {
+		const f = await open(t);
+		await goPage(f, { domain: 'general', ws: 'notifications', tab: 'events' });
+		const body = '[data-continuous-workspace-body="notifications"] ';
+		await f.locator(body + action('notifications-add-event')).first().click();
+		await f.locator(drawer + ' ' + action('notifications-add-custom')).click();
+		await f.locator('.overlay input[name="name"]').fill('Nightly sync');
+		await f.locator('.overlay .dialog-footer button[type="submit"]').click();
+		const openEvent = f.locator(body + '.pm51-event-row').filter({ hasText: 'Nightly sync' }).locator(action('notifications-event'));
+		await openEvent.click();
+		const desc = f.locator(drawer + ' ' + action('notifications-event-desc'));
+		const header = f.locator(drawer + ' .pm51-hero-summary');
+		await desc.fill('First description');
+		await t.check('A populated summary follows its input', await header.count() === 1 && await header.textContent() === 'First description');
+		await desc.fill('');
+		await close(t, f);
+		await openEvent.click();
+		await t.check('An empty description has no summary', !await header.count());
+		await desc.fill('Two ');
+		await t.page.keyboard.type('words');
+		await t.check('A new summary appears without trimming the live edit', await desc.inputValue() === 'Two words' && await header.count() === 1 && await header.textContent() === 'Two words');
+		await close(t, f);
+		await openEvent.click();
+		await t.check('The same description is saved on reopening', await desc.inputValue() === 'Two words' && await header.textContent() === 'Two words');
+	},
 	async 'A setting row gives the keyboard to a surviving peer when a control disappears'(t) {
 		const f = await open(t);
 		const kept = await f.evaluate(async () => {

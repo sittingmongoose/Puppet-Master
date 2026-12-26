@@ -4343,6 +4343,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       if (restore) restoreTransientFocus(el._pmReturnFocus);
     };
     layers.mount(el, { group: root, surface: true, page: PM51.pageOf(el._pmReturnFocus) || state.workspace, redraw: el._pmRedraw, scope, backdrop: el, back: el._pmReturnFocus, close }, portal);
+    layers.onRelease(el, () => PM51.releaseDraft(el));
   }
 
   function closeOverlay(restoreFocus=true, keep=[]) {
@@ -4357,9 +4358,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
 
   function removeOverlay(overlay) {
-    PM51.releaseDraft(overlay);
     layers.forget(overlay);
-    overlay._pmCleanup?.();
     overlay.remove();
   }
 
@@ -4380,8 +4379,6 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
 
   function closeDrawerWrap(wrap,onDone,restoreFocus=true) {
     if(!wrap){onDone?.();return;}
-    wrap._pmCleanup?.();
-    PM51.releaseDraft(wrap);
     layers.forget(wrap);
     const returnTarget=wrap._pmReturnFocus;
     if(!wrap.isConnected){if(restoreFocus)restoreTransientFocus(returnTarget);onDone?.();return;}

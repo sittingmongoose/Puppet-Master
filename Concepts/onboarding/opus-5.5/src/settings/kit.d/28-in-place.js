@@ -339,6 +339,7 @@ document.addEventListener('change', editDraft, true);
 document.addEventListener('compositionstart', event => composing.add(event.target), true);
 document.addEventListener('compositionend', event => { composing.delete(event.target); editDraft(event); }, true);
 PM51.releaseDraft = host => {
+  pendingDraws.delete(host);
   draftScopes.delete(host);
   for (const scope of host.querySelectorAll('[data-draft-scope],.o55g-layer')) draftScopes.delete(scope);
   if (pendingDraws.size) queueMicrotask(drawSavedSettings);

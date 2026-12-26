@@ -185,8 +185,6 @@
     if (r) { if (r.getAttribute('aria-disabled') !== 'true') { const N = NIER(); if (N && typeof N.replay === 'function') N.replay(); } return; }
     if (t.closest('[data-o55nc-on]')) { store.set(true); paint(wrap, store); }
   }
-  /* One editor in a host. destroy drops the store subscription immediately (popup and mount) or, for the drawer,
-     on the next change after the host is gone, which is how the sheet closed before. */
   function bind(host, store) {
     const fire = e => onClick(e, host, store);
     host.addEventListener('click', fire);
@@ -213,7 +211,7 @@
     const wrap = PM51.panel({ title: say('drawerTitle', 'Adjust NieR'), eyebrow: say('kicker', 'Plug-in Chips'), icon: 'sliders', size: 'wide', width: 960 /* Refine: room for the chips and the picture side by side, the picture no narrower than it was */, cls: 'o55nc-panel', closeLabel: say('done', 'Done'),
       summary: leadFor(store), body: body(store) });
     if (!wrap) return false;
-    bind(wrap, store);
+    layers.onRelease(wrap, bind(wrap, store).destroy);
     return true;
   }
 
@@ -255,11 +253,9 @@
     exemptHover(root);
     const dialog = root.querySelector('.o55nc-pop-dialog');
     let dead = false;
-    let session = { destroy() {} };
     function close(restore) {
       if (dead) return; dead = true;
       layers.forget(root);
-      session.destroy();
       root.remove();
       if (popApi && popApi.close === close) popApi = null;
       if (restore !== false) restoreFocus(opts);
@@ -271,7 +267,7 @@
     if (reducedMotion()) root.dataset.open = 'true';
     layers.mount(root, { group: document.getElementById('pm-settings-root'), popup: true, level: 'editor', scope: document.body,
       backdrop: root.querySelector('[data-o55nc-pop="scrim"]'), close });
-    session = bind(dialog, store);
+    layers.onRelease(root, bind(dialog, store).destroy);
     if (!reducedMotion()) requestAnimationFrame(() => { if (root.isConnected) root.dataset.open = 'true'; });
     const x = root.querySelector('[data-o55nc-pop="close"]');
     if (x) { try { x.focus(); } catch (e) { /* the dialog is still the trap */ } }
