@@ -1,26 +1,3 @@
-/* O55 · the reader's place in Settings (M4, 2026-10-14). An update that is not a navigation never moves what the reader
-   is looking at (M4-DESIGN-DECISION.md, share/puppet-master/2026-10-13-perf-fixes). Three things used to be decided by
-   whichever code ran last in a re-render, and each now has one owner, this file:
-   - the anchor: the row at the reading line (96 px below the top of the page, the line the section tracker reads), or
-     the row of the control just used. While the reader is not scrolling and no jump is under way the page holds it:
-     a layout change above it (an update in place, a late row, a font, a dependent row opening, a manager redrawing its
-     body) is taken back in a ResizeObserver, after layout and before that frame is painted. The anchor is found by
-     hit-testing the line, so a row clipped by its own scroller or covered by a sticky strip is never chosen, and rows
-     inside sticky parts (a manager's roster, its tab strip) are skipped: they do not move with the page. It is held by
-     node while the node lives and found again by its path (ids, then keyed children) when a redraw replaced it; if it
-     is gone (a dependent row hidden), the nearest surviving row above it holds instead. Positions are layout positions,
-     never drawn ones (a reveal slide or the hover magnet would otherwise be held). At the top of the page the page
-     stays at the top, except under the control just used: that row holds there too, on a top reserve if need be.
-   - the end space under the chapter's last section: sized from that section (the engine sized it from whichever
-     section happened to be mounted last, so a redraw at the bottom of General shrank it from 686 to 395 px and pulled
-     the page up), and never shrunk by more than the room left below the screen, so it can never move the reader. The
-     rest of a shrink waits until the reader scrolls up.
-   - the active section: the section tracker judges it while the reader scrolls or a jump lands, and is quiet while the
-     page holds, so an update in place never changes it.
-   A navigation (a chapter, a page tab, a section, a search hit, a Details link) owns the scroll until its landing has
-   come to rest; then the place takes the row at the reading line of the settled view. The reader's own wheel, touch,
-   keys or scroll bar hand the page to the reader in the same way. The in-place redraw itself is 28-in-place.js. */
-
 const O55P_LINE = 96;
 const O55P_STICKY = '.manager-tabs, .pm51-roster, .resource-roster, .pm51-facets, .pm51-popout-search, .workspace-tabs';
 const O55P_SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ', 'Spacebar']);
@@ -43,7 +20,6 @@ const PLACE = PM51.place = {
   spyMay() { return this.mode !== 'hold'; }
 };
 
-/* ---------- finding the row at the reading line --------------------------------------------------------------------- */
 function o55pFixed(el, sc) {
   for (let n = el; n && n !== sc; n = n.parentElement) {
     if (n.matches(O55P_STICKY)) return true;
@@ -78,8 +54,16 @@ function o55pUnitAt(sc, y, across) {
   }
   return null;
 }
-function o55pPick(sc, from) {
-  const top = sc.getBoundingClientRect().top, z = o55pZoom(), y0 = from == null ? top + O55P_LINE * z : from;
+function o55pPick(sc) {
+  const view = sc.getBoundingClientRect();
+  for (const row of sc.querySelectorAll('.setting-row, .pm51-row')) {
+    if (row.checkVisibility?.({ contentVisibilityAuto: true }) === false) continue;
+    const box = row.getBoundingClientRect();
+    if (!box.height || box.top < view.top || box.top >= view.bottom || o55pFixed(row, sc)) continue;
+    const y = box.top + Math.min(1, box.height / 2, (view.bottom - box.top) / 2);
+    if (O55P_ACROSS.some(f => row.contains(document.elementFromPoint(box.left + box.width * f, y)))) return row;
+  }
+  const z = o55pZoom(), y0 = view.top + O55P_LINE * z;
   for (let dy = 0; dy <= 220; dy += 8) { const u = o55pUnitAt(sc, y0 + dy * z); if (u) return u; }
   return null;
 }

@@ -2545,3 +2545,31 @@ const modeSpread = (img, rect) => {
 	for (const other of ['outside', 'roster']) assert.equal(throughSwitch('wheel', other), 700, other + ' keeps its own wheel');
 	console.log('PASS FO-265 input during a navigation wait, a search highlight or a tab change');
 }
+{
+	const src = readFileSync(new URL('../../../onboarding/opus-5.5/src/settings/kit.d/27-place.js', import.meta.url), 'utf8');
+	const pick = src.slice(src.indexOf('function o55pPick('), src.indexOf('function o55pKey('));
+	const view = { top: 80, bottom: 680 }, rows = [];
+	const sc = { getBoundingClientRect: () => view, querySelectorAll: () => rows };
+	const row = (y, height) => {
+		const r = { y, height, contains: n => n === r, getBoundingClientRect: () => ({ top: view.top + r.y, bottom: view.top + r.y + r.height, height: r.height, left: 0, width: 200 }) };
+		rows.push(r);
+		return r;
+	};
+	const at = (x, y) => rows.find(r => !r.covered && r.y <= y - view.top && y - view.top < r.y + r.height);
+	const choose = new Function('document', 'o55pZoom', 'o55pUnitAt', 'o55pFixed', 'O55P_LINE', 'O55P_ACROSS', pick + '\nreturn o55pPick;')({ elementFromPoint: at }, () => 1, (sc, y) => at(100, y), r => r.sticky, 96, [.5]);
+	const clipped = row(-14, 35), first = row(21, 48), second = row(69, 80);
+	assert.equal(choose(sc), first, 'a growing row keeps its head in view even when the reading line falls in the following row');
+	first.height += 800; second.y += 800;
+	assert.equal(choose(sc), first, 'the same row owns its head when it is taller than the view');
+	first.height = 48; second.y = 69;
+	first.sticky = true;
+	assert.equal(choose(sc), second, 'a sticky row cannot anchor the scrolling content');
+	first.sticky = false; first.covered = true;
+	assert.equal(choose(sc), second, 'a covered head and a clipped head are both passed over');
+	clipped.y = 0; clipped.height = 21;
+	assert.equal(choose(sc), clipped, 'a head exactly at the top is visible');
+	rows.length = 0;
+	const across = row(-100, 1200);
+	assert.equal(choose(sc), across, 'without a visible row head the existing reading line still works');
+	console.log('PASS FO-265 the first visible row head stays while that row grows');
+}
