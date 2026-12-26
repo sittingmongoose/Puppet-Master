@@ -281,13 +281,7 @@
 
   /* ui.settings.pip_editor.open from the wand's "Pip…" and the theme menu's "Customize Pip…": a body-level dialog,
      focus trapped, Escape and the scrim close it (ui.settings.pip_editor.close), focus goes back where the person was */
-  const POP_Z = 2147482050; /* NieR's editor dialog's layer: below the reboot cover and above the tour and the title bar */
   let popApi = null;
-  popupReaders.push(() => popApi ? [{ el: popApi.root, close: popApi.close }] : []);
-  const focusable = root => [...root.querySelectorAll('button, [href], input, select, textarea, [tabindex]')].filter(el => {
-    if (el.disabled || el.getAttribute('aria-hidden') === 'true' || el.tabIndex < 0) return false;
-    const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none';
-  });
   const pick = v => { try { const el = typeof v === 'function' ? v() : v; return el && el.isConnected && typeof el.focus === 'function' && el.getClientRects().length ? el : null; } catch (e) { return null; } };
   function restoreFocus(opts) {
     for (const el of [pick(opts.returnFocus), pick(opts.from), document.getElementById('themeSelect')]) {
@@ -313,33 +307,23 @@
       + `</button></header><div class="pipe-pop-body">${body()}</div>`
       + `<footer class="pipe-pop-foot"><button type="button" class="btn primary pipe-pop-done" data-pipe-pop="close" data-pip-local="ui.settings.pip_editor.close">${esc(say('done', 'Done'))}</button></footer></div>`;
     root.querySelectorAll('button').forEach(el => el.setAttribute('data-pm-hover-exempt', 'true'));
-    root.style.zIndex = String(POP_Z);
     const dialog = root.querySelector('.pipe-pop-dialog');
     let dead = false, session = { destroy() {} };
-    function onKey(e) {
-      if (dead || !root.isConnected) return;
-      if (e.key !== 'Tab') return;
-      const items = focusable(dialog);
-      if (!items.length) { e.preventDefault(); return; }
-      const first = items[0], last = items[items.length - 1], active = document.activeElement;
-      if (e.shiftKey) { if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); } }
-      else if (active === last || !dialog.contains(active)) { e.preventDefault(); first.focus(); }
-    }
     function close(restore) {
       if (dead) return; dead = true;
-      document.removeEventListener('keydown', onKey, true);
+      layers.forget(root);
       session.destroy();
       root.remove();
       if (popApi && popApi.close === close) popApi = null;
       if (restore !== false) restoreFocus(opts);
     }
     root.addEventListener('click', e => {
-      const hit = e.target && e.target.closest ? e.target.closest('[data-pipe-pop="close"], [data-pipe-pop="scrim"]') : null;
+      const hit = e.target && e.target.closest ? e.target.closest('[data-pipe-pop="close"]') : null;
       if (hit) close();
     });
-    document.addEventListener('keydown', onKey, true);
     if (reducedMotion()) root.dataset.open = 'true';
-    document.body.appendChild(root);
+    layers.mount(root, { group: document.getElementById('pm-settings-root'), popup: true, level: 'editor', scope: document.body,
+      backdrop: root.querySelector('[data-pipe-pop="scrim"]'), close });
     session = bind(dialog);
     if (!reducedMotion()) requestAnimationFrame(() => { if (root.isConnected) root.dataset.open = 'true'; });
     const x = root.querySelector('[data-pipe-pop="close"]');

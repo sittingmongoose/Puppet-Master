@@ -70,23 +70,6 @@
           return;
         }
       }
-      if (e.key !== 'Tab') return;
-      const f = focusables();
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1], cur = document.activeElement;
-      if (inOnb) {
-        if (e.shiftKey && (cur === first || !el.contains(cur))) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && (cur === last || !el.contains(cur))) { e.preventDefault(); first.focus(); }
-        return;
-      }
-      if (e.shiftKey && cur === first) { e.preventDefault(); hide(true); }
-      else if (!e.shiftKey && cur === last) {
-        e.preventDefault();
-        hide(false);
-        const nxt = document.getElementById('themeSelect');
-        if (nxt && nxt.getClientRects().length) { try { nxt.focus(); } catch (_) {} }
-        else if (anchor) { try { anchor.focus(); } catch (_) {} }
-      }
     });
     el.addEventListener('input', (e) => {
       const k = e.target.dataset && e.target.dataset.psmVol;
@@ -102,15 +85,6 @@
       if (k === 'sfx' && S.volume('sfx') > 0.001) S.play('select');
       else if (k === 'voice' && S.volume('voice') > 0.001) S.say('Like this?', { mood: 'wonder' });
     });
-    document.addEventListener('pointerdown', (e) => {
-      if (shown && !el.contains(e.target) && !(anchor && anchor.contains(e.target))) hide();
-    }, true);
-    document.addEventListener('focusin', (e) => {
-      if (shown && !el.contains(e.target) && !(anchor && anchor.contains(e.target))) hide();
-    }, true);
-    document.addEventListener('keydown', (e) => {
-      if (shown && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); hide(true); }
-    }, true);
     if (typeof MutationObserver === 'function') {
       dlgObs = new MutationObserver((ms) => {
         if (!shown) return;
@@ -264,6 +238,16 @@
     anchor = a;
     inOnb = nextInOnb;
     shown = true;
+    window.PMLayers.open(el, { anchor, outside: true, blur: true, close: hide, trap: inOnb,
+      tab: e => {
+        const stops = focusables();
+        if (inOnb || e.target !== (e.shiftKey ? stops[0] : stops.at(-1))) return false;
+        const next = document.getElementById('themeSelect');
+        hide(false);
+        (e.shiftKey || !next?.getClientRects().length ? anchor : next)?.focus();
+        return true;
+      }
+    });
     el.hidden = false;
     el.scrollTop = 0;
     if (dlgObs) dlgObs.observe(document.body, { childList: true });
@@ -282,6 +266,7 @@
     if (!el || !shown) return;
     const wasInOnb = inOnb;
     shown = false;
+    window.PMLayers.forget(el);
     inOnb = false;
     if (dlgObs) dlgObs.disconnect();
     el.hidden = true;

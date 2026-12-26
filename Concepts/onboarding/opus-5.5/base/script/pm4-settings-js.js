@@ -2736,6 +2736,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   installAssistantSettingsProjection();
   const root = document.getElementById('pm-settings-root');
   const STORAGE_KEY = 'pm7-project-settings-tome-v1';
+  const layers = window.PMLayers;
   const portalRoot = () => window.PM7_SETTINGS_TOME.portal();
   const actionCallbacks = new Map();
   let actionSeq = 0;
@@ -2802,7 +2803,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     });
   }
   function closePopover(pop,restoreFocus=true){
-    if(!pop)return;const target=pop._pmReturnFocus||menuAnchorEl;pop.remove();menuAnchorEl=null;if(restoreFocus)restoreTransientFocus(target);
+    if(!pop)return;const target=pop._pmReturnFocus||menuAnchorEl;layers.forget(pop);pop.remove();menuAnchorEl=null;if(restoreFocus)restoreTransientFocus(target);
   }
 
   const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -3327,6 +3328,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
 
   function closeChapterDrawer() {
+    layers.forget(root.querySelector('.domain-rail'));
     state.railOpen = false;
     root.querySelector('.pm-shell')?.classList.remove('rail-open');
   }
@@ -3379,6 +3381,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     settingsSoundPreview.stop('settings-rerender');
     if (scrollCleanup) { scrollCleanup(); scrollCleanup = null; }
     clearTimeout(detailHideTimer);
+    layers.forget(detailLayer());
     detailInspectorVisible = false;
     closeSearch();
     portalRoot().querySelectorAll('.popover').forEach(el => closePopover(el,false));
@@ -4028,6 +4031,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       onDone?.();
       return;
     }
+    layers.forget(inspector);
     detailInspectorVisible = false;
     if (inspector?.__pmDetailFinish) inspector.__pmDetailFinish();
     if (inspector) {
@@ -4284,11 +4288,18 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     toast.className = `toast ${type}`;
     const ic = type === 'success' ? 'check' : type === 'warning' ? 'alert' : type === 'error' ? 'close' : 'info';
     toast.innerHTML = `${icon(ic)}<div class="toast-copy"><div class="toast-title">${escapeHtml(title)}</div>${message ? `<div class="toast-message">${escapeHtml(message)}</div>` : ''}</div>`;
-    stack.append(toast);
-    setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(18px)'; setTimeout(() => toast.remove(), 220); }, duration);
+    layers.mount(toast, { level: 'notice', passive: true }, stack);
+    setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(18px)'; setTimeout(() => { layers.forget(toast); toast.remove(); }, 220); }, duration);
   }
 
-  function closeSearch() {
+  function closeSearch(restore=false) {
+    const back=searchInputEl?._pmAsker;
+    layers.forget(searchEl);
+    if(searchInputEl?.closest('[data-search-floating]'))searchInputEl.parentElement.remove();
+    if (restore && back) {
+      if (back.isConnected && !back.closest('[inert]')) back.focus({ preventScroll: true });
+      else restoreTransientFocus(back);
+    }
     if (searchInputEl) {
       searchInputEl.removeEventListener('keydown', onSearchInputKey);
       searchInputEl = null;
@@ -4299,56 +4310,45 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     }
   }
 
-  function closeOverlay(restoreFocus=true,keep=[]) {
-    const leaving=openSurfaces().filter(layer=>layer.el!==detailLayer()&&!keep.includes(layer.el));
-    for(const layer of leaving)layer.close(false);
-    const wanted=leaving.map(layer=>layer.back).filter(Boolean);
-    if(restoreFocus&&wanted.length)restoreTransientFocus(wanted.find(target=>!leaving.some(layer=>layer.el.contains(target)))||null);
+  const settingsLayers = () => layers.list().filter(layer => layer.group === root);
+  const detailLayer = () => detailInspectorVisible && getDetailNodes().inspector || null;
+  const topModal = () => settingsLayers().findLast(layer => layer.surface)?.el || null;
+
+  function syncDetailCover() {
+    const el = detailLayer();
+    if (el) layers.open(el, { level: 'detail', group: root, surface: true, close: closeDetailSetting, backdrop: getDetailNodes().scrim });
   }
 
-  function portalSurfaces() {return [...portalRoot().querySelectorAll('.overlay,.drawer-wrap:not([data-closing])')];}
-
-  function detailLayer() {return detailInspectorVisible&&getDetailNodes().inspector||null;}
-
-  const popupReaders=[
-    ()=>[...portalRoot().querySelectorAll('.popover')].map(el=>({el,back:el._pmReturnFocus||menuAnchorEl,close:restore=>closePopover(el,restore)})),
-    ()=>searchEl?[{el:searchEl,close:restore=>{const asker=searchInputEl?._pmAsker;closeSearch();if(restore&&asker&&topModal())restoreTransientFocus(asker);}}]:[],
-  ];
-
-  function popupLayers() {return popupReaders.flatMap(read=>read());}
-
-  function closePopups(keep=null) {for(const layer of popupLayers())if(layer.el!==keep)layer.close(false);}
-
-  function surfaceLayer(el) {
-    if(el===detailLayer())return {el,close:closeDetailSetting};
-    return {el,back:el._pmReturnFocus,close:el.matches('.drawer-wrap')?restore=>closeDrawerWrap(el,null,restore):restore=>{removeOverlay(el);if(restore)restoreTransientFocus(el._pmReturnFocus);}};
+  function mountSurface(el) {
+    const portal = portalRoot();
+    const scope = portal.closest('.pm7-mem-layer,#panel-settings') || portal;
+    const close = el.matches('.drawer-wrap') ? restore => closeDrawerWrap(el, null, restore) : restore => {
+      removeOverlay(el);
+      if (restore) restoreTransientFocus(el._pmReturnFocus);
+    };
+    layers.mount(el, { group: root, surface: true, scope, backdrop: el, back: el._pmReturnFocus, close }, portal);
   }
 
-  function modalSurfaces() {return [detailLayer(),...portalSurfaces()].filter(Boolean);}
+  function closeOverlay(restoreFocus=true, keep=[]) {
+    const leaving = settingsLayers().filter(layer => (layer.popup || layer.surface && layer.el !== detailLayer()) && !keep.includes(layer.el));
+    const back = leaving.map(layer => layer.back).find(node => node && !leaving.some(layer => layer.el.contains(node)));
+    for (const layer of leaving.reverse()) layers.dismiss(layer, false, 'close');
+    if (restoreFocus && back) restoreTransientFocus(back);
+  }
 
-  function topModal() {return modalSurfaces().at(-1)||null;}
-
-  function openSurfaces() {return [...modalSurfaces().map(surfaceLayer),...popupLayers()];}
-
-  function syncDetailCover() {const {inspector}=getDetailNodes();if(inspector)inspector.inert=portalSurfaces().length>0;}
+  function closePopups(keep=null) {
+    for (const layer of settingsLayers().reverse()) if (layer.popup && layer.el !== keep) layers.dismiss(layer, false, 'close');
+  }
 
   function removeOverlay(overlay) {
+    layers.forget(overlay);
     overlay._pmCleanup?.();
-    if(overlay._pmUnder)overlay._pmUnder.inert=false;
     overlay.remove();
-  }
-
-  function dismissTop(restoreFocus=true) {
-    const top=openSurfaces().at(-1);
-    if(!top||(top.el===detailLayer()&&state.railOpen&&visibleChapterMenu()))return false;
-    (top.escape||top.close)(restoreFocus);
-    return true;
   }
 
   function dismissSurface(control) {
     closePopups();
-    const surface=control?.closest('.overlay,.drawer-wrap');
-    if(surface)surfaceLayer(surface).close(true);else dismissTop();
+    layers.dismiss(layers.get(control?.closest('.overlay,.drawer-wrap')) || settingsLayers().at(-1), true, 'close');
   }
 
   function answerQuestion(overlay) {
@@ -4364,7 +4364,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   function closeDrawerWrap(wrap,onDone,restoreFocus=true) {
     if(!wrap){onDone?.();return;}
     wrap._pmCleanup?.();
-    if(wrap._pmUnder)wrap._pmUnder.inert=false;
+    layers.forget(wrap);
     const returnTarget=wrap._pmReturnFocus;
     if(!wrap.isConnected){if(restoreFocus)restoreTransientFocus(returnTarget);onDone?.();return;}
     if(wrap.dataset.closing==='1')return;
@@ -4392,23 +4392,27 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       <div class="drawer-footer"><button class="btn" data-action="close-overlay">Close</button>${onPrimary?`<button class="btn primary" data-callback="${registerAction(()=>{const result=onPrimary(wrap);if(result!==false&&wrap.isConnected)closeDrawerWrap(wrap);})}">${escapeHtml(primaryLabel||'Apply')}</button>`:''}</div>
     </aside>`;
     const drawer=wrap.querySelector('.drawer');
-    wrap.addEventListener('mousedown',e=>{if(e.target===wrap)dismissTop();});
-    portalRoot().append(wrap);void wrap.offsetWidth;
+    mountSurface(wrap);void wrap.offsetWidth;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!wrap.isConnected)return;wrap.classList.add('is-open');if(motionReduced())wrap.classList.add('is-settled');else{window.PM7_MOTION_FINISH(drawer,'transition','transform',()=>{if(wrap.isConnected&&wrap.classList.contains('is-open'))wrap.classList.add('is-settled');});}wrap.querySelector('button')?.focus();}));
     return wrap;
   }
 
   function focusSettingsSearch() {
-    if (!state.railOpen && visibleChapterMenu()) {
-      state.railOpen = true;
-      renderApp();
+    if (searchInputEl) { searchInputEl.focus({ preventScroll: true }); return searchInputEl; }
+    const source = root.querySelector('[data-global-search]');
+    if (!source) return null;
+    const asker = captureTransientFocus() || layers.top()?.anchor;
+    closePopups();
+    let input = source;
+    if (source.closest('[inert]') || !source.getClientRects().length || source.getBoundingClientRect().left < 0) {
+      const label = source.closest('label').cloneNode(true);
+      label.dataset.searchFloating = '';
+      portalRoot().append(label);
+      input = label.querySelector('input');
     }
-    const input = root.querySelector('[data-global-search]');
-    if (!input) return null;
-    const asker = document.activeElement === input ? input._pmAsker : captureTransientFocus();
+    input._pmAsker = asker;
     input.focus({ preventScroll: true });
     openSearch(input);
-    input._pmAsker = asker;
     return input;
   }
 
@@ -4957,7 +4961,9 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       searchEl.style.top = `${rect.bottom-frame.rect.top+6}px`;
       searchEl.style.width = `${mode === 'rail' ? Math.min(380, frame.width - 24) : Math.min(Math.max(rect.width, 420), frame.width - 24)}px`;
       searchEl.style.zIndex = '240';
-      frame.portal.append(searchEl);
+      const over = topModal();
+      layers.mount(searchEl, { group: root, popup: true, outside: true, parent: over, anchor: input, input: input.closest('[data-search-floating]'), back: input._pmAsker,
+        tab: over ? 'close' : null, close: closeSearch }, frame.portal);
       searchInputEl = input;
       input.addEventListener('keydown', onSearchInputKey);
     }
@@ -5019,8 +5025,8 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   function selectSearchResult(buttonEl) {
     let p = {};
     try { p = JSON.parse(buttonEl.getAttribute('data-search-payload') || '{}'); } catch (_) { p = {}; }
+    const menu = state.railOpen || searchInputEl?.closest('[data-search-floating]') ? visibleChapterMenu() : null;
     closeSearch();
-    const menu = state.railOpen ? visibleChapterMenu() : null;
     if (menu) {
       closeChapterDrawer();
       // Give destination dialogs their return target before they take focus.
@@ -5234,7 +5240,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
   function openDialog({ title, subtitle = '', body = '', saveLabel = 'Save changes', cancelLabel = 'Cancel', wide = false, onSave = null, onOpen = null }) {
     const asker=captureTransientFocus(),returnTarget=asker?.closest('.overlay')?._pmReturnFocus||asker;
-    const drawers=[...portalRoot().querySelectorAll('.drawer-wrap:not([data-closing])')],under=drawers.at(-1)||null;
+    const drawers=settingsLayers().map(layer=>layer.el).filter(el=>el.matches('.drawer-wrap')),under=drawers.at(-1)||null;
     closeOverlay(false,drawers);
     const overlay=document.createElement('div');overlay.className='overlay';overlay._pmReturnFocus=returnTarget;overlay._pmUnder=under;
     /* FO-154: a plain confirm carries its message in the subtitle, so it has no body at all. An empty
@@ -5246,7 +5252,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       <div class="dialog-head"><div class="dialog-head-copy"><div class="dialog-title">${escapeHtml(title)}</div>${subtitle?`<div class="dialog-sub">${escapeHtml(subtitle)}</div>`:''}</div><button class="icon-btn" data-action="close-overlay" aria-label="Close">${icon('close')}</button></div>
       <form class="dialog-form">${hasBody?`<div class="dialog-body">${body}</div>`:''}<div class="dialog-footer"><button type="button" class="btn" data-action="close-overlay">${escapeHtml(cancelLabel)}</button>${onSave?`<button type="submit" class="btn primary">${escapeHtml(saveLabel)}</button>`:''}</div></form>
     </section>`;
-    portalRoot().append(overlay);if(under)under.inert=true;overlay.addEventListener('mousedown',e=>{if(e.target===overlay)dismissTop();});
+    mountSurface(overlay);
     const form=overlay.querySelector('form');
     if(onSave)form.addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries()),result=onSave(data,form);if(result!==false&&overlay.isConnected)answerQuestion(overlay);});
     requestAnimationFrame(()=>{const target=overlay.querySelector('[data-autofocus], input, select, textarea, button');if(target)target.focus();if(onOpen)onOpen(overlay);});
@@ -6950,7 +6956,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
       const unavailable=item.disabled||item.ariaDisabled,attrs=item.disabled?`disabled aria-disabled="true" data-pm-hover-label="${escAttr(item.label+' unavailable')}" data-pm-hover-detail="${escAttr(item.meta||'Unavailable')}"`:item.ariaDisabled?`aria-disabled="true" data-pm-hover-label="${escAttr(item.label+' unavailable')}" data-pm-hover-detail="${escAttr(item.meta||'Unavailable')}" aria-label="${escAttr(item.label+' unavailable: '+(item.meta||'Unavailable'))}"`:'';
       return `<button class="menu-item ${item.danger?'danger':''}" role="menuitem" data-callback="${callback}" ${attrs}>${icon(item.icon||'settings')}<span>${escapeHtml(item.label)}</span>${item.meta?`<span class="menu-meta">${escapeHtml(item.meta)}</span>`:''}</button>`;
     }).join('')}`;
-    const frame=portalFrame();frame.portal.append(pop);menuAnchorEl=anchor||null;
+    const frame=portalFrame();layers.mount(pop,{group:root,popup:true,anchor,outside:true,close:restore=>closePopover(pop,restore)},frame.portal);menuAnchorEl=anchor||null;
     const rect=anchor?.getBoundingClientRect?.()||{right:frame.rect.right-16,bottom:frame.rect.top+16,left:frame.rect.right-220,top:frame.rect.top+16},width=Math.max(190,pop.offsetWidth||210);
     const left=Math.max(8,Math.min(frame.width-width-8,rect.right-frame.rect.left-width)),top=Math.min(frame.height-(pop.offsetHeight||240)-8,rect.bottom-frame.rect.top+6);
     pop.style.left=`${left}px`;pop.style.top=`${Math.max(8,top)}px`;requestAnimationFrame(()=>pop.querySelector('button:not([disabled])')?.focus());return pop;
@@ -7355,7 +7361,12 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
           el.focus({ preventScroll: true });
         } else {
           state.railOpen = true;
-          renderApp();
+          const shell = root.querySelector('.pm-shell');
+          shell.classList.add('rail-open');
+          layers.open(shell.querySelector('.domain-rail'), { group: root, backdrop: shell, close: restore => {
+            closeChapterDrawer();
+            if (restore) visibleChapterMenu()?.focus({ preventScroll: true });
+          } });
         }
         return;
       case 'toggle-resource-roster': state.resourceRosterOpen=!state.resourceRosterOpen;renderApp();return;
@@ -8236,35 +8247,11 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
 
   function hideTooltip() {clearTimeout(tooltipTimer);tooltipTimer=null;if(tooltipEl){tooltipEl.remove();tooltipEl=null;}}
 
-  function focusTrap(event) {
-    if (event.key !== 'Tab') return;
-    const modal=topModal()?.querySelector('[role="dialog"]');if(!modal)return;
-    const focusable=controlsIn(modal);
-    if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];
-    if(event.shiftKey&&(document.activeElement===first||document.activeElement===modal)){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
-  }
-
   function bindEvents() {
     document.addEventListener('click', event => {
-      if(!window.PM7_SETTINGS_TOME.ownsEvent(event.target)){portalRoot().querySelectorAll('.popover').forEach(el=>el.remove());if(searchEl)closeSearch();return;}
-      // The scrim is a pseudo-element, so its clicks target the shell itself.
-      if (event.target.matches('.pm-shell.rail-open')) {
-        const menu = visibleChapterMenu();
-        if (menu) {
-          hideTooltip();
-          closeSearch();
-          closeChapterDrawer();
-          menu.focus({ preventScroll: true });
-          return;
-        }
-      }
+      if(!window.PM7_SETTINGS_TOME.ownsEvent(event.target))return;
       const callbackEl=event.target.closest('[data-callback]');
       if(callbackEl){event.preventDefault();const cb=actionCallbacks.get(callbackEl.dataset.callback);if(cb){try{cb(callbackEl,event);}catch(err){diagnostics.errors.push(String(err));showToast('Action failed',err.message,'error');}}return;}
-      const openPop = portalRoot().querySelector('.popover');
-      if (openPop) {
-        if (menuAnchorEl && menuAnchorEl.contains(event.target)) { event.preventDefault(); closePopover(openPop); return; }
-        if (!openPop.contains(event.target)) closePopover(openPop);
-      }
       const result = event.target.closest('[data-search-result]');
       if (result) {
         event.preventDefault();
@@ -8277,9 +8264,6 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
         event.preventDefault();hideTooltip();
         try{dispatchAction(el.dataset.action,el,event);}catch(err){diagnostics.errors.push(`${el.dataset.action}: ${err.stack||err}`);console.error(err);showToast('Control could not complete',`${humanize(el.dataset.action)}: ${err.message}`,'error');}
         return;
-      }
-      if(searchEl && !event.target.closest('.search-results') && !event.target.closest('[data-global-search],[data-hero-search],.hero-search,.rail-search')){
-        closeSearch();
       }
     });
     document.addEventListener('input', event => {
@@ -8296,29 +8280,13 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
     document.addEventListener('change',event=>{if(!window.PM7_SETTINGS_TOME.ownsEvent(event.target))return;const el=event.target.closest('[data-action]');if(!el)return;try{handleChangeAction(el.dataset.action,el);}catch(err){diagnostics.errors.push(`change ${el.dataset.action}: ${err}`);}});
     /* T47 PMHoverTagController owns all Settings pointer/focus tooltip presentation. */
     /* data-tooltip remains descriptor input for the shared T47 controller. */
+    layers.search({
+      owns: (target, layer) => !!root.closest('#panel-settings.active') &&
+        (window.PM7_SETTINGS_TOME.ownsEvent(target) || layer?.group === root && layer.el.contains(target)),
+      run: focusSettingsSearch
+    });
     document.addEventListener('keydown',event=>{
-      if(event.key!=='Escape'||event.defaultPrevented)return;
-      const top=popupLayers().at(-1);if(!top)return;
-      hideTooltip();(top.escape||top.close)(true);event.preventDefault();event.stopImmediatePropagation();
-    },true);
-    document.addEventListener('keydown',event=>{
-      const menu = event.key === 'Escape' && state.railOpen && root.closest('#panel-settings.active')
-        ? visibleChapterMenu() : null;
-      if (!menu && !window.PM7_SETTINGS_TOME.ownsEvent(event.target)) return;
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        focusSettingsSearch();
-        return;
-      }
-      if (event.key === 'Escape') {
-        hideTooltip();
-        if (dismissTop(!menu)) { event.preventDefault(); event.stopPropagation(); }
-        closeChapterDrawer();
-        state.resourceRosterOpen = false;
-        menu?.focus({ preventScroll: true });
-        return;
-      }
-      focusTrap(event);
+      if (!window.PM7_SETTINGS_TOME.ownsEvent(event.target)) return;
       const pop=event.target.closest('.popover');if(pop&&['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
         const items=[...pop.querySelectorAll('button:not([disabled])')];if(!items.length)return;event.preventDefault();let i=items.indexOf(document.activeElement);if(event.key==='Home')i=0;else if(event.key==='End')i=items.length-1;else i=(i+(event.key==='ArrowDown'?1:-1)+items.length)%items.length;items[i].focus();
       }
@@ -8340,7 +8308,6 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
     ensureStateShape();
     readHash();
     bindEvents();
-    new MutationObserver(syncDetailCover).observe(portalRoot(),{childList:true,subtree:true,attributes:true,attributeFilter:['data-closing']});
     installActionCallbackCleanup();
     installHostWidthObserver();
     renderApp();
@@ -8396,7 +8363,7 @@ publishPending:(key,projectId,binding)=>{
  snaps[projectId]=fixture;
  pending.delete(key);return {ok:true,project_id:projectId,count:Object.keys(staged.values).length,receipt:staged.receipt,fixtureMode:true};
 },
-discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeOverlay(false);detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
+discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeOverlay(false);layers.forget(detailLayer());detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
       returnToProviderInstallation:(providerId,action)=>{chooseSettingsWorkspace('providers');state.domain='ai';state.providerTab='installation';if(providerId)state.selectedProvider=providerId;renderApp({soft:true});return {providerId,action};},
       navigate,
       renderApp,

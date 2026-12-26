@@ -171,14 +171,7 @@
     document.body.appendChild(r);
     st.root = r;
     r.addEventListener('click', onClick);
-    /* Escape closes the look menu first (focus back on its button); with no menu open it pauses */
-    ['keydown', 'keyup', 'keypress'].forEach((ev) => r.addEventListener(ev, (e) => {
-      e.stopPropagation();
-      if (ev !== 'keydown' || e.key !== 'Escape') return;
-      e.preventDefault();
-      if (st.lookOpen) { lookMenu(false); const b = r.querySelector('.o55t-bar [data-o55t="lookMenu"]'); if (b) b.focus({ preventScroll: true }); return; }
-      togglePause();
-    }));
+    ['keydown', 'keyup', 'keypress'].forEach(ev => r.addEventListener(ev, e => e.stopPropagation()));
     /* any real input during Show Me hands control back at once. A skin whose frame says "press any key to stop"
        (st.look.anyKey) is held to it: a key pressed inside the tour stops it too (a modifier alone never does), and
        the key that stopped it does not start the next one (Enter or Space on a focused Show Me) */
@@ -230,6 +223,12 @@
       + (O55.lookMenu ? `<span class="o55t-lookslot">${O55.lookMenu.button('o55t-barbtn o55t-sound', 'data-o55t', st.lookOpen)}${st.lookOpen ? O55.lookMenu.panel('data-o55t') : ''}</span>` : '')
       + O55.sound.buttonHtml('o55t-barbtn o55t-sound').replace('data-o55-do="sound"', 'data-o55t="sound"'));
     bar.querySelector('.o55t-pips').innerHTML = pips;
+    const slot = bar.querySelector('.o55t-lookslot');
+    if (slot && st.lookOpen) window.PMLayers.open(slot, { outside: true, close: restore => {
+      lookMenu(false);
+      if (restore) bar.querySelector('[data-o55t="lookMenu"]')?.focus({ preventScroll: true });
+    } });
+    else window.PMLayers.forget(slot);
     boundLookMenu();
   }
   /* The centred tour bar can be wider than a narrow viewport in NieR's tracked type.
@@ -714,7 +713,6 @@
   TR.complete = () => st.step && complete(st.step);
 
   function onClick(e) {
-    if (st.lookOpen && !e.target.closest('.o55t-lookslot')) lookMenu(false);
     const b = e.target.closest('[data-o55t]'); if (!b) return;
     e.preventDefault(); e.stopPropagation();
     if (st.ending) return; /* the tour is closing: one Finish or Skip is enough */
@@ -889,6 +887,7 @@
     recovery.set(st.snapshotRef, st.snap);
     st.counters = TR.counters();
     TR.running = true; st.paused = false;
+    window.PMLayers.open(st.root, { level: 'tour', close: togglePause, escape: () => st.show ? interruptShow() : togglePause() });
     document.documentElement.setAttribute('data-o55-tour', 'true');
     if (window.PM_DEMO && window.PM_DEMO.clock && window.PM_DEMO.clock.pause) { try { window.PM_DEMO.clock.pause(); st.pausedClock = true; } catch (_) {} }
     TR.chat && TR.chat.install();
@@ -969,6 +968,7 @@
   /* the tour leaves the page: its chat adapter, its basis, its recovery note and its root go, and the clock runs */
   function standDown(status, keep, res, sound) {
     TR.running = false;
+    window.PMLayers.forget(st.root);
     TR.chat && TR.chat.uninstall();
     if (st.sess) { st.sess.status = status; st.sess.restored = res; }
     recovery.delete(st.snapshotRef);

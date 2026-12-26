@@ -76,7 +76,7 @@
       fx = el('div', { id: 'pm56Fx', class: 'pm56-host pm56-fx', 'aria-hidden': 'true' });
       layers.appendChild(overlay); layers.appendChild(fx);
     }
-    if (doc.body && layers.parentNode !== doc.body) doc.body.appendChild(layers);
+    if (doc.body && layers.parentNode !== window.PMLayers.root()) window.PMLayers.root().appendChild(layers);
     paintHost(root); paintHost(overlay); paintHost(fx);
     return !!cp;
   }

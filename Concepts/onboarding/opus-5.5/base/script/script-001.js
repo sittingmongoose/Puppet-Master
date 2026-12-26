@@ -100,4 +100,143 @@
         (document.head || d).appendChild(s);
       } catch (e) { /* storage unavailable - keep markup defaults */ }
     })();
-  
+window.PMLayers = (() => {
+  const layers = new Map(), held = new Set();
+  const root = () => {
+    let host = document.getElementById('pm-window-layers');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'pm-window-layers';
+      host.style.display = 'contents';
+      document.body.append(host);
+    }
+    return host;
+  };
+  const order = ['detail', 'page', 'editor', 'notice', 'prompt', 'tour', 'onboarding', 'cover'];
+  const height = { editor: '2147482050', notice: '2147482100' };
+  const list = () => [...layers.values()].sort((a, b) => a.rank - b.rank);
+  const contains = (layer, node) => layer.el.contains(node) || layer.anchor?.contains(node);
+  const top = () => list().findLast(layer => !layer.passive);
+  const focus = node => node?.isConnected && node.focus({ preventScroll: true });
+  let search, hover, pressed, placeNotices;
+  const watch = new MutationObserver(() => {
+    for (const layer of list().reverse()) {
+      if (!layer.el.isConnected || layer.anchor && !layer.anchor.isConnected) {
+        if (layers.has(layer.el)) {
+          const active = layer.el.contains(document.activeElement);
+          forget(layer.el);
+          if (layer.detached) layer.detached(active); else layer.close?.(false);
+        }
+      }
+    }
+    sync();
+  });
+  function sync() {
+    watch.disconnect();
+    const next = new Set(), stack = list(), paths = new Set();
+    const modal = stack.findLast(layer => layer.scope);
+    placeNotices?.(modal?.scope === document.body && modal.rank < order.indexOf('notice'), height.notice);
+    for (const layer of stack) {
+      for (const node of [layer.el, layer.anchor]) {
+        for (let p = node?.parentElement; p && !paths.has(p); p = p.parentElement) paths.add(p);
+      }
+    }
+    for (const p of paths) watch.observe(p, { childList: true });
+    if (modal) {
+      const allowed = stack.slice(stack.indexOf(modal)).flatMap(layer => [layer.el, layer.input].filter(Boolean));
+      const scope = modal.scope;
+      const split = node => {
+        for (const child of node.children) {
+          if (allowed.includes(child) || modal.free?.(child) || child.matches('style,script,link,template')) continue;
+          if (allowed.some(el => child.contains(el))) split(child);
+          else next.add(child);
+        }
+      };
+      if (scope !== modal.el) split(scope);
+      for (const layer of stack.slice(0, stack.indexOf(modal))) {
+        if (scope.contains(layer.el) && !allowed.some(el => layer.el.contains(el))) next.add(layer.el);
+      }
+    }
+    for (const layer of stack) if (layer.hold) next.add(layer.hold);
+    for (const node of held) if (!next.has(node)) { node.inert = false; held.delete(node); }
+    for (const node of next) if (!node.inert) { node.inert = true; held.add(node); }
+  }
+  function forget(el) {
+    const last = layers.get(el);
+    if (!layers.delete(el)) return;
+    if (last.passive && el.contains(document.activeElement)) {
+      const under = top();
+      const back = last.back;
+      focus(back?.isConnected && !back.closest('[inert]') ? back : under?.el.querySelector('button:not([disabled]),input:not([disabled])') || last.fallback);
+    }
+    for (const child of list().reverse()) if (child.parent === el) dismiss(child, false);
+    sync();
+  }
+  function dismiss(layer, restore = true, why = 'escape') {
+    if (!layer || !layers.has(layer.el)) return;
+    if (why === 'escape' && layer.escape) { layer.escape(); return; }
+    forget(layer.el);
+    layer.close?.(restore, why);
+  }
+  function open(el, options) {
+    if (!options.anchor?.nodeType) options = { ...options, anchor: null };
+    const parent = options.parent === undefined ? list().findLast(item => item.el !== el && item.el.contains(options.anchor || el))?.el : options.parent;
+    const rank = Math.max(order.indexOf(options.level || 'page'), layers.get(parent)?.rank || 0);
+    const layer = { el, parent, rank, ...options };
+    if (layer.passive) layer.back = layers.get(el)?.back || document.activeElement;
+    if (options.level === 'editor') el.style.zIndex = height[options.level];
+    layers.set(el, layer);
+    sync();
+    return layer;
+  }
+  const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
+  function key(e) {
+    if (e.defaultPrevented || e.isComposing) return;
+    const layer = top();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && search?.owns(e.target, layer)) {
+      stop(e);
+      search.run();
+    } else if (e.key === 'Escape') {
+      if (layer) { stop(e); if (!e.repeat) dismiss(layer); }
+      else if (hover?.()) stop(e);
+    } else if (e.key === 'Tab' && layer) {
+      if (layer.tab === 'close') { stop(e); dismiss(layer, true, 'tab'); return; }
+      if (layer.tab?.(e)) { stop(e); return; }
+      const modal = layer.trap ? layer : list().findLast(candidate => candidate.scope);
+      if (!modal || !modal.el.contains(e.target) && layer !== modal) return;
+      const stops = [...modal.el.querySelectorAll('button,input,select,textarea,summary,[href],[tabindex]')].filter(n =>
+        n.tabIndex >= 0 && !n.disabled && !n.closest('[inert],[aria-hidden="true"]') && n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden');
+      if (!stops.length) { stop(e); return; }
+      const at = stops.indexOf(document.activeElement);
+      if (at < 0 || at === (e.shiftKey ? 0 : stops.length - 1)) { stop(e); focus(e.shiftKey ? stops.at(-1) : stops[0]); }
+      else e.stopImmediatePropagation();
+    }
+  }
+  function press(e) {
+    pressed = null;
+    const layer = top();
+    if (!layer || e.button !== 0 || list().some(item => item.passive && item.rank >= layer.rank && item.el.contains(e.target))) return;
+    const backdrop = layer.backdrop === e.target;
+    if (!backdrop && (!layer.outside || contains(layer, e.target) || typeof layer.outside === 'function' && !layer.outside(e.target))) return;
+    const switching = !backdrop && e.target.closest('[aria-haspopup]') && (!layer.parent || layer.parent.contains(e.target));
+    if (!switching) { pressed = e.pointerId; stop(e); }
+    if (backdrop && layer.nudge) layer.nudge();
+    else dismiss(layer, !switching, 'outside');
+  }
+  window.addEventListener('keydown', key, true);
+  window.addEventListener('pointerdown', press, true);
+  window.addEventListener('pointercancel', () => { pressed = null; }, true);
+  window.addEventListener('click', e => {
+    if (pressed != null && e.detail && (e.pointerId === pressed || !e.pointerId)) { pressed = null; stop(e); }
+    else if (!e.detail && top()?.backdrop === e.target) press(e);
+  }, true);
+  window.addEventListener('focusin', e => {
+    const entered = list().findLast(item => item.passive && item.el.contains(e.target));
+    if (entered && e.relatedTarget && !entered.el.contains(e.relatedTarget)) entered.back = e.relatedTarget;
+    const layer = top();
+    if (layer?.blur && !contains(layer, e.target)) dismiss(layer, false, 'blur');
+  }, true);
+  return { root, open, forget, list, top, dismiss, get: el => layers.get(el),
+    mount(el, options, host = root()) { host.append(el); return open(el, options); },
+    notices(handler) { placeNotices = handler; }, search(handler) { search = handler; }, hover(handler) { hover = handler; } };
+})();

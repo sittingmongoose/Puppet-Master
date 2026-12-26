@@ -324,7 +324,7 @@
       + `<h2 class="o55-nierpanel-h" id="o55-nierpanel-h" tabindex="-1">${U.esc(T('look.nier.panelTitle'))}</h2></div></header>`
       + `<div class="o55-nierpanel-scroll"><div class="o55-nierpanel-body"></div></div>`;
     w.insertBefore(host, w.querySelector('.o55-live'));
-    if (body) { body.setAttribute('inert', ''); body.setAttribute('aria-hidden', 'true'); }
+    if (body) body.setAttribute('aria-hidden', 'true');
     const mountEl = host.querySelector('.o55-nierpanel-body');
     let m = null;
     if (C && C.mount) m = C.mount(mountEl, { store: chipsStore(S), onClose: () => closePanel() });
@@ -332,23 +332,7 @@
       mountEl.innerHTML = `<p class="o55-note o55-note-info">${O55.c.small('spark', 14)}<span>${U.esc(T('look.nier.missing'))}</span></p>`
         + `<div class="o55-nierpanel-fallback"><button type="button" class="o55-btn o55-secondary" data-o55-nierpanel="done" data-pm-hover-exempt="true"><span>${U.esc(T('chrome.done'))}</span></button></div>`;
     }
-    /* The panel is the window's topmost layer: Escape closes it first, wherever focus is in the window (the header's
-       Close included; a second Escape closes the window), unless the look menu is open, which closes before it. It is
-       caught on the document as well, in case the control that had focus went away (the editor's Turn on hides itself
-       once used). Enter on the panel's heading does nothing (the screen hidden beneath never hears it). */
-    const onKey = (e) => {
-      if (!panel || panel.host !== host) return;
-      const t = e.target, root = S.root;
-      if (e.key === 'Enter' && t && t.classList && t.classList.contains('o55-nierpanel-h')) { e.preventDefault(); e.stopPropagation(); return; }
-      if (e.key !== 'Escape') return;
-      const inside = host.contains(t) || t === document.body || t === document.documentElement || (root && root.contains(t));
-      if (!inside) return;
-      /* the look menu open over the editor is the topmost layer and closes first, wherever focus is (FO-81 recheck: with
-         focus fallen to the page's body, a press on the menu's padding or a note's words, this closed the editor under the
-         open menu): the window's own Escape closes it, from inside the window and from the body (60-ui-core.js, FO-89) */
-      if (S.lookOpen) return;
-      e.preventDefault(); e.stopPropagation(); closePanel();
-    };
+    window.PMLayers.open(host, { hold: body, close: () => closePanel() });
     const onClickHost = (e) => { if (e.target.closest && e.target.closest('[data-o55-nierpanel="done"]')) { e.preventDefault(); closePanel(); } };
     /* a control that hides itself once used (Turn on) hands focus to the panel's heading, never to the page */
     const keepFocus = () => O55.motion.after(0, () => {
@@ -357,8 +341,7 @@
     });
     host.addEventListener('click', onClickHost);
     host.addEventListener('click', keepFocus);
-    document.addEventListener('keydown', onKey, true);
-    panel = { host, from: from || null, m, body, off: () => document.removeEventListener('keydown', onKey, true) };
+    panel = { host, from: from || null, m, body };
     /* a ? note open on Pip's stage moves to the form now that the editor covers the stage (O55.pipStage.holdsTip) */
     if (S.tip) O55.ui.refresh();
     O55.sound.play('sheet');
@@ -373,10 +356,10 @@
     o = o || {};
     if (!panel) return;
     const p = panel; panel = null;
-    p.off();
+    window.PMLayers.forget(p.host);
     try { if (p.m && p.m.unmount) p.m.unmount(); } catch (_) {}
     p.host.remove();
-    if (p.body) { p.body.removeAttribute('inert'); p.body.removeAttribute('aria-hidden'); }
+    if (p.body) p.body.removeAttribute('aria-hidden');
     /* an open ? note goes back to Pip's stage where the stage holds it, now that the editor no longer covers it */
     if (O55.S && O55.S.tip && inWindow()) O55.ui.refresh();
     if (!o.silent) O55.sound.play('unsheet');

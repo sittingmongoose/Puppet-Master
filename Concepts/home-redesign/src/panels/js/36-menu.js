@@ -442,9 +442,6 @@ menu.open = function (anchor, spec) {
     }
     if (e.key === 'Home' && !inSearch) { e.preventDefault(); focusIndex(0); return; }
     if (e.key === 'End' && !inSearch) { e.preventDefault(); focusIndex(items.length - 1); return; }
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (hnd.stack.length) goBack(); else close({}); return; }
-    // Tab: focus goes back to the menu button and the browser's own Tab moves on from there (WAI-ARIA menu button)
-    if (e.key === 'Tab') { close({}); return; }
     if (e.key === 'ArrowRight' && i >= 0 && items[i]._pmwRow && items[i]._pmwRow.submenu) { e.preventDefault(); pick(items[i]._pmwRow); return; }
     if (e.key === 'ArrowLeft' && canGoBack() && !inSearch) { e.preventDefault(); goBack(); return; }
     /* Backspace: in an empty search field it goes back a level (a held key that has just emptied the field does not:
@@ -578,17 +575,13 @@ menu.open = function (anchor, spec) {
        timing */
     morphAnim = window.PM6_SPROUT.morph(el, a, b, { shape: { duration: 220, easing: motion.ease('slide') } });
   }
-  function onOutside(e) {
-    if (el.contains(e.target) || (anchor && anchor.contains && anchor.contains(e.target))) return;
-    close({ returnFocus: false });
-  }
   function onResize() { close({ instant: true, returnFocus: false }); }
   function close(opts) {
     opts = opts || {};
     if (hnd.closed) return;
     hnd.closed = true;
     if (menu.current === hnd) menu.current = null;
-    doc.removeEventListener('pointerdown', onOutside, true);
+    window.PMLayers.forget(el);
     window.removeEventListener('resize', onResize);
     if (marksAnchor) { anchor.setAttribute('aria-expanded', 'false'); anchor.classList.remove('pmw-anchor-open'); }
     if (opts.returnFocus !== false && !opts.keepFocus && el.contains(doc.activeElement)) returnFocus();
@@ -611,7 +604,10 @@ menu.open = function (anchor, spec) {
   el.style.transform = '';
   window.PM6_SPROUT.open(el, null, hnd.from, { origin: 'trigger' });   // from the trigger's centre, as it always has
   menu.current = hnd;
-  setTimeout(function () { if (!hnd.closed) doc.addEventListener('pointerdown', onOutside, true); }, 0);
+  window.PMLayers.open(el, { anchor: marksAnchor ? anchor : null, outside: true,
+    close: restore => close({ returnFocus: restore }), escape: () => hnd.stack.length ? goBack() : close({}),
+    tab: () => { close({}); return false; }
+  });
   window.addEventListener('resize', onResize);
   focusFirst();
   return hnd;

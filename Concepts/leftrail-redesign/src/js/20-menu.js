@@ -17,7 +17,7 @@
    can be chosen in one visit; an item with closes: true closes it after its pick. Escape or a click outside closes. */
 
 const CHECK_SVG = '<svg class="pmr-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="pmr-check-p" d="M5 13l4 4L19 7"/></svg>';
-const MENU_STACK = [];
+const openEntries = () => window.PMLayers.list().map(layer => layer.railMenu).filter(Boolean);
 let lastInputWasKey = false;
 document.addEventListener('keydown', () => { lastInputWasKey = true; }, true);
 document.addEventListener('pointerdown', () => { lastInputWasKey = false; }, true);
@@ -139,9 +139,10 @@ function openMenu(def, anchor, opts) {
   if (!opts.side) closeAll();
   const entry = { menu: m, anchor, opts, el: null, children: [] };
   entry.el = renderMenu(m, entry);
-  document.body.appendChild(entry.el);
+  window.PMLayers.mount(entry.el, { railMenu: entry, anchor, outside: true,
+    close: restore => closeEntry(entry, { returnFocus: restore }), tab: () => { closeAll(); return false; }
+  });
   place(entry);
-  MENU_STACK.push(entry);
   if (opts.parent) opts.parent.children.push(entry);
   if (!opts.context) {
     anchor.setAttribute('aria-expanded', 'true');
@@ -163,10 +164,10 @@ function openMenu(def, anchor, opts) {
 
 function closeEntry(entry, opts) {
   opts = opts || {};
-  const i = MENU_STACK.indexOf(entry);
-  if (i < 0) return;
+  if (entry.closed) return;
+  entry.closed = true;
   entry.children.slice().forEach(c => closeEntry(c, { silent: true }));
-  MENU_STACK.splice(i, 1);
+  window.PMLayers.forget(entry.el);
   if (entry.opts.parent) entry.opts.parent.children = entry.opts.parent.children.filter(c => c !== entry);
   if (!entry.opts.context) {
     entry.anchor.setAttribute('aria-expanded', 'false');
@@ -178,7 +179,7 @@ function closeEntry(entry, opts) {
   const back = entry.opts.returnTo || entry.anchor;
   if (opts.returnFocus && back && back.isConnected) back.focus({ preventScroll: true });
 }
-function closeAll(opts) { MENU_STACK.filter(e => !e.opts.parent).forEach(e => closeEntry(e, opts)); }
+function closeAll(opts) { openEntries().filter(e => !e.opts.parent).forEach(e => closeEntry(e, opts)); }
 
 function wireMenu(entry) {
   const { el, menu } = entry;
@@ -229,8 +230,6 @@ function wireMenu(entry) {
     else if ((k === 'Enter' || k === ' ') && i >= 0) { ev.preventDefault(); list[i].click(); }
     else if (k === 'ArrowRight' && i >= 0 && list[i]._pmrItem.submenu) { ev.preventDefault(); openSub(entry, list[i], list[i]._pmrItem, true); }
     else if (k === 'ArrowLeft' && entry.opts.parent) { ev.preventDefault(); closeEntry(entry, { returnFocus: true }); }
-    else if (k === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeEntry(entry, { returnFocus: true }); }
-    else if (k === 'Tab') { closeAll(); }
     else if (k.length === 1 && /\S/.test(k) && !ev.ctrlKey && !ev.metaKey && document.activeElement !== entry.search) {
       const start = i + 1, low = k.toLowerCase();
       for (let n = 0; n < list.length; n++) {
@@ -250,29 +249,15 @@ function openSub(entry, b, it, keyboard) {
 /* outside pointer, window resize and a scroll that moves a menu's trigger close every open menu. Only the page's own
    scroll or a scroller that holds a trigger moves one: an unrelated scroller (the chat's message stream settles about
    2 s after load or a theme switch) leaves the menus open, as a scroll inside a menu does. */
-document.addEventListener('pointerdown', ev => {
-  if (!MENU_STACK.length) return;
-  if (MENU_STACK.some(e => e.el.contains(ev.target))) return;
-  if (MENU_STACK.some(e => !e.opts.context && e.anchor.contains(ev.target))) return;   // the trigger toggles itself
-  closeAll();
-}, true);
-window.addEventListener('resize', () => { if (MENU_STACK.length) closeAll(); });
+window.addEventListener('resize', () => { if (openEntries().length) closeAll(); });
 document.addEventListener('scroll', ev => {
-  if (!MENU_STACK.length) return;
+  if (!openEntries().length) return;
   const t = ev.target;
-  if (t && t.nodeType === 1 && MENU_STACK.some(e => e.el.contains(t))) return;
+  if (t && t.nodeType === 1 && openEntries().some(e => e.el.contains(t))) return;
   const page = !t || t.nodeType !== 1 || t === document.scrollingElement || t === document.documentElement || t === document.body;
-  if (!page && !MENU_STACK.some(e => t.contains(e.anchor) || (e.opts.origin && t.contains(e.opts.origin)))) return;
+  if (!page && !openEntries().some(e => t.contains(e.anchor) || (e.opts.origin && t.contains(e.opts.origin)))) return;
   closeAll();
 }, true);
-document.addEventListener('keydown', ev => {
-  if (ev.key !== 'Escape' || !MENU_STACK.length) return;
-  const top = MENU_STACK[MENU_STACK.length - 1];
-  if (top.el.contains(document.activeElement)) return;
-  ev.preventDefault();
-  closeEntry(top, { returnFocus: true });
-});
-
 /* a trigger in the chat selector look: [icon] label [chevron]; the label follows the chosen item */
 function trigger(def, opts) {
   opts = opts || {};
@@ -294,7 +279,7 @@ function trigger(def, opts) {
   });
   return keyTrigger(btn);
 }
-const isOpenFor = anchor => MENU_STACK.some(e => e.anchor === anchor);
+const isOpenFor = anchor => openEntries().some(e => e.anchor === anchor);
 /* FO-95: the keys of a popup trigger, shared by every rail-skin trigger that opens a PMR menu from its own click (trigger()
    above, PMR.button's menus, the skin's Owner filters, the automation service select, Jujutsu's menu buttons, the
    activity bar's More and the rail switcher): ArrowDown opens the menu when it is shut, and a trigger that is not a
@@ -312,20 +297,20 @@ function keyTrigger(btn, on) {
   return btn;
 }
 function toggle(def, anchor, opts) {
-  const open = MENU_STACK.find(e => e.anchor === anchor && !e.opts.parent);
+  const open = openEntries().find(e => e.anchor === anchor && !e.opts.parent);
   if (open) { closeEntry(open, { returnFocus: false }); return null; }
   return openMenu(def, anchor, opts);
 }
 
 PMR.menu = {
   open: openMenu, toggle, trigger, closeAll, keys: keyTrigger,
-  close(el) { const e = MENU_STACK.find(x => x.el === el) || MENU_STACK[MENU_STACK.length - 1]; if (e) closeEntry(e); },
-  isOpen: anchor => (anchor ? isOpenFor(anchor) : MENU_STACK.length > 0),
+  close(el) { const e = openEntries().find(x => x.el === el) || openEntries()[openEntries().length - 1]; if (e) closeEntry(e); },
+  isOpen: anchor => (anchor ? isOpenFor(anchor) : openEntries().length > 0),
   /* what an open menu holding node hangs from: the trigger of its top menu (a submenu answers for its whole chain),
      or what lay under the point of a context menu. null when node is in no open menu. A layer under the menus (the
      folded rail's overlay, home 44-narrow.js) asks it, so a press in a menu of its own is not a press outside (FO-84b). */
   anchorOf(node) {
-    let e = MENU_STACK.find(x => x.el.contains(node));
+    let e = openEntries().find(x => x.el.contains(node));
     if (!e) return null;
     while (e.opts.parent) e = e.opts.parent;
     return e.anchor.id === 'pmr-menu-pin' && e.opts.origin ? e.opts.origin : e.anchor;

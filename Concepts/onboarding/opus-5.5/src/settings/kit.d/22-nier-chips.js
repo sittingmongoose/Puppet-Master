@@ -217,18 +217,8 @@
     return true;
   }
 
-  const POP_Z = 2147482050; /* below #o55np-reboot (2147483600), above the tour root (2147481500) and the title bar */
+  const reducedMotion = motionReduced;
   let popApi = null;
-  popupReaders.push(() => popApi ? [{ el: popApi.root, close: popApi.close }] : []);
-  const reducedMotion = () => document.documentElement.getAttribute('data-motion') === 'reduced'
-    || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const focusable = root => [...root.querySelectorAll('button, [href], input, select, textarea, [tabindex]')].filter(el => {
-    if (el.disabled || el.getAttribute('aria-hidden') === 'true' || el.tabIndex < 0) return false;
-    const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none';
-  });
-  /* Focus goes back where the person was, decided when the dialog closes (the opener may have been redrawn meanwhile:
-     a chip change repaints the tour's bar and replaces its look button). In order: opts.returnFocus(), opts.from (an
-     element, or a function returning one), the running tour's look button, the title-bar theme button. */
   const pick = v => { try { const el = typeof v === 'function' ? v() : v; return el && el.isConnected && typeof el.focus === 'function' && el.getClientRects().length ? el : null; } catch (e) { return null; } };
   function restoreFocus(opts) {
     const tour = document.querySelector('#pm-o55-tour .o55t-bar [data-o55t="lookMenu"]');
@@ -263,34 +253,24 @@
       + `</button></header><div class="o55nc-pop-body">${body(store)}</div>`
       + `<footer class="pm51-panel-foot o55nc-pop-foot"><button type="button" class="btn primary o55nc-pop-done" data-o55nc-pop="close">${esc(say('done', 'Done'))}</button></footer></div>`;
     exemptHover(root);
-    root.style.zIndex = String(POP_Z);
     const dialog = root.querySelector('.o55nc-pop-dialog');
     let dead = false;
     let session = { destroy() {} };
-    function onKey(e) {
-      if (dead || !root.isConnected) return;
-      if (e.key !== 'Tab') return;
-      const items = focusable(dialog);
-      if (!items.length) { e.preventDefault(); return; }
-      const first = items[0], last = items[items.length - 1], active = document.activeElement;
-      if (e.shiftKey) { if (active === first || !dialog.contains(active)) { e.preventDefault(); last.focus(); } }
-      else if (active === last || !dialog.contains(active)) { e.preventDefault(); first.focus(); }
-    }
     function close(restore) {
       if (dead) return; dead = true;
-      document.removeEventListener('keydown', onKey, true);
+      layers.forget(root);
       session.destroy();
       root.remove();
       if (popApi && popApi.close === close) popApi = null;
       if (restore !== false) restoreFocus(opts);
     }
     root.addEventListener('click', e => {
-      const hit = e.target && e.target.closest ? e.target.closest('[data-o55nc-pop="close"], [data-o55nc-pop="scrim"]') : null;
+      const hit = e.target && e.target.closest ? e.target.closest('[data-o55nc-pop="close"]') : null;
       if (hit) close();
     });
-    document.addEventListener('keydown', onKey, true);
     if (reducedMotion()) root.dataset.open = 'true';
-    document.body.appendChild(root);
+    layers.mount(root, { group: document.getElementById('pm-settings-root'), popup: true, level: 'editor', scope: document.body,
+      backdrop: root.querySelector('[data-o55nc-pop="scrim"]'), close });
     session = bind(dialog, store);
     if (!reducedMotion()) requestAnimationFrame(() => { if (root.isConnected) root.dataset.open = 'true'; });
     const x = root.querySelector('[data-o55nc-pop="close"]');

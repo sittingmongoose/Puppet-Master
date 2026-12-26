@@ -46,12 +46,7 @@
     const mark = menu.querySelector('.o55-pip-tt-mark');
     if (mark && window.PMLogo && mark.getAttribute('data-look') !== window.PMLogo.look()) { mark.setAttribute('data-look', window.PMLogo.look()); mark.innerHTML = pipMark(); }
   }
-  function closeMenu() {
-    const menu = document.getElementById('themeMenu');
-    const btn = document.getElementById('themeSelect');
-    if (menu) window.PM6_SPROUT.close(menu);
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-  }
+  function closeMenu() { window.PM_TB_CLOSE_MENUS(); }
   function listItems(menu) { return [...menu.querySelectorAll(ITEM)]; }
 
   function onMenuClick(e) {
@@ -83,15 +78,6 @@
     window.setTimeout(check, 0);
   }
   function onMenuKey(e) {
-    /* Escape and Tab leave the menu from the theme button, never from <body> */
-    if (e.key === 'Escape' || e.key === 'Tab') {
-      const menu = e.currentTarget;
-      if (!document.getElementById('themeSelect') || !menu.contains(document.activeElement)) return;
-      e.preventDefault(); e.stopPropagation();
-      closeMenu();
-      refocus(menu, true);
-      return;
-    }
     /* picking a look or a mode with the keyboard: the base closes the menu under the row */
     if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.closest && e.target.closest('.pm6-tt-family[data-family], .pm6-tt-mode')) refocus(e.currentTarget, false);
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;

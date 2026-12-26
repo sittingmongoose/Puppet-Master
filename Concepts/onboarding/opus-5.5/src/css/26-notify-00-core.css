@@ -129,6 +129,11 @@ html[data-theme$="light"] {
   margin-top: var(--pmn-push, 0px); margin-left: var(--pmn-stage-shift, 0px);
   z-index: 65; pointer-events: none;
 }
+#pmnStack { anchor-name: --pmn-stack; }
+#rsStage.pmn-stage[data-over-window] {
+  position: fixed; position-anchor: --pmn-stack;
+  inset: calc(anchor(bottom) + 10px) auto auto anchor(center); transform: translateX(-50%);
+}
 .pmn-toast {
   position: relative; box-sizing: border-box; width: 100%;
   pointer-events: auto; cursor: default; touch-action: pan-y;

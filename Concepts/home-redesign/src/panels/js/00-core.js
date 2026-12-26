@@ -181,7 +181,7 @@ PM_HOME.announce = announce;
 /* ---- the overlay root (CONTRACT section 14) ---- */
 function overlay() {
   var el = qs('#pmw-overlay');
-  if (!el) { el = h('div', { id: 'pmw-overlay' }); doc.body.appendChild(el); }
+  if (!el) { el = h('div', { id: 'pmw-overlay' }); window.PMLayers.root().appendChild(el); }
   return el;
 }
 PMW.overlay = overlay;

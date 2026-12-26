@@ -231,7 +231,7 @@ const o55PickBrands = (pm, size) => [`<button type="button" class="o55-pick-chip
 let o55Pop = null;
 function o55PopClose(focusTrigger) {
   const e = o55Pop; if (!e) return; o55Pop = null;
-  if (e.watch) e.watch.disconnect();
+  layers.forget(e.box);
   e.depth = null;
   if (e.trigger.isConnected) { e.trigger.setAttribute('aria-expanded', 'false'); e.trigger.removeAttribute('aria-controls'); }
   const box = e.box;
@@ -329,7 +329,7 @@ function o55DepthOpen(p, index, keys) {
   const o = p.entry.options[index]; if (!o || !o.levels || !o.levels.length) return false;
   const focus = () => { const l = p.depth.el.querySelector('[role="listbox"]'); try { l.focus({ preventScroll: true }); } catch (e) { l.focus(); } };
   if (p.depth && p.depth.index === index) { if (keys) focus(); return true; }
-  if (p.depth) { p.depth.el.remove(); p.depth = null; }
+  if (p.depth) { layers.forget(p.depth.el); p.depth.el.remove(); p.depth = null; }
   p.box.querySelectorAll('.o55-pick-item.is-pending').forEach(n => n.classList.remove('is-pending'));
   const row = p.entry.el.querySelector(`[role="option"][data-index="${index}"]`); if (row) row.classList.add('is-pending');
   const el = document.createElement('div');
@@ -337,7 +337,7 @@ function o55DepthOpen(p, index, keys) {
   const d = p.depth = { index, el, side: null, active: 0 };
   const opts = () => [...el.querySelectorAll('[role="option"]')];
   const sel = opts().findIndex(n => n.getAttribute('aria-selected') === 'true'); d.active = sel >= 0 ? sel : 0;
-  p.box.appendChild(el);
+  layers.mount(el, { parent: p.box, passive: true }, p.box);
   o55DepthPlace(p); o55DepthMark(p);
   if (!p.depthScroll) { p.depthScroll = () => { if (p.depth && p.depth.side !== 'in') o55DepthPlace(p); }; p.entry.el.addEventListener('scroll', p.depthScroll, { passive: true }); }
   /* its own presses and moves stop here, so the popup's list handlers never read a depth row as a model row */
@@ -357,7 +357,6 @@ function o55DepthKeys(p, e) {
     else if (k === 'Home' || k === 'End') { stop(); d.active = k === 'Home' ? 0 : n - 1; o55DepthMark(p); }
     else if (k === 'Enter' || k === ' ') { stop(); const it = opts[d.active]; if (it) p.commit(d.index, it.dataset.effort || ''); }
     else if (k === 'ArrowLeft' || k === 'Backspace') { stop(); o55DepthBack(p); }
-    else if (k === 'Tab') { stop(); o55PopTabOut(p, e.shiftKey); }
     return;
   }
   if (e.target.closest && e.target.closest('.o55-pick-chip')) return;
@@ -366,10 +365,6 @@ function o55DepthKeys(p, e) {
   const atEnd = e.target !== entry.searchInput || entry.searchInput.selectionStart === entry.searchInput.value.length;
   if (k === 'Enter' || (k === 'ArrowRight' && atEnd)) { stop(); o55DepthOpen(p, entry.active, true); }
 }
-popupReaders.push(() => {
-  const p = o55Pop; if (!p) return [];
-  return [{ el: p.box, back: p.trigger, close: restore => o55PopClose(restore), escape: () => { if (p.depth && p.depth.el.contains(document.activeElement)) o55DepthBack(p); else o55PopClose(true); } }];
-});
 function o55PopOpen(trigger, setting, pm, src) {
   if (o55Pop && o55Pop.trigger === trigger) { o55PopClose(true); return; }
   o55PopClose(false); PM51.closePopouts();
@@ -378,10 +373,20 @@ function o55PopOpen(trigger, setting, pm, src) {
   box.className = `pm51-popout o55-pick-pop${pm.model ? ' is-model' : ''}`; box.id = id;
   box.dataset.portalDisplay = 'flex'; box.setAttribute('data-lg-surface', 'menu');
   box.innerHTML = `${pm.model && pm.brands.length > 1 ? `<div class="o55-pick-chips" role="group" aria-label="Show models from">${o55PickBrands(pm, 14)}</div>` : ''}<div class="pm51-popout-search o55-pick-search">${icon('search')}<input type="search" role="combobox" aria-autocomplete="list" aria-controls="${id}-list" aria-expanded="true" data-pm-hover-exempt="menu" aria-label="${a('Filter ' + label)}" placeholder="${a(pm.model ? 'Search models…' : 'Search choices…')}"/></div><div class="o55-pick-list" role="listbox" id="${id}-list" aria-label="${a(label)}">${o55PickItems(pm, id)}</div>`;
-  document.body.appendChild(box);
   const list = box.querySelector('.o55-pick-list');
   const entry = { el: list, pop: box, trigger, options: o55PickOptions(pm), active: -1, searchInput: box.querySelector('input'), brand: '' };
-  const p = o55Pop = { box, trigger, entry, at: null, watch: null, depth: null };
+  const p = o55Pop = { box, trigger, entry, at: null, depth: null };
+  layers.mount(box, { group: root, popup: true, anchor: trigger, back: trigger, outside: true, blur: true,
+    close: o55PopClose,
+    escape: () => p.depth?.el.contains(document.activeElement) ? o55DepthBack(p) : o55PopClose(true),
+    detached: active => { o55PopClose(false); if (active) o55PickFocusBack(setting.id); },
+    tab: e => {
+      const stops = [...box.querySelectorAll('button, input')].filter(n => !n.disabled && n.getClientRects().length);
+      if (!p.depth?.el.contains(e.target) && e.target !== (e.shiftKey ? stops[0] : stops.at(-1))) return false;
+      o55PopTabOut(p, e.shiftKey);
+      return true;
+    }
+  });
   trigger.setAttribute('aria-expanded', 'true'); trigger.setAttribute('aria-controls', id + '-list');
   /* FO-182 (Models_System 7.1): a model with depths is not saved when it is chosen; its depths show beside the list
      (inside the popup when there is no room beside it), the popup stays open, and the depth chosen saves the model and
@@ -416,30 +421,9 @@ function o55PopOpen(trigger, setting, pm, src) {
     if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'PageDown' || k === 'PageUp') { stop(); o55PopMove(entry, { ArrowDown: 1, ArrowUp: -1, PageDown: 8, PageUp: -8 }[k]); return; }
     if ((k === 'Home' || k === 'End') && e.target !== entry.searchInput) { stop(); o55PopMove(entry, 0, k === 'Home' ? 'home' : 'end'); return; }
     if (k === 'Enter' && entry.active >= 0) { stop(); pick(entry.active); return; }
-    /* the popup sits at the end of the page, away from its trigger: Tab past its last control, or Shift+Tab before its
-       first, closes it and goes on past the trigger, to the next (or previous) focusable in the page, as the chat's
-       model picker does (there focus stays on the chip, so Tab simply walks on from it). Escape still closes on the
-       trigger (FO-178 r2, L1). */
-    if (k === 'Tab') {
-      const stops = [...box.querySelectorAll('button, input')].filter(n => !n.disabled && n.getClientRects().length);
-      if ((!e.shiftKey && e.target === stops[stops.length - 1]) || (e.shiftKey && e.target === stops[0])) { stop(); o55PopTabOut(p, e.shiftKey); }
-    }
   });
-  box.addEventListener('focusout', () => { requestAnimationFrame(() => { if (o55Pop === p && !box.contains(document.activeElement) && document.activeElement !== trigger) o55PopClose(false); }); });
-  /* a re-render that replaces the trigger (the panel closed, or its block was swapped) takes the popup with it, and
-     hands focus to the new trigger when the popup held it, as a pick does */
-  const host = document.getElementById('panel-settings') || document.body;
-  if (window.MutationObserver) {
-    p.watch = new MutationObserver(() => {
-      if (o55Pop !== p || trigger.isConnected) return;
-      const had = box.contains(document.activeElement);
-      o55PopClose(false); if (had) o55PickFocusBack(setting.id);
-    });
-    p.watch.observe(host, { childList: true, subtree: true });
-  }
   requestAnimationFrame(() => { if (o55Pop === p) entry.searchInput.focus({ preventScroll: true }); });
 }
-document.addEventListener('pointerdown', e => { const p = o55Pop; if (!p) return; if (p.box.contains(e.target) || p.trigger.contains(e.target)) return; o55PopClose(false); }, true);
 /* a scroll that moves the trigger (the panel's body, the page) takes the popup along, as kit.js's lists go with their
    anchor, while the trigger stays wholly inside the panel body's visible box; once it leaves that box (the body clips
    it under the sticky head), the popup closes instead, as an outside press does, with no focus move, so it never rides

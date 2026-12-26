@@ -159,11 +159,9 @@ PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft
     const offLook = window.PMLogo.onLook(() => { if (!brandIcon.isConnected) { offLook(); return; } brandIcon.innerHTML = pip(); });
   }
   /* a click on the dimmed page nudges the window rather than closing it with the answers inside */
-  wrap.addEventListener('mousedown', e => {
-    if (e.target !== wrap) return;
-    e.stopImmediatePropagation();
+  layers.get(wrap).nudge = () => {
     if (!reduced()) win.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 280, easing: 'ease-out' });
-  }, true);
+  };
   /* a card picks at once and shows it; Enter in a one-line field is Continue */
   win.addEventListener('click', e => {
     const card = e.target.closest('.o55g-card');

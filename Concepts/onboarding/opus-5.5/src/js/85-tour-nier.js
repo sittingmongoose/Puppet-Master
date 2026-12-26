@@ -652,13 +652,13 @@
      covers the page from the moment it is parsed until the tour's own ground and band take over, so the opening is
      ground, band, then the app, and never a flash of the app before it. */
   let bootCover = null;
-  const uncover = () => { if (bootCover) { bootCover.remove(); bootCover = null; } };
+  const uncover = () => { if (bootCover) { window.PMLayers.forget(bootCover); bootCover.remove(); bootCover = null; } };
   function coverBoot() {
     let sw = ''; try { sw = new URLSearchParams(location.search).get('o55') || ''; } catch (_) {}
     const fx = FX();
     if (sw !== 'tour' || !painted() || !fx || !fx.enabled('band') || still() || !document.body) return;
     bootCover = document.createElement('div'); bootCover.className = 'o55t-bootcover'; bootCover.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(bootCover);
+    window.PMLayers.mount(bootCover, { level: 'cover', passive: true }, document.body);
     M.after(2600, uncover); /* a tour that does not start (a recovery to settle first) never leaves the page covered */
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', coverBoot, { once: true }); else coverBoot();

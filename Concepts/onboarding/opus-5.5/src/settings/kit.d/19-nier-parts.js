@@ -992,7 +992,7 @@
     const startEl = page ? (given || pressEl(pr)) : null;
     const startRect = startEl && startEl.isConnected ? startEl.getBoundingClientRect() : null;
     const home = box => rbFrom(page ? [startEl, pressEl(pr), startRect, pr && pr.pt] : [givenFrom(info), thumbIn(scope), document.activeElement], root, box);
-    (page ? document.body : scope).appendChild(cover);
+    layers.mount(cover, { level: 'cover', passive: true }, page ? document.body : scope);
     /* the window's own effects (brackets on the chosen card, the cursor, Pod's strip) sit above the window in its root:
        they hold off while the cover is up (an attribute that restyles only those layers), and so do the page's pointers */
     if (!page) { const host = ctx.host = scope.closest('#pm-o55-onboarding'); if (host) host.setAttribute('data-o55np-cover', ''); }
@@ -1167,7 +1167,7 @@
       plate.id = 'o55np-calm'; plate.setAttribute('role', 'status');
       plate.style.backgroundColor = calmColors.background;
       plate.style.color = calmColors.ink;
-      calmParent().appendChild(plate);
+      layers.mount(plate, { level: 'cover', passive: true }, calmParent());
       busyNote(false);
       cue('start');
       let finishFrame = null, fade = null;
@@ -1205,7 +1205,7 @@
         document.removeEventListener('visibilitychange', hidden);
         if (finishFrame) finishFrame();
         if (fade) fade.cancel();
-        try { paint(); } finally { plate.remove(); busyNote(true); rebooting = false; cue('gone'); }
+        try { paint(); } finally { layers.forget(plate); plate.remove(); busyNote(true); rebooting = false; cue('gone'); }
       }
       return;
     }
@@ -1222,7 +1222,7 @@
     ctx.snap = () => {
       if (life.cut) return;
       life.cut = true; paint();
-      if (ctx.cover) ctx.cover.remove();
+      if (ctx.cover) { layers.forget(ctx.cover); ctx.cover.remove(); }
       rbRelease(ctx); stop();
     };
     try {
@@ -1231,7 +1231,7 @@
     } catch (e) { /* the moment is decoration (or was cut); the repaint is not */ } finally {
       if (ctx.unwatch) ctx.unwatch();
       paint();
-      if (ctx.cover) ctx.cover.remove();
+      if (ctx.cover) { layers.forget(ctx.cover); ctx.cover.remove(); }
       rbRelease(ctx);
       rebooting = false;
       cue('gone');

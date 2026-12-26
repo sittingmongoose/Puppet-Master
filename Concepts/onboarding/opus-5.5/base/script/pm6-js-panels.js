@@ -354,11 +354,9 @@
     /* the shell's own menu (no skin drew one): the tray's look, rows as menu items, arrows and Home/End between them,
        Escape back to the icon, Tab on from the icon, a press outside closes it */
     function closeCtx(returnTo) {
-      document.querySelectorAll('.pm-ab-ctx').forEach(function (m) { if (m.parentNode) m.parentNode.removeChild(m); });
-      document.removeEventListener('pointerdown', ctxOutside, true);
+      document.querySelectorAll('.pm-ab-ctx').forEach(function (m) { window.PMLayers.forget(m); m.remove(); });
       if (returnTo && returnTo.isConnected) returnTo.focus();
     }
-    function ctxOutside(e) { var m = document.querySelector('.pm-ab-ctx'); if (m && !m.contains(e.target)) closeCtx(null); }
     function shellMenu(node, d) {
       closeCtx(null);
       killTray();
@@ -387,19 +385,16 @@
         var rows = $all('.pm-ab-tray-row', m), i = rows.indexOf(document.activeElement);
         var go = ev.key === 'ArrowDown' ? i + 1 : ev.key === 'ArrowUp' ? i - 1 : ev.key === 'Home' ? 0 : ev.key === 'End' ? rows.length - 1 : null;
         if (go != null) { ev.preventDefault(); rows[(go + rows.length) % rows.length].focus(); return; }
-        if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); closeCtx(node); return; }
-        if (ev.key === 'Tab') closeCtx(node);   /* back on the icon first, so Tab goes on from there */
       });
       /* the Menu key's own contextmenu comes on its keyup in Windows Chrome, to the row that now holds the focus */
       m.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
-      document.body.appendChild(m);
+      window.PMLayers.mount(m, { outside: true, close: restore => closeCtx(restore && node), tab: () => { closeCtx(node); return false; } });
       var r = node.getBoundingClientRect();
       var x = d.keyboard || d.x == null ? r.right + 8 : d.x, y = d.keyboard || d.y == null ? r.top : d.y;
       m.style.left = Math.min(x, window.innerWidth - m.offsetWidth - 8) + 'px';
       m.style.top = Math.min(y, Math.max(8, window.innerHeight - m.offsetHeight - 8)) + 'px';
       var first = $all('.pm-ab-tray-row', m).filter(function (b) { return b.getAttribute('aria-disabled') !== 'true'; })[0];
       if (first) first.focus();
-      setTimeout(function () { document.addEventListener('pointerdown', ctxOutside, true); }, 0);
     }
     /* FO-98 round 4. Which input a menu's action came from is read when the action runs, not taken from the input that
        opened the menu: a right click's menu finished by End and Enter is a keyboard action, so a hide gives the focus
@@ -644,10 +639,15 @@
   }
   function tbMenuOpen(menu, btn) {
     if (window.PipSoundMenu && window.PipSoundMenu.isOpen) window.PipSoundMenu.close();
+    window.PMLayers.open(menu, { anchor: btn, outside: true, tab: 'close', close: restore => {
+      tbCloseAllMenus(null);
+      if (restore) btn.focus({ preventScroll: true });
+    } });
     window.PM6_SPROUT.open(menu, null, btn);
     tbMenuShield();
   }
   function tbMenuClose(menu) {
+    window.PMLayers.forget(menu);
     window.PM6_SPROUT.close(menu);
     tbMenuShield();
   }
@@ -977,13 +977,6 @@
         if (!row || !menu.contains(row)) return;
         ev.preventDefault();
         pickProject(row, true, true);
-      } else if (ev.key === 'Escape') {
-        projectMenuClose(true);
-      } else if (ev.key === 'Tab') {
-        /* Tab and Shift+Tab close the menu and hand focus back to the box, as the theme menu does; walking out of an
-           open menu left it open with focus on the page tabs (Muse review M1) */
-        ev.preventDefault();
-        projectMenuClose(true);
       }
     });
     /* Ctrl+Shift+P (FinalGUISpec's keyboard table; F3-058): open the menu on the chosen row. Never under the onboarding
@@ -1047,18 +1040,6 @@
 
   function wireTitleBarMenusDismiss() {
     window.PM_TB_CLOSE_MENUS = tbCloseAllMenus;
-    document.addEventListener('click', function (ev) {
-      var t = ev.target;
-      if (t && t.closest && (t.closest('.pm6-tb-menu-wrap') || t.closest('.pm6-tb-search-wrap') || t.closest('#pmSoundWrap') || t.closest('#psmMenu') || t.closest('.o55-sound'))) return;
-      tbCloseAllMenus(null);
-      if (window.PM_TB_SEARCH && window.PM_TB_SEARCH.close) window.PM_TB_SEARCH.close();
-    });
-    document.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape') {
-        tbCloseAllMenus(null);
-        if (window.PM_TB_SEARCH && window.PM_TB_SEARCH.close) window.PM_TB_SEARCH.close();
-      }
-    });
   }
 
   /* ================= title-bar density: theme → search → notify → project → page ▼ ===== */
@@ -1077,7 +1058,7 @@
     }
     let anchor = null;
     function palClose() {
-      if (pal) { pal.remove(); pal = null; }
+      if (pal) { window.PMLayers.forget(pal); pal.remove(); pal = null; }
       if (anchor) {
         ['aria-expanded', 'aria-controls', 'aria-activedescendant'].forEach((name) => anchor.removeAttribute(name));
         anchor = null;
@@ -1087,7 +1068,7 @@
       const items = palItems(inp.value);
       if (!items.length) { palClose(); return; }
       if (anchor !== inp) { palClose(); anchor = inp; }
-      if (!pal) { pal = h('div.pjx-pal.pmw-scope', { role: 'listbox', id: 'pjx-pal', 'aria-label': w('nc.pal') }); D.body.appendChild(pal); }
+      if (!pal) { pal = h('div.pjx-pal.pmw-scope', { role: 'listbox', id: 'pjx-pal', 'aria-label': w('nc.pal') }); window.PMLayers.mount(pal, { anchor: inp, outside: true, blur: true, close: palClose }); }
       palSel = Math.min(palSel, items.length - 1);
       const r = inp.getBoundingClientRect(), limit = D.documentElement.clientWidth, width = Math.min(limit - 16, Math.max(r.width, 300));
       pal.style.left = Math.round(Math.max(8, Math.min(r.left, limit - width - 8))) + 'px';
@@ -1105,13 +1086,11 @@
       if (!inp) return;
       inp.addEventListener('input', () => { palSel = 0; palPaint(inp); });
       inp.addEventListener('focus', () => palPaint(inp));
-      inp.addEventListener('blur', () => setTimeout(() => { if (anchor === inp && D.activeElement !== inp) palClose(); }, 120));
       inp.addEventListener('keydown', (e) => {
         if (!pal || anchor !== inp) return;
         const n = (pal._items || []).length;
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palSel = (palSel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; palPaint(inp); }
         else if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); const it = pal._items[palSel]; palClose(); inp.value = ''; if (it) it.run(); }
-        else if (e.key === 'Escape') { e.stopImmediatePropagation(); palClose(); }
       });
     }
 
@@ -1168,6 +1147,7 @@
        nearest its button (style-002.css's corner while the button is folded away); a reopen cancels a close still running */
     function openPop() {
       popOpen = true;
+      window.PMLayers.open(pop, { anchor: btn, outside: true, close: closePop });
       window.PM6_SPROUT.open(pop, null, btn);
       btn.setAttribute('aria-expanded', 'true');
       if (popInput) {
@@ -1182,6 +1162,7 @@
       var active = document.activeElement;
       var had = pop.contains(active) || !active || active === document.body || active === document.documentElement;
       popOpen = false;
+      window.PMLayers.forget(pop);
       btn.setAttribute('aria-expanded', 'false');
       if (popInput && inline) inline.value = popInput.value || inline.value;
       window.PM6_SPROUT.close(pop);
@@ -1205,9 +1186,6 @@
     if (popInput) {
       popInput.addEventListener('input', function () {
         inline.value = popInput.value;
-      });
-      popInput.addEventListener('keydown', function (ev) {
-        if (ev.key === 'Escape') { ev.stopPropagation(); closePop(); }
       });
     }
 

@@ -136,20 +136,30 @@ counts.schedule_pair_cases = fixture.schedule_pair_cases.length;
 
 // Replace-open shares the first inert basis, preserving nodes that were already inert.
 const ui = read('Concepts/onboarding/opus-5.5/src/js/60-ui-core.js');
-const inertSource = section(ui, 'let returnFocus = null, inerted', '/* An open while') + section(ui, 'function setInert(on)', '/* Run Onboarding Again');
+const inertSource = section(ui, 'let returnFocus = null, held', '/* An open while') + section(ui, 'function setInert(on)', '/* Run Onboarding Again');
 const windowHold = section(read('Concepts/onboarding/opus-5.5/src/js/14-window-hold.js'), 'const MARK =', 'const html =');
 function node(id, inert = false) {
   const attrs = new Set(inert ? ['inert'] : []);
-  return { id, tagName: 'DIV', setAttribute: key => attrs.add(key), removeAttribute: key => attrs.delete(key),
+  return { id, tagName: 'DIV', children: [], isConnected: true,
+    contains(other) { return this === other || this.children.some(n => n.contains(other)); },
+    matches: () => false, querySelector: () => null,
+    get inert() { return attrs.has('inert'); },
+    set inert(value) { if (value) attrs.add('inert'); else attrs.delete('inert'); },
+    setAttribute: key => attrs.add(key), removeAttribute: key => attrs.delete(key),
     hasAttribute: key => attrs.has(key) };
 }
 const a = node('app'), preheld = node('preexisting', true), b = node('new-node'), modal = node('modal');
 const free = [node('o55-demo'), node('o55np-reticle')];
-const doc = { body: { children: [a, preheld, modal, ...free] } };
+const doc = { body: node('body'), getElementById: () => null };
+doc.body.children.push(a, preheld, modal, ...free);
 const pageHold = context();
 vm.runInContext(windowHold, pageHold, { timeout: 1000 });
-const ic = context({ document: doc, S: { root: modal }, window: { PM_WINDOW_HOLD: { free: vm.runInContext('free', pageHold) } },
+const ic = context({ document: doc, S: { root: modal }, nudge() {},
+  MutationObserver: class { observe() {} disconnect() {} },
+  window: { addEventListener() {}, PM_WINDOW_HOLD: { free: vm.runInContext('free', pageHold) } },
   getComputedStyle: () => ({ display: 'block' }) });
+const shell = read('Concepts/onboarding/opus-5.5/base/script/script-001.js');
+vm.runInContext(shell.slice(shell.indexOf('window.PMLayers =')), ic, { timeout: 1000 });
 vm.runInContext(inertSource, ic, { timeout: 1000 });
 ic.setInert(true); doc.body.children.push(b); ic.setInert(true);
 requireThat([a, preheld, b].every(n => n.hasAttribute('inert') && n.hasAttribute('data-o55-held')), 'open window leaves part of the app awake');

@@ -592,7 +592,7 @@
   }
 
   function openSettings(domain, workspace, exact, options = {}) {
-    const activeDialog = dialogs[dialogs.length - 1];
+    const activeDialog = W.PMLayers.list().findLast(layer => layer.projectDialog)?.projectDialog;
     activeDialog?.close('settings');
     if (exact && W.PM7_SETTINGS_OPEN_BLOOM?.(domain, exact)) return;
     W.PM_PAGES?.go('settings');
@@ -724,7 +724,6 @@
   }
   /* a modal dialog in PMConcept7's own sheet material (core.css): { title, kicker, body (node or html), actions:
      [{ label, primary, danger, run, disabled }], wide, onClose }. Returns { el, close, body }. */
-  const dialogs = [];
   function dialog(o) {
     // the scrim carries Usage's and Home's token scopes (tokens live on .pmu-shell inside [data-pmu-host]); in Glass the
     // dialog is a dense menu sheet with its own lens layer (Liquid Glass CONTRACT)
@@ -739,14 +738,6 @@
     const foot = h('div.pjx-dlg-foot');
     box.appendChild(head); box.appendChild(body); box.appendChild(foot);
     shell.appendChild(box); back.appendChild(shell);
-    // Tab stays inside the dialog
-    box.addEventListener('keydown', (e) => {
-      if (e.key !== 'Tab') return;
-      const f = Array.from(box.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((x) => x.offsetParent !== null);
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && D.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && D.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
     const prevFocus = D.activeElement, fromKey = menuFrom;
     menuFrom = null;
     const api = { el: box, body, foot, close, setActions };
@@ -761,8 +752,7 @@
       });
     }
     function close(why) {
-      // forget it first: a scrim removed from outside must not keep swallowing Escape
-      const i = dialogs.indexOf(api); if (i >= 0) dialogs.splice(i, 1);
+      W.PMLayers.forget(back);
       if (!back.isConnected) return;
       // focus goes back where it came from: the control that opened it, or (opened from a menu item that is gone now) the
       // menu's own button, or the dialog's own fallback
@@ -778,20 +768,12 @@
       else { back.setAttribute('data-leaving', ''); setTimeout(done, stepped() ? 120 : 160); }
     }
     head.querySelector('.pjx-dlg-x').addEventListener('click', () => close('x'));
-    back.addEventListener('mousedown', (e) => { if (e.target === back && !o.sticky) close('outside'); });
     setActions(o.actions);
-    D.body.appendChild(back);
-    dialogs.push(api);
+    W.PMLayers.mount(back, { projectDialog: api, scope: D.body, backdrop: o.sticky ? null : back,
+      close: (restore, why) => close(why === 'escape' ? 'esc' : why) });
     requestAnimationFrame(() => { back.setAttribute('data-open', ''); const f = box.querySelector('[autofocus], input, .pjx-choice, .pjx-btn.is-primary'); if (f) f.focus({ preventScroll: true }); });
     return api;
   }
-  D.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const top = dialogs.filter((d) => d.el.isConnected).pop(); if (!top) return;
-    if (D.querySelector('.pmr-menu.is-open')) return;   // the menu closes first
-    e.stopPropagation(); top.close('esc');
-  }, true);
-
   /* ------------------------------------------------------------------ a yes-point, in Regular and in YOLO
      yes({ title, kicker, body (node), okLabel, ok(yoloSkipped), guard (why YOLO still asks; never skipped), report: { title,
      text, undo (fn) or cantUndo (words) } }). Regular: a sheet asks, and nothing happens before the named button. YOLO and

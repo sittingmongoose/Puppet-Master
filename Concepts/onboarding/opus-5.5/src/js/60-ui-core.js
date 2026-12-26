@@ -62,10 +62,6 @@
     root.addEventListener('input', onInput);
     root.addEventListener('change', onInput);
     ['keydown', 'keyup', 'keypress'].forEach((ev) => root.addEventListener(ev, onKey));
-    /* the look menu closes on Escape wherever focus is: a press on its own padding or on a note's words leaves focus on
-       the page's body, where the window's own keys never hear it (FO-89); the window's Escape (onKey) closes the menu */
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.open && S.lookOpen && (e.target === document.body || e.target === document.documentElement)) onKey(e); });
-    root.addEventListener('pointerdown', (e) => { if (e.target.closest('.o55-scrim')) nudge(); });
     /* Input never waits for a performance (hero spec section 1 rule 7): a press or a key while the stage or the skin is
        still playing a moment snaps it to its end state. Caught on the way down, never prevented, so it still acts. */
     const snap = (e) => { if (e.type === 'keydown' && /^(Shift|Control|Alt|Meta|CapsLock|Fn)$/.test(e.key)) return; skin('input', e); };
@@ -1081,7 +1077,9 @@
     if (keepReason && !keepReason.isConnected) { keepReason.style.animationDelay = -(performance.now() - rsAt) + 'ms'; layer.appendChild(keepReason); }
     O55.tips.write(layer); armLoaders(layer);
     /* a sheet that just opened is brought into view (it is drawn at the end of the content, often below the fold) */
-    const sheet = !hadSheet && layer.querySelector('.o55-sheet[data-open="true"]');
+    const pop = layer.querySelector('.o55-sheet[data-open="true"], .o55-popover[data-open="true"]');
+    if (pop) window.PMLayers.open(pop, { close: () => pop.querySelector('[data-o55-do="sheet-close"]')?.click() });
+    const sheet = !hadSheet && pop;
     if (sheet) sheet.scrollIntoView({ block: 'nearest', behavior: O55.motion.reduced() || skin('stepped') ? 'auto' : 'smooth' });
     renderScene(); renderSound();
     if (onBranch(S.sess.screen)) def.mounted && def.mounted(S, layer, false); /* (off the branch: no checks or ops start) */
@@ -1212,6 +1210,11 @@
     /* redrawing keeps focus where it was (the option just chosen), so keys still reach the window */
     const a = document.activeElement, had = a && slot.contains(a) ? (a.getAttribute('data-arg') || 'btn') : null;
     slot.innerHTML = html;
+    if (S.lookOpen) window.PMLayers.open(slot, { outside: true, close: restore => {
+      S.lookOpen = false; renderLook(); O55.sound.play('unsheet');
+      if (restore) slot.querySelector('.o55-lookbtn')?.focus();
+    } });
+    else window.PMLayers.forget(slot);
     sizeLookMenu();
     /* Menu notes live in the header, outside the pane's writer scope. */
     if (O55.tips) O55.tips.write(slot);
@@ -1468,8 +1471,6 @@
   /* ---------------------------------------------------------------- events */
   function onClick(e) {
     const t = e.target.closest('[data-o55-do]'), acts = !!(t && S.root.contains(t));
-    /* a click outside the look menu closes it; when nothing else answers the click, the menu's own close sound does */
-    if (S.lookOpen && !e.target.closest('.o55-lookslot')) { S.lookOpen = false; renderLook(); if (!acts) O55.sound.play('unsheet'); }
     if (!acts) return;
     press(t, e);
   }
@@ -1547,15 +1548,6 @@
   function onKey(e) {
     e.stopPropagation(); /* shell trap: typed keys never reach the app's global shortcuts */
     if (e.type !== 'keydown') return;
-    if (e.key === 'Escape') {
-      if (S.lookOpen) { S.lookOpen = false; renderLook(); O55.sound.play('unsheet'); e.preventDefault(); const b = S.root.querySelector('.o55-lookbtn'); if (b) b.focus(); return; }
-      /* an open ? note goes first, and focus returns to its ? */
-      if (S.tip) { e.preventDefault(); O55.sound.play('unsheet'); closeTip(true); return; }
-      const pop = S.root.querySelector('.o55-sheet[data-open="true"], .o55-popover[data-open="true"]');
-      if (pop) { const c = pop.querySelector('[data-o55-do="sheet-close"]'); if (c) c.click(); e.preventDefault(); return; }
-      e.preventDefault(); close('escape'); return;
-    }
-    if (e.key === 'Tab') return trapTab(e);
     if (e.key === 'Enter' && !e.shiftKey && !e.metaKey) {
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'textarea' || tag === 'button' || tag === 'a' || e.target.closest('[role="radio"],[role="option"]')) return;
@@ -1575,26 +1567,6 @@
       if (n) { e.preventDefault(); n.focus(); O55.sound.play('move', { step: items.indexOf(n) }); }
     }
   }
-  function trapTab(e) {
-    const win = S.root.querySelector('.o55-win');
-    const sm = window.PipSoundMenu;
-    if (sm && sm.isOpen && sm.anchor && win.contains(sm.anchor) && document.activeElement === sm.anchor) {
-      const mf = sm.focusables ? sm.focusables() : [];
-      if (mf.length) {
-        e.preventDefault();
-        (e.shiftKey ? mf[mf.length - 1] : mf[0]).focus();
-        return;
-      }
-    }
-    const f = Array.from(win.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
-      /* (nothing under [inert] either: the pre-draw's host, a laid-out copy of the next screen, made its last button the
-         window's last stop while it was up, and Shift+Tab from the first control went nowhere, R49-1) */
-      .filter((n) => !n.closest('.o55-out') && !n.closest('[inert]') && !n.hasAttribute('disabled') && n.getClientRects().length);
-    if (!f.length) return;
-    const first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
   /* "That didn't work": a failed submit that leaves the screen as it was still answers the click. The field shakes (a
      short flash under Reduced Motion, from the opacity the keyframes start at). */
   function shake(bind) {
@@ -1611,7 +1583,7 @@
      10-window.css key on that, not on [inert]: a rule on any [inert] descendant made every inert toggle anywhere, the
      editor's sheet included, restyle that whole subtree, 86.8 ms on an editor open, B6 trace), and the parts not inert
      already are made inert, as before. */
-  let returnFocus = null, inerted = [], held = [], boxless = [], boxed = [], boxWatch = [];
+  let returnFocus = null, held = [], boxless = [], boxed = [], boxWatch = [];
   /* An open while the window is already open (the demo's Open at one screen, Run Onboarding Again, an open before a
      close has finished) holds only what is new: it once read the app it had itself made inert as "inert already",
      recorded nothing, and the close then woke nothing, so the app stayed dead to clicks (QA2 hunter H5). */
@@ -1622,7 +1594,14 @@
          not free of the hold, it is the thing holding, so it is named here */
       const free = (window.PM_WINDOW_HOLD && window.PM_WINDOW_HOLD.free) || ((n) => n.tagName === 'SCRIPT');
       const add = Array.from(document.body.children).filter((n) => n !== S.root && !free(n) && !held.includes(n));
-      add.forEach((n) => { n.setAttribute('data-o55-held', ''); if (!n.hasAttribute('inert')) { n.setAttribute('inert', ''); inerted.push(n); } });
+      window.PMLayers.open(S.root || document.getElementById('o55-open-scrim'), { level: 'onboarding', scope: document.body, free,
+        backdrop: S.root?.querySelector('.o55-scrim'), nudge, close: () => close('escape'),
+        escape: () => {
+          if (S.tip) { O55.sound.play('unsheet'); closeTip(true); return; }
+          close('escape');
+        }
+      });
+      add.forEach(n => n.setAttribute('data-o55-held', ''));
       held = held.concat(add);
       /* A held part with no box of its own (display: contents: the 5.6 chat's #pm56-layers, NieR's #o55np-calm-host)
          is not hidden by the opacity and content-visibility the hide sets (10-window.css): its children draw for it.
@@ -1645,12 +1624,13 @@
       };
       add.forEach((n) => { if (getComputedStyle(n).display === 'contents') contents(n); });
     } else {
-      inerted.forEach((n) => n.removeAttribute('inert'));
+      window.PMLayers.forget(S.root);
+      window.PMLayers.forget(document.getElementById('o55-open-scrim'));
       held.forEach((n) => n.removeAttribute('data-o55-held'));
       boxWatch.forEach((mo) => mo.disconnect());
       boxless.forEach((n) => n.removeAttribute('data-o55-contents'));
       boxed.forEach((n) => n.removeAttribute('data-o55-box'));
-      inerted = []; held = []; boxless = []; boxed = []; boxWatch = [];
+      held = []; boxless = []; boxed = []; boxWatch = [];
     }
   }
   /* Run Onboarding Again (the Home menu, Settings, the demo pill) starts over for real: a new run, a clean fixture
@@ -1727,8 +1707,8 @@
      taken over, and when an open is given up before its window was built. The demo bar's own z-index goes back with
      the cover that outbid it (see open below). */
   function clearOpenScrim() {
-    const n = document.getElementById('o55-open-scrim'); if (n) n.remove();
-    const c = document.getElementById('o55-open-cover'); if (c) c.remove();
+    const n = document.getElementById('o55-open-scrim'); if (n) { window.PMLayers.forget(n); n.remove(); }
+    const c = document.getElementById('o55-open-cover'); if (c) { window.PMLayers.forget(c); c.remove(); }
     const bar = document.getElementById('o55-demo');
     if (bar && coverBarZ != null) { bar.style.zIndex = coverBarZ; coverBarZ = null; }
   }
@@ -1774,7 +1754,7 @@
       if (SOLID && !document.getElementById('o55-open-cover')) {
         const cover = document.createElement('div');
         cover.id = 'o55-open-cover'; cover.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(cover);
+        window.PMLayers.mount(cover, { level: 'cover', passive: true }, document.body);
         /* The demo bar is the one thing over the dim that the open leaves lit: setInert keeps it out of the held app,
            so the window is drawn over it too. The cover has to outbid the app's own top layers (the NieR page effects
            at 2147482650), so it is over the bar as well; the bar is lifted over it for the cover's two frames, as it
@@ -1786,7 +1766,7 @@
       if (!document.getElementById('o55-open-scrim')) {
         const flash = document.createElement('div');
         flash.id = 'o55-open-scrim'; flash.setAttribute('aria-hidden', 'true');
-        document.body.appendChild(flash);
+        window.PMLayers.mount(flash, { level: 'onboarding', passive: true }, document.body);
       }
       /* The first frame paints the cover and the scrim, and restyles nothing of the app: it answers the click as fast
          as a plain dim does (the frame callback here only waits for that frame to be the one on screen). The next
@@ -2052,7 +2032,7 @@
     skip() { close('skip'); },
     /* a demo hint's ready choice (O55.flow.hint) */
     demoHint(S2, arg) { if (O55.flow.hintPick(arg)) O55.sound.play('tap'); },
-    'sheet-close'(S2, arg, el) { const sh = el.closest('.o55-sheet'); if (sh) { sh.setAttribute('data-open', 'false'); S.sess.ui.sheet = null; S.save(); refresh(); O55.sound.play('unsheet'); } },
+    'sheet-close'(S2, arg, el) { const sh = el.closest('.o55-sheet'); if (sh) { window.PMLayers.forget(sh); sh.setAttribute('data-open', 'false'); S.sess.ui.sheet = null; S.save(); refresh(); O55.sound.play('unsheet'); } },
     details(S2, arg, el) { const k = 'details:' + (arg || S.sess.screen); S.sess.ui[k] = !S.sess.ui[k]; S.save(); refresh(); O55.sound.play(S.sess.ui[k] ? 'reveal' : 'unsheet'); },
     /* A ? (ui.onboarding.open_details, toggle_choice_explanation; O55.tips): one explainer at a time, for this screen
        only (S.tip is never saved: it is a look at a choice, not a choice). Opening it asks Pip about that choice; closing

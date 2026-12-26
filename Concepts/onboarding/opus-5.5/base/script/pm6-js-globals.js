@@ -386,6 +386,10 @@
       if (!panelEl) return;
       if (on) {
         expanded = true;
+        window.PMLayers.open(panelEl, { level: 'notice', anchor: stackEl, outside: true, close: restore => {
+          setExpanded(false);
+          if (restore) stackEl.focus({ preventScroll: true });
+        } });
         window.PM6_SPROUT.open(panelEl);
         panelEl.style.height = '';
         panelEl.style.overflow = '';
@@ -394,6 +398,7 @@
       }
       if (!expanded && !panelEl.classList.contains('is-open')) return;
       expanded = false;
+      window.PMLayers.forget(panelEl);
       window.PM6_SPROUT.close(panelEl);
     }
 
@@ -588,14 +593,6 @@
           if (portalIsOpen()) setExpanded(false);
           else setExpanded(true);
         }
-      });
-      document.addEventListener('click', function (e) {
-        if (!portalIsOpen()) return;
-        if (e.target.closest && (e.target.closest('#rsPanel') || e.target.closest('#rsStack') || e.target.closest('#notifySlot'))) return;
-        setExpanded(false);
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && portalIsOpen()) setExpanded(false);
       });
       var clearBtn = document.getElementById('rsClear');
       if (clearBtn) clearBtn.addEventListener('click', function (e) { e.stopPropagation(); clearAll(); });

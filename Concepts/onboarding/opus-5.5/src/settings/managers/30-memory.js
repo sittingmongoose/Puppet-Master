@@ -266,7 +266,7 @@
   /* the engine handles clicks inside Settings only; inside the sheet the same dispatch runs from here */
   function onSheetClick(e) {
     const t = e.target;
-    const own = t.closest('[data-mm-sheet]');
+    const own = t.closest('button[data-mm-sheet]');
     if (own) { e.preventDefault(); if (own.dataset.mmSheet === 'settings') { closeSheet(false); const tab = document.getElementById('tab-settings'); if (tab) tab.click(); PM51.go('memory', ID); } else closeSheet(true); return; }
     const overlay = t.closest('.overlay');
     if (overlay && t === overlay) return;
@@ -373,6 +373,7 @@
     /* FO-200: a reopen always wins over a close still animating out */
     clearTimeout(closeTimer); closeTimer = 0;
     s.layer.hidden = false;
+    layers.open(s.layer, { close: closeSheet, scope: s.layer, backdrop: s.layer.querySelector('.pm7-mem-scrim') });
     s.layer.classList.toggle('is-narrow', narrow());
     placeSheet();
     requestAnimationFrame(() => { s.layer.classList.add('is-open'); });
@@ -382,8 +383,7 @@
   }
   function closeSheet(restore = true) {
     if (!sheet || sheet.layer.hidden) return;
-    popoutClose({ restoreFocus: false });
-    sheet.portal.querySelectorAll('.overlay, .drawer-wrap').forEach(n => n.remove());
+    layers.forget(sheet.layer);
     const layer = sheet.layer;
     layer.classList.remove('is-open');
     const done = () => { closeTimer = 0; layer.hidden = true; unwatchChatPanel(); };
@@ -393,11 +393,6 @@
     opener = null;
   }
   window.addEventListener('resize', () => { if (sheet && !sheet.layer.hidden) { popoutClose({ restoreFocus: false }); sheet.layer.classList.toggle('is-narrow', narrow()); placeSheet(); } });
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || !sheet || sheet.layer.hidden) return;
-    e.stopPropagation(); e.preventDefault();
-    if (openSurfaces().some(layer => layer.el !== detailLayer())) dismissTop(true); else closeSheet(true);
-  }, true);
   /* a page change, a pop-out or a hidden chat leaves no sheet floating over nothing */
   new MutationObserver(() => { if (sheet && !sheet.layer.hidden) placeSheet(); }).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-view'] });
 

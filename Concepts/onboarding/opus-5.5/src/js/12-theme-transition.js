@@ -282,6 +282,7 @@
     out.finished.then(() => {
       if (t !== ticket) return;
       phase = 'idle';
+      window.PMLayers.forget(veil);
       veil.removeAttribute('data-on');   /* it stays ready (laid out, opacity 0) for the next pick */
       stopMotion(veil);
       if (window.PM_BUSY && typeof window.PM_BUSY.ended === 'function') window.PM_BUSY.ended();   /* its 'pm-idle' now */
@@ -304,7 +305,7 @@
       const old = veil;
       let was = 0;
       try { was = parseFloat(getComputedStyle(old).opacity) || 0; } catch (_) { was = 0; }
-      const gone = () => { if (veil !== old) { old.removeAttribute('data-on'); stopMotion(old); } };
+      const gone = () => { if (veil !== old) { window.PMLayers.forget(old); old.removeAttribute('data-on'); stopMotion(old); } };
       if (was > 0.01) {
         from = was;
         let hold = null;
@@ -313,6 +314,7 @@
       } else gone();
     }
     veil = v;
+    window.PMLayers.open(v, { level: 'cover', passive: true });
     v.removeAttribute('data-warm');
     v.getAnimations().forEach((a) => { if (a !== coverAnim) { try { a.cancel(); } catch (_) { /* gone */ } } });   /* a warm still running */
     v.setAttribute('data-on', '');

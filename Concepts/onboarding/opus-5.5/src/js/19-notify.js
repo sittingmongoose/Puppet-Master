@@ -315,6 +315,17 @@
           '<div class="pmn-empty" hidden><span class="pmn-empty-art" aria-hidden="true"></span><div class="pmn-empty-title"></div><div class="pmn-empty-sub"></div></div></div>' +
       '</div>';
     host.appendChild(panelEl);
+    window.PMLayers.notices((overWindow, height) => {
+      if (overWindow === stageEl.hasAttribute('data-over-window')) return;
+      stageEl.toggleAttribute('data-over-window', overWindow);
+      if (overWindow) {
+        stageEl.style.zIndex = height;
+        window.PMLayers.root().append(stageEl);
+      } else {
+        stageEl.style.removeProperty('z-index');
+        host.insertBefore(stageEl, panelEl);
+      }
+    });
     panelEl.querySelector('.pmn-head-title').textContent = T('title');
     panelEl.querySelector('[data-pmn="readall"]').textContent = T('markAllRead');
     panelEl.querySelector('[data-pmn="clear"]').textContent = T('clearAll');
@@ -502,6 +513,7 @@
     const before = rects(stageKids());
     stageEl.appendChild(c);   // last child: NieR Mode's parts read it here, synchronously
     const rec = { it, el: c, timer: null, left: it.stageMs, started: 0, leaving: false };
+    window.PMLayers.open(c, { level: 'notice', passive: true, fallback: stackEl });
     staged.set(it.id, rec);
     clampStage();
     /* the page shell places the stage tight under the title bar at the bell, on every page (home-redesign
@@ -591,6 +603,7 @@
   function finishStaged(rec, how, opts) {
     if (!rec || rec.leaving) return Promise.resolve();
     rec.leaving = true;
+    window.PMLayers.forget(rec.el);
     if (rec.bar) { rec.bar.onfinish = null; try { rec.bar.cancel(); } catch (_) { /* gone */ } }
     clearTimeout(rec.timer);
     staged.delete(rec.it.id);
@@ -794,9 +807,11 @@
     const ob = bannerEl.querySelector('[data-pmn="banner-open"]'); ob.textContent = T('show');
     (bar && bar.parentElement ? bar.parentElement : doc.body).appendChild(bannerEl);
     const b = bannerEl, m = motion();
+    window.PMLayers.open(b, { level: 'notice', passive: true, fallback: stackEl });
     if (!still()) play(b, look() === 'retro' || look() === 'nier' ? [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }] : [{ transform: 'translateY(-100%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: m.panel.duration, easing: m.panel.easing });
     const finish = (how) => {
       if (b.__gone) return; b.__gone = true;
+      window.PMLayers.forget(b);
       if (how !== 'dismiss') land(it);
       const end = () => { b.remove(); bannerEl = null; nextBanner(); };
       if (still()) end(); else done(play(b, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' })).then(end);
@@ -973,9 +988,11 @@
   function openPanel() {
     if (!boot() || open) return;
     /* what is staged and lasting goes straight into the list it is about to show */
-    staged.forEach((rec) => { if (rec.it.durable && !rec.leaving) { rec.leaving = true; staged.delete(rec.it.id); if (rec.bar) { try { rec.bar.cancel(); } catch (_) { /* gone */ } } rec.el.remove(); land(rec.it, true); } });
+    staged.forEach((rec) => { if (rec.it.durable && !rec.leaving) { rec.leaving = true; window.PMLayers.forget(rec.el); staged.delete(rec.it.id); if (rec.bar) { try { rec.bar.cancel(); } catch (_) { /* gone */ } } rec.el.remove(); land(rec.it, true); } });
     open = true;
     panelEl.hidden = false;
+    window.PMLayers.open(panelEl, { level: 'notice', anchor: stackEl, outside: true,
+      close: restore => { closePanel(false, true); if (restore) stackEl.focus({ preventScroll: true }); } });
     panelEl.setAttribute('data-open', '');
     /* data-lg-dense: the inbox is the app's largest dense text menu, so it takes Liquid Glass's dense menu tint (glass.css,
        the rail's narrow overlay's opt-in): at the light menu tint the live blur behind its 580 px of list mottled the page
@@ -1009,6 +1026,7 @@
   function closePanel(quick, keepFocus) {
     if (!open) return;
     open = false;
+    window.PMLayers.forget(panelEl);
     clearTimeout(readTimer);
     stackEl.setAttribute('aria-expanded', 'false');
     panelEl.removeAttribute('data-open');
@@ -1164,10 +1182,7 @@
       else if (e.key === 'End') { e.preventDefault(); focusRow(rs.length - 1); }
       else if ((e.key === 'Delete' || e.key === 'Backspace') && row && e.target === row) { e.preventDefault(); const next = i; dismiss(row.getAttribute('data-id')); requestAnimationFrame(() => focusRow(Math.min(next, rows().length - 1))); }
       else if (e.key === 'Enter' && row && e.target === row) { e.preventDefault(); row.click(); }
-      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel(); }
     });
-    doc.addEventListener('click', (e) => { if (open && !panelEl.contains(e.target) && !stackEl.contains(e.target)) closePanel(); });
-    doc.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) closePanel(); }, true);
     doc.addEventListener('visibilitychange', () => { staged.forEach((rec) => { if (rec.bar && !rec.leaving) { if (doc.hidden) rec.bar.pause(); else if (!held) rec.bar.play(); } }); });
     window.addEventListener('resize', () => { if (open) { placePanel(); pushStage(); } if (staged.size) clampStage(); });
 

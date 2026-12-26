@@ -141,6 +141,17 @@
 }
 #panel-settings .rail-health-btn:hover { border-color: var(--k3-accent); color: var(--k3-text-1); background: var(--k3-accent-soft); }
 
+#panel-settings .rail-search[data-search-floating] {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: min(380px, 100% - 24px);
+  margin: 0;
+  padding: 0 10px;
+  z-index: 240;
+  background: var(--k3-surface-1);
+}
+#panel-settings .rail-search[data-search-floating] input { display: block; }
 #panel-settings .search-results {
   max-height: min(68%, 610px); overflow: auto; padding: 6px;
   border: 1px solid var(--k3-line); border-radius: 12px;

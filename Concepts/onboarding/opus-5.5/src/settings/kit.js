@@ -354,7 +354,7 @@ function positionPopout(pop, anchor, { align = 'left', width = 0 } = {}) {
 function popoutClose(opts = {}) {
   const p = pmActive; if (!p) return; pmActive = null;
   if (p.trigger && p.trigger.setAttribute && p.trigger.isConnected) { p.trigger.setAttribute('aria-expanded', 'false'); p.trigger.removeAttribute('aria-controls'); p.trigger.removeAttribute('aria-activedescendant'); }
-  const el = p.el; sproutClose(el, () => { if (el.isConnected) el.remove(); });
+  const el = p.el; layers.forget(el); sproutClose(el, () => { if (el.isConnected) el.remove(); });
   if (p.kind === 'menu') menuAnchorEl = null;
   if (opts.restoreFocus !== false) { const t = p.returnFocus || p.trigger; if (t && t.isConnected && typeof t.focus === 'function') { try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } } }
 }
@@ -408,9 +408,8 @@ function openListPopout({ anchor, trigger, options, current, search, title, widt
   pop.innerHTML = (search ? `<div class="pm51-popout-search">${icon('search')}<input type="search" role="combobox" aria-autocomplete="list" aria-controls="${pop.id}" aria-expanded="true" aria-label="${a('Filter ' + (title || 'options'))}" placeholder="${a(title ? 'Search ' + String(title).toLowerCase() : 'Search')}"/></div>` : (title ? `<div class="pm51-popout-title">${h(title)}</div>` : ''))
     + groups.map(g => (g.name ? `<div class="pm51-popout-group" role="presentation">${h(g.name)}</div>` : '') + g.items.map(item).join('')).join('')
     + '<div class="pm51-popout-empty" hidden>No matches</div>';
-  document.body.appendChild(pop);
   const entry = { kind, el: pop, trigger, anchor, options, current, onCommit, active: -1, searchInput: pop.querySelector('input'), typeBuf: '', typeAt: 0, returnFocus: trigger, align: 'left', width: Math.max(width || 0, search ? 280 : 220, anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect().width : 0) };
-  pmActive = entry;
+  registerPopout(entry);
   positionPopout(pop, anchor, { width: entry.width }); entry.at = anchorAt(anchor);
   sproutOpen(pop, anchor);
   if (trigger && trigger.setAttribute) { trigger.setAttribute('aria-expanded', 'true'); trigger.setAttribute('aria-controls', pop.id); }
@@ -450,9 +449,8 @@ openMenu = function (anchor, items, title = '') {
     const off = !!(it.disabled || it.ariaDisabled);
     return `<button type="button" class="pm51-popout-item pm51-menu-item${it.danger ? ' is-danger' : ''}" role="menuitem" data-index="${i}" ${off ? `aria-disabled="true" data-disabled-reason="${a(it.meta || 'Unavailable')}" data-pm-hover-label="${a(it.label + ' unavailable')}" data-pm-hover-detail="${a(it.meta || 'Unavailable')}"` : 'data-pm-hover-exempt="menu-item"'}>${icon(it.icon || 'settings')}<span class="pm51-popout-label">${h(it.label)}</span>${it.meta ? `<span class="pm51-popout-meta">${h(it.meta)}</span>` : ''}</button>`;
   }).join('');
-  document.body.appendChild(pop);
   const entry = { kind: 'menu', el: pop, trigger: anchor, anchor, items, returnFocus: captureTransientFocus(anchor) || anchor, align: 'right', width: 0 };
-  pmActive = entry; menuAnchorEl = anchor || null;
+  registerPopout(entry); menuAnchorEl = anchor || null;
   positionPopout(pop, anchor, { align: 'right' }); entry.at = anchorAt(anchor);
   /* the button says it opens a menu and that the menu is open (N-4: popoutClose wrote aria-expanded="false" on a button
      that had never said it was expanded, so the same button read differently before and after its first use) */
@@ -472,7 +470,18 @@ closePopover = function (pop, restoreFocus = true) {
   if (pop && pop.classList && pop.classList.contains('pm51-popout')) { if (pmActive && pmActive.el === pop) popoutClose({ restoreFocus }); return; }
   return pm51OriginalClosePopover(pop, restoreFocus);
 };
-popupReaders.push(() => pmActive ? [{ el: pmActive.el, back: pmActive.returnFocus || pmActive.trigger, close: restore => popoutClose({ restoreFocus: restore }) }] : []);
+function registerPopout(entry) {
+  pmActive = entry;
+  layers.mount(entry.el, { group: root, popup: true, outside: true, blur: true, anchor: entry.trigger, back: entry.returnFocus,
+    close: restore => popoutClose({ restoreFocus: restore }),
+    tab: entry.kind === 'menu' ? 'close' : e => {
+      const current = entry.options.findIndex(o => String(o.value) === String(entry.current));
+      if (entry.active >= 0 && entry.active !== current) commitOption(entry, entry.active);
+      else popoutClose({ restoreFocus: !!entry.searchInput });
+      return !!entry.searchInput;
+    }
+  });
+}
 assistantPick = function (anchor, kind, current, onPick) {
   const items = kind === 'model'
     ? [{ value: 'Default', label: 'Default model', meta: 'Resolver', icon: 'brain' }, ...assistantModelRoutes().map(r => ({ value: r.value, label: r.label, meta: r.providerLabel, icon: 'brain' }))]
@@ -492,7 +501,6 @@ assistantPick = function (anchor, kind, current, onPick) {
     if (!inside) return;
     if (p.kind === 'menu') {
       if (menuKeys(p, e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-      if (e.key === 'Tab') { popoutClose({ restoreFocus: true }); e.preventDefault(); e.stopImmediatePropagation(); }
       return;
     }
     const inSearch = p.searchInput && e.target === p.searchInput;
@@ -506,11 +514,6 @@ assistantPick = function (anchor, kind, current, onPick) {
       case 'End': moveActive(p, 0, 'end'); stop(); return;
       case 'Enter': if (p.active >= 0) commitOption(p, p.active); stop(); return;
       case ' ': if (!inSearch) { if (p.active >= 0) commitOption(p, p.active); stop(); } return;
-      case 'Tab': {
-        const selIdx = p.options.findIndex(o => String(o.value) === String(p.current));
-        if (p.active >= 0 && p.active !== selIdx) { commitOption(p, p.active); if (inSearch) stop(); return; }
-        popoutClose({ restoreFocus: inSearch }); if (inSearch) stop(); return;
-      }
       default: {
         if (inSearch || e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
         const now = Date.now(); p.typeBuf = (now - p.typeAt < 500 ? p.typeBuf : '') + e.key.toLowerCase(); p.typeAt = now;
@@ -520,7 +523,6 @@ assistantPick = function (anchor, kind, current, onPick) {
       }
     }
   }, true);
-  document.addEventListener('pointerdown', e => { const p = pmActive; if (!p) return; if (p.el.contains(e.target) || (p.trigger && p.trigger.contains && p.trigger.contains(e.target)) || (p.anchor && p.anchor.contains && p.anchor.contains(e.target))) return; popoutClose({ restoreFocus: false }); }, true);
   /* A scroll closes a menu (or moves a popout) only when it can move what the popout hangs from: the page, or a scroller
      that holds the anchor. Another scroller elsewhere (the chat's transcript following its stream, a list beside it)
      moves nothing under the menu, and closing on it shut the Add account menu just after it opened (FO-123 / batch 10
@@ -538,7 +540,6 @@ assistantPick = function (anchor, kind, current, onPick) {
     positionPopout(p.el, anchor, { align: p.align, width: p.width }); p.at = anchorAt(anchor);
   }, true);
   window.addEventListener('resize', () => popoutClose({ restoreFocus: false }));
-  document.addEventListener('focusin', e => { const p = pmActive; if (!p) return; if (p.el.contains(e.target) || e.target === p.trigger || (p.anchor && p.anchor.contains && p.anchor.contains(e.target))) return; popoutClose({ restoreFocus: false }); });
 })();
 /* Every engine path that still emits a native <select> is upgraded on the way out. */
 const pm51OriginalRenderControl = renderControl;
@@ -686,8 +687,7 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
   o55cKeep(wrap.innerHTML);
   wrap.querySelectorAll('.pm51-panel-body > *').forEach((n, i) => { n.classList.add('pm51-reveal'); n.style.setProperty('--pm51-i', String(i)); });
   const drawer = wrap.querySelector('.drawer');
-  wrap.addEventListener('mousedown', e => { if (e.target === wrap) dismissTop(); });
-  portalRoot().append(wrap); if (under) under.inert = true; void wrap.offsetWidth;
+  mountSurface(wrap); void wrap.offsetWidth;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (!wrap.isConnected) return; wrap.classList.add('is-open');
     if (motionReduced()) wrap.classList.add('is-settled');

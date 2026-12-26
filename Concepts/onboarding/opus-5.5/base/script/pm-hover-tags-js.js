@@ -639,7 +639,7 @@
     if(!stillPresent)return false;
     var current=this.refresh(target)||this.bind(target);if(!current)return false;
     this.active=target;this.activeModel=current;this.render(current);this.tag.hidden=false;this.tag.setAttribute('aria-hidden','true');
-    this.tag.setAttribute('data-source',source);this.position();this.tag.setAttribute('data-open','true');this.position();return true;
+    this.tag.setAttribute('data-source',source);this.position();window.PMLayers.open(this.tag,{passive:true});this.tag.setAttribute('data-open','true');this.position();return true;
   };
   HoverTagController.prototype.syncOverlayState=function(){
     var overlay=activeOverlay();if(this.pendingOpenTarget&&!overlayAllows(this.pendingOpenTarget))this.cancelPendingOpen();
@@ -678,7 +678,7 @@
   };
   HoverTagController.prototype.close=function(immediate){
     this.cancelPendingOpen();clearTimeout(this.departureTimer);clearTimeout(this.closeTimer);this.active=null;this.activeModel=null;
-    if(!this.tag)return;this.tag.setAttribute('data-open','false');
+    if(!this.tag)return;window.PMLayers.forget(this.tag);this.tag.setAttribute('data-open','false');
     if(immediate){this.closeTimer=0;this.tag.hidden=true;return;}
     var self=this,delay=this.motionMs();this.closeTimer=setTimeout(function(){if(!self.active&&self.tag)self.tag.hidden=true;},delay);
   };
@@ -759,7 +759,7 @@
   HoverTagController.prototype.syncVisualSetting=function(){return this.setVisualEnabled(this.readVisualSetting());};
   HoverTagController.prototype.setVisualEnabled=function(value){
     this.ensureRoot();this.visualEnabled=value!==false;setAttrIfChanged(this.root,'data-visual-enabled',String(this.visualEnabled));   /* O55: write only a change */
-    if(!this.visualEnabled){this.cancelPendingOpen();this.active=null;this.activeModel=null;clearTimeout(this.departureTimer);clearTimeout(this.closeTimer);if(this.tag){setAttrIfChanged(this.tag,'data-open','false');if(!this.tag.hidden)this.tag.hidden=true;}}
+    if(!this.visualEnabled){this.cancelPendingOpen();this.active=null;this.activeModel=null;clearTimeout(this.departureTimer);clearTimeout(this.closeTimer);if(this.tag){window.PMLayers.forget(this.tag);setAttrIfChanged(this.tag,'data-open','false');if(!this.tag.hidden)this.tag.hidden=true;}}
     return this.visualEnabled;
   };
   HoverTagController.prototype.pauseBackgroundCensus=function(){
@@ -868,6 +868,11 @@
     /* O55 (DL-145, DL-228): a press closes its anchor's tag and holds it shut until the pointer leaves that anchor;
        only focus the person moves with Tab or the arrows opens a focus tag, so the focus a press gives a control, and
        focus the application moves (an open, a reveal, a panel focus change, F6), open none. */
+    window.PMLayers.hover(function () {
+      if (!self.active && !self.pendingOpenTarget) return false;
+      self.close(true);
+      return true;
+    });
     var navKeyAt=-1e9,NAV_KEY_MS=1000;
     document.addEventListener('pointerover',function(event){self.releasePressHold(event.target);var el=event.target&&event.target.closest&&event.target.closest('[data-pm-hover-bound="true"],'+ACTION_SELECTOR+','+SEMANTIC_SELECTOR);if(!el||inOwner(el))return;
       if(typeof window.PM_AFTER_LAYOUT!=='function'){self.open(el,'pointer',event);return;}
@@ -886,7 +891,6 @@
     document.addEventListener('focusout',function(event){var el=event.target&&event.target.closest&&event.target.closest('[data-pm-hover-bound="true"]');if(el&&(!event.relatedTarget||!el.contains(event.relatedTarget)))self.depart(el);},true);
     document.addEventListener('keydown',function(event){
       navKeyAt=(event.key==='Tab'||/^Arrow(Up|Down|Left|Right)$/.test(event.key))&&!event.ctrlKey&&!event.metaKey&&!event.altKey?performance.now():-1e9;
-      if(event.key==='Escape'&&(self.active||self.pendingOpenTarget)){self.close(true);return;}
       var el=event.target&&event.target.closest&&event.target.closest('[data-pm-hover-was-disabled="true"]');
       if(el&&(event.key==='Enter'||event.key===' ')){event.preventDefault();event.stopImmediatePropagation();}
     },true);

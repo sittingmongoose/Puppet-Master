@@ -507,12 +507,14 @@
     const p = ensure();
     if (!ui.open) ui.back = doc.activeElement;
     ui.open = true; p.hidden = false;
+    window.PMLayers.open(p, { anchor: group(), close, outside: target => !ui.floating && !target.closest('#o55-demo-studio, .o55ds, [data-pm-hover-exempt]') });
     render(); place(); paintBar();
     requestAnimationFrame(() => { const t = p.querySelector('[data-work-tab][aria-selected="true"]'); if (t && !p.contains(doc.activeElement)) t.focus({ preventScroll: true }); });
     return true;
   }
   function close() {
     if (!ui.open) return;
+    window.PMLayers.forget(pop);
     ui.open = false; if (pop) pop.hidden = true;
     sampling(); paintBar();
     const g = group(), b = g && g.querySelector('[data-status-action="' + (ui.tab === 'processes' ? 'processes' : 'agents') + '"]');
@@ -711,23 +713,10 @@
     e.preventDefault();
     toggle(b.getAttribute('data-status-action'));
   });
-  /* outside a docked panel closes it; Escape closes the innermost thing (the Stop list first) */
-  doc.addEventListener('pointerdown', (e) => {
-    if (!ui.open || ui.floating || !pop) return;
-    const t = e.target;
-    if (pop.contains(t) || (group() && group().contains(t)) || (t.closest && t.closest('.wk-dialog-scrim, #o55-demo-studio, .o55ds, [data-pm-hover-exempt]'))) return;
-    close();
-  }, true);
-  doc.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !ui.open || doc.querySelector('.wk-dialog-scrim') || sys) return;   // the Stop list or System status goes first
-    const t = e.target;
-    if (pop.contains(t) || (group() && group().contains(t)) || t === doc.body || t === doc.documentElement) { e.preventDefault(); close(); }
-  });
-
   /* --------------------------------------------------------------------------- the Stop list and quitting */
   let dlg = null;
   function confirm(o) {
-    if (dlg) dlg.remove();
+    if (dlg) { window.PMLayers.forget(dlg); dlg.remove(); }
     const back = doc.activeElement;
     const d = dlg = doc.createElement('div');
     d.className = 'wk-dialog-scrim';
@@ -752,32 +741,21 @@
       go.disabled = !n && !o.allowZero;
       go.classList.toggle('danger', !!n);
     }
-    const shut = () => { d.remove(); if (dlg === d) dlg = null; if (back && back.isConnected) back.focus({ preventScroll: true }); };
+    const shut = () => { window.PMLayers.forget(d); d.remove(); if (dlg === d) dlg = null; if (back && back.isConnected) back.focus({ preventScroll: true }); };
     d.addEventListener('change', count);
     d.addEventListener('click', (e) => {
       const c = e.target.closest('[data-choice]');
       if (c) { d.querySelectorAll('[data-choice]').forEach((b) => b.setAttribute('aria-checked', String(b === c))); count(); return; }
       const x = e.target.closest('[data-x]');
-      if (!x && e.target !== d) return;
+      if (!x) return;
       if (x && x.getAttribute('data-x') === 'go') o.onGo(chosen(mode()).map((b) => b.getAttribute('data-id')), mode());
       shut();
     });
-    d.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); return; }
-      if (e.key === 'Tab') { const f = Array.prototype.slice.call(d.querySelectorAll('button:not([disabled]), input:not([disabled])')); if (!f.length) return; const i = f.indexOf(doc.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
-    });
+    window.PMLayers.open(d, { scope: doc.body, backdrop: d, close: shut });
     count();
     requestAnimationFrame(() => { const c = d.querySelector('[data-x="cancel"]'); if (c) c.focus(); });
-    d.__shut = shut;
     return d;
   }
-  /* Escape closes the Stop list and System status wherever focus is: in a sandboxed frame (T3's file preview, QA round
-     2) the focus they move in on opening does not land, so their own Escape, heard only from inside, never came */
-  doc.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || e.defaultPrevented) return;
-    if (dlg && dlg.isConnected && dlg.__shut) { e.preventDefault(); dlg.__shut(); return; }
-    if (sys) { e.preventDefault(); closeSystem(); }
-  });
   /* Stop all in one chat thread (D8; the chat's Processes view calls this) */
   function confirmThread(threadId, where) {
     const w = W(); if (!w) return;
@@ -994,6 +972,7 @@
   const sysItem = () => { const b = bar(); return b && b.querySelector('[data-status-action="system"]'); };
   function closeSystem(refocus) {
     if (!sys) return;
+    window.PMLayers.forget(sys);
     sys.remove(); sys = null;
     const it = sysItem(); if (it) it.setAttribute('aria-expanded', 'false');
     if (refocus !== false && sysBack && sysBack.isConnected) sysBack.focus({ preventScroll: true });
@@ -1018,7 +997,7 @@
         '<span class="wk-copy"><strong>' + esc(it.title) + '</strong><span class="wk-sub">' + esc(it.where || '') + '</span></span><b data-tone="' + tone(it) + '">' + esc(word(it)) + '</b>' +
         (SERVICE_SETTING[it.role] ? '<button type="button" class="wk-link" data-sys-open="' + esc(SERVICE_SETTING[it.role]) + '" data-binding-id="system_status.service.open_settings" aria-label="' + esc(T('sys.openLabel', { where: it.where || it.title })) + '">' + T('sys.open') + '</button>' : '') +
         '</li>').join('') + '</ul><p class="wk-dim wk-sys-note">' + T('sys.note') + '</p>';
-    root().appendChild(sys);
+    window.PMLayers.mount(sys, { anchor: sysItem(), outside: true, close: closeSystem }, root());
     if (anchor) anchor.setAttribute('aria-expanded', 'true');
     const b = bar(), floor = b ? b.getBoundingClientRect().top : innerHeight, ar = anchor ? anchor.getBoundingClientRect() : { left: innerWidth - 340 };
     sys.style.left = Math.max(8, Math.min(ar.left - 6, innerWidth - sys.offsetWidth - 8)) + 'px';
@@ -1033,10 +1012,8 @@
         setTimeout(() => { try { if (window.PM51 && typeof window.PM51.revealSetting === 'function') window.PM51.revealSetting(id); } catch (_) { /* Settings not ready */ } }, 60);
       }
     });
-    sys.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSystem(); } });
     requestAnimationFrame(() => { const f = sys && sys.querySelector('[data-sys-open], [data-sys-x]'); if (f) f.focus({ preventScroll: true }); });
   }
-  doc.addEventListener('pointerdown', (e) => { if (sys && !sys.contains(e.target) && !(sysItem() && sysItem().contains(e.target))) closeSystem(false); }, true);
 
   window.PM7_WORK_UI = { open, close, toggle, systemStatus, list, agentGroup, agentSummary, isOpen: () => ui.open, tab: () => ui.tab, detail, tail, patchTicks, confirmThread, confirmPlatform, quit, paintBar, ui };
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else boot();
