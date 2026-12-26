@@ -855,7 +855,8 @@ window.addEventListener('wheel', e => {
   if (!sc || !(target instanceof Node) || !sc.contains(target) || (!carried && !HEIGHTS.going && Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP)) return;
   if (o55fsInnerTakes(target, sc, e.deltaY)) return;
   const land = by => {
-    const top = sc.scrollTop + HEIGHTS.through(sc, by), to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + by));
+    const shift = HEIGHTS.through(sc, by);
+    const top = sc.scrollTop + shift, to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + by));
     if (Math.abs(to - top) < 1) return false;
     sc.scrollTo({ top: to, behavior: 'instant' });
     const landed = sc.scrollTop;

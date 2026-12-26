@@ -1238,6 +1238,16 @@ const modeSpread = (img, rect) => {
 		const kept = flat({ overscrollBehaviorY: 'contain' }); assert.equal(kept.e.defaultPrevented, false, 'a contained roster with no range (filtered to one row) keeps the wheel (A152 M1)'); assert.equal(kept.sc.jumps.length, 0, 'the document stays still');
 		const empty = flat({ overscrollBehaviorY: 'contain' }); assert.equal(empty.e.defaultPrevented, false, 'and filtered to none');
 		const open = flat({ overscrollBehaviorY: 'auto' }); assert.equal(open.e.defaultPrevented, true, 'an uncontained box with no range hands the wheel on: the document jumps'); }
+	for (const [name, limit, after, residual, delta] of [['native anchoring', 6393, 5492, 0, -689], ['a shorter range', 6393, 6393, -901, -689], ['a downward step', 6393, 5492, 0, 689], ['no range change', 9406, 8505, 0, -689]]) {
+		const { sc, wheel } = make(19100, at => {
+			at.scrollHeight = limit + at.clientHeight;
+			at.scrollTop = after;
+			return residual;
+		});
+		sc.scrollTop = 8505;
+		wheel(sc, delta);
+		assert.deepEqual(sc.jumps, [{ top: after + residual + delta, behavior: 'instant' }], 'after ' + name + ' the wheel starts from the current position and applies the remaining shift once');
+	}
 	console.log('PASS FO-250 long-wheel jump run on stand-ins: notches left alone, one instant jump over rows, contained or movable inner scrollers keep the wheel');
 }
 {
