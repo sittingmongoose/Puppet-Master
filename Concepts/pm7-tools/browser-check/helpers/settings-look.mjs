@@ -25,7 +25,13 @@ async function patchRect(t, f) {
 		const sc = document.querySelector('#settings-document') || document.querySelector('#panel-settings');
 		if (!sc) return null;
 		const b = sc.getBoundingClientRect();
-		return { x: Math.round(b.right - 76), y: Math.round(b.bottom - 52), width: 48, height: 32 };
+		let right = Math.min(b.right, innerWidth), bottom = Math.min(b.bottom, innerHeight);
+		for (let n = sc.parentElement; n; n = n.parentElement) {
+			const { overflowX, overflowY } = getComputedStyle(n), a = n.getBoundingClientRect();
+			if (overflowX !== 'visible') right = Math.min(right, a.right);
+			if (overflowY !== 'visible') bottom = Math.min(bottom, a.bottom);
+		}
+		return { x: Math.round(right - 76), y: Math.round(bottom - 52), width: 48, height: 32 };
 	});
 	if (!r) return null;
 	let ox = 0, oy = 0;

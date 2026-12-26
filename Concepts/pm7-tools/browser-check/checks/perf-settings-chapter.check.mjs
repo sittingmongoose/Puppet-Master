@@ -3307,7 +3307,7 @@ export async function endThenCase(t, surface, look, ch, input, open) {
 	await chapterLink(f, ch).click();
 	const pressed = Date.now();
 	await endThen(t, f, input, pressed, spot);
-	const known = await passAfter(f, 0) && await f.waitForFunction(() => !document.querySelector('#pm-settings-root #settings-document [data-o55-fill]:not(details:not([open]) *), #pm-settings-root #settings-document [data-o55-fill-head]:not(details:not([open]) *)'), null, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+	const known = await passAfter(f, 0) && await everyListDrawn(f);
 	await t.page.waitForTimeout(END_THEN.tail);
 	await atRest(t, f);
 	const got = await f.evaluate(() => { const s = window.__pscRows; s.on = false; return { rows: s.read(), frames: s.frames, inputs: s.inputs, pressed: s.pressed }; });
@@ -3316,6 +3316,168 @@ export async function endThenCase(t, surface, look, ch, input, open) {
 	await logTrace(t, f, `${look} ${surface} keys ${ch} just pressed, ${input}`);
 	const stayed = input === END_THEN.inputs[2] ? await endAgain(t, f, input, spot) : {};
 	return { ...stayed, ch, input, sent: !!second, waiting: first?.waiting ?? 0, heard: first?.heard ?? 0, known, moves: want.frames.length > 0 && (rowsApart(want.frames[0][1], want.rows) ?? Infinity) > END_THEN.tol, off: rowsApart(got.rows, want.rows), ...still, pressToEnd: first && got.pressed ? Math.round(first.at - got.pressed) : null, apart: second ? Math.round(second.at - first.at) : null };
+}
+const everyListDrawn = (f) => f.waitForFunction(() => !document.querySelector('#pm-settings-root #settings-document [data-o55-fill]:not(details:not([open]) *), #pm-settings-root #settings-document [data-o55-fill-head]:not(details:not([open]) *)'), null, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+export const SCALED = { scales: [100, 125, 150], heights: [40, 40.65, 41.3, 41.95, 41.3, 40.65, 40, 160, 40], views: 2, tol: 1, drawn: 0.1 };
+export function scaledRowVerdict(list, label) {
+	return list.map((c) => {
+		const why = c.zoom !== c.scale / 100 ? `the page is at zoom ${c.zoom}, not ${c.scale}%, so this load proves nothing` : !c.complete ? 'the chapter was not wholly drawn in time' : c.at == null ? 'no row stood wholly in view'
+			: c.seen.some((step) => Math.abs(step.drawn - step.height * c.zoom) > SCALED.drawn) ? `the content above did not take the height set (${c.seen.map((step) => `${step.drawn} for ${step.height}`).join(', ')}), so this load proves nothing`
+				: c.seen.some((step) => step.top == null) ? 'the row was taken out of the page' : '';
+		const moved = why ? null : c.seen.map((step) => Math.round((step.top - c.at) * 10) / 10);
+		return { name: `${label}: FO-265 interface scale ${c.scale}%: a row in view stays where it is while content above it grows and shrinks`,
+			ok: !why && moved.every((px) => Math.abs(px) <= SCALED.tol),
+			detail: why || `the row read ${moved.join(', ')} screen px from where it stood, after content put above it was set to ${c.seen.map((step) => step.height).join(', ')} px` };
+	});
+}
+async function openScaledLoad(t, surface, look, scale) {
+	const f = await openTracedLoad(t, surface, look);
+	await setLookBySetting(t, f, look);
+	await openChapter(f, 'general');
+	const field = f.locator('#pm-settings-root input[data-setting="general.visual.ui-scale"]').first();
+	await field.click();
+	await field.selectText();
+	await t.page.keyboard.type(String(scale));
+	await t.page.keyboard.press('Enter');
+	await f.waitForFunction(([value, zoom]) => String(window.PM51.value('general.visual.ui-scale')) === value && Number(getComputedStyle(document.body).zoom) === zoom, [`${scale}%`, scale / 100], { timeout: 10000 }).catch(() => {});
+	await guardPaintedLook(t, f, look, `${look} ${surface} interface scale ${scale}%`);
+	return f;
+}
+function rowInView() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
+	const onScreen = (node, box, y) => node.contains(document.elementFromPoint(box.left + 24, y));
+	const row = [...sc.querySelectorAll('.setting-row')].find((node) => { const box = node.getBoundingClientRect(); return box.height && box.top >= view.top && box.bottom <= view.bottom && onScreen(node, box, box.top + 2) && onScreen(node, box, box.bottom - 2); });
+	if (!row) return null;
+	row.dataset.pscHeld = '';
+	return row.getBoundingClientRect().top;
+}
+async function changeAboveRow(height) {
+	const row = document.querySelector('#pm-settings-root [data-psc-held]');
+	if (!row) return { height, drawn: 0, top: null };
+	let above = document.querySelector('#pm-settings-root [data-psc-above]');
+	if (!above) {
+		above = document.createElement('div');
+		above.dataset.pscAbove = '';
+		above.style.cssText = 'display:block;flex:none;grid-column:1 / -1';
+		row.before(above);
+	}
+	above.style.height = `${height}px`;
+	await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+	return { height, drawn: above.getBoundingClientRect().height, top: row.isConnected ? row.getBoundingClientRect().top : null };
+}
+const scaledLooks = (args) => lookFilter(args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+export async function scaledRowRoute(t, surface, scale) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	for (const look of scaledLooks(t.args)) {
+		const f = await openScaledLoad(t, surface, look, scale);
+		await openChapter(f, 'code');
+		const complete = await everyListDrawn(f);
+		await atRest(t, f);
+		const box = await overDocument(t, f);
+		await t.page.mouse.wheel(0, Math.round(box.height * SCALED.views));
+		await atRest(t, f);
+		const zoom = await f.evaluate(() => Number(getComputedStyle(document.body).zoom));
+		const at = await f.evaluate(rowInView), seen = [];
+		if (at != null) for (const height of SCALED.heights) {
+			seen.push(await f.evaluate(changeAboveRow, height));
+			await atRest(t, f);
+			seen.push(await f.evaluate(changeAboveRow, height));
+		}
+		const list = [{ scale, zoom, complete, at, seen }];
+		t.log(`${look} ${surface} interface scale ${scale}% row in view: ${JSON.stringify(list)}`);
+		await logTrace(t, f, `${look} ${surface} interface scale ${scale}% row in view`);
+		for (const row of scaledRowVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+export async function scaledEndRoute(t, surface, scale) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	for (const look of scaledLooks(t.args)) {
+		const open = async (bar, ready) => {
+			const f = await openScaledLoad(t, surface, look, scale);
+			if (ready) await openChapter(f, 'code');
+			return f;
+		};
+		const pair = await endThenCase(t, surface, look, 'code', END_THEN.inputs[2], open);
+		t.log(`${look} ${surface} interface scale ${scale}% End: ${JSON.stringify(pair)}`);
+		for (const row of endThenVerdict([pair], `${look} ${surface} interface scale ${scale}%`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+export const SLIDING = { heights: [40, 160, 40], least: 3, tol: 1 };
+export function slidingRowVerdict(list, label) {
+	return list.map((c) => {
+		const why = c.pressed == null ? 'no switch stood in view, so this load proves nothing' : c.pressed < SLIDING.least ? `the row was ${c.pressed} px from its resting place at the press, so this load proves nothing`
+			: !c.flipped ? 'the press did not switch the setting, so nothing was redrawn' : c.seen.some((step) => step.top == null) ? 'the row was taken out of the page' : '';
+		const moved = why ? null : c.seen.map((step) => Math.round((step.top - c.resting) * 10) / 10);
+		return { name: `${label}: FO-265 a row pressed while its section slides in ends where it stands at rest`,
+			ok: !why && moved.every((px) => Math.abs(px) <= SLIDING.tol),
+			detail: why || `${c.pressed} px of slide left at the press; the row then read ${moved.join(', ')} px from its resting place (first with the slide over, then after content put above it was set to ${SLIDING.heights.join(', ')} px)` };
+	});
+}
+function holdSectionBeforeItsSlide() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
+	const slideOf = (node) => { let slide = 0; for (let n = node; n && n !== sc; n = n.parentElement) { const { transform } = getComputedStyle(n); if (transform !== 'none') slide += new DOMMatrixReadOnly(transform).m42; } return Math.round(slide * 10) / 10; };
+	for (const button of sc.querySelectorAll('.setting-row[id] button.toggle[role="switch"]')) {
+		const row = button.closest('.setting-row'), box = row.getBoundingClientRect(), section = row.closest('.section-block');
+		if (!section || !box.height || box.top < view.top + 40 || box.bottom > Math.min(view.bottom, innerHeight) - 40) continue;
+		const resting = box.top - slideOf(row);
+		section.classList.remove('is-revealed', 'pm51-instant');
+		section.classList.add('will-reveal');
+		const caught = window.__pscSliding = { id: row.id, resting, checked: button.getAttribute('aria-checked'), pressed: null };
+		window.addEventListener('pointerdown', () => { caught.pressed = slideOf(row); }, { capture: true, once: true });
+		return caught;
+	}
+	return null;
+}
+async function slideOver() {
+	const { id, checked } = window.__pscSliding, row = document.getElementById(id);
+	if (!row) return false;
+	row.dataset.pscHeld = '';
+	const section = row.closest('.section-block'), sliding = [];
+	section.classList.add('is-revealed');
+	section.classList.remove('will-reveal');
+	for (let n = row; n && n.id !== 'settings-document'; n = n.parentElement) sliding.push(...n.getAnimations());
+	await Promise.all(sliding.map((animation) => animation.finished.catch(() => {})));
+	return row.querySelector('button.toggle')?.getAttribute('aria-checked') !== checked;
+}
+export async function slidingRowRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	for (const look of scaledLooks(t.args)) {
+		const f = await openScaledLoad(t, surface, look, 100);
+		await openChapter(f, 'code');
+		await everyListDrawn(f);
+		await atRest(t, f);
+		const box = await overDocument(t, f);
+		await t.page.mouse.wheel(0, Math.round(box.height));
+		await atRest(t, f);
+		const caught = await f.evaluate(holdSectionBeforeItsSlide);
+		if (caught) await f.locator(`[id="${caught.id}"] button.toggle`).click();
+		let flipped = false;
+		const seen = [];
+		let pressed = null;
+		if (caught) {
+			flipped = await f.evaluate(slideOver);
+			await everyListDrawn(f);
+			await atRest(t, f);
+			pressed = await f.evaluate(() => window.__pscSliding.pressed);
+			seen.push({ top: await f.evaluate(() => document.querySelector('#pm-settings-root [data-psc-held]')?.getBoundingClientRect().top ?? null) });
+			for (const height of SLIDING.heights) {
+				await f.evaluate(changeAboveRow, height);
+				await atRest(t, f);
+				seen.push(await f.evaluate(changeAboveRow, height));
+			}
+		}
+		const list = [{ row: caught?.id, resting: caught?.resting, pressed, flipped, seen }];
+		t.log(`${look} ${surface} row pressed while sliding: ${JSON.stringify(list)}`);
+		await logTrace(t, f, `${look} ${surface} row pressed while sliding`);
+		for (const row of slidingRowVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
 }
 export async function keyJumpRoute(t, surface, ch) {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
@@ -4752,6 +4914,11 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 reports of skipped sections held back, no section in view is skipped after a long wheel right after General is pressed (${surface})`] = (t) => heldReportsRoute(t, surface);
 	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
 	for (const ch of KEY_JUMP.chapters) tests[`FO-265 keys and jumps right after ${ch} is pressed land where they do on the finished page (${surface})`] = (t) => keyJumpRoute(t, surface, ch);
+	tests[`FO-265 a row pressed while its section slides in stays while content above it changes height (${surface})`] = (t) => slidingRowRoute(t, surface);
+	for (const scale of SCALED.scales) {
+		tests[`FO-265 interface scale ${scale}%: a row in view stays while content above it changes height (${surface})`] = (t) => scaledRowRoute(t, surface, scale);
+		tests[`FO-265 interface scale ${scale}%: End right after a just-pressed Code stays (${surface})`] = (t) => scaledEndRoute(t, surface, scale);
+	}
 	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key pressed while the frames of a ${ch} press are late is not undone by them (${surface})`] = (t) => lateFirstFrameRoute(t, surface, ch);
 	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key inside the short wait before ${ch} is shown (${surface})`] = (t) => chapterWaitRoute(t, surface, ch);
 	tests[`FO-265 a wheel inside the short wait of a Details link (${surface})`] = (t) => detailsWaitRoute(t, surface);

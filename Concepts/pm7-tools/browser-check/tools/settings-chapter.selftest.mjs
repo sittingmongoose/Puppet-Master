@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { layoutTop, firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, jumpRecalcBackground, jumpRecalcRecorder, jumpRecalcBuilt, homeTerminalsQuiet, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { slidingRowVerdict, scaledRowVerdict, layoutTop, firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, jumpRecalcBackground, jumpRecalcRecorder, jumpRecalcBuilt, homeTerminalsQuiet, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -2513,6 +2513,21 @@ const modeSpread = (img, rect) => {
 	assert.equal(rosterPlace({ top: 9700, view: 900, max: 10000, rosterTop: 9500, rosterHeight: 500 }), 9100, 'near the page\'s end the roster sits lower, with a view of room below');
 	assert.equal(rosterPlace({ top: 4000, view: 900, max: 10000, rosterTop: 4200, rosterHeight: 500 }), 4000, 'a centered roster with room stays');
 	assert.equal(rosterPlace({ top: 10000, view: 900, max: 10000, rosterTop: 10400, rosterHeight: 400 }), null, 'a roster only in the last view has no such place');
+
+	const scaled = (tops, more = {}) => scaledRowVerdict([{ scale: 125, zoom: 1.25, complete: true, at: 100, seen: tops.map((top) => ({ height: 40, drawn: 50, top })), ...more }], label)[0];
+	assert.equal(scaled([100, 100.8, 99.2]).ok, true, 'a row within 1 screen px stays');
+	assert.equal(scaled([100, 101.2]).ok, false, 'a row 1.2 screen px from where it stood fails');
+	assert.equal(scaled([100, null]).ok, false, 'a row taken out of the page fails');
+	assert.equal(scaled([100], { zoom: 1 }).ok, false, 'a page not at the scale proves nothing');
+	assert.equal(scaled([100], { at: null }).ok, false, 'no row in view proves nothing');
+	assert.equal(scaledRowVerdict([{ scale: 125, zoom: 1.25, complete: true, at: 100, seen: [{ height: 40, drawn: 40, top: 100 }] }], label)[0].ok, false, 'content above that kept its height proves nothing');
+
+	const slid = (tops, more = {}) => slidingRowVerdict([{ resting: 100, pressed: 10, flipped: true, seen: tops.map((top) => ({ top })), ...more }], label)[0];
+	assert.equal(slid([100, 100.5, 99.5]).ok, true, 'a row at its resting place passes');
+	assert.equal(slid([100, 110]).ok, false, 'a row left where the slide drew it fails');
+	assert.equal(slid([100], { pressed: 0 }).ok, false, 'a slide already over at the press proves nothing');
+	assert.equal(slid([100], { flipped: false }).ok, false, 'a press that switched nothing proves nothing');
+	assert.equal(slid([], { pressed: null }).ok, false, 'no sliding section caught proves nothing');
 
 	console.log('PASS FO-265 scroll-check corrections: real end, strips with text, landing, roster place');
 }
