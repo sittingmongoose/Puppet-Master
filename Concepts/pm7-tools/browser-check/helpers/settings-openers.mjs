@@ -141,13 +141,16 @@ export async function walkOpeners(t, f, page, observe) {
 	let pressed = 0, opened = 0, resets = 0;
 	const state = () => f.evaluate(() => window.settingsOpeners.state());
 	const keys = nested => f.evaluate(([p, active]) => window.settingsOpeners.list(p, active), [page, nested]);
+	const rested = async () => {
+		await frames(f);
+		await f.waitForFunction(() => !document.querySelector('.o55g-fly, .o55-leaving, .o55-closing'));
+		await frames(f);
+	};
 	const activate = async (key, nested) => {
 		if (pressed % 25 === 0) t.log('Activate ' + [page.domain, page.ws, page.tab, pressed, nested ? 'layer' : 'page', key].join(' '));
 		const used = await f.evaluate(([p, inside, id]) => window.settingsOpeners.press(p, inside, id), [page, nested, key]);
 		if (!used) return false;
-		await frames(f);
-		await f.waitForFunction(() => !document.querySelector('.o55g-fly, .o55-leaving'));
-		await frames(f);
+		await rested();
 		return true;
 	};
 	const unwind = async depth => {
@@ -161,7 +164,7 @@ export async function walkOpeners(t, f, page, observe) {
 			await t.page.keyboard.press('Escape');
 			const leaked = await f.evaluate(() => window.trackPress(false));
 			if (leaked.length) fault(now.root + ' Escape reached another listener');
-			await frames(f);
+			await rested();
 			for (const issue of await observe(f, page, [], 'Escape')) fault(now.root + ' after Escape ' + issue);
 			now = await state();
 		}
