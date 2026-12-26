@@ -62,3 +62,34 @@ test('the opener walk restores a changed catalog before trying a sibling and che
 	assert.deepEqual(exercised, ['first save', 'first show', 'second save', 'second show']);
 	assert.equal(catalog.size, 2);
 });
+
+test('a late opener is checked after an earlier save changes the page and unchanged controls need no reset', async () => {
+	const actions = Array.from({ length: 100 }, (_, i) => 'control-' + i);
+	const last = actions.at(-1);
+	for (const broken of [false, true]) {
+		const pressed = [], observed = [];
+		let revision = 0, resets = 0, complete = true;
+		const openers = {
+			state: () => ({ settings: true, layers: 0 }),
+			revision: () => revision,
+			reset() { complete = true; resets++; revision++; },
+			list: () => complete ? actions : actions.slice(0, -1),
+			press(page, nested, key) {
+				if (!this.list().includes(key)) return false;
+				if (key === actions[1]) { complete = false; revision++; }
+				pressed.push(key);
+				return true;
+			}
+		};
+		const window = { settingsOpeners: openers };
+		const frame = { evaluate: (fn, arg) => runInNewContext('(' + fn + ')(arg)', { window, arg, requestAnimationFrame: cb => cb() }) };
+		const report = await walkOpeners({ log() {} }, frame, { shell: true }, (f, page, path, key) => {
+			observed.push(key);
+			return broken && key === last ? ['unregistered layer'] : [];
+		});
+		assert.deepEqual(pressed, actions);
+		assert.deepEqual(observed, actions);
+		assert.equal(resets, 1);
+		assert.deepEqual(report.faults, broken ? [last + ' unregistered layer'] : []);
+	}
+});

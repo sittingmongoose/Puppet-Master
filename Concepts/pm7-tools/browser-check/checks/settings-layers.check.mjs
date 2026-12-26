@@ -1,5 +1,5 @@
 import { listPages } from '../helpers/settings-pages.mjs';
-import { controls, installLayerCensus, walkOpeners } from '../helpers/settings-openers.mjs';
+import { controls, installLayerCensus, installPressProbe, walkOpeners } from '../helpers/settings-openers.mjs';
 
 const drawer = '.drawer-wrap:not([data-closing])';
 const popup = '.pm51-popout:not(.is-closing)';
@@ -14,6 +14,7 @@ async function settings(t) {
 	const f = await t.app.open({ sandbox: t.app.sandboxed(false) });
 	await f.locator('#tab-settings').click();
 	await live(f, '#panel-settings.active .domain-link');
+	await f.evaluate(installPressProbe);
 	await f.evaluate(installLayerCensus);
 	return f;
 }

@@ -88,11 +88,13 @@ async function sheetAndListFollow(t, ws, open, toggle, listEveryItem) {
 	await reach(f, ws, `${body} [data-action="${open}"]`);
 	if (listEveryItem) await listEveryItem(f, body);
 	const ids = await f.evaluate(([b, a]) => [...document.querySelectorAll(`${b} [data-action="${a}"][data-id]`)].map((el) => el.dataset.id), [body, open]);
-	let followed = 0;
+	const followed = new Map();
 	for (const id of ids) {
 		await press(f, `${body} [data-action="${open}"][data-id="${id}"]`);
 		const sheetSwitch = f.locator(`${DRAWER} [data-action="${toggle}"][data-id="${id}"]`);
-		if (!(await sheetSwitch.count()) || /attention|can.t/i.test(await headState(f))) {
+		if (!(await sheetSwitch.count())) {
+			const onPage = f.locator(`${body} [data-action="${toggle}"][data-id="${id}"]`);
+			await t.check(`${ws} ${id} without a panel switch has none in its row either`, !await onPage.count());
 			await press(f, `${DRAWER} .pm51-panel-close`);
 			continue;
 		}
@@ -114,9 +116,10 @@ async function sheetAndListFollow(t, ws, open, toggle, listEveryItem) {
 		const back = await read();
 		await t.check(`${ws} ${id}: switched back, all is as it was`, JSON.stringify(back) === JSON.stringify(before), JSON.stringify({ before, back }));
 		await press(f, `${DRAWER} .pm51-panel-close`);
-		followed++;
+		followed.set(id, { before, after, back });
 	}
-	if (!followed) throw new Error(`no item with a sheet switch and a head that follows it in ${ws}`);
+	if (!followed.size) throw new Error(`no item with a sheet switch and a head that follows it in ${ws}`);
+	return followed;
 }
 
 export const tests = {
@@ -186,7 +189,9 @@ export const tests = {
 		await t.check('switched back, the word is as it was', (await status()) === was, `${was} then ${await status()}`);
 	},
 	'a plugin switched off in its sheet': async (t) => {
-		await sheetAndListFollow(t, 'plugins', 'pm51-plugins-open', 'pm51-plugins-toggle', showEveryItem);
+		const tested = await sheetAndListFollow(t, 'plugins', 'pm51-plugins-open', 'pm51-plugins-toggle', showEveryItem);
+		const lint = tested.get('team-lint');
+		await t.check('Team Lint Rules goes from Needs attention to Off and back', lint?.before.head === 'Needs attention' && lint.after.head === 'Off' && lint.back.head === 'Needs attention', JSON.stringify(lint || [...tested.keys()]));
 	},
 	'a server switched off in its sheet': async (t) => {
 		await sheetAndListFollow(t, 'mcp', 'pm51-mcp-open', 'pm51-mcp-toggle');

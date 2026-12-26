@@ -1,6 +1,6 @@
 import { frames, goPage } from './settings-pages.mjs';
 
-export function installLayerCensus() {
+export function installPressProbe() {
 	const escaped = [];
 	const record = e => {
 		if (e.type !== 'keydown' || ['Escape', 'Tab'].includes(e.key) || (e.ctrlKey || e.metaKey) && e.key === 'k') escaped.push(e.type + (e.key || ''));
@@ -9,6 +9,9 @@ export function installLayerCensus() {
 		for (const type of ['keydown', 'pointerdown', 'mousedown', 'click']) window[start ? 'addEventListener' : 'removeEventListener'](type, record, true);
 		return escaped.splice(0);
 	};
+}
+
+export function installLayerCensus() {
 	const seen = new WeakMap(), changed = new Set(), retired = new Set();
 	const mounted = new Set();
 	const collect = records => {
@@ -127,13 +130,15 @@ export function controls() {
 }
 
 export async function walkOpeners(t, f, page, observe) {
+	const start = performance.now();
+	const name = [page.domain || 'shell', page.ws, page.tab].filter(Boolean).join('/');
 	const seen = new Set();
 	const faults = [];
 	const fault = message => {
 		faults.push(message);
 		t.log([page.domain, page.ws, page.tab, pressed, message].join(' '));
 	};
-	let pressed = 0, opened = 0;
+	let pressed = 0, opened = 0, resets = 0;
 	const state = () => f.evaluate(() => window.settingsOpeners.state());
 	const keys = nested => f.evaluate(([p, active]) => window.settingsOpeners.list(p, active), [page, nested]);
 	const activate = async (key, nested) => {
@@ -165,7 +170,10 @@ export async function walkOpeners(t, f, page, observe) {
 	const replay = async (path, reset = true) => {
 		const { settings } = await unwind(0);
 		if (!settings) await f.locator('#tab-settings').click();
-		if (reset && await revision() !== clean) await f.evaluate(() => window.settingsOpeners.reset());
+		if (reset && await revision() !== clean) {
+			await f.evaluate(() => window.settingsOpeners.reset());
+			resets++;
+		}
 		if (!page.shell) await goPage(f, page);
 		if (reset) clean = await revision();
 		for (const [i, key] of path.entries()) if (!await activate(key, i > 0)) return false;
@@ -174,6 +182,7 @@ export async function walkOpeners(t, f, page, observe) {
 	const visit = async (path, ancestors = new Set()) => {
 		const current = await state();
 		const actions = await keys(path.length > 0);
+		if (!path.length) t.log(name + ' starts with ' + actions.length + ' controls');
 		const view = JSON.stringify([current.root, actions]);
 		const signature = JSON.stringify([path.at(-1), view]);
 		if (ancestors.has(view) || seen.has(signature)) return;
@@ -203,5 +212,7 @@ export async function walkOpeners(t, f, page, observe) {
 	await visit([]);
 	await unwind(0);
 	if (await revision() !== clean) await f.evaluate(() => window.settingsOpeners.reset());
+	const minutes = (performance.now() - start) / 60000;
+	t.log(name + ' checked ' + pressed + ' controls, opened ' + opened + ' layers, restored state ' + resets + ' times in ' + minutes.toFixed(2) + ' minutes');
 	return { pressed, opened, faults };
 }

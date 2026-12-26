@@ -25,7 +25,7 @@
   const metaFor = p => [p.version === 'Bundled' ? 'Bundled with Puppet Master' : installed(p) ? `Version ${p.version} · ${sourceLabel(p.source)}` : sourceLabel(p.source), adds(p) ? `Adds ${adds(p)}` : ''].filter(Boolean).join(' · ');
   /* a plugin you just added stays in view whatever Show says, so it does not vanish the moment it is installed */
   const shown = list => { const v = PM51.value(S.show) || 'Active only'; return list.filter(x => x.justAdded || (v === 'All' ? true : v === 'Hide disabled' ? (x.enabled || x.locked) : (x.enabled || x.locked || !installed(x) || x.problem))); };
-  const stateFor = p => !installed(p) ? 'Not installed' : p.problem ? 'Needs attention' : p.enabled ? 'Ready' : 'Off';
+  const stateFor = p => !installed(p) ? 'Not installed' : !p.enabled ? 'Off' : p.problem ? 'Needs attention' : 'Ready';
   const actionRow = (...buttons) => `<div class="pm51-plugins-actions">${buttons.join('')}</div>`;
   /* ---------- catalog ---------- */
   const CATALOG = [
@@ -135,7 +135,7 @@
     const map = PM51.value(S.onoff); const next = Object.assign({}, map && typeof map === 'object' && !Array.isArray(map) ? map : {}, { [p.id]: p.enabled ? 'on' : 'off' });
     commitSettingValue(S.onoff, next);
     if (el.classList.contains('pm51-toggle')) { el.classList.toggle('on', p.enabled); el.setAttribute('aria-checked', String(p.enabled)); }
-    saveState(); PM51.toast(p.enabled ? `${p.name} is on` : `${p.name} is off`, p.enabled ? 'Its tools are available again.' : 'Its tools and hooks stop right away.', 'success');
+    saveState(); PM51.toast(p.enabled ? `${p.name} is on` : `${p.name} is off`, p.enabled ? (p.problem || 'Its tools are available again.') : 'Its tools and hooks stop right away.', 'success');
     const hero = el.closest('.pm51-panel')?.querySelector('.pm51-hero-status'); if (hero) hero.innerHTML = PM51.status(stateFor(p));
     PM51.refresh(ID, { swap: false });
   });
