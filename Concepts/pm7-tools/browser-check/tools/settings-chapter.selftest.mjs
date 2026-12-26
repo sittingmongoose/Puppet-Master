@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { layoutTop, firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, jumpRecalcBackground, jumpRecalcRecorder, jumpRecalcBuilt, homeTerminalsQuiet, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { firstMoveVerdict, lateHeightsVerdict, slidingRowVerdict, scaledRowVerdict, layoutTop, firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, jumpRecalcBackground, jumpRecalcRecorder, jumpRecalcBuilt, homeTerminalsQuiet, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -692,7 +692,7 @@ const modeSpread = (img, rect) => {
 		// a trusted click on plain text; then a trusted End, recorded as the input on the frames' clock
 		pin(/if\(route==='end'\)\{/, 'the End route branch');
 		pin(/b\?\.focus\(\{preventScroll:true\}\);return !!b&&document\.activeElement===b;/, 'End from a visible button focused without scrolling');
-		pin(/if\(at\)\{await f\.locator\('\[data-psc-text-click\]'\)\.click\(\{position:at\}\);/, 'End after a trusted click on plain text');
+		pin(/if\(at\)\{await pressWhereItStands\(t, f, f\.locator\('\[data-psc-text-click\]'\), `[^`]*`, at\);/, 'End after a trusted click on plain text');
 		assert.equal((src.match(/await t\.page\.keyboard\.press\('End'\);/g) || []).length, 3, 'both End branches press a trusted End, and the Home branch one before its Home');
 		pin(/await f\.evaluate\(\(\)=>\{window\.__pscFling\.commitEpoch=performance\.timeOrigin\+performance\.now\(\);\}\);\n\t*await t\.page\.keyboard\.press\('Home'\);/, 'Home: the comparison window opens after End settled and the text click, right before the Home key');
 		assert.ok(src.indexOf("}else if(route==='home'){") < src.indexOf('window.__pscFling.commitEpoch=performance.timeOrigin') , 'Home: the window opens in its own branch');
@@ -808,7 +808,7 @@ const modeSpread = (img, rect) => {
 	}
 	const rsrc = String(rosterEndRoute), wsrc = String(wpkHomeRoute);
 	for (const [re, msg] of [[/guardPage\(t, surface, 'general', 'ai'\)/, 'a fresh AI & Providers'], [/rl\.querySelectorAll\('\.resource-row'\)/, 'a provider row of the roster'],
-		[/await f\.locator\('\[data-psc-guard\]'\)\.click\(/, 'a trusted click on the row'],
+		[/await pressWhereItStands\(t, f, f\.locator\('\[data-psc-guard\]'\), /, 'a trusted click on the row'],
 		[/if\(e\.key!=='End'\|\|!e\.isTrusted\|\|R\.key\)return;R\.key=true;const a=document\.activeElement;R\.focusRoster=!!a&&rl\.contains\(a\);/, 'the trusted End and the focus in the roster at the key'],
 		[/R\.coldAtKey=sc\.querySelectorAll\('\[data-continuous-workspace-body\]\[data-workspace-mounted="false"\]'\)\.length;R\.rosterStart=/, 'the cold pages and the roster at the key'],
 		[/R\.maxTravel=Math\.max\(R\.maxTravel,Math\.round\(Math\.abs\(e\.target\.scrollTop-R\.start\)\)\);/, 'every scroll of the document is measured'],
@@ -816,14 +816,14 @@ const modeSpread = (img, rect) => {
 		[/for \(const row of rosterEndVerdict\(r\)\) await t\.check\(`\$\{surface\}: \$\{row\.name\}`,row\.ok,row\.detail\);/, 'the live sink records each row']])
 		assert.ok(live(rsrc, re), `the roster route: ${msg}`);
 	for (const [re, msg] of [[/guardPage\(t, surface, 'code', 'general'\)/, 'a fresh General'], [/await t\.page\.mouse\.wheel\(0,120\);/, 'a real wheel'],
-		[/await f\.locator\('#pm-settings-root #settings-document \.wpk-row \.wpk-tile'\)\.first\(\)\.click\(/, 'a trusted click on the first tile'],
+		[/await pressWhereItStands\(t, f, f\.locator\('#pm-settings-root #settings-document \.wpk-row \.wpk-tile'\)\.first\(\), /, 'a trusted click on the first tile'],
 		[/if\(e\.key!=='Home'\|\|!e\.isTrusted\|\|R\.key\)return;R\.key=true;R\.focusFirst=document\.activeElement===first;R\.coldAtKey=/, 'the trusted Home and the focus on the first tile at the key'],
 		[/R\.start=sc\.scrollTop;R\.startTop=Math\.round\(sc\.scrollTop\);/, 'the document position at the key'],
 		[/R\.maxTravel=Math\.max\(R\.maxTravel,Math\.round\(Math\.abs\(e\.target\.scrollTop-R\.start\)\)\);/, 'every scroll of the document is measured'],
 		[/await t\.page\.keyboard\.press\('Home'\);/, 'a trusted Home'],
 		[/for \(const row of wpkHomeVerdict\(r\)\) await t\.check\(`\$\{surface\}: \$\{row\.name\}`,row\.ok,row\.detail\);/, 'the live sink records each row']])
 		assert.ok(live(wsrc, re), `the wallpaper picker route: ${msg}`);
-	assert.ok(wsrc.indexOf('mouse.wheel(0,120)') < wsrc.indexOf('.wpk-tile\').first().click(') && wsrc.indexOf('.wpk-tile\').first().click(') < wsrc.indexOf("keyboard.press('Home')"), 'the wheel, then the click, then Home');
+	assert.ok(wsrc.indexOf('mouse.wheel(0,120)') < wsrc.indexOf('.wpk-tile\').first(), ') && wsrc.indexOf('.wpk-tile\').first(), ') < wsrc.indexOf("keyboard.press('Home')"), 'the wheel, then the click, then Home');
 	console.log('PASS widget guards: End on the roster scrolls the roster and Home on the wallpaper picker keeps the document still (main\'s behaviour), judged only with unmounted pages at the key');
 }
 
@@ -1301,7 +1301,7 @@ const modeSpread = (img, rect) => {
 		[/\.domain-link\[data-domain="general"\]'\)\.first\(\)\.click\(\);[^\n]*\n\t*await f\.locator\('#pm-settings-root \.domain-link\[data-domain="code"\]'\)\.first\(\)\.click\(\);/, 'each press enters Code & Tools fresh from General'],
 		[/const from = i % 2 \? 'text' : 'button', keyName = endLandKey\(platform, i\);/, 'both starts and browser-platform key selection'],
 		[/const platform = await f\.evaluate\(\(\) => navigator\.platform\);/, 'the platform comes from browser JavaScript'],
-		[/b\?\.focus\(\{preventScroll:true\}\);/, 'the button focused without scrolling'], [/await f\.locator\('\[data-psc-end-text\]'\)\.click\(\{position:at\}\);/, 'a trusted click on plain text'],
+		[/b\?\.focus\(\{preventScroll:true\}\);/, 'the button focused without scrolling'], [/await pressWhereItStands\(t, f, f\.locator\('\[data-psc-end-text\]'\), `[^`]*`, at\);/, 'a trusted click on plain text'],
 		[/if\(e\.key!=='End'\|\|!e\.isTrusted\|\|R\.key\)return;R\.key=true;/, 'the trusted End'],
 		[/R\.focusOk=from==='button'\?!!a&&a\.tagName==='BUTTON'&&sc\.contains\(a\):a===document\.body;/, 'the focus each start must give'],
 		[/R\.coldAtKey=sc\.querySelectorAll\('\[data-continuous-workspace-body\]\[data-workspace-mounted="false"\]'\)\.length;R\.travelWant=Math\.round\(sc\.scrollHeight-sc\.clientHeight-sc\.scrollTop\);/, 'the cold pages and the distance at the key'],
@@ -2879,4 +2879,350 @@ const modeSpread = (img, rect) => {
 		assert.deepEqual(m.writes, [1008], 'the correction uses layout pixels at each interface scale');
 	}
 	console.log('PASS FO-265 fractional row movement is measured before motion and interface zoom');
+}
+
+{
+	const { wheelPairVerdict, neverBlankVerdict, endSpaceVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const blank = (o = {}) => neverBlankVerdict([
+		{ ch: 'code', way: 'up', late: true, by: 3000, start: 4, wheel: { waiting: 0, top: 9000 }, seen: [{ dt: 5, bands: 4, still: true }, { dt: 200, bands: 16, still: false }] },
+		{ ch: 'code', way: 'up', late: false, by: 3000, start: 5, wheel: { waiting: 4, top: 9000 }, seen: [{ dt: 5, bands: 5, still: true }, { dt: 200, bands: 16, still: false }], ...o }
+	], 'basic-dark normal')[1];
+	assert.equal(blank().ok, true, 'the view standing far down is not an empty chapter, and the moved view is full');
+	assert.equal(blank({ seen: [{ dt: 20, bands: 16, still: false }, { dt: 200, bands: 1, still: false }, { dt: 300, bands: 16, still: false }] }).ok, false, 'one moved frame of empty cards is red');
+	assert.equal(blank({ way: 'down' }).ok, false, 'a wheel down has no finished wheel down to compare with here');
+	assert.equal(blank({ wheel: { waiting: 0, top: 9000 } }).ok, false, 'nothing left to draw proves nothing');
+	assert.equal(blank({ wheel: { waiting: 4, top: 100 } }).ok, false, 'a wheel up that did not start far down proves nothing');
+	assert.equal(blank({ start: 1 }).ok, false, 'a far view that stood empty before the wheel is red');
+	assert.equal(blank({ seen: [{ dt: 5, bands: 5, still: true }] }).ok, false, 'no frame of a moved view proves nothing');
+
+	const pair = (o) => wheelPairVerdict([{ ch: 'code', first: 2, second: 4, later: 0, sizes: [1800, 3600], max: 17000, full: 5400, went: 5400, wheels: [{ waiting: 12 }, { waiting: 9 }], ...o }], 'basic-dark normal')[0];
+	assert.equal(pair({}).ok, true);
+	assert.equal(pair({ went: 5396 }).ok, false, '4 px short is red');
+	assert.equal(pair({ went: 5397 }).ok, true, '3 px is inside the tolerance');
+	assert.equal(pair({ wheels: [{ waiting: 12 }] }).ok, false, 'a lost wheel is red');
+	assert.equal(pair({ wheels: [{ waiting: 12 }, { waiting: 0 }] }).ok, false, 'a second wheel into a finished page proves nothing');
+	assert.equal(pair({ later: 1000, wheels: [{ waiting: 12 }, { waiting: 0 }] }).ok, true, 'a second wheel 1 s later may find everything drawn');
+
+	const space = (o) => endSpaceVerdict([{ ch: 'code', kind: 'measured', heard: true, wheelWaiting: 0, landing: 618, finished: 618, waiting: 12, waitingAfter: 0, lastDrawn: false, seen: [618], ...o }], 'basic-dark normal')[0];
+	assert.equal(space({}).ok, true);
+	assert.equal(space({ landing: 390, seen: [390] }).ok, false, 'an end space that grows 228 px is red');
+	assert.equal(space({ seen: [0, 618] }).ok, false, 'a measured chapter has the right height from its first frame');
+	assert.equal(space({ heard: false }).ok, false, 'a page that never says its heights are ready has no measured chapter');
+	assert.equal(space({ landing: null }).ok, false);
+	assert.equal(space({ waiting: 0 }).ok, false);
+	assert.equal(space({ waitingAfter: 2 }).ok, false);
+	assert.equal(space({ kind: 'at once', heard: false, wheelWaiting: 12, seen: [0, 618] }).ok, true, 'a chapter never measured has to be right at rest after the wheel, not before it');
+	assert.equal(space({ kind: 'at once', heard: false, wheelWaiting: 12, landing: 0, seen: [0] }).ok, false);
+	assert.equal(space({ kind: 'at once', heard: true, wheelWaiting: 12 }).ok, false, 'measured before the wheel proves nothing about a chapter never measured');
+	assert.equal(space({ kind: 'at once', heard: false, wheelWaiting: 0 }).ok, false);
+	assert.equal(space({ kind: 'drawn', lastDrawn: true, seen: [0, 618] }).ok, true);
+	assert.equal(space({ kind: 'drawn', lastDrawn: false }).ok, false);
+
+	const { afterChangeVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const after = (o) => afterChangeVerdict([{ change: 'density Compact', moment: 'while lists wait', ch: 'code', alters: true, applied: true, passed: true, waiting: 9, wheel: 5000, full: 5000, went: 5000, ...o }], 'basic-dark normal')[0];
+	assert.equal(after({}).ok, true);
+	assert.equal(after({ went: 4600 }).ok, false, 'an old height after a change is red');
+	assert.equal(after({ applied: false }).ok, false);
+	assert.equal(after({ passed: false }).ok, false, 'a change that alters heights has to be followed by a pass');
+	assert.equal(after({ alters: false, passed: false }).ok, true, 'a change that alters no height needs none');
+	assert.equal(after({ waiting: 0 }).ok, false);
+	const tall = (o) => afterChangeVerdict([{ change: 'density Compact', moment: 'while lists wait', ch: 'code', alters: true, applied: true, passed: true, waiting: 9, wheel: 5000, full: 5000, went: 5000, tall: 18017, height: 18018, ...o }], 'basic-dark normal')[1];
+	assert.equal(tall({}).ok, true);
+	assert.equal(tall({ height: 18053 }).ok, false, 'an old height 36 px off is red though the wheel goes as far');
+	assert.equal(tall({ waiting: 0 }).ok, false);
+	assert.equal(tall({ ready: false }).ok, false, 'heights never measured before the change prove nothing');
+	assert.equal(after({ ready: false }).ok, false);
+	const { whileWaitingVerdict, lateFontVerdict, fontBytes } = await import('../checks/perf-settings-chapter.check.mjs');
+	const still = (o) => whileWaitingVerdict([{ ch: 'code', signal: 'a font arrives', seen: { sent: true, before: 18000, waiting: 9, left: 0, frames: 40, moved: [], heights: [18000, 18001], ...o } }], 'basic-dark normal')[0];
+	assert.equal(still({}).ok, true);
+	assert.equal(still({ sent: false }).ok, false, 'no signal, nothing tested');
+	assert.equal(still({ left: 3 }).ok, false, 'lists that were never filled prove nothing');
+	assert.equal(still({ frames: 0 }).ok, false);
+	assert.equal(still({ heights: [18000, 18900, 18000] }).ok, false, 'a height that jumps and comes back is red');
+	assert.equal(still({ moved: [{ key: 'editor-files', by: 40 }] }).ok, false, 'a section that moves is red');
+	const late = (o, page = {}) => lateFontVerdict([{ asked: true, passed: true, alters: 120, pages: [{ id: 'x', holds: true, kept: 900, drawn: 901, ...page }], ...o }], 'basic-dark normal')[0];
+	assert.equal(late({}).ok, true);
+	assert.equal(late({}, { kept: 780 }).ok, false, 'a height read before the font came is red');
+	assert.equal(late({ asked: false }).ok, false);
+	assert.equal(late({ passed: false }).ok, false);
+	assert.equal(late({ loaded: false }).ok, false, 'a held face the finished page never loaded proves nothing');
+	assert.equal(late({ alters: 0 }).ok, false, 'a font that alters nothing proves nothing');
+	assert.equal(late({}, { holds: false }).ok, false);
+	assert.equal(fontBytes('@font-face { font-family: "Kept"; src: url("data:font/woff2;base64,aGk=") format("woff2"); }', 'Kept').toString(), 'hi');
+	assert.throws(() => fontBytes('', 'Kept'));
+	const { idleVerdict, idleCost, settingsCost, settingsScript } = await import('../checks/perf-settings-chapter.check.mjs');
+	assert.deepEqual(idleCost([{ name: 'Layout', ph: 'X' }, { name: 'Paint', ph: 'X' }, { name: 'Other', ph: 'X' }]), { style: 0, layout: 1, paint: 1 });
+	const script = settingsScript(['<body>', '<script id="pm4-settings-js">', 'run();', '  Element.prototype.animate = function (frames, opts) {', '    return this.o55Animate(frames, opts);', '  };', '</script>', '<script>', 'other();', '</script>'].join('\n'));
+	assert.deepEqual(script, { from: 2, to: 7, handOn: { from: 4, to: 6 } });
+	assert.throws(() => settingsScript(['<script id="pm4-settings-js">', 'run();', '</script>'].join('\n')), 'a page without the wrapper says so');
+	const stack = (lines) => lines.map((lineNumber) => ({ lineNumber }));
+	const mark = (nodeId, ts, ...lines) => ({ name: 'StyleRecalcInvalidationTracking', ts, pid: 1, tid: 1, args: { data: { nodeId, nodeName: 'DIV', stackTrace: stack(lines) } } });
+	const recalc = (ts, ...lines) => ({ name: 'UpdateLayoutTree', ph: 'X', ts, pid: 1, tid: 1, args: { beginData: { stackTrace: stack(lines) } } });
+	const caused = (events) => { const c = settingsCost(events, new Set([7]), script); return [c.recalcs, c.forced]; };
+	assert.deepEqual(caused([mark(7, 1), recalc(2)]), [1, 0], 'an element in Settings');
+	assert.deepEqual(caused([mark(8, 1, 9), recalc(2)]), [0, 0], 'an element outside, switched by other code');
+	assert.deepEqual(caused([mark(8, 1, 3), recalc(2)]), [1, 0], 'an element outside, switched by Settings code');
+	assert.deepEqual(caused([mark(8, 1, 5, 9), recalc(2)]), [0, 0], 'another script\'s animation handed on by the wrapper');
+	assert.deepEqual(caused([mark(8, 1, 5, 3), recalc(2)]), [1, 0], 'an animation Settings code starts itself');
+	assert.deepEqual(caused([recalc(2, 3, 9)]), [1, 0], 'a Settings step that other code asked for');
+	assert.deepEqual(caused([mark(7, 1), recalc(2), recalc(3)]), [1, 0], 'a cause counts for the one recalc after it');
+	assert.deepEqual(caused([recalc(2, 3), { name: 'Layout', ph: 'X', ts: 3, pid: 1, tid: 1, args: { beginData: { stackTrace: stack([3]) } } }]), [1, 1]);
+	const calm = { total: { style: 248, layout: 101, paint: 190 }, settings: { recalcs: 0, forced: 0, causes: {} }, all: { caret: 222 } };
+	const drained = { drained: true, queued: 0, waiting: '' };
+	const idle = (head, measured = true, warm = drained) => idleVerdict([{ measured, head, main: calm, warm: { head: warm, main: drained } }], 'basic-dark normal')[0];
+	assert.equal(idle(calm).ok, true);
+	assert.equal(idle({ ...calm, total: { style: 435, layout: 112, paint: 197 } }).ok, true, 'the total is printed and does not decide');
+	assert.equal(idle({ ...calm, settings: { recalcs: 1, forced: 0, causes: {} } }).ok, false);
+	assert.equal(idle({ ...calm, settings: { recalcs: 0, forced: 1, causes: {} } }).ok, false);
+	assert.equal(idle(calm, false).ok, false);
+	assert.equal(idle(calm, true, { drained: false, queued: 40, waiting: 'idle' }).ok, false, 'a warm-up queue that never empties is red');
+	const { memoryVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const heap = [['before Settings', 20e6], ['after 13 jumps', 29e6]];
+	const held = (o) => memoryVerdict([{ head: { measured: true, changed: 10, made: 40, alive: 0, heap, ...o }, main: { alive: 0, heap } }], 'normal')[0];
+	assert.equal(held({}).ok, true);
+	assert.equal(held({ alive: 1 }).ok, false, 'a held copy is red');
+	assert.equal(held({ made: 0 }).ok, false);
+	assert.equal(held({ measured: false }).ok, false);
+	assert.equal(held({ changed: 2 }).ok, false);
+
+	const { heldReportsVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const shown = { top: 2400, shown: 2, skipped: [] };
+	const reports = (o) => heldReportsVerdict([{ ch: 'general', visited: false, load: 1, by: 2400, wheel: { waiting: 3 }, told: 12, seen: [shown, shown, shown, shown], ...o }], 'basic-dark normal')[0];
+	assert.equal(reports({}).ok, true);
+	assert.equal(reports({ seen: [shown, { ...shown, skipped: ['one'] }, shown, shown] }).ok, false, 'one frame with a partly empty view is red');
+	assert.equal(reports({ told: 0 }).ok, false);
+	assert.equal(reports({ seen: [shown, shown, shown] }).ok, false);
+	assert.equal(reports({ seen: [shown, shown, shown, { ...shown, top: 0 }] }).ok, false, 'a view the wheel did not move proves nothing');
+
+	const { galleryPlaceVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const gallery = (unforced, held) => galleryPlaceVerdict({ unforced: { frames: 12, without: 0, came: true, row: 'theme', moved: 0, ...unforced }, held: { frames: 7, early: false, top: 807, row: { id: 'wallpaper', y: 38 }, came: true, after: 38, ...held } }, 'glass-light sandbox').map((c) => c.ok);
+	assert.deepEqual(gallery({}, {}), [true, true]);
+	assert.deepEqual(gallery({ moved: 1155 }, {}), [false, true], 'a top row that moves with no frame held is red');
+	assert.deepEqual(gallery({}, { after: -1117 }), [true, false], 'a top row the arriving gallery pushes away is red');
+	assert.deepEqual(gallery({ frames: 0 }, {}), [false, true]);
+	assert.deepEqual(gallery({ came: false }, { came: false }), [false, false]);
+	for (const unproven of [{ frames: 0 }, { early: true }, { top: 0 }, { row: null }, { after: null }]) assert.equal(gallery({}, unproven)[1], false, JSON.stringify(unproven));
+
+	const { elsewhereVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const elsewhere = (c) => elsewhereVerdict([{ ch: 'general', ready: true, applied: true, finished: 6737, height: 6737, waiting: 5, ...c }], 'basic-dark normal').map((row) => row.ok);
+	assert.deepEqual(elsewhere({}), [true, true]);
+	assert.deepEqual(elsewhere({ height: 9272 }), [false, true], 'a chapter that arrives at an estimate is red');
+	for (const unproven of [{ ready: false }, { applied: false }, { height: null }, { finished: null }]) assert.equal(elsewhere(unproven)[0], false, JSON.stringify(unproven));
+	assert.equal(elsewhere({ waiting: 0 })[1], false);
+
+	const { keyJumpVerdict, narrowVerdict, rowTextVerdict, KEY_JUMP } = await import('../checks/perf-settings-chapter.check.mjs');
+	const [end, , track, search] = KEY_JUMP.inputs;
+	const jump = (o) => keyJumpVerdict([{ ch: 'code', input: end, late: false, bar: 0, seen: { waiting: 12, what: 'End' }, got: { went: 17000, target: null }, want: { went: 17000, target: null }, ...o }], 'basic-dark normal')[0];
+	assert.equal(jump({}).ok, true);
+	assert.equal(jump({ got: { went: 15500, target: null } }).ok, false, 'an End that stops short is red');
+	assert.equal(jump({ input: KEY_JUMP.inputs[4], want: { went: 2376, target: null }, got: { went: 2231, target: null } }).ok, false, 'three PageDowns that land 145 px off are red');
+	assert.equal(jump({ seen: null }).ok, false);
+	assert.equal(jump({ seen: { waiting: 12, what: 'PageDown', top: 9 } }).ok, false, 'a page already 9 px down when the key comes is not the case');
+	assert.equal(jump({ seen: { waiting: 0, what: 'End' } }).ok, false, 'a just-pressed case with nothing waiting proves nothing');
+	assert.equal(jump({ late: true, seen: { waiting: 0, what: 'End' } }).ok, true);
+	assert.equal(jump({ late: true }).ok, false, 'a complete case with lists still waiting is not one');
+	assert.equal(jump({ want: { went: 0, target: null }, got: { went: 0, target: null } }).ok, false, 'an input that moves nothing proves nothing');
+	assert.equal(jump({ input: track, bar: 0, seen: { waiting: 12, what: 'settings-document' } }).ok, false, 'no scroll bar, no press');
+	assert.equal(jump({ input: track, bar: 16, seen: { waiting: 12, what: 'setting-row' } }).ok, false, 'a press beside the bar is not a press in it');
+	assert.equal(jump({ input: track, bar: 16, seen: { waiting: 12, what: 'settings-document' } }).ok, true);
+	assert.equal(jump({ input: search, got: { went: 9000, target: 300 }, want: { went: 9000, target: 120 } }).ok, false, 'the searched setting has to stand at the same height');
+	assert.equal(jump({ input: search, got: { went: 9000, target: 120 }, want: { went: 9000, target: 120 } }).ok, true);
+	const { landedThenStill, endThenVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const at = (y) => ({ a: y, b: y + 100 });
+	const film = (...rows) => rows.map((y, n) => [n * 100, at(y)]);
+	assert.deepEqual(landedThenStill(film(0, 0, 300, 792, 792, 792, 792, 792), 100), { shown: true, landed: true, after: 200, moved: 0 }, 'a smooth scroll lands and stays');
+	assert.equal(landedThenStill(film(0, 0, 792, 792, 792, 792, 0, 0), 100).moved, 792, 'a late jump after the landing is seen');
+	assert.equal(landedThenStill(film(0, 0, 0, 0, 0, 0), 100).shown, false, 'a lost input never shows');
+	const toEnd = (...rows) => rows.map((y, n) => [n * 100, at(y), y >= 792]);
+	assert.deepEqual(landedThenStill(toEnd(0, 0, 791, 791, 791, 791, 792, 792), 100, true), { shown: true, landed: true, after: 500, moved: 0 }, 'the last pixel to the end is not a move');
+	assert.equal(landedThenStill(toEnd(0, 0, 791, 791, 791, 791, 792, 792), 100).moved, 1, 'where the end is not the mark it is one');
+	assert.equal(landedThenStill(toEnd(0, 0, 792, 792, 794, 794), 100, true).moved, 2, 'a move after the end is reached counts');
+	assert.deepEqual(landedThenStill(toEnd(0, 0, 791, 791, 791, 791), 100, true), { shown: true, landed: false, after: 400, moved: null }, 'a page that stops short never stands');
+	const endPair = (o) => endThenVerdict([{ ch: 'code', input: 'End then PageUp', sent: true, waiting: 9, heard: 0, known: true, moves: true, shown: true, landed: true, after: 90, moved: 0, off: 0, ...o }], 'basic-dark normal').map((row) => row.ok);
+	assert.deepEqual(endPair({}), [true, true]);
+	assert.deepEqual(endPair({ moved: 786 }), [false, true]);
+	assert.deepEqual(endPair({ off: 1890 }), [true, false]);
+	assert.deepEqual(endPair({ shown: false }), [false, true]);
+	assert.deepEqual(endPair({ waiting: 0 }), [false, false]);
+	assert.deepEqual(endPair({ heard: 1 }), [false, false]);
+	assert.deepEqual(endPair({ known: false }), [false, false]);
+	assert.deepEqual(endPair({ input: 'End and stay', end: 0 }), [true, true, true]);
+	assert.deepEqual(endPair({ input: 'End and stay', end: 0, landed: false }), [false, true, true]);
+	assert.deepEqual(endPair({ input: 'End and stay', end: 6 }), [true, true, false]);
+	assert.deepEqual(endPair({ input: 'End and stay', end: 0, waiting: 0 }), [false, false, false]);
+
+	const never = { ch: 'code', where: 5.5, late: false, wheel: 5000, full: 5000, fullTheme: 'basic-dark', went: 5000, waiting: 9, after: 60, from: 0, theme: 'basic-dark', opened: ['general', 'code'] };
+	const narrow = (o) => narrowVerdict([{ ...never, asked: 720, panel: 720, ...o }], 'basic-dark normal')[0];
+	assert.equal(narrow({}).ok, true);
+	assert.equal(narrow({ panel: 722 }).ok, false, 'a page of another width proves nothing');
+	assert.equal(narrow({ asked: 1920, panel: 1025 }).ok, true);
+	assert.equal(narrow({ asked: 1920, panel: 720 }).ok, false);
+	assert.equal(narrow({ went: 4000 }).ok, false);
+
+	const words = (o) => rowTextVerdict([{ ...never, kind: 'Japanese', applied: true, ...o }], 'basic-dark normal')[0];
+	assert.equal(words({}).ok, true);
+	assert.equal(words({ applied: false }).ok, false, 'unchanged rows prove nothing');
+	assert.equal(words({ went: 4000 }).ok, false);
+
+	console.log('PASS FO-265 scroll rewrite: each new verdict fails on the fault and passes its neighbour');
+}
+
+{
+	const { flingFilm, flingVerdict, FLING_FILM, lateCards, lateCardReading, listFinishVerdict, rosterPlace } = await import('../checks/perf-settings-chapter.check.mjs');
+	const view = { width: 1920, height: 1080 }, box = { x: 627, y: 143, width: 685, height: 912 }, W = FLING_FILM.width, H = FLING_FILM.height, wheel = 1_000_000;
+	const all = Array.from({ length: FLING_FILM.bands }, (_, k) => k), without = (...gone) => all.filter((k) => !gone.includes(k));
+	const frame = (phase, inked = all, ground = () => 45) => {
+		const data = Buffer.alloc(W * H * 4);
+		for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+			const i = (y * W + x) * 4, band = Math.floor((y - 84) / 27), inDoc = x >= 313 && x < 656 && y >= 71 && y < 527;
+			const ink = inDoc && inked.includes(band) && (y + phase) % 9 < 2 && (x + phase) % 9 < 6;
+			const g = ink ? 210 : inDoc ? ground(band) : 20;
+			data[i] = data[i + 1] = data[i + 2] = g; data[i + 3] = 255;
+		}
+		return encodePng({ width: W, height: H, data });
+	};
+	const at = (from, n, png) => Array.from({ length: n }, (_, k) => [from + k * 16.7, png]);
+	const mask = (inked) => all.map((k) => (inked.includes(k) ? 1 : 0));
+	const run = (seq, opts) => flingFilm(seq.map(([dt, png]) => ({ wall: wheel + dt, png })), { box, view, wheel, ...opts });
+	const moveOk = (px) => flingVerdict({ committed: true, pending: 3, targetPending: true, wheel: 1200, wheelPending: 3, wheelTargetPending: true, sampled: true, start: 0, top: 2900, moved: 2900, height: 880, targetInView: true, empty: [] }, px)[3].ok;
+	const SRC = frame(0), top = [0, 1, 2, 3], END = frame(4, top), BLANK = frame(4, []);
+	const endFilm = [...at(-83.5, 5, SRC), ...at(16.7, 20, END)];
+	const endDom = (settledAt, settled = mask(top)) => ({ dom: { source: mask(all), settled, settledAt, max: 1000 } });
+	assert.equal(run(endFilm, endDom(1000)).atEnd, true);
+	assert.equal(moveOk(run(endFilm, endDom(1000))), true, 'at the real end the strips that hold text are judged, however few');
+	assert.equal(moveOk(run(endFilm, endDom(771))), false, '229 px short of the real end one occupied quarter still fails');
+	assert.equal(moveOk(run(endFilm, endDom(997))), true, 'a wheel landing within its 3 px tolerance is at the end');
+	assert.equal(moveOk(run(endFilm, endDom(996))), false, '4 px short is not the end');
+	assert.equal(moveOk(run(endFilm, endDom(1000, mask([])))), false, 'a real end with no strip holding text cannot pass');
+	assert.equal(moveOk(run([...at(-83.5, 5, SRC), ...at(16.7, 1, BLANK), ...at(33.4, 20, END)], endDom(1000))), false, 'one empty frame at the real end fails');
+
+	const DST = frame(4), held = without(4, 10), mid = { dom: { source: mask(all), settled: mask(held), settledAt: 500, max: 1000 } };
+	const rim = (png) => run([...at(-83.5, 5, SRC), ...at(16.7, 4, png), ...at(83.5, 20, DST)], mid);
+	const late = rim(frame(4, held));
+	assert.equal(late.bad.length, 0, 'a strip with no text or control is not a blank');
+	assert.deepEqual(late.late, { ms: 66.8, strips: { 4: 66.8, 10: 66.8 } }, 'and it is listed with how long it was missing');
+	assert.ok(rim(frame(4, without(2, 4, 10))).bad.length > 0, 'a strip with text missing is still a blank');
+	const wide = run([...at(-83.5, 5, SRC), ...at(16.7, 4, frame(4, without(4, 5, 6))), ...at(83.5, 20, DST)], { dom: { source: mask(all), settled: mask(without(4, 5, 6)), settledAt: 500, max: 1000 } });
+	assert.equal(wide.bad.length, 0, 'the quarter rule reads only the strips that hold something');
+	assert.deepEqual(Object.keys(wide.late.strips), ['4', '5', '6']);
+	const shifted = frame(4, held, (band) => (band >= 8 ? 90 : 45));
+	assert.equal(run([...at(-83.5, 5, SRC), ...at(16.7, 4, shifted), ...at(83.5, 20, DST)], { ...mid, jump: true }).bad.length, 0, 'a frame nearer the finished view than the source view is judged by the finished page');
+	const stale = frame(0, without(4), (band) => (band >= 8 ? 75 : 45));
+	assert.ok(run([...at(-83.5, 5, SRC), ...at(16.7, 4, stale), ...at(83.5, 20, DST)], { ...mid, jump: true }).bad.length > 0, 'a frame nearer the source view is still judged by the source view');
+
+	const label = 'basic-dark normal';
+	const card = { name: 'Publisher', x0: 60, y0: 120, x1: 620, y1: 520 };
+	const rimmed = (rimLit) => {
+		const png = decodePng(frame(4, all));
+		for (let y = 71; y < 527; y++) for (let x = 313; x < 656; x++) {
+			const off = Math.min(...[card.y0, card.y1].map((edge) => Math.abs(y - Math.round((box.y + edge) * 0.5))), ...[card.x0, card.x1].map((edge) => Math.abs(x - Math.round((box.x + edge) * 0.5))));
+			if (off <= 3) png.data.set(rimLit && off === 0 ? [255, 255, 255, 255] : [45, 45, 45, 255], (y * W + x) * 4);
+		}
+		return encodePng(png);
+	};
+	const RIM = rimmed(true), BARE = rimmed(false);
+	const rimHeld = (frames) => run([...at(-83.5, 5, SRC), ...at(16.7, frames, BARE), ...at(16.7 * (frames + 1), 30, RIM)], { dom: { source: mask(all), settled: mask(all), settledAt: 500, max: 1000, cards: [card] } });
+	const prompt = rimHeld(0), slow = rimHeld(6);
+	assert.equal(prompt.cards.Publisher, 0, 'a rim drawn with the landing is on time');
+	assert.ok(slow.cards.Publisher >= 80, `a rim held back is timed from the landing: ${slow.cards.Publisher}`);
+	const film = (ms, name = 'Publisher') => ({ read: true, cards: { [name]: ms }, strips: 0 });
+	const reading = (mine, main) => lateCardReading(mine, main, label);
+	assert.equal(lateCards([{ px: slow }]).cards.Publisher, slow.cards.Publisher);
+	const later = reading([film(400)], [film(100), film(150)]);
+	assert.equal('ok' in later, false, 'a reading carries no verdict');
+	assert.match(later.name, /reading only, no verdict/);
+	assert.match(later.detail, /Publisher: 400 ms, main 150 ms, main's spread 50 ms/, 'both pages\' times are reported');
+	assert.equal(later.spread, 'Publisher: 100 to 150 ms');
+	assert.match(reading([film(0)], []).detail, /no card rim was late after the landing/);
+	assert.match(reading([film(400)], [lateCards([])]).detail, /films could not be read/, 'an unread main film is said');
+	assert.match(reading([], [film(0)]).detail, /no film of this page could be read/);
+	assert.match(reading([film(400, 'Only here')], [film(0)]).detail, /Only here only on this page \(400 ms\); Publisher only on main/, 'a card one page shows is listed, never skipped silently');
+
+	const sample = (landed, y, seen, waiting) => ({ height: 9000, waiting, landed, places: new Map([['row', y]]), inView: new Map([['row', seen]]) });
+	const finish = (...samples) => listFinishVerdict([{ ch: 'code', where: 2.5, late: false, samples }], label)[0].ok;
+	assert.equal(finish(sample(false, 100, 100, 9), sample(true, 100, 130, 0)), true, 'as drawn in the view is compared only from the landing on');
+	assert.equal(finish(sample(false, 100, 100, 9), sample(true, 100, 100, 4), sample(true, 100, 102, 0)), false, 'a view that moves 2 px after the landing fails');
+	assert.equal(finish(sample(false, 100, 100, 9), sample(false, 102, 100, 4), sample(true, 102, 100, 0)), false, 'a list growing 2 px before the landing fails');
+	assert.equal(finish(sample(false, 100, 100, 9), sample(true, 100, 100, 4), sample(true, 102, 102, 0)), false, 'a list growing 2 px after the landing fails');
+	assert.equal(finish(sample(false, 100, 100, 9), sample(false, 100, 100, 0)), false, 'a wheel that never lands fails');
+
+	assert.equal(rosterPlace({ top: 9700, view: 900, max: 10000, rosterTop: 9500, rosterHeight: 500 }), 9100, 'near the page\'s end the roster sits lower, with a view of room below');
+	assert.equal(rosterPlace({ top: 4000, view: 900, max: 10000, rosterTop: 4200, rosterHeight: 500 }), 4000, 'a centered roster with room stays');
+	assert.equal(rosterPlace({ top: 10000, view: 900, max: 10000, rosterTop: 10400, rosterHeight: 400 }), null, 'a roster only in the last view has no such place');
+
+	const scaled = (tops, more = {}) => scaledRowVerdict([{ scale: 125, zoom: 1.25, complete: true, at: 100, seen: tops.map((top) => ({ height: 40, drawn: 50, top })), ...more }], label)[0];
+	assert.equal(scaled([100, 100.8, 99.2]).ok, true, 'a row within 1 screen px stays');
+	assert.equal(scaled([100, 101.2]).ok, false, 'a row 1.2 screen px from where it stood fails');
+	assert.equal(scaled([100, null]).ok, false, 'a row taken out of the page fails');
+	assert.equal(scaled([100], { zoom: 1 }).ok, false, 'a page not at the scale proves nothing');
+	assert.equal(scaled([100], { at: null }).ok, false, 'no row in view proves nothing');
+	assert.equal(scaledRowVerdict([{ scale: 125, zoom: 1.25, complete: true, at: 100, seen: [{ height: 40, drawn: 40, top: 100 }] }], label)[0].ok, false, 'content above that kept its height proves nothing');
+
+	const slid = (tops, more = {}) => slidingRowVerdict([{ resting: 100, pressed: 10, flipped: true, seen: tops.map((top) => ({ top })), ...more }], label)[0];
+	assert.equal(slid([100, 100.5, 99.5]).ok, true, 'a row at its resting place passes');
+	assert.equal(slid([100, 110]).ok, false, 'a row left where the slide drew it fails');
+	assert.equal(slid([100], { pressed: 0 }).ok, false, 'a slide already over at the press proves nothing');
+	assert.equal(slid([100], { flipped: false }).ok, false, 'a press that switched nothing proves nothing');
+	assert.equal(slid([], { pressed: null }).ok, false, 'no sliding section caught proves nothing');
+
+	const lateAt = (y) => ({ y, px: Math.round(y) });
+	const heldLate = (after, more = {}) => lateHeightsVerdict([{ kind: 'wheel', moment: 'stopped', before: lateAt(300), moved: true, released: true, shrink: 977, mode: 'user with no anchor', after: after.map((y) => y == null ? null : lateAt(y)), ...more }], label)[0];
+	const unmeasured = (row) => !row.ok && row.detail.startsWith('not measured: ');
+	const red = (row) => !row.ok && !row.detail.startsWith('not measured: ');
+	assert.equal(heldLate([300, 300.5]).ok, true, 'a row that stays while the pages above shrink passes');
+	assert.ok(red(heldLate([-677, 300])), 'a row that left and came back after the view stopped fails');
+	assert.equal(heldLate([300], { shrink: -2859 }).ok, true, 'pages above that grew are a real change');
+	assert.ok(unmeasured(heldLate([300], { shrink: 0 })), 'pages above that kept their height prove nothing');
+	assert.ok(unmeasured(heldLate([300], { moved: false })), 'a view that did not move proves nothing');
+	assert.ok(unmeasured(heldLate([300], { released: false })), 'heights never released prove nothing');
+	assert.ok(red(heldLate([null])), 'a row taken out of the page fails');
+	assert.ok(unmeasured(heldLate([300], { before: null })), 'no row to follow proves nothing');
+	assert.equal(heldLate([751.9], { before: lateAt(753.1) }).ok, true, 'one painted pixel is inside the limit');
+	assert.ok(red(heldLate([302])), 'two painted pixels off fails');
+	assert.ok(red(heldLate([298])), 'two painted pixels short fails');
+	assert.ok(unmeasured(heldLate([300], { moment: 'in turn', groups: [900, 40] })), 'fewer than three pages in turn proves nothing');
+	assert.ok(unmeasured(heldLate([300], { moment: 'in turn', groups: [900, 0, 40] })), 'a page that took no new height proves nothing');
+	assert.equal(heldLate([300], { moment: 'in turn', groups: [900, -300, 40] }).ok, true, 'three pages in turn that leave the row pass');
+	const flow = (px, ended = []) => px.map((at, i) => ({ px: at, y: at, t: i * 16, ended: ended.includes(i) }));
+	const movingLate = (frames, more = {}) => heldLate([frames.at(-1).px], { moment: 'moving', before: lateAt(frames[0].px), frames, releasedAt: 1, bound: { step: 40, every: 16 }, ...more });
+	assert.equal(movingLate(flow([100, 130, 170, 200, 200], [4])).ok, true, 'a row that only follows the key passes');
+	assert.ok(red(movingLate(flow([100, 130, 110, 200]))), 'a frame against the key fails');
+	assert.ok(red(movingLate(flow([100, 130, 800, 820]))), 'a jump past the scroll\u2019s own step fails');
+	assert.equal(movingLate(flow([100, 130, 210]).map((frame, i) => i === 2 ? { ...frame, t: 48 } : frame)).ok, true, 'a missed frame carries two steps');
+	assert.ok(red(movingLate(flow([100, 130, 160, 190], [2]))), 'a row that moves after the view came to rest fails');
+	assert.ok(unmeasured(movingLate(flow([100, 130]), { bound: null })), 'no run to take the step from proves nothing');
+	const nearEnd = (after, more = {}) => heldLate(after, { kind: 'standing still', moment: 'still', moved: false, room: 120, lastShrink: 210, lastDrawn: false, ...more });
+	assert.equal(nearEnd([300]).ok, true, 'a row that stays near the end passes');
+	assert.ok(red(nearEnd([510])), 'a row pulled by the end of the page fails');
+	assert.ok(unmeasured(nearEnd([300], { lastDrawn: true })), 'a last page drawn before its height arrived proves nothing');
+	assert.ok(unmeasured(nearEnd([300], { lastShrink: 100 })), 'a last page that lost less than the room below proves nothing');
+	assert.equal(nearEnd([300], { room: 500, lastShrink: 708 }).ok, true, 'a row 500 px from the end that stays passes');
+	assert.ok(unmeasured(nearEnd([300], { room: 500 })), 'a last page that lost less than 500 px proves nothing with 500 px below');
+
+	const walk = (px, rested) => [...px, ...Array(6).fill(px.at(-1))].map((at, i) => ({ px: at, scroll: 1000 - at, over: i >= rested, all: true }));
+	const first = (frames, more = {}) => firstMoveVerdict([{ input: 'page up', moved: true, frames, ...more }], label)[0];
+	assert.equal(first(walk([50, 200, 450, 700, 700], 4)).ok, true, 'a row that only follows the key passes');
+	assert.ok(red(first(walk([50, 450, 205, 700], 3))), 'a frame against the key fails');
+	assert.equal(first(walk([50, 450, 449, 700], 3)).ok, true, 'one painted pixel against is inside the limit');
+	assert.ok(red(first([...walk([50, 450, 700, 700], 2), { px: 690, scroll: 310, over: true, all: true }])), 'a row that moves after rest fails');
+	assert.equal(first(walk([50, 450, 700], 9).concat(Array(30).fill({ px: 700, scroll: 300, over: false, all: true }))).ok, true, 'thirty still frames are a rest when no end event comes');
+	assert.equal(first(walk([600, 300, 100, 100], 3), { input: 'page down' }).ok, true, 'a downward key moves the row up');
+	assert.ok(red(first(walk([600, 300, 420, 100], 3), { input: 'wheel down' })), 'a frame against a downward wheel fails');
+	assert.ok(unmeasured(first(walk([50, 50], 1), { moved: false })), 'an input that moved nothing proves nothing');
+	assert.ok(unmeasured(first(walk([50, 200], 99))), 'a view never at rest proves nothing');
+	assert.ok(unmeasured(first([], { gap: 'no row stood in view to follow' })), 'no row to follow proves nothing');
+
+	assert.equal(first(walk([50, 200, 500, 611], 3), { input: 'long wheel up', asked: 561 }).ok, true, 'a wheel that lands where it asked passes');
+	assert.ok(red(first(walk([50, 200, 700, 950], 3), { input: 'long wheel up', asked: 561 })), 'a wheel that lands past what it asked fails');
+	assert.ok(red(first(walk([50, 200, 400, 400], 2), { input: 'long wheel up', asked: 561 })), 'a wheel that comes up short fails');
+	assert.equal(heldLate([-677, 300], { kind: 'scroll bar' }).reading, true, 'a scroll bar row is a reading');
+	assert.equal(heldLate([-677, 300]).reading, false, 'a wheel row is judged');
+
+	assert.equal(nearEnd([0], { atEnd: true, before: lateAt(0), room: 500, lastShrink: 791 }).ok, true, 'a reader at the end who stays there passes');
+	assert.ok(red(nearEnd([756], { atEnd: true, before: lateAt(0), room: 500, lastShrink: 791 })), 'a reader left far above the end fails');
+
+	assert.ok(red(nearEnd([300], { sameCall: lateAt(640) })), 'a row moved by the heights call and put back by a later repair fails');
+	assert.equal(nearEnd([300], { sameCall: lateAt(300) }).ok, true, 'a row the heights call leaves in place passes');
+
+	console.log('PASS FO-265 scroll-check corrections: real end, strips with text, landing, roster place');
 }

@@ -25,7 +25,13 @@ async function patchRect(t, f) {
 		const sc = document.querySelector('#settings-document') || document.querySelector('#panel-settings');
 		if (!sc) return null;
 		const b = sc.getBoundingClientRect();
-		return { x: Math.round(b.right - 76), y: Math.round(b.bottom - 52), width: 48, height: 32 };
+		let right = Math.min(b.right, innerWidth), bottom = Math.min(b.bottom, innerHeight);
+		for (let n = sc.parentElement; n; n = n.parentElement) {
+			const { overflowX, overflowY } = getComputedStyle(n), a = n.getBoundingClientRect();
+			if (overflowX !== 'visible') right = Math.min(right, a.right);
+			if (overflowY !== 'visible') bottom = Math.min(bottom, a.bottom);
+		}
+		return { x: Math.round(right - 76), y: Math.round(bottom - 52), width: 48, height: 32 };
 	});
 	if (!r) return null;
 	let ox = 0, oy = 0;
@@ -75,13 +81,23 @@ export function lookHeld(look, got) {
 	return family === 'nier' ? !!(got.nier && String(got.theme).endsWith('-' + mode)) : !got.nier && got.theme === look;
 }
 
-/* the page's own Basic Dark sample, taken once while Basic Dark is what is painted (a fresh page in this kit) */
+async function paintLook(f, look, nier) {
+	await f.evaluate(async ([theme, on]) => {
+		const [family, mode] = theme.split('-');
+		if (window.PM_NIER && PM_NIER.on() !== on) await PM_NIER.set(on, { persist: false });
+		if (!on) { PM_THEME.setFamily(family, { persist: false }); PM_THEME.setMode(mode, { persist: false }); }
+	}, [look, nier]);
+	await f.waitForFunction(settled, null, { timeout: 20000 }).catch(() => {});
+	await appFrames(f, 4);
+}
+
 export async function captureBaseline(t, f) {
 	if (baselines.has(t)) return baselines.get(t);
 	await f.waitForFunction(settled, null, { timeout: 15000 }).catch(() => {});
-	const got = await painted(f);
-	if (!lookHeld('basic-dark', got)) return null;
-	const s = await steadySample(t, f);
+	const was = await painted(f), away = !lookHeld('basic-dark', was);
+	if (away) await paintLook(f, 'basic-dark', false);
+	const s = lookHeld('basic-dark', await painted(f)) ? await steadySample(t, f) : null;
+	if (away) await paintLook(f, was.theme, was.nier);
 	if (s) baselines.set(t, s);
 	if (readNote(s)) t.log(`Basic Dark baseline: ${readNote(s)}`);
 	return s;
@@ -164,8 +180,7 @@ export async function setLookBySetting(t, f, look, { toGeneral = true } = {}) {
 /* right before a measurement: is the look the cell names what is painted? */
 export async function guardPaintedLook(t, f, look, where) {
 	if (t.args.lookBite) {   // the bite: the page painted back to Basic Dark at the moment of measuring, as the reset did
-		await f.evaluate(async () => { if (window.PM_NIER && PM_NIER.on()) await PM_NIER.set(false, { persist: false }); PM_THEME.setFamily('basic', { persist: false }); PM_THEME.setMode('dark', { persist: false }); });
-		await f.waitForFunction(settled, null, { timeout: 20000 }).catch(() => {});
+		await paintLook(f, 'basic-dark', false);
 		await t.page.waitForTimeout(600);
 	}
 	try {

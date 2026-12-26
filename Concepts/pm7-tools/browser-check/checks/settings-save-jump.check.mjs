@@ -1,4 +1,5 @@
 // FO-165: visible frame positions only. Instrumented builds are diagnostic only; no product flag or hook ships.
+import { press } from '../helpers/press.mjs';
 import fs from 'node:fs/promises';
 import { LOOKS } from '../browser-check.config.mjs';
 import {setLookBySetting, guardPaintedLook, setMotionMedia, setMotionApp} from '../helpers/settings-look.mjs';
@@ -48,7 +49,8 @@ export const tests={
     await f.locator(SW).scrollIntoViewIfNeeded();
     if(input==='Space') await f.locator(SW).focus();
     await f.evaluate(arm,{sw:SW,ms:1100});
-    if(input==='click') await f.locator(SW).click(); else await f.locator(SW).press('Space');
+    const pressed=input==='click'?await press(f,f.locator(SW),{scroll:false}):await f.locator(SW).press('Space');
+    if(pressed&&!pressed.ok) await t.check(`${tag}: the press reaches the switch`,false,JSON.stringify(pressed));
     await f.evaluate(()=>window.__fo165done);
     const r=await f.evaluate(()=>window.__fo165);
     const span=k=>Math.max(...r.frames.map(v=>v[k]))-Math.min(...r.frames.map(v=>v[k]));

@@ -10,6 +10,7 @@
 // layout shift inside Settings. A second test runs four cases in each of the ten looks at 1280x900.
 // --set size=860x900 --set cases=providers,web --set looks=nier-dark (or none) limit the matrix; --set probe=1 logs reads.
 import { LOOKS } from '../browser-check.config.mjs';
+import { press } from '../helpers/press.mjs';
 import { setLookBySetting, guardPaintedLook, captureBaseline, setMotionMedia, setMotionApp } from '../helpers/settings-look.mjs';
 
 const SIZES = [[860, 900], [1920, 1080]];
@@ -134,8 +135,9 @@ async function runCase(t, f, w, h, name, tagPre, look = 'basic-dark') {
 		// the look the cell names is what is painted right now (astra-review-l1s: the old matrix measured Basic Dark)
 		if (!(await guardPaintedLook(t, f, look, `${tagPre} ${name} ${step}`))) continue;
 		const sampling = f.evaluate(SAMPLE, 1100);
-		await f.locator('[data-fo130="switch"]').click();
+		const pressed = await press(f, f.locator('[data-fo130="switch"]'), { scroll: false });
 		await sampling;
+		if (!pressed.ok) await t.check(`${tagPre} ${name} ${step}: the press reaches the switch`, false, JSON.stringify(pressed));
 		const r = await f.evaluate(RESULT);
 		if (t.args.probe) t.log(`${tagPre} ${name} ${step} ${JSON.stringify(r)}`);
 		const tag = `${tagPre} ${name} (${armed.label}) ${step}${viaButton ? ' with Turn on' : ''}`;

@@ -24,9 +24,14 @@
 // `--set settle=<ms>` waits after each look change (default 4000).
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { pageHref, sourcePage } from '../helpers/page-path.mjs';
+import { press as pointerPress } from '../helpers/press.mjs';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
+import { endTraceRecorder, endTraceReport } from '../helpers/end-trace.mjs';
 import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 
 const ALL = ['basic-light', 'basic-dark', 'friendly-light', 'friendly-dark', 'glass-light', 'glass-dark', 'retro-light', 'retro-dark', 'nier-light', 'nier-dark'];
@@ -338,7 +343,7 @@ export function hoverVerdict(rows) {
    Compare the chapter's pre-input frames with the source view, then compare against the destination from input time.
    FO-248P: a frame after the input still identical to the source view (under FLING_FILM.held of its pixels changed) is
    the view held while the page works, not a blank (flingFilm). */
-export const FLING_FILM = { bands: 16, inset: 24, edge: 24, floor: 0.01, blank: 0.008, keep: 0.3, held: 0.002, width: 960, height: 540, entrance: { ms: 220, shift: 4, fade: 0.1, resample: 0.5, empty: 0.001, line: 0.6 } };
+export const FLING_FILM = { bands: 16, inset: 24, edge: 24, floor: 0.01, blank: 0.008, keep: 0.3, held: 0.002, endTolerance: 3, rim: 4, width: 960, height: 540, entrance: { ms: 220, shift: 4, fade: 0.1, resample: 0.5, empty: 0.001, line: 0.6 } };
 export async function filmFling(client) {
 	const frames = [];
 	const on = (ev) => {
@@ -364,6 +369,18 @@ export function filmBands(img, rect, bands = FLING_FILM.bands, T = FLING_FILM.ed
 	}
 	return out;
 }
+export function rimDetail(img, box, sx, sy, card, T = FLING_FILM.edge) {
+	const w = img.width, d = img.data, lum = (x, y) => { const i = (y * w + x) * 4; return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; };
+	const x0 = Math.round((box.x + card.x0) * sx), x1 = Math.round((box.x + card.x1) * sx), y0 = Math.round((box.y + card.y0) * sy), y1 = Math.round((box.y + card.y1) * sy), h = Math.round(FLING_FILM.rim * sx);
+	const left = Math.max(0, Math.round(box.x * sx)), top = Math.max(0, Math.round(box.y * sy)), right = Math.min(w, Math.round((box.x + box.width) * sx)) - 1, bottom = Math.min(img.height, Math.round((box.y + box.height) * sy)) - 1;
+	let n = 0, edges = 0;
+	for (const [a, b, c, e] of [[x0 - h, x1 + h, y0 - h, y0 + h], [x0 - h, x1 + h, y1 - h, y1 + h], [x0 - h, x0 + h, y0 + h, y1 - h], [x1 - h, x1 + h, y0 + h, y1 - h]])
+		for (let y = Math.max(top, c); y < Math.min(bottom, e); y++) for (let x = Math.max(left, a); x < Math.min(right, b); x++) {
+			const l = lum(x, y);
+			n++; if (Math.abs(l - lum(x + 1, y)) >= T || Math.abs(l - lum(x, y + 1)) >= T) edges++;
+		}
+	return n ? edges / n : 0;
+}
 export function domBands({ bands, inset, line, sourceTop }) {
 	const sc = document.querySelector('#pm-settings-root #settings-document');
 	if (!sc) return Promise.resolve(null);
@@ -388,9 +405,10 @@ export function domBands({ bands, inset, line, sourceTop }) {
 		return out;
 	};
 	const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-	const settled = read(), was = sc.scrollTop, goal = Math.max(0, Math.min(sourceTop, sc.scrollHeight - sc.clientHeight));
+	const seen = () => { const v = sc.getBoundingClientRect(); return [...sc.querySelectorAll('.o55-group')].flatMap((n) => { const r = n.getBoundingClientRect(), name = n.querySelector('h1, h2, h3, h4')?.textContent.trim(); return name && n.checkVisibility() && r.bottom > v.top && r.top < v.bottom ? [{ name, x0: r.left - v.left, y0: r.top - v.top, x1: r.right - v.left, y1: r.bottom - v.top }] : []; }); };
+	const cards = seen(), settled = read(), was = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight, goal = Math.max(0, Math.min(sourceTop, max));
 	sc.scrollTo({ top: goal, behavior: 'instant' });
-	return frame().then(() => { const at = sc.scrollTop, source = Math.abs(at - goal) <= 1 ? read() : null; sc.scrollTo({ top: was, behavior: 'instant' }); return frame().then(() => ({ source: source && [...source], settled: [...settled], sourceWho: source && source.who, settledWho: settled.who, sourceTop: goal, readAt: at, settledAt: was })); });
+	return frame().then(() => { const at = sc.scrollTop, source = Math.abs(at - goal) <= 1 ? read() : null; sc.scrollTo({ top: was, behavior: 'instant' }); return frame().then(() => ({ source: source && [...source], settled: [...settled], sourceWho: source && source.who, settledWho: settled.who, sourceTop: goal, readAt: at, settledAt: was, max, cards })); });
 }
 /* Frames are sorted {wall, png} pairs. The box and viewport are in top-page CSS pixels. Wheel and commit
    are the input and Code chapter commit times on the capture clock (epoch ms). */
@@ -407,7 +425,15 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 	const rect = { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(imgs[0].width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(imgs[0].height, Math.round((box.y + box.height - i) * sy)) };
 	const rows = frames.map((f, k) => ({ i: k, dt: +(f.wall - wheel).toFixed(1), bands: filmBands(imgs[k], rect), quarters: filmBands(imgs[k], rect, 4) }));
 	const lastRow = rows.at(-1), settled = lastRow.bands, judged = settled.filter((v) => v >= FLING_FILM.floor).length;
-	const judgedQuarters = lastRow.quarters.filter((v) => v >= FLING_FILM.floor).length;
+	const finished = dom && dom.settled, quarterSize = FLING_FILM.bands / lastRow.quarters.length;
+	const quarterDetail = (r, q, content) => {
+		const held = r.bands.slice(q * quarterSize, (q + 1) * quarterSize).filter((v, k) => !content || content[q * quarterSize + k]);
+		return held.length && held.length < quarterSize ? held.reduce((n, v) => n + v, 0) / held.length : r.quarters[q];
+	};
+	const judgedQuarters = lastRow.quarters.filter((v, q) => quarterDetail(lastRow, q, finished) >= FLING_FILM.floor).length;
+	const atEnd = !!finished && dom.max > 0 && dom.settledAt >= dom.max - FLING_FILM.endTolerance;
+	const textStrips = finished ? settled.filter((v, k) => finished[k] && v >= FLING_FILM.floor).length : 0;
+	const judgeable = atEnd ? textStrips >= 1 : judgedQuarters >= 2;
 	const before = rows.findLast((r) => frames[r.i].wall < wheel && r.bands.some((v) => v >= FLING_FILM.floor));
 	const after = rows.filter((r) => frames[r.i].wall >= wheel);
 	const watched = rows.filter((r) => frames[r.i].wall >= Math.min(commit, wheel));
@@ -453,12 +479,29 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 		return false;
 	};
 	const change = src ? diff(last) : 0;
+	const marks = new Map();
+	const edgeMarks = (img) => {
+		if (!marks.has(img)) {
+			const d = img.data, w = img.width, lum = (p) => 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2], out = [];
+			for (let y = rect.y0; y < rect.y1 - 1; y++) for (let x = rect.x0; x < rect.x1 - 1; x++) {
+				const p = (y * w + x) * 4, l = lum(p);
+				out.push(Math.abs(l - lum(p + 4)) >= FLING_FILM.edge || Math.abs(l - lum(p + w * 4)) >= FLING_FILM.edge ? 1 : 0);
+			}
+			marks.set(img, out);
+		}
+		return marks.get(img);
+	};
+	const alike = (a, b) => { const x = edgeMarks(a), y = edgeMarks(b); let both = 0, any = 0; for (let k = 0; k < x.length; k++) { both += x[k] & y[k]; any += x[k] | y[k]; } return any ? both / any : 0; };
 	for (const r of watched) {
 		const wall = frames[r.i].wall, reference = wall < wheel ? before || lastRow : lastRow;
-		const content = dom && dom[reference === before || (jump && change > 0 && differs(imgs[r.i], last) >= change / 2) ? 'source' : 'settled'];
-		r.bad = (r.quarters.some((v, k) => reference.quarters[k] >= FLING_FILM.floor && v < reference.quarters[k] * FLING_FILM.keep)
-			|| r.bands.some((v, k) => (!content || content[k]) && reference.bands[k] >= FLING_FILM.floor && v < Math.min(FLING_FILM.blank, reference.bands[k] * FLING_FILM.keep)))
-			&& !(src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held);
+		const stillSource = reference !== before && jump && change > 0 && differs(imgs[r.i], last) >= change / 2 && (!src || alike(imgs[r.i], src) > alike(imgs[r.i], last));
+		const content = dom && dom[reference === before || stillSource ? 'source' : 'settled'];
+		const short = (v, k) => reference.bands[k] >= FLING_FILM.floor && v < reference.bands[k] * FLING_FILM.keep;
+		const heldSource = !!src && wall >= wheel && diff(imgs[r.i]) < FLING_FILM.held;
+		r.bad = (r.quarters.some((v, q) => { const want = quarterDetail(reference, q, content), got = quarterDetail(r, q, content); return want >= FLING_FILM.floor && got < want * FLING_FILM.keep; })
+			|| r.bands.some((v, k) => (!content || content[k]) && short(v, k) && v < FLING_FILM.blank))
+			&& !heldSource;
+		r.late = content && !heldSource && !stillSource && reference === lastRow ? r.bands.flatMap((v, k) => (!content[k] && short(v, k) ? [k] : [])) : [];
 	}
 	const moved = src ? diff(last) : 0;
 	const viewOf = (ref) => ref === src ? 'source' : ref === last ? 'settled' : moved > 0 && diff(ref) >= moved / 2 ? 'settled' : 'source';
@@ -485,6 +528,20 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 	}
 	const dest = src && moved > 0 ? after.find((r) => r.bad || diff(imgs[r.i]) >= moved / 2) || null : null;
 	const shown = src && moved > 0 ? after.find((r) => !r.bad && diff(imgs[r.i]) >= moved / 2) || null : null;
+	const arrived = dest ? after.filter((r) => r.i >= dest.i) : [], late = { ms: 0, strips: {} };
+	for (let k = 0; k < FLING_FILM.bands; k++) {
+		const missing = arrived.findLastIndex((r) => r.late.includes(k));
+		if (missing < 0) continue;
+		const ms = +(arrived[Math.min(arrived.length - 1, missing + 1)].dt - dest.dt).toFixed(1);
+		late.strips[k] = ms; late.ms = Math.max(late.ms, ms);
+	}
+	const cards = {};
+	for (const card of (arrived.length && dom && dom.cards) || []) {
+		const want = rimDetail(last, box, sx, sy, card);
+		if (want < FLING_FILM.floor) continue;
+		const missing = arrived.findLastIndex((r) => rimDetail(imgs[r.i], box, sx, sy, card) < want * FLING_FILM.keep);
+		cards[card.name] = missing < 0 ? 0 : +(arrived[Math.min(arrived.length - 1, missing + 1)].dt - dest.dt).toFixed(1);
+	}
 	/* The marker prompts frames at vsync, but CDP can omit display frames. Keep the three-capture-median
 	   gate around arrival. Even in an accepted gap, a blank shorter than about two capture intervals can
 	   go unwitnessed. The shortest real blank was one display frame (batch-21 RTX, frame 892). */
@@ -496,7 +553,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 	const resolved = median > 0 && spanGap != null && spanGap <= 3 * median;
 	const estimate = (gap) => Math.max(0, Math.round(gap / median) - 1);
 	const unwitnessed = median > 0 ? watched.reduce((n, r) => n + (r.i ? estimate(r.dt - rows[r.i - 1].dt) : 0), 0) : null;
-	return { frames: frames.length, scale: +sx.toFixed(3), rect, settled, moved: +moved.toFixed(4), judged, judgedQuarters, source: before ? before.bands : null,
+	return { frames: frames.length, scale: +sx.toFixed(3), rect, settled, moved: +moved.toFixed(4), judged, judgedQuarters, atEnd, scroll: finished ? { at: dom.settledAt, max: dom.max } : null, textStrips, judgeable, late, cards: dest && dom && dom.cards ? cards : null, source: before ? before.bands : null,
 		after: after.length, dest, shown: shown && { i: shown.i, dt: shown.dt }, median, spanGap: spanGap == null ? null : +spanGap.toFixed(1), resolved, unwitnessed,
 		timeline: rows.filter((r) => r.dt > -250 && r.dt < 500).map((r) => `${r.dt}:${r.bands.map((v) => Math.round(v * 1000)).join('/')}${r.bad ? '!' : r.entering ? '~' : ''}`).join(' '),
 		bad: watched.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })), entering: watched.filter((r) => r.entering).length, maxGap: gaps.length ? Math.max(...gaps) : null };
@@ -543,8 +600,8 @@ export function flingVerdict(r, film, route = 'terminal') {
 			detail: r.sampled ? `moved ${r.moved} px of a ${r.height} px view; ${R.target} in view ${!!r.targetInView}` : `no scroll-frame sample with ${R.target} in view (${r.framesBefore || 0} scroll frames past one viewport without it)` },
 		{ name: R.empty, ok: !!r.sampled && Array.isArray(r.empty) && r.empty.length === 0, detail: (r.empty || []).join(',') || 'no scroll-frame sample' },
 		{ name: `no blank or unfilled frames from the Code chapter commit through the ${input} and settle (screencast pixels)`,
-			ok: f.frames > 0 && f.judgedQuarters >= 2 && f.moved > 0 && !!f.dest && f.resolved === true && !f.dest.bad && f.bad.length === 0,
-			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no ${input} time, view or document box)` : `${f.frames} frames (${f.after} after the ${input}, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from commit${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}. An accepted gap can hide a blank shorter than about two capture intervals. The shortest observed real blank was one display frame.` }
+			ok: f.frames > 0 && f.judgeable === true && f.moved > 0 && !!f.dest && f.resolved === true && !f.dest.bad && f.bad.length === 0,
+			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no ${input} time, view or document box)` : `${f.frames} frames (${f.after} after the ${input}, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters${f.scroll ? `; at rest the page is scrolled to ${f.scroll.at} of ${f.scroll.max} px` : ''}${f.atEnd ? `; the page is at its real end, so its ${f.textStrips} strips with text or a control are judged in place of the quarter count` : ''}; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from commit${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}. An accepted gap can hide a blank shorter than about two capture intervals. The shortest observed real blank was one display frame.` }
 	].concat(R.input === 'wheel' ? [{ each: true, name: `FO-265 the wheel's move is on screen within ${FLING_PRESENT_MS} ms of its delivery (screencast: the first frame that shows it)`,
 		ok: !!f.shown && !f.unread && f.shown.dt <= FLING_PRESENT_MS,
 		detail: (!f.frames ? 'no screencast frames' : f.unread ? 'not read' : f.shown ? `first frame that shows the move at ${f.shown.dt} ms after the wheel (frame ${f.shown.i}, capture median ${f.median} ms)` : 'no frame shows the move') + (r.handler != null ? `; the page handled the first scroll event after it in ${r.handler} ms` : '') }] : []);
@@ -553,6 +610,31 @@ export function flingVerdict(r, film, route = 'terminal') {
    between the commit and a real wheel, within the same five-attempt budget. All attempts must witness travel
    and filled rows. At least one must actually exercise the pending target. */
 export const FLING_RETRY = { attempts: 5 };
+export const LATE_FILMS = 4;
+export function lateCards(attempts) {
+	const read = attempts.filter((a) => a.px && a.px.cards), cards = {};
+	for (const a of read) for (const [name, ms] of Object.entries(a.px.cards)) cards[name] = Math.max(cards[name] ?? 0, ms);
+	return { read: read.length > 0, cards, strips: read.reduce((n, a) => Math.max(n, a.px.late ? a.px.late.ms : 0), 0) };
+}
+export function lateCardReading(ours, mains, label) {
+	const films = (list) => list.filter((x) => x && x.read), mine = films(ours), main = films(mains);
+	const times = (list, name) => list.flatMap((x) => (name in x.cards ? [x.cards[name]] : []));
+	const names = (list) => [...new Set(list.flatMap((x) => Object.keys(x.cards)))];
+	const late = names(mine).filter((name) => Math.max(...times(mine, name)) > 0), spread = [], both = [], alone = [];
+	for (const name of names(main)) spread.push(`${name}: ${Math.min(...times(main, name))} to ${Math.max(...times(main, name))} ms`);
+	for (const name of names(mine)) {
+		const here = Math.max(...times(mine, name)), there = times(main, name);
+		if (!there.length) { if (here > 0 || main.length) alone.push(`${name} only on this page (${here} ms)`); continue; }
+		const most = Math.max(...there);
+		if (here > 0 || most > 0) both.push(`${name}: ${here} ms, main ${most} ms, main's spread ${+(most - Math.min(...there)).toFixed(1)} ms`);
+	}
+	for (const name of names(main)) if (!names(mine).includes(name)) alone.push(`${name} only on main (${Math.max(...times(main, name))} ms)`);
+	const strips = Math.max(0, ...mine.map((x) => x.strips));
+	const why = !mine.length ? 'no film of this page could be read' : late.length && !main.length ? 'the main page to compare with was not given, did not paint the look or its films could not be read (--set main=)' : '';
+	return { name: `${label}: reading only, no verdict: when each card's rim (a late glass edge) is painted after the landing, this page and main`,
+		spread: spread.join('; '),
+		detail: why || `${late.length ? `${mine.length} film(s) of this page, ${main.length} of main; ${[...both, ...alone].join('; ')}` : 'no card rim was late after the landing'}; longest late strip without text on this page ${strips} ms` };
+}
 const CAPTURE_GAPS = 'capture gaps (host load or renderer stall)';
 const execFileAsync = promisify(execFile);
 
@@ -680,11 +762,6 @@ async function restoreAllRow(t, f, surface) {
 	} finally { await f.evaluate(() => window.__pscRestore?.stop()); }
 }
 
-/* F's L1 (sol-review-fo196u): native Tab order is resolved against the controls that exist, so focus put back without
-   scrolling next to a section the first screen left unfilled must not pass over that section. In the moment Code & Tools
-   is committed, before any frame or idle time, focus goes to the last control of the section before BOUNDARY (then Tab)
-   or the first control of the section after it (then Shift+Tab); either key must land in BOUNDARY, as on main. Logged,
-   not judged: key -> focus moved (on a page that fills on the key, that is the fill). */
 const BOUNDARY = 'editor-terminal';
 const ARM_FOCUS = ([dir, boundary]) => {
 	const root = document.getElementById('pm-settings-root');
@@ -700,8 +777,10 @@ const ARM_FOCUS = ([dir, boundary]) => {
 		const link = root.querySelector('.domain-link.active');
 		if (!link || link.dataset.domain !== 'code') return;
 		const secs = [...root.querySelectorAll('#settings-document [data-section-id]')];
-		const i = secs.findIndex((s) => s.dataset.sectionId === boundary);
+		const waiting = secs.findIndex((s, k) => k > 0 && !!listOf(s) && listOf(s).getAttribute('data-o55-fill') === 'pending' && tabbable(secs[dir === 'forward' ? k - 1 : k + 1]).length > 0);
+		const i = waiting > 0 ? waiting : secs.findIndex((s) => s.dataset.sectionId === boundary);
 		if (i < 1 || i + 1 >= secs.length) return;
+		F.boundary = secs[i].dataset.sectionId;
 		mo.disconnect();
 		const from = dir === 'forward' ? tabbable(secs[i - 1]).at(-1) : tabbable(secs[i + 1])[0];
 		const list = listOf(secs[i]);
@@ -736,11 +815,12 @@ async function restoredFocusRow(t, f, surface, dir) {
 	await t.page.waitForTimeout(150);
 	const r = await f.evaluate(COLLECT_FOCUS);
 	const ms = (x) => (x && r.key ? Math.round(x - r.key) : null);
-	t.log(`${surface} ${key}: focus put back on "${r.fromLabel}" (${r.fromSection || '-'}) at the commit, ${r.pendingAtFocus} row lists pending, ${BOUNDARY} ${r.boundaryPending ? 'pending' : 'drawn'}; the key landed on "${r.toLabel}" (${r.toSection || '-'}); key -> focus moved ${ms(r.moved) ?? '-'} ms; ${BOUNDARY} filled ${r.filled ? `${ms(r.filled)} ms after the key` : r.boundaryPending ? 'not yet' : '(drawn at once)'}`);
-	await t.check(`${surface} ${key}: could judge: focus was put back next to ${BOUNDARY} at the commit, before the key`, r.set && r.at > 0 && r.key > r.at,
-		r.set ? `the key came ${Math.round(r.at - r.key)} ms before the focus` : `no control next to ${BOUNDARY} (from "${r.fromSection || 'none'}")`);
-	if (r.boundaryPending) await t.check(`${surface} ${key}: could judge: ${BOUNDARY} was still unfilled when the key came`, !(r.filled && r.filled < r.key), `filled ${Math.round(r.key - r.filled)} ms before the key`);
-	await t.check(`${surface} ${key} from restored focus lands in ${BOUNDARY}, the section next to it`, r.toSection === BOUNDARY, `landed on "${r.toLabel}" in ${r.toSection || 'no section'}`);
+	const boundary = r.boundary || BOUNDARY;
+	t.log(`${surface} ${key}: focus put back on "${r.fromLabel}" (${r.fromSection || '-'}) at the commit, ${r.pendingAtFocus} row lists pending, ${boundary} ${r.boundaryPending ? 'pending' : 'drawn'}; the key landed on "${r.toLabel}" (${r.toSection || '-'}); key -> focus moved ${ms(r.moved) ?? '-'} ms; ${boundary} filled ${r.filled ? `${ms(r.filled)} ms after the key` : r.boundaryPending ? 'not yet' : '(drawn at once)'}`);
+	await t.check(`${surface} ${key}: could judge: focus was put back next to ${boundary} at the commit, before the key`, r.set && r.at > 0 && r.key > r.at,
+		r.set ? `the key came ${Math.round(r.at - r.key)} ms before the focus` : `no control next to ${boundary} (from "${r.fromSection || 'none'}")`);
+	if (r.boundaryPending) await t.check(`${surface} ${key}: could judge: ${boundary} was still unfilled when the key came`, !(r.filled && r.filled < r.key), `filled ${Math.round(r.key - r.filled)} ms before the key`);
+	await t.check(`${surface} ${key} from restored focus lands in ${boundary}, the section next to it`, r.toSection === boundary, `landed on "${r.toLabel}" in ${r.toSection || 'no section'}`);
 }
 
 /* R92 P1: search lands at Spelling with the later More options groups still pending. Observe the real opening
@@ -1309,7 +1389,7 @@ export async function rosterEndRoute(t, surface) {
 		row.setAttribute('data-psc-guard','');return {rows:rows.length};
 	});
 	if (!found || !(await f.locator('[data-psc-guard]').count())) { await t.check(`${surface}: AI & Providers shows a roster with a provider row in view`, false, found ? `${found.rows} provider rows, none but the last wholly in view` : 'no roster'); return; }
-	await f.locator('[data-psc-guard]').click({position:{x:12,y:8}});
+	await pressWhereItStands(t, f, f.locator('[data-psc-guard]'), `${surface}: the press reaches the provider row`, {x:12,y:8});
 	await f.evaluate(()=>document.querySelector('[data-psc-guard]')?.removeAttribute('data-psc-guard'));
 	await t.page.waitForTimeout(500);
 	await f.evaluate(() => {
@@ -1341,7 +1421,7 @@ export async function wpkHomeRoute(t, surface) {
 	let wheels = 0;
 	for (; wheels < 40 && !(await inView()); wheels++) { await t.page.mouse.wheel(0,120); await guardSettle(f); }
 	if (!(await inView())) { await t.check(`${surface}: a real wheel brought the wallpaper picker's first tile into view`, false, `${wheels} wheel steps`); return; }
-	await f.locator('#pm-settings-root #settings-document .wpk-row .wpk-tile').first().click({position:{x:12,y:12}});
+	await pressWhereItStands(t, f, f.locator('#pm-settings-root #settings-document .wpk-row .wpk-tile').first(), `${surface}: the press reaches the wallpaper picker's first tile`, {x:12,y:12});
 	await t.page.waitForTimeout(500);
 	await f.evaluate((wheels) => {
 		const sc=document.querySelector('#pm-settings-root #settings-document'),first=sc.querySelector('.wpk-row .wpk-tile');
@@ -1416,7 +1496,7 @@ export async function endLandRoute(t, surface) {
 		} else {
 			/* a trusted click on a plain paragraph of the first view (inside no control), which leaves focus on the body */
 			const at=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';let p=null;for(const q of ['.pm51-section-title','.setting-label','p']){p=[...d.querySelectorAll(q)].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible'&&getComputedStyle(x).display!=='none';});if(p)break;}if(!p)return null;p.setAttribute('data-psc-end-text','');const r=p.getBoundingClientRect();return {x:Math.min(20,r.width/3),y:r.height/2};});
-			if (at) { await f.locator('[data-psc-end-text]').click({position:at}); await f.evaluate(()=>document.querySelector('[data-psc-end-text]')?.removeAttribute('data-psc-end-text')); await t.page.waitForTimeout(300); }
+			if (at) { await pressWhereItStands(t, f, f.locator('[data-psc-end-text]'), `${look} ${surface}: the press reaches the plain text`, at); await f.evaluate(()=>document.querySelector('[data-psc-end-text]')?.removeAttribute('data-psc-end-text')); await t.page.waitForTimeout(300); }
 		}
 		await f.evaluate((from) => {
 			const sc=document.querySelector('#pm-settings-root #settings-document');
@@ -1545,7 +1625,7 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 				/* FO-245 r4 (R143 high): a trusted click on plain text of the first view (a paragraph inside no control),
 				   which leaves focus on the page's body, then a trusted End */
 				const at=await f.evaluate(()=>{const d=document.querySelector('#pm-settings-root #settings-document'),v=d.getBoundingClientRect();const own='button, a, input, select, textarea, label, summary, [tabindex], [contenteditable], [data-action], .is-clickable, [role="button"], [role="link"], [role="tab"], [role="option"], [role="menuitem"], [role="switch"], [role="checkbox"]';let p=null;for(const q of ['.pm51-section-title','.setting-label','p']){p=[...d.querySelectorAll(q)].find(x=>{const r=x.getBoundingClientRect(),o=x.closest(own);return r.height>8&&r.width>40&&r.top>=v.top+40&&r.bottom<v.bottom-40&&!(o&&d.contains(o))&&x.textContent.trim().length>8&&getComputedStyle(x).visibility==='visible'&&getComputedStyle(x).display!=='none';});if(p)break;}if(!p)return null;p.setAttribute('data-psc-text-click','');const r=p.getBoundingClientRect();return {x:Math.min(20,r.width/3),y:r.height/2};});
-				if(at){await f.locator('[data-psc-text-click]').click({position:at});await f.evaluate(()=>document.querySelector('[data-psc-text-click]')?.removeAttribute('data-psc-text-click'));}
+				if(at){await pressWhereItStands(t, f, f.locator('[data-psc-text-click]'), `${look} ${surface}: the press reaches the plain text`, at);await f.evaluate(()=>document.querySelector('[data-psc-text-click]')?.removeAttribute('data-psc-text-click'));}
 				else t.log(`${look} ${surface} end-text attempt ${k}: no plain text in the document's first view to click`);
 				await t.page.keyboard.press('End');
 			}else if(route==='home'){
@@ -1584,17 +1664,20 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 			const view=t.page.viewportSize()||await t.page.evaluate(()=>({width:innerWidth,height:innerHeight}));
 			const dom=await f.evaluate(domBands,{bands:FLING_FILM.bands,inset:FLING_FILM.inset,line:FLING_FILM.entrance.line,sourceTop:r.sourceTop??r.start??0}).catch(()=>null);
 			const px=flingFilm(frames,{box:docBox,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom,jump:flingJump(r)});
-			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?dom.settledAt:'?'}); first visible content in band 0 at the source view: ${dom&&dom.sourceWho?dom.sourceWho[0]||'none':'unread'}, settled: ${dom&&dom.settledWho?dom.settledWho[0]||'none':'unread'}`);
+			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?`${dom.settledAt} of ${dom.max}`:'?'}); first visible content in band 0 at the source view: ${dom&&dom.sourceWho?dom.sourceWho[0]||'none':'unread'}, settled: ${dom&&dom.settledWho?dom.settledWho[0]||'none':'unread'}`);
+			t.log(`${look} ${surface} ${route} attempt ${k} card rims, ms from the landed frame: ${JSON.stringify(px.cards)}`);
 			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[docBox.x,docBox.y,docBox.width,docBox.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled, ~ held as the chapter entrance): ${px.timeline||'none'}`);
 			return {r,px};
 		} finally {await t.page.evaluate(()=>document.getElementById('psc-vsync-marker')?.remove()).catch(()=>{});if(film&&!frames.length)await film.stop().catch(()=>{});await client.detach().catch(()=>{});await f.evaluate(()=>window.__pscFling.stop());}
 	};
 	const attempts=await retryFling(attempt,FLING_RETRY.attempts,route);
 	for (const a of attempts) t.log(`${look} ${surface} ${route} fling attempt ${a.k}/${FLING_RETRY.attempts}: ${flingAttemptLine(a)}`);
+	if (hooks.measureOnly) return lateCards(attempts);
 	for (const row of flingRetryVerdict(attempts,route)) {
 		const cpu = row.kind === CAPTURE_GAPS ? await captureCpuDetail(t.run?.chromeHost) : '';
 		await t.check(`${look} ${surface}: ${row.name}`, row.ok, [row.detail, cpu].filter(Boolean).join('; '));
 	}
+	return lateCards(attempts);
 }
 
 /* FO-248P (R143 medium, exported for tools/settings-chapter.selftest.mjs): a held PageDown down a fresh Code & Tools. Each
@@ -1818,7 +1901,7 @@ export async function stepOwnerRoute(t, surface, kind) {
 	let r = { ...pick, keys: [] };
 	if (pick.control) {
 		await t.page.waitForTimeout(250);
-		if (kind === 'menu') { await f.locator('[data-psc-own]').click(); await t.page.waitForTimeout(400); }
+		if (kind === 'menu') { await pressWhereItStands(t, f, f.locator('[data-psc-own]'), `${surface}: the press reaches the ${kind} control`); await t.page.waitForTimeout(400); }
 		await f.evaluate(stepOwnerArm);
 		await f.evaluate((block) => { const R = window.__pscOwn, c = document.querySelector('[data-psc-own]'); R.blockClicks = block; R.clicks = 0; R.before = c ? ('value' in c ? String(c.value) : c.getAttribute('aria-valuenow')) : null; }, spec.effect === 'click');
 		for (const key of spec.keys) {
@@ -1954,10 +2037,26 @@ export async function flingRoute(t, surface, route, opts = {}) {
 		composited = true;
 		await t.check(`${surface}: the settings document is asked to scroll on the compositor (will-change ${wc})`, /scroll-position/.test(wc), wc);
 	}};
+	const ours = [];
 	for (const look of looks) {
 		await setLookBySetting(t,f,look);
 		if (!(await guardPaintedLook(t,f,look,`${look} ${surface}`))) return;
-		await runFlingLook(t, f, look, surface, route, hooks);
+		ours.push([look, await runFlingLook(t, f, look, surface, route, hooks)]);
+	}
+	for (const [look, first] of ours) {
+		const film = async (path, name) => {
+			const other = await openOtherPage(t, surface, path, look);
+			if (opts.composite) await other.addStyleTag({content:FLING_COMPOSITE});
+			await setLookBySetting(t,other,look);
+			return (await guardPaintedLook(t,other,look,`${name} ${surface}`)) ? runFlingLook(t, other, name, surface, route, {measureOnly:true}) : null;
+		};
+		const mine = [first], mains = [];
+		for (let k = 0; Object.values(first.cards).some((ms) => ms > 0) && t.args.main && k < LATE_FILMS; k++) {
+			mains.push(await film(t.args.main, `main ${look}`));
+			if (k < LATE_FILMS - 1) mine.push(await film(t.args.page, `again ${look}`));
+		}
+		const row = lateCardReading(mine, mains, `${look} ${surface}`);
+		t.log(`${row.name}: ${row.detail}; main's own runs: ${row.spread || 'not filmed'}`);
 	}
 }
 export const JUMP_STILL = { cases: [['code', 'ai', 3], ['general', 'code', 3.5], ['general', 'code', 4], ['code', 'general', 2.5]], tol: 2, soon: 150, settle: 1200, wait: 200, frames: 30, least: 6, span: 600 };
@@ -2446,16 +2545,27 @@ export function neverOpenedRecorder() {
 }
 const chapterLink = (f, ch) => f.locator(`#pm-settings-root .domain-link[data-domain="${ch}"]`).first();
 async function openSettingsLoad(t, surface, look) {
-	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	let f = await t.app.open({ sandbox: surface === 'sandbox' });
 	await t.app.look(look, { save: true });
+	if (t.args.reload && surface !== 'sandbox') {
+		f = await t.app.open({ sandbox: false });
+		const theme = await f.evaluate(() => document.documentElement.getAttribute('data-theme'));
+		if (theme !== look) throw new Error(`the saved look did not come back with the second load: ${theme}, not ${look}`);
+	}
 	await f.evaluate(neverOpenedRecorder);
 	await f.locator('#tab-settings').click();
 	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
 	await t.settle();
 	return f;
 }
+async function pressChapter(f, ch) {
+	const link = chapterLink(f, ch);
+	const reachable = await link.evaluate((n) => { const b = n.getBoundingClientRect(), at = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !!at && n.contains(at); });
+	if (!reachable) await f.locator('#pm-settings-root [data-action="toggle-rail"]').first().click();
+	await link.click();
+}
 async function openChapter(f, ch) {
-	await chapterLink(f, ch).click();
+	await pressChapter(f, ch);
 	await f.waitForFunction((c) => { const o = window.__pscNever.opened; return o[o.length - 1] === c; }, ch, { timeout: 10000 });
 }
 export async function neverOpenedRoute(t, surface) {
@@ -2492,6 +2602,10 @@ export function layoutTop(node, scroller) {
 	for (let n = node; n && n !== scroller; n = n.parentElement) { const { transform } = getComputedStyle(n); if (transform !== 'none') slide += new DOMMatrixReadOnly(transform).m42; }
 	return node.getBoundingClientRect().top - slide;
 }
+export function rosterPlace({ top, view, max, rosterTop, rosterHeight, show = 40 }) {
+	const place = Math.min(top, max - view), seen = Math.min(place + view, rosterTop + rosterHeight) - Math.max(place, rosterTop);
+	return place >= 0 && seen >= Math.min(show, rosterHeight) ? place : null;
+}
 export function listFinishVerdict(list, label) {
 	return list.map((c) => {
 		const first = c.samples[0], last = c.samples[c.samples.length - 1], size = c.where === 'end' ? 'past the end' : `of ${c.where} views`;
@@ -2501,9 +2615,9 @@ export function listFinishVerdict(list, label) {
 			const was = c.samples[n];
 			if (c.where === 'end' || c.late) see(now.height - was.height, `the page's scroll height at fill ${n + 1}`);
 			for (const [id, y] of now.places) if (was.places.has(id)) see(y - was.places.get(id), `${id} at fill ${n + 1}`);
-			for (const [id, y] of now.inView || []) if (was.inView?.has(id)) see(y - was.inView.get(id), `${id}, as drawn in the view, at fill ${n + 1}`);
+			if (was.landed !== false && now.landed !== false) for (const [id, y] of now.inView || []) if (was.inView?.has(id)) see(y - was.inView.get(id), `${id}, as drawn in the view, at fill ${n + 1}`);
 		});
-		const why = !first ? 'no sample was taken after the wheel' : last.waiting ? `${last.waiting} lists still waited at the end` : c.late ? (first.waiting ? 'the page that should be complete still had lists to draw' : '') : !first.waiting ? 'nothing was left to draw after the wheel, so nothing was finished' : c.samples.length < 2 ? 'no list was finished' : '';
+		const why = !first ? 'no sample was taken after the wheel' : last.landed === false ? 'the wheel never landed' : last.waiting ? `${last.waiting} lists still waited at the end` : c.late ? (first.waiting ? 'the page that should be complete still had lists to draw' : '') : !first.waiting ? 'nothing was left to draw after the wheel, so nothing was finished' : c.samples.length < 2 ? 'no list was finished' : '';
 		return { name: `${label}: FO-265 after a wheel ${size} into ${c.late ? 'a complete' : 'a fresh'} ${c.ch}, finishing its lists moves nothing`,
 			ok: !why && Math.abs(worst.px) <= LIST_FINISH.tol, detail: why || `${c.samples.length - 1} fills, ${last.places.size} sections and rows compared; furthest moved: ${worst.what}, ${Math.round(worst.px * 10) / 10} px` };
 	});
@@ -2511,22 +2625,24 @@ export function listFinishVerdict(list, label) {
 function listFinishRecorder(layoutTopSource) {
 	const layoutTop = new Function(`return ${layoutTopSource}`)();
 	const root = document.getElementById('pm-settings-root'), sc = root.querySelector('#settings-document'), R = window.__pscFinish = { samples: [], waiting: -1, stop: false };
-	const task = new MessageChannel(); let key = '', armed = false;
+	const task = new MessageChannel(), start = sc.scrollTop; let key = '', armed = false;
 	window.addEventListener('wheel', (e) => { if (e.isTrusted) requestAnimationFrame(() => { armed = true; }); }, { capture: true, passive: true, once: true });
 	const marks = () => [...sc.querySelectorAll(':is([data-o55-fill], [data-o55-fill-head])')].filter((n) => !n.closest('details:not([open])')).length;
 	task.port1.onmessage = () => {
 		if (R.stop || !sc.isConnected) return;
 		if (armed) {
 			R.waiting = marks();
-			const now = `${R.waiting}/${sc.querySelectorAll('.setting-row').length}`;
-			if (now !== key) {
-				key = now;
-				const view = sc.getBoundingClientRect(), from = view.top - sc.scrollTop, places = [], inView = [];
-				for (const n of sc.querySelectorAll('[data-section-id], .setting-row[id]')) { if (!n.checkVisibility({ contentVisibilityAuto: true })) continue; const b = n.getBoundingClientRect(), id = n.id || n.dataset.sectionId; if (!b.height) continue; places.push([id, Math.round((layoutTop(n, sc) - from) * 10) / 10]); if (b.bottom > view.top && b.top < view.bottom) inView.push([id, Math.round((b.top - from) * 10) / 10]); }
-				R.samples.push({ height: sc.scrollHeight, waiting: R.waiting, places, inView });
-			}
+			R.landed = R.landed || sc.scrollTop - start > sc.clientHeight / 2;
+			const now = `${R.waiting}/${sc.querySelectorAll('.setting-row').length}/${R.landed}`;
+			if (now !== key) { key = now; R.take(); }
 		}
 		requestAnimationFrame(() => task.port2.postMessage(0));
+	};
+	R.take = () => {
+		const view = sc.getBoundingClientRect(), from = view.top - sc.scrollTop, places = [], inView = [];
+		const entering = (n) => { for (let m = n; m && m !== sc; m = m.parentElement) if (m.classList.contains('will-reveal') || (m.classList.contains('is-revealed') && m.getAnimations().some((a) => a.playState === 'running'))) return true; return false; };
+		for (const n of sc.querySelectorAll('[data-section-id], .setting-row[id]')) { if (!n.checkVisibility({ contentVisibilityAuto: true })) continue; const b = n.getBoundingClientRect(), id = n.id || n.dataset.sectionId; if (!b.height) continue; places.push([id, Math.round((layoutTop(n, sc) - from) * 10) / 10]); if (b.bottom > view.top && b.top < view.bottom && !entering(n)) inView.push([id, Math.round((b.top - from) * 10) / 10]); }
+		R.samples.push({ height: sc.scrollHeight, waiting: R.waiting, landed: R.landed, places, inView });
 	};
 	requestAnimationFrame(() => task.port2.postMessage(0));
 	return true;
@@ -2547,14 +2663,2110 @@ export async function listFinishRoute(t, surface) {
 			const box = await f.locator('#settings-document').boundingBox();
 			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
 			await t.page.mouse.wheel(0, Math.round(box.height * (where === 'end' ? 200 : where)));
-			await f.waitForFunction(() => window.__pscFinish.waiting === 0, null, { timeout: LIST_FINISH.wait }).catch(() => {});
+			await f.waitForFunction(() => window.__pscFinish.waiting === 0 && window.__pscFinish.landed, null, { timeout: LIST_FINISH.wait }).catch(() => {});
 			await t.page.waitForTimeout(400);
-			const samples = await f.evaluate(() => { window.__pscFinish.stop = true; return window.__pscFinish.samples; });
+			const samples = await f.evaluate(() => { const R = window.__pscFinish; R.take(); R.stop = true; return R.samples; });
 			list.push({ ch, where, late, samples: samples.map((s) => ({ ...s, places: new Map(s.places), inView: new Map(s.inView) })) });
 		}
 		t.log(`${look} ${surface} lists finished: ${JSON.stringify(list.map((c) => [c.ch, c.where, c.late ? 'complete' : 'fresh', c.samples.map((s) => [s.waiting, s.height])]))}`);
 		for (const row of listFinishVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
 	}
+}
+
+export function scrollTraceRecorder() {
+	const root = document.getElementById('pm-settings-root'), R = window.__pscTrace = { events: [], inputs: [] };
+	const at = () => Math.round(performance.now() * 10) / 10, scroller = () => root.querySelector('#settings-document');
+	const top = () => Math.round((scroller()?.scrollTop ?? -1) * 10) / 10;
+	const say = (...x) => { R.events.push([at(), ...x]); if (R.events.length > 4000) R.events.splice(0, 1000); };
+	const waiting = () => [...root.querySelectorAll('#settings-document :is([data-o55-fill], [data-o55-fill-head], [data-workspace-mounted="false"])')].filter((n) => !n.closest('details:not([open])')).length;
+	for (const name of ['scrollTo', 'scroll', 'scrollBy']) {
+		const real = Element.prototype[name];
+		Element.prototype[name] = function (...a) {
+			if (this.id !== 'settings-document') return real.apply(this, a);
+			const from = this.scrollTop, out = real.apply(this, a);
+			say(name, from, typeof a[0] === 'object' ? a[0].top : a[1], this.scrollTop);
+			return out;
+		};
+	}
+	const property = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop');
+	Object.defineProperty(Element.prototype, 'scrollTop', { configurable: true, get: property.get, set(v) { if (this.id === 'settings-document') say('scrollTop=', property.get.call(this), v); property.set.call(this, v); } });
+	const into = Element.prototype.scrollIntoView;
+	Element.prototype.scrollIntoView = function (...a) { if (scroller()?.contains(this)) say('scrollIntoView', this.id, top()); return into.apply(this, a); };
+	const input = (kind, what) => {
+		const seen = { kind, what, wall: performance.timeOrigin + performance.now(), top: Math.round(top()), waiting: waiting(), theme: document.documentElement.getAttribute('data-theme') };
+		R.inputs.push(seen);
+		say(kind, what, seen.top, seen.waiting);
+	};
+	const options = { capture: true, passive: true };
+	window.addEventListener('wheel', (e) => { if (e.isTrusted) input('wheel', Math.round(e.deltaY)); }, options);
+	window.addEventListener('keydown', (e) => { if (e.isTrusted) input('key', e.key); }, options);
+	window.addEventListener('pointerdown', (e) => { if (e.isTrusted) input(e.target.closest?.('[data-search-result]') ? 'result' : 'press', e.target.id || String(e.target.className).slice(0, 40)); }, options);
+	root.addEventListener('scroll', (e) => { if (e.target.id === 'settings-document') say('scroll', top(), e.target.scrollHeight); }, options);
+	return true;
+}
+async function openTracedLoad(t, surface, look) {
+	const f = await openSettingsLoad(t, surface, look);
+	await f.evaluate(scrollTraceRecorder);
+	return f;
+}
+async function logTrace(t, f, name) {
+	const events = await f.evaluate(() => window.__pscTrace.events.splice(0));
+	t.log(`trace ${name}: ${JSON.stringify(events)}`);
+}
+const lastInput = (f, kind) => f.evaluate((k) => window.__pscTrace.inputs.filter((i) => i.kind === k).pop() || null, kind);
+async function overDocument(t, f) {
+	const box = await f.locator('#settings-document').boundingBox();
+	await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+	return box;
+}
+
+export const NEVER_BLANK = { cases: [['code', 4], ['general', 3]], far: 200, share: 0.5, rest: 1000 };
+export function neverBlankVerdict(list, label) {
+	return list.map((c) => {
+		const finished = list.find((o) => o.late && o.ch === c.ch && o.way === c.way), settled = finished?.seen[finished.seen.length - 1]?.bands ?? 0;
+		const need = Math.ceil(settled * NEVER_BLANK.share), moved = c.seen.filter((f) => !(c.way === 'up' && f.still)), least = moved.reduce((a, f) => f.bands < a.bands ? f : a, { bands: Infinity, dt: 0 });
+		const why = !c.wheel ? 'no wheel was seen' : !c.late && !c.wheel.waiting ? 'nothing was left to draw at the wheel, so this load proves nothing' : c.late && c.wheel.waiting ? `${c.wheel.waiting} lists or pages still waited in the page that should be complete`
+			: c.way === 'up' && c.wheel.top < c.by ? `the wheel up started at ${c.wheel.top} px, not far enough down` : !(settled > 0) ? 'the finished page showed no content to compare with'
+				: c.way === 'up' && !(c.start >= finished.start) ? `the view far down showed content in ${c.start} bands before the wheel, the finished page in ${finished.start}` : !moved.length ? 'no frame of the moved view was filmed after the wheel' : '';
+		return { name: `${label}: FO-265 a long wheel ${c.way} in ${c.late ? 'a complete' : 'a just-pressed'} ${c.ch} never films an empty chapter area`,
+			ok: !why && least.bands >= need,
+			detail: why || `${moved.length} filmed frames of the moved view after a ${c.by} px wheel; the emptiest shows content in ${least.bands} of ${FLING_FILM.bands} bands at ${least.dt} ms, at least ${need} wanted, the finished page rests with ${settled}; ${moved.filter((f) => f.bands < need).length} frames below that, the last at ${moved.filter((f) => f.bands < need).pop()?.dt ?? 'none'} ms; ${c.wheel.waiting} lists or pages still to draw at the wheel` };
+	});
+}
+export function filmedDetail(png, box, view) {
+	const img = decodePng(png), sx = img.width / view.width, sy = img.height / view.height, i = FLING_FILM.inset;
+	return filmBands(img, { x0: Math.max(0, Math.round((box.x + i) * sx)), y0: Math.max(0, Math.round((box.y + i) * sy)), x1: Math.min(img.width, Math.round((box.x + box.width - i) * sx)), y1: Math.min(img.height, Math.round((box.y + box.height - i) * sy)) });
+}
+async function filmedWheel(t, f, client, box, by, before) {
+	const first = new Promise((done) => client.once('Page.screencastFrame', done));
+	const film = await filmFling(client);
+	await first;
+	if (before) await before();
+	await t.page.mouse.wheel(0, by); await t.page.waitForTimeout(NEVER_BLANK.rest);
+	const frames = await film.stop(), wheel = await lastInput(f, 'wheel'), from = wheel?.wall ?? Infinity;
+	const read = (x) => filmedDetail(x.png, box, { width: 1920, height: 1080 }), count = (detail) => detail.filter((v) => v >= FLING_FILM.floor).length;
+	const start = frames.filter((x) => x.wall < from).pop(), was = start && read(start), after = frames.filter((x) => x.wall >= from);
+	const seen = after.map((x) => {
+		const detail = read(x);
+		return { dt: Math.round(x.wall - from), bands: count(detail), still: !!was && detail.every((v, i) => (v >= FLING_FILM.floor) === (was[i] >= FLING_FILM.floor) && Math.abs(v - was[i]) <= FLING_FILM.floor) };
+	});
+	return { by: Math.abs(by), wheel, start: was ? count(was) : 0, seen, frames: after };
+}
+async function farDrawn(t, f) {
+	await f.waitForFunction(() => window.__pscTrace.inputs.some((i) => i.kind === 'wheel') && document.querySelector('#pm-settings-root #settings-document').scrollTop > 0, null, { timeout: 5000 });
+	await f.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+function keepFrames(t, run, name) {
+	const { frames, ...rest } = run;
+	if (t.args.frames && frames.length) {
+		const emptiest = rest.seen.reduce((a, f, i) => !f.still && f.bands < rest.seen[a].bands ? i : a, rest.seen.length - 1);
+		writeFileSync(`${t.args.frames}/${name}-emptiest-${rest.seen[emptiest].dt}ms.png`, frames[emptiest].png);
+		writeFileSync(`${t.args.frames}/${name}-rest.png`, frames[frames.length - 1].png);
+	}
+	return rest;
+}
+export async function neverBlankRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		for (const [ch, views] of NEVER_BLANK.cases) {
+			const other = ch === 'code' ? 'general' : 'code';
+			for (const [late, way] of [[true, 'both'], [false, 'down'], [false, 'up']]) {
+				const f = await openTracedLoad(t, surface, look);
+				await setLookBySetting(t, f, look);
+				if (!(await guardPaintedLook(t, f, look, `${look} ${surface}`))) return;
+				await openChapter(f, other);
+				if (late) { await openChapter(f, ch); await f.evaluate(wheelDistanceMap); await restAtTop(t, f); }
+				const box = await overDocument(t, f), client = await t.page.context().newCDPSession(t.page);
+				const press = late ? null : async () => { await chapterLink(f, ch).click(); await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55); };
+				const down = Math.round(box.height * views), far = Math.round(box.height * NEVER_BLANK.far), named = `${look}-${surface}-${ch}-${late ? 'complete' : 'fresh'}`;
+				try {
+					if (way !== 'up') list.push({ ch, late, way: 'down', ...keepFrames(t, await filmedWheel(t, f, client, box, down, press), `${named}-down`) });
+					if (way !== 'down') {
+						if (press) await press();
+						await t.page.mouse.wheel(0, far); await farDrawn(t, f);
+						list.push({ ch, late, way: 'up', ...keepFrames(t, await filmedWheel(t, f, client, box, -down, null), `${named}-up`) });
+					}
+				} finally { await client.detach().catch(() => {}); }
+				await logTrace(t, f, `${look} ${surface} never blank ${ch} ${late ? 'complete' : way}`);
+			}
+		}
+		t.log(`${look} ${surface} never blank: ${JSON.stringify(list.map((c) => [c.ch, c.way, c.late ? 'complete' : 'fresh', c.by, c.wheel?.top, c.wheel?.waiting, c.start, c.seen.map((x) => [x.dt, x.bands, x.still ? 1 : 0])]))}`);
+		for (const row of neverBlankVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+function quietFrames(frames) {
+	return new Promise((done) => {
+		const root = document.getElementById('pm-settings-root');
+		let left = frames, was = '', spent = 0;
+		const seen = new MutationObserver(() => { left = frames; });
+		seen.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-o55-fill', 'data-o55-fill-head', 'data-workspace-mounted'] });
+		const step = () => {
+			const sc = root.querySelector('#settings-document'), now = sc ? `${sc.scrollTop}/${sc.scrollHeight}` : '';
+			left = now === was ? left - 1 : frames; was = now; spent += 1;
+			if (left > 0 && spent < 1800) return requestAnimationFrame(step);
+			seen.disconnect(); done(left <= 0);
+		};
+		requestAnimationFrame(step);
+	});
+}
+async function atRest(t, f) {
+	if (!(await f.evaluate(quietFrames, 30))) t.log('the Settings page never came to rest');
+}
+export const WHEEL_PAIR = { cases: { code: [[2, 4], [2, 'end']], general: [[2, 3]] }, later: 1000 };
+export function wheelPairVerdict(list, label) {
+	return list.map((c) => {
+		const second = c.second === 'end' ? 'one past the end' : `one of ${c.second} views`;
+		const why = c.wheels.length !== 2 ? `${c.wheels.length} wheels were seen` : c.full == null || c.went == null ? 'no row in view to measure from' : !c.wheels[0].waiting ? 'nothing was left to draw at the first wheel, so this load proves nothing'
+			: !c.later && !c.wheels[1].waiting ? 'nothing was left to draw at the second wheel, so this load proves nothing' : '';
+		return { name: `${label}: FO-265 two long wheels ${c.later ? '1 s apart' : 'in a row'} (${c.first} views, then ${second}) in a just-pressed ${c.ch} go as far as on another load's finished page`,
+			ok: !why && Math.abs(c.went - c.full) <= WHEEL_DISTANCE.tol,
+			detail: why || `went ${c.went} px, the finished page of another load ${c.full} px (${c.full - c.went} px short) for wheels of ${c.sizes.join(' and ')} px in a page that can go ${c.max} px; ${c.wheels.map((w) => w.waiting).join(' and ')} lists or pages still to draw at the two wheels` };
+	});
+}
+async function wheelPair(t, f, sizes, later) {
+	await t.page.mouse.wheel(0, sizes[0]);
+	if (later) await t.page.waitForTimeout(later);
+	await t.page.mouse.wheel(0, sizes[1]); await atRest(t, f);
+}
+export async function wheelPairRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		for (const [ch, pairs] of Object.entries(WHEEL_PAIR.cases)) {
+			const other = ch === 'code' ? 'general' : 'code';
+			const ref = await openTracedLoad(t, surface, look);
+			await setLookBySetting(t, ref, look);
+			if (!(await guardPaintedLook(t, ref, look, `${look} ${surface}`))) return;
+			await openChapter(ref, other); await openChapter(ref, ch);
+			const map = await ref.evaluate(wheelDistanceMap), box = await overDocument(t, ref), wants = [];
+			const sized = ([first, second]) => [Math.round(box.height * first), Math.round(box.height * (second === 'end' ? 200 : second))];
+			const travel = async (f, second) => { const at = await f.evaluate(wheelDistanceWhere); return wheelTravel(map, at.rows, second === 'end' ? 'end' : null, at.rest); };
+			for (const pair of pairs) { await restAtTop(t, ref); await wheelPair(t, ref, sized(pair), 0); wants.push(await travel(ref, pair[1])); }
+			await logTrace(t, ref, `${look} ${surface} wheel pair ${ch} finished`);
+			for (const [n, pair] of pairs.entries()) for (const later of [0, WHEEL_PAIR.later]) {
+				const f = await openTracedLoad(t, surface, look);
+				await openChapter(f, other);
+				await chapterLink(f, ch).click();
+				await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+				await wheelPair(t, f, sized(pair), later);
+				const wheels = await f.evaluate(() => window.__pscTrace.inputs.filter((i) => i.kind === 'wheel'));
+				list.push({ ch, first: pair[0], second: pair[1], later, sizes: sized(pair), max: map.max, full: wants[n], went: await travel(f, pair[1]), wheels });
+				await logTrace(t, f, `${look} ${surface} wheel pair ${ch} ${pair.join('+')} ${later ? 'apart' : 'in a row'}`);
+			}
+		}
+		t.log(`${look} ${surface} wheel pairs: ${JSON.stringify(list.map((c) => [c.ch, c.first, c.second, c.later, c.full, c.went, c.wheels.map((w) => w.waiting)]))}`);
+		for (const row of wheelPairVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const KEY_JUMP = { inputs: ['End', 'PageDown', 'a press in the scroll bar\'s track', 'a search jump', 'three PageDowns'], chapters: ['code', 'general'], bar: 16, track: 0.85, repeat: { presses: 3, apart: 80, after: 300 } };
+export function keyJumpVerdict(list, label) {
+	return list.map((c) => {
+		const search = c.input === KEY_JUMP.inputs[3], track = c.input === KEY_JUMP.inputs[2];
+		const why = track && !(c.bar > 0) ? 'no scroll bar is drawn to press' : !c.seen ? 'the input was not seen' : c.seen.top > 0 ? `the page stood at ${c.seen.top} px when the input came, not at its top` : track && c.seen.what !== 'settings-document' ? `the press landed on ${c.seen.what}, not on the scroll bar`
+			: c.late && c.seen.waiting ? `${c.seen.waiting} lists or pages still waited in the chapter that should be complete` : !c.late && !c.seen.waiting ? 'nothing was left to draw at the input, so this load proves nothing'
+				: c.got.went == null || c.want.went == null ? 'no row in view to measure from' : c.want.went <= WHEEL_DISTANCE.tol ? 'the input did not move the finished page' : search && c.want.target == null ? 'the searched setting is not in view on the finished page' : '';
+		const at = (x) => search ? `${x.went} px, the setting ${x.target == null ? 'out of view' : `${Math.round(x.target)} px from the top`}` : `${x.went} px`;
+		return { name: `${label}: FO-265 ${c.input} right after ${c.late ? 'a complete' : 'a just-pressed'} ${c.ch} lands where it does on another load's finished page`,
+			ok: !why && Math.abs(c.got.went - c.want.went) <= WHEEL_DISTANCE.tol && (!search || (c.got.target != null && Math.abs(c.got.target - c.want.target) <= WHEEL_DISTANCE.tol)),
+			detail: why || `landed at ${at(c.got)}; the finished page at ${at(c.want)}; ${c.seen.waiting} lists or pages still to draw at the input` };
+	});
+}
+function drawScrollBar(width) {
+	const style = document.createElement('style');
+	style.textContent = `#pm-settings-root #settings-document { scrollbar-width: auto !important; } #pm-settings-root #settings-document::-webkit-scrollbar { width: ${width}px !important; }`;
+	document.head.append(style);
+}
+function sectionHeights() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), tall = (n) => n ? Math.round(n.getBoundingClientRect().height * 10) / 10 : null;
+	return { top: Math.round(sc.scrollTop * 10) / 10, view: sc.clientHeight, height: sc.scrollHeight, sections: [...sc.querySelectorAll('.settings-section[data-section-id]')].map((n) => ({ id: n.dataset.sectionId, at: Math.round((n.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop) * 10) / 10, section: tall(n), list: tall(n.querySelector(':scope > .setting-list')), head: tall(n.querySelector('[data-o55-fill-head]')), rows: n.querySelectorAll('.setting-row').length, waits: !!n.querySelector(':scope > .setting-list:is([data-o55-fill]), [data-o55-fill-head]') })) };
+}
+const titleSpot = async (f) => { const box = await f.locator('#settings-document .o55-group-title').first().boundingBox(); return { x: box.x + 6, y: box.y + 8 }; };
+const atMs = (t, from, ms) => t.page.waitForTimeout(Math.max(0, ms - (Date.now() - from)));
+async function keyJumpInput(t, f, input, target, beforeKey = async () => {}, pressed = null, spot = null) {
+	const [end, pageDown, track, , thrice] = KEY_JUMP.inputs;
+	if (input === end || input === pageDown || input === thrice) {
+		const at = spot || await titleSpot(f);
+		await t.page.mouse.click(at.x, at.y);
+		await beforeKey();
+		if (input !== thrice) await t.page.keyboard.press(input);
+		else if (pressed === null) for (let n = 0; n < KEY_JUMP.repeat.presses; n++) { await t.page.keyboard.press(pageDown); await atRest(t, f); }
+		else {
+			await atMs(t, pressed, KEY_JUMP.repeat.after);
+			const first = Date.now();
+			for (let n = 0; n < KEY_JUMP.repeat.presses; n++) { await atMs(t, first, n * KEY_JUMP.repeat.apart); await t.page.keyboard.press(pageDown); }
+		}
+	} else if (input === track) {
+		const box = await f.locator('#settings-document').boundingBox();
+		await t.page.mouse.click(box.x + box.width - KEY_JUMP.bar / 2, box.y + box.height * KEY_JUMP.track);
+	} else {
+		const field = f.locator('#pm-settings-root input[placeholder^="Search settings"]').first();
+		await field.click(); await field.fill(target.label);
+		await f.locator(`[data-search-result][data-search-payload*='"id":"${target.id}"']`).first().click();
+	}
+	await atRest(t, f);
+}
+async function keyJumpRead(f, map, input, target) {
+	const at = await f.evaluate(wheelDistanceWhere);
+	const seen = await f.evaluate(([search, back]) => window.__pscTrace.inputs.filter((i) => search ? i.kind === 'result' : i.kind === 'key' || i.kind === 'press').at(-back) || null, [input === KEY_JUMP.inputs[3], input === KEY_JUMP.inputs[4] ? KEY_JUMP.repeat.presses : 1]);
+	return { seen, at: { went: wheelTravel(map, at.rows, input === KEY_JUMP.inputs[0] ? 'end' : null, at.rest), target: target ? at.rows[target.row] ?? null : null } };
+}
+function holdFramesAskedByTheNextClick(untilAnotherChapterIsDrawn) {
+	const real = window.requestAnimationFrame, held = [], scrollTo = Element.prototype.scrollTo;
+	let asking = false, writes = 0;
+	Element.prototype.scrollTo = function (...args) { if (this.id === 'settings-document') writes += 1; return scrollTo.apply(this, args); };
+	window.__pscScrollWrites = () => writes;
+	const drawn = () => document.querySelector('#pm-settings-root #settings-document [data-workspace-block]')?.dataset.workspaceBlock;
+	const before = drawn(), swapped = new MutationObserver(() => { if (drawn() && drawn() !== before) { asking = false; swapped.disconnect(); } });
+	window.addEventListener('click', () => {
+		asking = true;
+		if (untilAnotherChapterIsDrawn) swapped.observe(document.querySelector('#pm-settings-root'), { childList: true, subtree: true });
+		else setTimeout(() => { asking = false; }, 0);
+	}, { capture: true, once: true });
+	window.requestAnimationFrame = (frame) => asking ? held.push(frame) : real.call(window, frame);
+	window.__pscAnotherChapterDrawn = () => !!drawn() && drawn() !== before;
+	window.__pscHeldFrames = () => held.length;
+	window.__pscRunHeldFramesHoldingTheirs = () => new Promise((done) => real.call(window, (at) => {
+		const due = held.splice(0);
+		asking = true;
+		for (const frame of due) frame(at);
+		asking = false;
+		done(held.length);
+	}));
+	window.__pscReleaseFrames = () => { window.requestAnimationFrame = real; for (const frame of held.splice(0)) real.call(window, frame); };
+}
+async function followsWithNoKey(t, f, ch, label) {
+	await openChapter(f, ch); await atRest(t, f);
+	const link = f.locator('#pm-settings-root [data-action="jump-workspace"]:visible').nth(1);
+	const workspace = await link.getAttribute('data-workspace');
+	await f.evaluate(holdFramesAskedByTheNextClick, false);
+	await pressWhereItStands(t, f, link, `${label}: the press reaches the index link`);
+	const held = await f.evaluate(() => window.__pscHeldFrames());
+	await f.evaluate((ws) => {
+		const grown = document.createElement('div');
+		grown.style.height = '300px';
+		document.querySelector(`#pm-settings-root [data-workspace-block="${ws}"]`).before(grown);
+	}, workspace);
+	await f.evaluate(() => window.__pscReleaseFrames()); await atRest(t, f); await t.page.waitForTimeout(WHEEL_DISTANCE.settle);
+	const from = await f.evaluate((ws) => {
+		const scroller = document.querySelector('#pm-settings-root #settings-document');
+		return Math.round(scroller.querySelector(`[data-workspace-block="${ws}"]`).getBoundingClientRect().top - scroller.getBoundingClientRect().top);
+	}, workspace);
+	await t.check(`${label}: FO-265 a jump in ${ch} with no input still ends on its target when 300 px grow above it`,
+		held > 0 && from >= 0 && from <= 26 + WHEEL_DISTANCE.tol,
+		held ? `${workspace} stands ${from} px under the top of the view; ${held} frames held by the press` : 'the press asked for no frame, so nothing was late and this load proves nothing');
+}
+export const LATE_FRAME_MOMENTS = ['before the first frame', 'while the landing is still followed'];
+export async function lateFirstFrameRoute(t, surface, ch) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const [, pageDown] = KEY_JUMP.inputs;
+	for (const look of lookFilter(t.args, { fallback: ['glass-light'], legacy: [], all: ALL })) {
+		const other = ch === 'code' ? 'general' : 'code';
+		let guarded = false;
+		const open = async () => {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { guarded = true; await setLookBySetting(t, f, look); await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await openChapter(f, other);
+			return f;
+		};
+		const ref = await open();
+		await openChapter(ref, ch);
+		const map = await ref.evaluate(wheelDistanceMap);
+		await restAtTop(t, ref); await keyJumpInput(t, ref, pageDown, null);
+		const want = (await keyJumpRead(ref, map, pageDown, null)).at.went;
+		for (const moment of LATE_FRAME_MOMENTS) {
+			const f = await open();
+			await f.evaluate(holdFramesAskedByTheNextClick, true);
+			await chapterLink(f, ch).click();
+			await f.waitForFunction(() => window.__pscAnotherChapterDrawn(), null, { timeout: 30000 });
+			const spot = await titleSpot(f);
+			await t.page.mouse.click(spot.x, spot.y);
+			const held = await f.evaluate(() => window.__pscHeldFrames());
+			const followed = moment === LATE_FRAME_MOMENTS[1] ? await f.evaluate(() => window.__pscRunHeldFramesHoldingTheirs()) : null;
+			const jumped = await f.evaluate(() => window.__pscScrollWrites());
+			await t.page.keyboard.press(pageDown); await atRest(t, f);
+			const before = (await keyJumpRead(f, map, pageDown, null)).at.went;
+			await f.evaluate(() => window.__pscReleaseFrames()); await atRest(t, f);
+			const got = (await keyJumpRead(f, map, pageDown, null)).at.went;
+			const why = !held ? 'the press asked for no frame, so nothing was late and this load proves nothing'
+				: followed === 0 ? 'the first frame asked for no other frame, so nothing was following and this load proves nothing'
+				: followed != null && !jumped ? 'the landing had not written the scroll before the key, so this load proves nothing'
+					: want == null || before == null || got == null ? 'no row in view to measure from'
+						: before <= WHEEL_DISTANCE.tol ? 'the key did not move the page while the frame was held, so this load proves nothing' : '';
+			await t.check(`${look} ${surface}: FO-265 ${pageDown} pressed ${moment} of ${ch} still stands after the frames that were late`,
+				!why && Math.abs(got - want) <= WHEEL_DISTANCE.tol,
+				why || `with the frames held the key moved ${before} px, after them ${got} px; the finished page ${want} px; ${held} frames held by the press${followed == null ? '' : `, ${followed} by its first frame, the scroll written ${jumped} times before the key`}`);
+		}
+		await followsWithNoKey(t, await open(), ch, `${look} ${surface}`);
+	}
+}
+export const GALLERY = { row: 'setting-general.visual.wallpaper', chapter: 'general', other: 'code' };
+export function galleryPlaceVerdict({ unforced, held }, label) {
+	const tol = WHEEL_DISTANCE.tol;
+	const unproven = !unforced.frames ? 'no painted frame showed the Wallpaper row, so this load proves nothing' : !unforced.came ? 'the gallery never came' : '';
+	const lateUnproven = !held.frames ? 'the press asked for no frame, so nothing was late and this load proves nothing'
+		: held.early ? 'the gallery was already there at the key, so this load proves nothing'
+			: !(held.top > tol) || !held.row ? 'the key did not move the page while the frame was held, so this load proves nothing'
+				: !held.came ? 'the gallery never came' : held.after == null ? 'the row that was on top is gone' : '';
+	return [
+		{ name: `${label}: FO-265 with no frame held, the top row keeps its place while the gallery fills in`,
+			ok: !unproven && unforced.moved <= tol,
+			detail: unproven || `${unforced.without} of ${unforced.frames} painted frames showed Wallpaper without its gallery; ${unforced.row} moved ${unforced.moved} px` },
+		{ name: `${label}: FO-265 after a PageDown that comes before the gallery, the top row keeps its place when it fills in`,
+			ok: !lateUnproven && Math.abs(held.after - held.row.y) <= tol,
+			detail: lateUnproven || `${held.row.id} stood ${held.row.y} px under the top of the view before the gallery came and ${held.after} px after it` }
+	];
+}
+function placeOfRow(id) {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), row = id && sc.querySelector(`#${CSS.escape(id)}`);
+	return row ? Math.round(row.getBoundingClientRect().top - sc.getBoundingClientRect().top) : null;
+}
+function topRowInView() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), top = sc.getBoundingClientRect().top;
+	const row = [...sc.querySelectorAll('.setting-list > .setting-row[id]')].find((r) => r.getBoundingClientRect().height && r.getBoundingClientRect().top >= top);
+	return row ? { id: row.id, y: Math.round(row.getBoundingClientRect().top - top) } : null;
+}
+function watchGalleryArrive(id) {
+	const seen = window.__pscGallery = { frames: 0, without: 0, came: false, row: null, at: null, moved: 0 };
+	window.addEventListener('click', () => {
+		const painted = new MessageChannel();
+		let waited = 0, after = 0;
+		painted.port1.onmessage = () => {
+			const sc = document.querySelector('#pm-settings-root #settings-document'), row = sc?.querySelector(`#${CSS.escape(id)}`);
+			if (row) {
+				seen.frames += 1;
+				seen.came = row.classList.contains('wpk-row');
+				if (!seen.came) seen.without += 1;
+				const top = sc.getBoundingClientRect().top;
+				const first = seen.row ? sc.querySelector(`#${CSS.escape(seen.row)}`) : [...sc.querySelectorAll('.setting-list > .setting-row[id]')].find((r) => r.getBoundingClientRect().top >= top);
+				if (first) {
+					const y = first.getBoundingClientRect().top - top;
+					if (!seen.row) { seen.row = first.id; seen.at = y; }
+					seen.moved = Math.max(seen.moved, Math.round(Math.abs(y - seen.at)));
+				}
+			}
+			if (seen.came ? after++ < 10 : waited++ < 600) requestAnimationFrame(frame);
+			else seen.done = true;
+		};
+		const frame = () => painted.port2.postMessage(0);
+		requestAnimationFrame(frame);
+	}, { capture: true, once: true });
+}
+export async function galleryPlaceRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const [, pageDown] = KEY_JUMP.inputs;
+	for (const look of lookFilter(t.args, { fallback: ['glass-light'], legacy: [], all: ALL })) {
+		let guarded = false;
+		const open = async () => {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { guarded = true; await setLookBySetting(t, f, look); await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await openChapter(f, GALLERY.other);
+			return f;
+		};
+		const free = await open();
+		await free.evaluate(watchGalleryArrive, GALLERY.row);
+		await openChapter(free, GALLERY.chapter);
+		await free.waitForFunction(() => window.__pscGallery.done, null, { timeout: 60000 }).catch(() => {});
+		const unforced = await free.evaluate(() => window.__pscGallery);
+		const f = await open();
+		await f.evaluate(holdFramesAskedByTheNextClick, true);
+		await chapterLink(f, GALLERY.chapter).click();
+		await f.waitForFunction(() => window.__pscAnotherChapterDrawn(), null, { timeout: 30000 });
+		const spot = await titleSpot(f);
+		await t.page.mouse.click(spot.x, spot.y);
+		const frames = await f.evaluate(() => window.__pscHeldFrames());
+		const early = await f.evaluate((id) => !!document.querySelector(`#pm-settings-root #${CSS.escape(id)}.wpk-row`), GALLERY.row);
+		await t.page.keyboard.press(pageDown); await atRest(t, f);
+		const top = await f.evaluate(() => Math.round(document.querySelector('#pm-settings-root #settings-document').scrollTop));
+		const row = await f.evaluate(topRowInView);
+		await f.evaluate(() => window.__pscReleaseFrames());
+		const came = await f.waitForFunction((id) => !!document.querySelector(`#pm-settings-root #${CSS.escape(id)}.wpk-row`), GALLERY.row, { timeout: 30000 }).then(() => true, () => false);
+		await atRest(t, f);
+		const after = await f.evaluate(placeOfRow, row?.id);
+		const held = { frames, early, top, row, came, after };
+		t.log(`${look} ${surface} gallery ${JSON.stringify({ unforced, held })}`);
+		for (const c of galleryPlaceVerdict({ unforced, held }, `${look} ${surface}`)) await t.check(c.name, c.ok, c.detail);
+	}
+}
+function holdWaitsAskedByTheNextClick(wait) {
+	const frame = window.requestAnimationFrame, later = window.setTimeout, Observer = window.ResizeObserver, held = [];
+	let asking = false, holding = true, timers = 0;
+	window.addEventListener('click', () => { asking = true; later(() => { asking = false; }, 0); }, { capture: true, once: true });
+	window.requestAnimationFrame = (run) => asking ? held.push(run) : frame.call(window, run);
+	window.setTimeout = (run, ms, ...rest) => {
+		if (asking && ms === wait) { timers += 1; held.push(() => run(...rest)); return 0; }
+		return later.call(window, run, ms, ...rest);
+	};
+	window.ResizeObserver = class extends Observer {
+		constructor(run) {
+			const asked = asking;
+			super((...seen) => asked && holding ? held.push(() => run(...seen)) : run(...seen));
+		}
+	};
+	window.__pscHeldWaits = () => timers;
+	window.__pscReleaseWaits = () => {
+		holding = false;
+		Object.assign(window, { requestAnimationFrame: frame, setTimeout: later, ResizeObserver: Observer });
+		for (const run of held.splice(0)) frame.call(window, run);
+	};
+}
+export const CHAPTER_WAIT = { ms: 120, keys: ['PageDown', 'Space'] };
+export async function chapterWaitRoute(t, surface, ch) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const [, pageDown] = KEY_JUMP.inputs;
+	for (const look of lookFilter(t.args, { fallback: ['glass-light'], legacy: [], all: ALL })) {
+		const other = ch === 'code' ? 'general' : 'code';
+		let guarded = false;
+		const open = async () => {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { guarded = true; await setLookBySetting(t, f, look); await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await openChapter(f, other);
+			return f;
+		};
+		const ref = await open();
+		await openChapter(ref, ch);
+		const map = await ref.evaluate(wheelDistanceMap);
+		await restAtTop(t, ref); await keyJumpInput(t, ref, pageDown, null);
+		const want = (await keyJumpRead(ref, map, pageDown, null)).at.went;
+		for (const key of CHAPTER_WAIT.keys) {
+			const f = await open();
+			await atRest(t, f);
+			const shown = () => f.evaluate(() => document.querySelector('#pm-settings-root #settings-document [data-workspace-block]')?.dataset.workspaceBlock);
+			const old = await shown();
+			await f.evaluate(holdWaitsAskedByTheNextClick, CHAPTER_WAIT.ms);
+			await chapterLink(f, ch).click();
+			const held = await f.evaluate(() => window.__pscHeldWaits()), still = await shown(), focus = await f.evaluate(() => document.activeElement?.tagName);
+			await t.page.keyboard.press(key);
+			await f.evaluate(() => window.__pscReleaseWaits()); await atRest(t, f); await t.page.waitForTimeout(WHEEL_DISTANCE.settle);
+			const now = await shown(), got = (await keyJumpRead(f, map, pageDown, null)).at.went;
+			const paging = key === pageDown;
+			const why = !held || still !== old ? 'the chapter did not wait before changing, so this load proves nothing'
+				: !paging && focus !== 'BUTTON' ? `the focus was on ${focus}, not on the pressed button, so this load proves nothing`
+					: now === old ? 'the chapter never changed' : paging && (want == null || got == null) ? 'no row in view to measure from' : '';
+			const top = paging ? null : await f.evaluate(() => Math.round(document.querySelector('#pm-settings-root #settings-document').scrollTop));
+			await t.check(`${look} ${surface}: FO-265 ${paging ? `${key} inside the wait before ${ch} is shown moves it one step` : `${key} on the focused button inside the wait before ${ch} is shown does not page it`}`,
+				!why && (paging ? Math.abs(got - want) <= WHEEL_DISTANCE.tol : top <= WHEEL_DISTANCE.tol),
+				why || (paging ? `the view moved ${got} px; one step on the finished page ${want} px` : `the view stands at ${top} px`));
+		}
+	}
+}
+export const DETAILS_WAIT = { ms: 60, setting: 'personas.library.persona-id', inputs: ['no input', 'a wheel', 'a press beside the panel, then a wheel'] };
+export async function detailsWaitRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const [none, wheel, dismissed] = DETAILS_WAIT.inputs;
+	for (const look of lookFilter(t.args, { fallback: ['glass-light'], legacy: [], all: ALL })) {
+		let guarded = false;
+		for (const input of DETAILS_WAIT.inputs) {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { guarded = true; await setLookBySetting(t, f, look); await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await f.evaluate((id) => window.PM51.revealSetting(id, { detail: true }), DETAILS_WAIT.setting);
+			const link = f.locator('#pm-settings-root .detail-inspector [data-action="o55-reveal"]').first();
+			await link.waitFor({ state: 'visible', timeout: 10000 });
+			await atRest(t, f);
+			await restAtTop(t, f);
+			const read = () => f.evaluate((id) => {
+				const scroller = document.querySelector('#pm-settings-root #settings-document'), view = scroller.getBoundingClientRect();
+				const rows = [...scroller.querySelectorAll(`[data-setting-id="${id}"]`)].map((n) => n.getBoundingClientRect()).filter((r) => r.height);
+				return { top: Math.round(scroller.scrollTop), shown: rows.some((r) => r.bottom > view.top && r.top < view.bottom) };
+			}, DETAILS_WAIT.setting);
+			const before = await read();
+			await f.evaluate(holdWaitsAskedByTheNextClick, DETAILS_WAIT.ms);
+			await pressWhereItStands(t, f, link, `${surface}: the press reaches the Details link`);
+			const held = await f.evaluate(() => window.__pscHeldWaits());
+			const box = await f.locator('#settings-document').boundingBox(), point = { x: box.x + 8, y: box.y + box.height * 0.6 };
+			if (input === dismissed) { await t.page.mouse.click(point.x, point.y); await f.waitForFunction(() => !document.querySelector('.detail-scrim.is-open'), null, { timeout: 10000 }); }
+			if (input !== none) { await t.page.mouse.move(point.x, point.y); await t.page.mouse.wheel(0, 1200); await atRest(t, f); }
+			const moved = await read();
+			await f.evaluate(() => window.__pscReleaseWaits()); await atRest(t, f); await t.page.waitForTimeout(WHEEL_DISTANCE.settle);
+			const final = await read();
+			const why = !held ? 'the link asked for no wait, so this load proves nothing' : before.shown ? 'the setting was already in view, so this load proves nothing'
+				: input === dismissed && Math.abs(moved.top - before.top) <= 200 ? 'the wheel did not move the view, so this load proves nothing' : '';
+			await t.check(`${look} ${surface}: FO-265 a Details link with ${input} inside its wait ${input === none ? 'shows the setting' : 'leaves the view where the input left it'}`,
+				!why && (input === none ? final.shown : Math.abs(final.top - moved.top) <= WHEEL_DISTANCE.tol),
+				why || `view at ${before.top} px before, ${moved.top} px after the input, ${final.top} px at rest; setting ${final.shown ? 'in view' : 'not in view'}`);
+		}
+	}
+}
+async function searchTarget(t, f, map) {
+	const rows = await f.evaluate((y) => Object.entries(y).sort((a, b) => b[1] - a[1]).map(([row]) => ({ row, label: document.getElementById(row)?.querySelector('.setting-label')?.textContent.trim() })).filter((r) => r.label), map.y);
+	const field = f.locator('#pm-settings-root input[placeholder^="Search settings"]').first();
+	for (const r of rows.slice(2, 40)) {
+		await field.click(); await field.fill(r.label); await atRest(t, f);
+		const id = await f.evaluate((row) => {
+			for (const n of document.querySelectorAll('[data-search-result="setting"]')) { const { id } = JSON.parse(n.dataset.searchPayload); if (row === id || row.endsWith(`-${id}`) || row.endsWith(id)) return id; }
+			return null;
+		}, r.row);
+		if (id) { await field.fill(''); await t.page.keyboard.press('Escape'); return { ...r, id }; }
+	}
+	return null;
+}
+export const END_THEN = { inputs: ['End then PageUp', 'End then the wheel up', 'End and stay'], after: 240, apart: 150, views: 2, still: 300, tail: 1000, tol: 1 };
+const rowsApart = (a, b) => { const both = Object.keys(a).filter((id) => id in b); return both.length ? Math.round(Math.max(...both.map((id) => Math.abs(a[id] - b[id]))) * 10) / 10 : null; };
+export function landedThenStill(frames, second, standsAtEnd = false) {
+	const first = frames.findIndex(([at]) => at >= second), before = frames[Math.max(0, first - 1)]?.[1];
+	const differs = (a, b) => { const apart = rowsApart(a, b); return apart === null || apart > END_THEN.tol; };
+	const start = first < 0 ? -1 : frames.findIndex(([, rows], n) => n >= first && differs(rows, before));
+	if (start < 0) return { shown: false, landed: false, after: null, moved: null };
+	const end = frames.at(-1)[0];
+	const stoodStill = ([at, rows], n) => end - at >= END_THEN.still && frames.slice(n + 1).filter(([later]) => later <= at + END_THEN.still).every(([, next]) => !differs(next, rows));
+	const land = frames.findIndex((frame, n) => n >= start && (standsAtEnd ? frame[2] : stoodStill(frame, n)));
+	if (land < 0) return { shown: true, landed: false, after: standsAtEnd ? Math.round(end - second) : null, moved: null };
+	const moved = frames.slice(land + 1).reduce((worst, [, rows]) => Math.max(worst, rowsApart(rows, frames[land][1]) ?? Infinity), 0);
+	return { shown: true, landed: true, after: Math.round(frames[land][0] - second), moved };
+}
+export function endThenVerdict(list, label) {
+	return list.flatMap((c) => {
+		const why = !c.sent ? 'the inputs were not all seen' : !c.waiting ? 'nothing was left to draw at the first key, so this load proves nothing' : c.heard ? 'every height was already known at the first key, so this load proves nothing'
+			: !c.known ? 'the heights were not all known in time' : !c.moves ? 'the inputs did not move the finished page' : '';
+		const name = `${label}: FO-265 ${c.input} right after a just-pressed ${c.ch}`, stays = c.input === END_THEN.inputs[2];
+		const never = stays ? `the page never reached its end in the ${c.after} ms watched after the last input` : 'the rows never came to stand';
+		const stood = stays ? `the page reached its end ${c.after} ms after the last input` : `the rows stood ${c.after} ms after the last input`;
+		return [
+			{ name: `${name}: the last input shows and no row moves again`, ok: !why && c.shown && c.landed && c.moved <= END_THEN.tol,
+				detail: why || (!c.shown ? 'the last input never showed' : !c.landed ? never : `${stood} and then moved ${c.moved} px at most until ${END_THEN.tail} ms after every height was known`) },
+			{ name: `${name}: at rest the rows stand where they stand on the finished page`, ok: !why && c.off !== null && c.off <= END_THEN.tol,
+				detail: why || (c.off === null ? 'no row of the finished page is in view' : `${c.off} px from the finished page, ${c.waiting} lists or pages still to draw at the first key`) },
+			...(c.input !== END_THEN.inputs[2] ? [] : [{ name: `${name}: the end is where End lands once every page is mounted`, ok: !why && c.end <= END_THEN.tol,
+				detail: why || `${c.end} px apart, scroll position and height: ${c.ends}` }])
+		];
+	});
+}
+function watchRows() {
+	const view = () => document.querySelector('#pm-settings-root #settings-document');
+	const read = () => {
+		const sc = view(), box = sc.getBoundingClientRect(), rows = {};
+		for (const node of sc.querySelectorAll('.setting-list > .setting-row[id], .settings-section[data-section-id], .workspace-block[id]')) {
+			const own = node.getBoundingClientRect();
+			if (!own.height || own.bottom <= box.top || own.top >= box.bottom || node.closest('details:not([open])')) continue;
+			let slide = 0;
+			for (let n = node; n && n !== sc; n = n.parentElement) { const { transform } = getComputedStyle(n); if (transform !== 'none') slide += new DOMMatrixReadOnly(transform).m42; }
+			rows[node.id || node.dataset.sectionId] = Math.round((own.top - slide - box.top) * 10) / 10;
+		}
+		return rows;
+	};
+	const atEnd = () => { const sc = view(), screen = (sc.scrollHeight - sc.clientHeight - sc.scrollTop) * (Number(getComputedStyle(document.body).zoom) || 1); return Math.round(screen * 100) / 100 < 1; };
+	const seen = window.__pscRows = { frames: [], inputs: [], on: true, read };
+	const note = () => { if (seen.on) seen.inputs.push({ at: performance.now(), heard: window.__pscPasses || 0, waiting: view().querySelectorAll('[data-o55-fill], [data-o55-fill-head], [data-workspace-mounted="false"]').length }); };
+	window.addEventListener('keydown', note, true);
+	window.addEventListener('wheel', note, { capture: true, passive: true });
+	window.addEventListener('click', (e) => { if (e.target.closest?.('.domain-link')) seen.pressed = performance.now(); }, true);
+	const beforePaint = document.createElement('div');
+	beforePaint.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none';
+	document.body.append(beforePaint);
+	let nudges = 0;
+	new ResizeObserver(() => {
+		if (!seen.on) return;
+		seen.frames.push([performance.now(), read(), atEnd()]);
+		requestAnimationFrame(() => { beforePaint.style.width = `${(nudges++ % 2) ? 1 : 2}px`; });
+	}).observe(beforePaint);
+	seen.frames.push([performance.now(), read(), atEnd()]);
+}
+const endOfView = () => { const s = document.querySelector('#pm-settings-root #settings-document'); return [s.scrollTop, s.scrollHeight]; };
+async function endAgain(t, f, input, spot) {
+	const landed = await f.evaluate(endOfView);
+	await f.evaluate(wheelDistanceMap); await restAtTop(t, f);
+	await endThen(t, f, input, null, spot); await atRest(t, f);
+	const again = await f.evaluate(endOfView);
+	return { end: Math.round(Math.max(...landed.map((v, n) => Math.abs(v - again[n])))), ends: `${landed.join(' / ')} landed, ${again.join(' / ')} with every page mounted` };
+}
+async function endThen(t, f, input, pressed, spot) {
+	const [end, pageUp] = [KEY_JUMP.inputs[0], END_THEN.inputs[0]];
+	await t.page.mouse.click(spot.x, spot.y);
+	if (pressed !== null) await atMs(t, pressed, END_THEN.after);
+	const first = Date.now();
+	await t.page.keyboard.press(end);
+	if (input === END_THEN.inputs[2]) return;
+	if (pressed === null) await atRest(t, f); else await atMs(t, first, END_THEN.apart);
+	if (input === pageUp) await t.page.keyboard.press('PageUp'); else await t.page.mouse.wheel(0, -Math.round(spot.view * END_THEN.views));
+}
+function endGeometry() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
+	const last = [...sc.querySelectorAll('[data-workspace-block]')].at(-1), space = sc.querySelector('.settings-end-space');
+	const round = (value) => Math.round(value * 1000) / 1000;
+	return { top: round(sc.scrollTop), height: sc.scrollHeight, client: sc.clientHeight, painted: round(view.height), zoom: Number(getComputedStyle(document.body).zoom) || 1,
+		gap: last ? round(view.bottom - last.getBoundingClientRect().bottom) : null, space: space ? round(space.getBoundingClientRect().height) : null };
+}
+export async function endThenCase(t, surface, look, ch, input, open) {
+	const ref = await open(false, true);
+	await ref.evaluate(wheelDistanceMap); await restAtTop(t, ref);
+	const spot = { ...(await titleSpot(ref)), view: (await ref.locator('#settings-document').boundingBox()).height };
+	await ref.evaluate(watchRows);
+	await endThen(t, ref, input, null, spot); await atRest(t, ref);
+	const want = await ref.evaluate(() => { const s = window.__pscRows; s.on = false; return { rows: s.read(), frames: s.frames }; });
+	const f = await open(false, false);
+	await f.evaluate(watchRows);
+	if (t.args.endTrace) await f.evaluate(endTraceRecorder);
+	await chapterLink(f, ch).click();
+	const pressed = Date.now();
+	await endThen(t, f, input, pressed, spot);
+	const known = await passAfter(f, 0) && await everyListDrawn(f);
+	await t.page.waitForTimeout(END_THEN.tail);
+	await atRest(t, f);
+	const got = await f.evaluate(() => { const s = window.__pscRows; s.on = false; return { rows: s.read(), frames: s.frames, inputs: s.inputs, pressed: s.pressed }; });
+	const first = got.inputs[0], second = input === END_THEN.inputs[2] ? first : got.inputs[1], still = second ? landedThenStill(got.frames, second.at, input === END_THEN.inputs[2]) : { shown: false, landed: false, after: null, moved: null };
+	if (t.args.endTrace) for (const line of await f.evaluate(endTraceReport)) t.log(`end trace ${look} ${surface} ${input}: ${line}`);
+	await logTrace(t, f, `${look} ${surface} keys ${ch} just pressed, ${input}`);
+	const rest = input === END_THEN.inputs[2] ? await f.evaluate(endGeometry) : null;
+	const more = rest ? await t.page.keyboard.press('End').then(() => atRest(t, f)).then(() => f.evaluate(endGeometry)) : null;
+	const stayed = rest ? { ...await endAgain(t, f, input, spot), rest, more, again: await f.evaluate(endGeometry) } : {};
+	return { ...stayed, ch, input, sent: !!second, waiting: first?.waiting ?? 0, heard: first?.heard ?? 0, known, moves: want.frames.length > 0 && (rowsApart(want.frames[0][1], want.rows) ?? Infinity) > END_THEN.tol, off: rowsApart(got.rows, want.rows), ...still, pressToEnd: first && got.pressed ? Math.round(first.at - got.pressed) : null, apart: second ? Math.round(second.at - first.at) : null };
+}
+const everyListDrawn = (f) => f.waitForFunction(() => !document.querySelector('#pm-settings-root #settings-document [data-o55-fill]:not(details:not([open]) *), #pm-settings-root #settings-document [data-o55-fill-head]:not(details:not([open]) *)'), null, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+export const SCALED = { scales: [100, 125, 150], heights: [40, 40.65, 41.3, 41.95, 41.3, 40.65, 40, 160, 40], views: 2, tol: 1, drawn: 0.1 };
+export function scaledRowVerdict(list, label) {
+	return list.map((c) => {
+		const why = c.zoom !== c.scale / 100 ? `the page is at zoom ${c.zoom}, not ${c.scale}%, so this load proves nothing` : !c.complete ? 'the chapter was not wholly drawn in time' : c.at == null ? 'no row stood wholly in view'
+			: c.seen.some((step) => Math.abs(step.drawn - step.height * c.zoom) > SCALED.drawn) ? `the content above did not take the height set (${c.seen.map((step) => `${step.drawn} for ${step.height}`).join(', ')}), so this load proves nothing`
+				: c.seen.some((step) => step.top == null) ? 'the row was taken out of the page' : '';
+		const moved = why ? null : c.seen.map((step) => Math.round((step.top - c.at) * 10) / 10);
+		return { name: `${label}: FO-265 interface scale ${c.scale}%: a row in view stays where it is while content above it grows and shrinks`,
+			ok: !why && moved.every((px) => Math.abs(px) <= SCALED.tol),
+			detail: why || `the row read ${moved.join(', ')} screen px from where it stood, after content put above it was set to ${c.seen.map((step) => step.height).join(', ')} px` };
+	});
+}
+async function openScaledLoad(t, surface, look, scale) {
+	await t.app.resetLayout().catch(() => {});
+	const f = await openTracedLoad(t, surface, look);
+	await setLookBySetting(t, f, look);
+	await openChapter(f, 'general');
+	const field = f.locator('#pm-settings-root input[data-setting="general.visual.ui-scale"]').first();
+	await field.click();
+	await field.selectText();
+	await t.page.keyboard.type(String(scale));
+	await t.page.keyboard.press('Enter');
+	await f.waitForFunction(([value, zoom]) => String(window.PM51.value('general.visual.ui-scale')) === value && Number(getComputedStyle(document.body).zoom) === zoom, [`${scale}%`, scale / 100], { timeout: 10000 }).catch(() => {});
+	await guardPaintedLook(t, f, look, `${look} ${surface} interface scale ${scale}%`);
+	return f;
+}
+function rowInView() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
+	const onScreen = (node, box, y) => node.contains(document.elementFromPoint(box.left + 24, y));
+	const row = [...sc.querySelectorAll('.setting-row')].find((node) => { const box = node.getBoundingClientRect(); return box.height && box.top >= view.top && box.bottom <= view.bottom && onScreen(node, box, box.top + 2) && onScreen(node, box, box.bottom - 2); });
+	if (!row) return null;
+	row.dataset.pscHeld = '';
+	return row.getBoundingClientRect().top;
+}
+async function changeAboveRow(height) {
+	const row = document.querySelector('#pm-settings-root [data-psc-held]');
+	if (!row) return { height, drawn: 0, top: null };
+	let above = document.querySelector('#pm-settings-root [data-psc-above]');
+	if (!above) {
+		above = document.createElement('div');
+		above.dataset.pscAbove = '';
+		above.style.cssText = 'display:block;flex:none;grid-column:1 / -1';
+		row.before(above);
+	}
+	above.style.height = `${height}px`;
+	await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+	return { height, drawn: above.getBoundingClientRect().height, top: row.isConnected ? row.getBoundingClientRect().top : null };
+}
+const scaledLooks = (args) => lookFilter(args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+export async function scaledRowRoute(t, surface, scale) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	for (const look of scaledLooks(t.args)) {
+		const f = await openScaledLoad(t, surface, look, scale);
+		await openChapter(f, 'code');
+		const complete = await everyListDrawn(f);
+		await atRest(t, f);
+		const box = await overDocument(t, f);
+		await t.page.mouse.wheel(0, Math.round(box.height * SCALED.views));
+		await atRest(t, f);
+		const zoom = await f.evaluate(() => Number(getComputedStyle(document.body).zoom));
+		const at = await f.evaluate(rowInView), seen = [];
+		if (at != null) for (const height of SCALED.heights) {
+			seen.push(await f.evaluate(changeAboveRow, height));
+			await atRest(t, f);
+			seen.push(await f.evaluate(changeAboveRow, height));
+		}
+		const list = [{ scale, zoom, complete, at, seen }];
+		t.log(`${look} ${surface} interface scale ${scale}% row in view: ${JSON.stringify(list)}`);
+		await logTrace(t, f, `${look} ${surface} interface scale ${scale}% row in view`);
+		for (const row of scaledRowVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+export async function scaledEndRoute(t, surface, scale) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	for (const look of scaledLooks(t.args)) {
+		const open = async (bar, ready) => {
+			const f = await openScaledLoad(t, surface, look, scale);
+			if (ready) await openChapter(f, 'code');
+			return f;
+		};
+		const pair = await endThenCase(t, surface, look, 'code', END_THEN.inputs[2], open);
+		t.log(`${look} ${surface} interface scale ${scale}% End: ${JSON.stringify(pair)}`);
+		for (const row of endThenVerdict([pair], `${look} ${surface} interface scale ${scale}%`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+async function pressWhereItStands(t, f, target, name, at) {
+	const pressed = await pointerPress(f, target, { at, scroll: false });
+	if (!pressed.ok) await t.check(name, false, JSON.stringify(pressed));
+}
+export const LATE_HEIGHTS = { view: [860, 900], tol: 1, least: 100, wheel: 220, drag: 20, rowFrom: 0.05, cap: 30000, shownBar: '#pm-settings-root #settings-document { scrollbar-width: auto !important; scrollbar-gutter: stable !important } #pm-settings-root #settings-document::-webkit-scrollbar { display: block !important; width: 15px !important }', home: { domain: 'general', page: 'notifications' }, moments: { wheel: ['moving', 'stopped', 'settled'], 'page up': ['moving', 'stopped', 'settled'], 'scroll bar': ['stopped', 'settled'], script: ['stopped', 'settled'] }, turns: { domain: 'code', page: 'testing', kinds: ['wheel', 'page up'], groups: 3, lower: { 'page up': 1 } }, end: { domain: 'ai', rooms: [120, 500], real: 40, standIn: { 120: 500 }, wheel: 100, moves: { 'standing still': 'still', 'wheel down': 'stopped', 'page down': 'stopped' } } };
+const lateApart = (a, b, key) => Math.round(Math.abs(a[key] - b[key]) * 10) / 10;
+export function scrollStep(frames) {
+	const pairs = frames.slice(1).map((b, i) => [frames[i], b]).filter(([a, b]) => a.px != null && b.px != null);
+	const step = Math.max(0, ...pairs.map(([a, b]) => Math.abs(b.px - a.px)));
+	const gaps = pairs.map(([a, b]) => b.t - a.t).sort((x, y) => x - y);
+	return step ? { step, every: gaps[Math.floor(gaps.length / 2)] || 16 } : null;
+}
+function lateMovingReading(c) {
+	const run = c.frames.slice(Math.max(0, c.releasedAt - 1)).filter((frame) => frame.px != null);
+	const steps = run.slice(1).map((b, i) => ({ by: b.px - run[i].px, allowed: c.bound.step * Math.max(1, Math.round((b.t - run[i].t) / c.bound.every)) + LATE_HEIGHTS.tol }));
+	const rest = run.findIndex((frame) => frame.ended);
+	const against = Math.max(0, ...steps.map((s) => -s.by)), jump = Math.max(0, ...steps.map((s) => s.by - s.allowed));
+	const late = rest < 0 ? 0 : Math.max(0, ...run.slice(rest).map((frame) => Math.abs(frame.px - run[rest].px)));
+	return { ok: against <= LATE_HEIGHTS.tol && jump === 0 && late <= LATE_HEIGHTS.tol,
+		detail: `against the key ${against} px, past the scroll's own step of ${c.bound.step} px by ${jump} px, ${late} px after the view came to rest; the row travelled ${run.at(-1).px - c.before.px} painted px while ${c.shrink} px went from above it (held as ${c.mode})` };
+}
+function lateUnmeasured(c) {
+	const nearEnd = c.room != null, moving = c.moment === 'moving', turning = c.moment === 'in turn';
+	if (c.gap) return c.gap;
+	if (c.kind !== 'standing still' && !c.moved) return `the ${c.kind} did not move the view`;
+	if (!c.released) return 'the heights were never released';
+	if (!c.before) return 'nothing stood in view to follow';
+	if (nearEnd && c.lastDrawn) return 'the last page was already drawn when its height arrived';
+	if (nearEnd && !(c.lastShrink > c.room)) return `the last page lost ${c.lastShrink} px only with ${c.room} px below the view`;
+	if (turning && !(c.groups?.length >= LATE_HEIGHTS.turns.groups && c.groups.every((by) => by !== 0) && c.groups.reduce((sum, by) => sum + Math.abs(by), 0) >= LATE_HEIGHTS.least)) return `three pages above did not each take a new height (they changed by ${(c.groups || []).join(', ')} px)`;
+	if (!nearEnd && !turning && !(Math.abs(c.shrink) >= LATE_HEIGHTS.least)) return `the pages above changed by ${c.shrink} px only`;
+	if (moving && !c.bound) return 'the run without the release showed no movement to compare with';
+	return '';
+}
+export function lateHeightsVerdict(list, label) {
+	return list.map((c) => {
+		const nearEnd = c.room != null, moving = c.moment === 'moving';
+		const when = { moving: 'while the view is still moving', stopped: 'just after the view stops', settled: 'once the view has settled', still: 'with the view at rest', 'in turn': 'one page after another once the view stops' }[c.moment];
+		const name = nearEnd ? `${label}: FO-265 a reader ${c.room} px from a chapter's end keeps the row when the last page takes a height shorter than its stand-in, ${c.kind}` : `${label}: FO-265 pages above take their height ${when} after a ${c.kind}: the reader's row stays`;
+		const why = lateUnmeasured(c);
+		if (why) return { name, reading: c.kind === 'scroll bar', ok: false, detail: `not measured: ${why}` };
+		if (c.after.some((at) => at == null)) return { name, ok: false, detail: 'the row was taken out of the page' };
+		const followed = c.followed && !c.atEnd ? `; followed ${c.followed}` : '';
+		if (moving) { const read = lateMovingReading(c); return { name, ok: read.ok, detail: read.detail + followed }; }
+		const inCall = nearEnd && c.sameCall?.px != null ? lateApart(c.sameCall, c.before, 'px') : 0;
+		if (inCall > LATE_HEIGHTS.tol) return { name, ok: false, detail: `inside the heights call, before any repaint, ${c.atEnd ? 'the reader' : 'the row'} stood ${inCall} px from where it was, while the last page lost ${c.lastShrink} px (held as ${c.mode}); painted afterwards it was ${c.after.length ? lateApart(c.after.at(-1), c.before, 'px') : 'not seen'}${c.after.length ? ' px off' : ''}${followed}` };
+		const further = (at, far) => lateApart(at, c.before, 'px') - lateApart(far, c.before, 'px') || lateApart(at, c.before, 'y') - lateApart(far, c.before, 'y');
+		const worst = c.after.reduce((far, at) => (further(at, far) > 0 ? at : far), c.after[0]);
+		return { name, reading: c.kind === 'scroll bar', ok: !!worst && lateApart(worst, c.before, 'px') <= LATE_HEIGHTS.tol,
+			detail: worst && c.atEnd ? `no row stood in view; the reader was ${c.before.px} px from the chapter's end and was left ${worst.px} px from it, while the last page lost ${c.lastShrink} px (held as ${c.mode})` : worst ? `the row was painted ${lateApart(worst, c.before, 'px')} px at most from where it stood before the height arrived (layout ${worst.y} against ${c.before.y}), while ${nearEnd ? `the last page lost ${c.lastShrink} px` : `${c.shrink} px went from above it`} (held as ${c.mode})${followed}` : 'no frame was seen after the release' };
+	});
+}
+function holdHeights() {
+	const heights = window.PM51.heights, place = heights.place, step = heights.step, held = window.__pscHeld = { pages: new Map(), measure: false, place: false };
+	heights.step = () => { if (!held.measure) { heights.job = null; return; } step(); };
+	heights.place = (learned, crossing) => {
+		if (!held.place) return place(learned, crossing);
+		for (const [workspace, page] of learned) { held.pages.set(workspace.id, [workspace, page]); heights.standing.set(workspace.id, page); }
+		return 0;
+	};
+	window.__pscSeen = (page, from) => {
+		const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
+		const stuck = (node) => { for (let n = node; n && n !== sc; n = n.parentElement) if (/sticky|fixed/.test(getComputedStyle(n).position)) return true; return false; };
+		const first = (selector, top, bottom) => [...sc.querySelectorAll(selector)].find((node) => { const r = node.getBoundingClientRect(); return r.width > 0 && r.height >= 8 && r.height < 200 && r.top > view.top + view.height * top && r.bottom < view.top + view.height * bottom && !node.closest('.settings-end-space') && !stuck(node); });
+		const rows = page ? `[data-continuous-workspace-body="${page}"] [id]` : '[data-continuous-workspace-body][data-workspace-mounted="true"] [id]';
+		return { row: first(rows, from, 0.65) || null, other: first('h1, h2, h3, h4, .workspace-separator, button, input, select, a, label, p, li', 0, 0.5) || null };
+	};
+}
+const measureHeld = () => { const heights = window.PM51.heights; window.__pscHeld.place = true; window.__pscHeld.measure = true; heights.go(); };
+function armLateHeights([moment, short, LATE_QUIET, page, from]) {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), held = window.__pscHeld, place = window.PM51.heights;
+	const named = (node) => node ? `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : `.${node.classList[0] || ''}`} "${(node.textContent || node.value || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"` : null;
+	const seenNow = (scope) => { const seen = window.__pscSeen(scope, from); return seen.row || seen.other; };
+	let node = seenNow(page);
+	const room = () => sc.scrollHeight - sc.clientHeight - sc.scrollTop;
+	const top = () => { if (R.atEnd) return { y: Math.round(room() * 10) / 10, px: Math.round(room()) }; if (!node || !node.isConnected) return null; const row = node; const y = row.getBoundingClientRect().top, from = sc.getBoundingClientRect().top; return { y: Math.round((y - from) * 10) / 10, px: Math.round(y) - Math.round(from) }; };
+	const R = window.__pscLate = { start: sc.scrollTop, released: false, applied: false, inputDone: false, complete: false, shrink: 0, mode: '', before: null, after: [], moved: false, turns: 0, groups: [], frames: [], releasedAt: null, sameCall: null, observed: null };
+	const where = () => ({ scroll: Math.round(sc.scrollTop * 10) / 10, y: top()?.y ?? null, px: top()?.px ?? null });
+	const last = () => [...sc.querySelectorAll('[data-workspace-block]')].at(-1);
+	const release = () => {
+		if (R.released || moment === 'never') return;
+		R.released = true;
+		R.mode = `${window.PM51.place.mode}${window.PM51.place.anchor ? ' with an anchor' : ' with no anchor'}`;
+		if (moment !== 'moving') {
+			const seen = window.__pscSeen(null, from), own = page ? window.__pscSeen(page, from).row : null;
+			R.atEnd = !!short && !seen.row && room() <= 2;
+			node = R.atEnd ? null : own || seen.row || seen.other;
+		}
+		R.followed = named(node);
+		R.atRelease = { end: sc.querySelector('.settings-end-space')?.offsetHeight ?? null, scroll: Math.round(sc.scrollTop), height: sc.scrollHeight, going: !!window.PM51.heights.going };
+		R.before = node || R.atEnd ? top() : null;
+		const end = last().querySelector('[data-continuous-workspace-body]');
+		R.lastDrawn = !['false', 'held'].includes(end?.dataset.workspaceMounted);
+		if (end?.dataset.workspaceMounted === 'held') end.dataset.workspaceMounted = 'false';
+		const measured = short && held.pages.get(end?.dataset.continuousWorkspaceBody);
+		if (measured) held.pages.set(end.dataset.continuousWorkspaceBody, [measured[0], { ...measured[1], height: short.real, last: short.real }]);
+		const tall = last().offsetHeight, height = sc.scrollHeight, row = node;
+		let turns = [[...held.pages.values()]];
+		if (moment === 'in turn') {
+			const chosen = (held.above || []).filter((id) => held.pages.has(id));
+			const groups = chosen.map((id) => [held.pages.get(id)]);
+			R.turns = groups.length;
+			turns = [...groups, turns[0].filter(([workspace]) => !chosen.includes(workspace.id))];
+		}
+		const apply = (i) => {
+			held.place = false;
+			for (const [workspace] of turns[i]) { const body = sc.querySelector(`[data-continuous-workspace-body="${workspace.id}"]`); if (body?.dataset.workspaceMounted === 'held') body.dataset.workspaceMounted = 'false'; }
+			const blocks = turns[i].map(([workspace]) => sc.querySelector(`[data-workspace-block="${workspace.id}"]`));
+			const tallness = () => blocks.reduce((sum, block) => sum + (block ? block.offsetHeight : 0), 0), were = tallness();
+			place.place(turns[i]);
+			if (moment === 'in turn' && i < R.turns) R.groups.push(were - tallness());
+			R.applied = i + 1 === turns.length;
+			R.shrink = height - sc.scrollHeight;
+			R.lastShrink = tall - last().offsetHeight;
+			if (i + 1 < turns.length) requestAnimationFrame(() => requestAnimationFrame(() => apply(i + 1)));
+		};
+		R.releasedAt = R.frames.length;
+		apply(0);
+		R.sameCall = where();
+		new ResizeObserver((_, observer) => { observer.disconnect(); R.observed = where(); }).observe(sc.firstElementChild || sc);
+	};
+	if (moment === 'moving') sc.addEventListener('scroll', () => requestAnimationFrame(release), { once: true });
+	let ended = false, early = false, stoppedAt = null, rested = 0, frames = 0, since = 0, seen = sc.scrollTop;
+	sc.addEventListener('scrollend', () => { if (R.inputDone) ended = true; else early = true; });
+	const tick = () => {
+		if (R.complete) return;
+		const space = short && !R.released ? sc.querySelector('.settings-end-space') : null;
+		if (space && sc.scrollTop <= sc.scrollHeight - space.offsetHeight - sc.clientHeight) space.style.height = '0px';
+		if (sc.scrollTop !== R.start) R.moved = true;
+		if (R.released) R.after.push(top());
+		if (R.frames.length < 1200) R.frames.push({ ...where(), t: Math.round(performance.now()), ended: stoppedAt !== null });
+		rested = sc.scrollTop === seen ? rested + 1 : 0;
+		seen = sc.scrollTop;
+		if (stoppedAt === null && R.inputDone && (((ended || early) && rested >= LATE_QUIET.afterEnd) || rested >= LATE_QUIET.without)) stoppedAt = frames;
+		frames++;
+		const stopped = R.inputDone && (((ended || early) && rested >= LATE_QUIET.afterEnd) || rested >= LATE_QUIET.without);
+		if ((stopped && (moment === 'stopped' || moment === 'in turn')) || (stopped && moment === 'settled' && rested >= 90) || (moment === 'still' && R.inputDone && frames >= 30)) release();
+		since = R.applied ? since + 1 : 0;
+		R.complete = R.inputDone && rested >= 90 && (since >= 90 || moment === 'never' || !R.released && rested >= 200);
+		requestAnimationFrame(tick);
+	};
+	requestAnimationFrame(tick);
+}
+async function pointOverPage(t, sc) {
+	const box = await sc.boundingBox();
+	const [x, y] = await sc.evaluate((node) => {
+		const view = node.getBoundingClientRect(), spots = [[0.65, 0.55], [0.65, 0.3], [0.65, 0.8], [0.92, 0.55], [0.08, 0.55]];
+		return spots.find(([across, down]) => { const hit = document.elementFromPoint(view.left + view.width * across, view.top + view.height * down); return hit && node.contains(hit) && !hit.closest('.roster-list'); }) || spots[0];
+	});
+	await t.page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+}
+async function moveView(t, f, kind) {
+	const sc = f.locator('#pm-settings-root #settings-document');
+	if (kind === 'standing still') return;
+	await pointOverPage(t, sc);
+	if (kind === 'wheel' || kind === 'wheel down') await t.page.mouse.wheel(0, kind === 'wheel' ? -LATE_HEIGHTS.wheel : LATE_HEIGHTS.end.wheel);
+	else if (kind === 'page up' || kind === 'page down') {
+		await sc.evaluate((node) => { node.tabIndex = -1; node.focus({ preventScroll: true }); });
+		await t.page.keyboard.press(kind === 'page up' ? 'PageUp' : 'PageDown');
+	} else if (kind === 'scroll bar') {
+		const bar = await sc.evaluate((node) => ({ x: node.getBoundingClientRect().right - (node.offsetWidth - node.clientWidth) / 2, wide: node.offsetWidth - node.clientWidth, y: node.getBoundingClientRect().top + (node.scrollTop + node.clientHeight / 2) / node.scrollHeight * node.clientHeight }));
+		await t.page.mouse.move(bar.x, bar.y); await t.page.mouse.down(); await t.page.mouse.move(bar.x, bar.y - LATE_HEIGHTS.drag, { steps: 4 }); await t.page.mouse.up();
+		return bar;
+	} else await f.evaluate((from) => { const seen = window.__pscSeen(null, from); (seen.row || seen.other)?.scrollIntoView({ block: 'center', behavior: 'instant' }); }, LATE_HEIGHTS.rowFrom);
+}
+async function lateHeightsOpen(t, surface, look, kind) {
+	await t.app.resetLayout().catch(() => {});
+	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	await t.app.look(look, { save: true });
+	await f.evaluate(holdHeights);
+	if (kind === 'scroll bar') await f.addStyleTag({ content: LATE_HEIGHTS.shownBar });
+	await f.locator('#tab-settings').click();
+	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+	await t.settle();
+	return f;
+}
+async function lateHeightsMeasure(t, f) {
+	const count = await passes(f);
+	await f.evaluate(measureHeld);
+	return passAfter(f, count);
+}
+async function lateHeightsWatch(t, f, kind, moment, page, from, short) {
+	await f.evaluate(armLateHeights, [moment, short, FIRST_MOVE.quiet, page, from]);
+	const bar = await moveView(t, f, kind);
+	await f.evaluate(() => { window.__pscLate.inputDone = true; });
+	await f.waitForFunction(() => window.__pscLate.complete, null, { timeout: LATE_HEIGHTS.cap }).catch(() => {});
+	const seen = await f.evaluate(() => { const R = window.__pscLate; R.complete = true; return R; });
+	return { kind, moment, bar, ...seen };
+}
+function holdPagesAbove([page, count]) {
+	const bodies = [...document.querySelectorAll('#pm-settings-root #settings-document [data-continuous-workspace-body]')];
+	const at = bodies.findIndex((body) => body.dataset.continuousWorkspaceBody === page);
+	const free = bodies.slice(0, Math.max(0, at)).filter((body) => body.dataset.workspaceMounted === 'false').slice(-count);
+	window.__pscHeld.above = free.map((body) => { body.dataset.workspaceMounted = 'held'; return body.dataset.continuousWorkspaceBody; });
+}
+async function lateHeightsLoad(t, surface, look, kind, moment, where = LATE_HEIGHTS.home) {
+	const f = await lateHeightsOpen(t, surface, look, kind);
+	if (where.groups) {
+		await f.evaluate((domain) => window.PM51.go(domain), where.domain);
+		await f.waitForSelector(`[data-continuous-workspace-body="${where.page}"]`, { state: 'attached', timeout: 15000 });
+		await f.evaluate(holdPagesAbove, [where.page, where.groups]);
+		await atRest(t, f);
+	}
+	await f.evaluate(([domain, page]) => window.PM51.go(domain, page), [where.domain, where.page]);
+	await f.waitForSelector(`[data-continuous-workspace-body="${where.page}"][data-workspace-mounted="true"]`, { timeout: 15000 });
+	await atRest(t, f);
+	if (where.lower?.[kind]) {
+		await f.evaluate((views) => { const sc = document.querySelector('#pm-settings-root #settings-document'); sc.scrollTop += views * sc.clientHeight; }, where.lower[kind]);
+		await atRest(t, f);
+	}
+	if (!(await lateHeightsMeasure(t, f))) return { kind, moment, gap: 'no heights pass came' };
+	await atRest(t, f);
+	return lateHeightsWatch(t, f, kind, moment, where.page, LATE_HEIGHTS.rowFrom);
+}
+const lateStandNearEnd = ([room, unsized]) => new Promise((resolve) => {
+	const sc = document.querySelector('#pm-settings-root #settings-document');
+	let still = 0, seen = '', tries = 0;
+	const tick = () => {
+		if (unsized) sc.querySelector('.settings-end-space').style.height = '0px';
+		const want = sc.scrollHeight - sc.clientHeight - room;
+		if (Math.abs(sc.scrollTop - want) > 1) sc.scrollTop = want;
+		const now = `${sc.scrollHeight} ${sc.scrollTop}`;
+		still = now === seen ? still + 1 : 0;
+		seen = now;
+		if (still >= 20 || ++tries > 400) resolve(still >= 20 && Math.abs(sc.scrollTop - (sc.scrollHeight - sc.clientHeight - room)) <= 1);
+		else requestAnimationFrame(tick);
+	};
+	requestAnimationFrame(tick);
+});
+function lateEndState() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), from = sc.getBoundingClientRect().top;
+	return { scroll: Math.round(sc.scrollTop), height: sc.scrollHeight, view: sc.clientHeight, pages: [...sc.querySelectorAll('[data-continuous-workspace-body]')].map((body) => [body.dataset.continuousWorkspaceBody, body.dataset.workspaceMounted, Math.round(body.getBoundingClientRect().top - from), Math.round(body.offsetHeight)]) };
+}
+function holdLastPage(standIn) {
+	const end = [...document.querySelectorAll('#pm-settings-root #settings-document [data-continuous-workspace-body]')].at(-1);
+	if (end?.dataset.workspaceMounted !== 'false') return;
+	end.dataset.workspaceMounted = 'held';
+	if (standIn) end.style.minHeight = `${standIn}px`;
+}
+function forgetLastPageHeight() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), end = [...sc.querySelectorAll('[data-continuous-workspace-body]')].at(-1);
+	window.__pscHeld.measure = false;
+	window.PM51.heights.standing.delete(end.dataset.continuousWorkspaceBody);
+	return window.__pscHeld.pages.has(end.dataset.continuousWorkspaceBody);
+}
+async function lateEndLoad(t, surface, look, kind, room) {
+	const moment = LATE_HEIGHTS.end.moves[kind], f = await lateHeightsOpen(t, surface, look, kind);
+	await f.evaluate((domain) => window.PM51.go(domain), LATE_HEIGHTS.end.domain);
+	await atRest(t, f);
+	await f.evaluate(holdLastPage, LATE_HEIGHTS.end.standIn[room] || 0);
+	const near = (unsized) => f.evaluate(lateStandNearEnd, [room, unsized]);
+	const gap = !(await near()) ? 'the view never stood still that near the end' : !(await lateHeightsMeasure(t, f)) ? 'no heights pass came' : !(await f.evaluate(forgetLastPageHeight)) ? 'the pass did not measure the last page' : !(await near(true)) ? 'the view never stood still that near the end once the pages were measured' : '';
+	const stands = !gap && await f.evaluate(() => !!window.__pscSeen(null, 0).row);
+	if (!stands) return { kind, moment, room, gap: gap || 'no row of a drawn page stood in view to follow', state: await f.evaluate(lateEndState) };
+	return { ...await lateHeightsWatch(t, f, kind, moment, null, 0, { real: LATE_HEIGHTS.end.real }), room };
+}
+async function lateHeightsReport(t, list, label, what) {
+	t.log(`${label} ${what}: ${JSON.stringify(list.map(({ after, frames, ...c }) => ({ ...c, after: after && [...new Set(after.map((at) => at && at.y))].slice(0, 8) })))}`);
+	for (const [i, row] of lateHeightsVerdict(list, label).entries()) {
+		if (!row.ok && list[i].frames) t.log(`${row.name}: released before frame ${list[i].releasedAt}; frames ${JSON.stringify(list[i].frames)}`);
+		if (row.reading) t.log(`READING, not judged, the page hides its scroll bars: ${row.name}: ${row.ok ? 'the row stayed' : 'the row did not stay'}; ${row.detail}`);
+		else await t.check(row.name, row.ok, row.detail);
+	}
+}
+export async function lateHeightsRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await muteSound(t.page);
+	await t.viewport(...LATE_HEIGHTS.view);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	for (const look of lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL })) {
+		const list = [];
+		const compare = async (kind, moments, where) => {
+			const still = moments.includes('moving') ? await lateHeightsLoad(t, surface, look, kind, 'never', where) : null;
+			const bound = still?.frames ? scrollStep(still.frames) : null;
+			for (const moment of moments) list.push({ ...await lateHeightsLoad(t, surface, look, kind, moment, where), bound });
+		};
+		for (const [kind, moments] of Object.entries(LATE_HEIGHTS.moments)) await compare(kind, moments, LATE_HEIGHTS.home);
+		for (const kind of LATE_HEIGHTS.turns.kinds) await compare(kind, ['in turn'], LATE_HEIGHTS.turns);
+		await lateHeightsReport(t, list, `${look} ${surface}`, 'late heights');
+	}
+}
+export async function lateEndRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await muteSound(t.page);
+	await t.viewport(...LATE_HEIGHTS.view);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	for (const look of lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL })) {
+		const list = [];
+		for (const room of LATE_HEIGHTS.end.rooms) for (const kind of Object.keys(LATE_HEIGHTS.end.moves)) list.push(await lateEndLoad(t, surface, look, kind, room));
+		await lateHeightsReport(t, list, `${look} ${surface}`, 'near the end');
+	}
+}
+export const FIRST_MOVE = { start: { domain: 'general', page: 'notifications' }, inputs: { 'page up': 1, 'page down': -1, space: -1, 'wheel up': 1, 'wheel down': -1, 'burst up': 1, 'burst down': -1, 'long wheel up': 1, 'long wheel down': -1 }, long: 0.75, notch: 120, burst: 6, tol: 1, quiet: { afterEnd: 5, without: 30 }, rows: { 1: [0, 0.3], [-1]: [0.6, 0.9] }, wider: { 1: [0, 0.6], [-1]: [0.35, 0.95] } };
+const stillFor = (run, from, frames) => from + frames <= run.length && run.slice(from, from + frames).every((frame) => frame.scroll === run[from].scroll);
+export function restFrame(run) {
+	const ended = run.findIndex((frame, i) => frame.over && stillFor(run, i, FIRST_MOVE.quiet.afterEnd));
+	return ended >= 0 ? ended : run.findIndex((frame, i) => frame.all && stillFor(run, i, FIRST_MOVE.quiet.without));
+}
+export function firstMoveVerdict(list, label) {
+	return list.map((c) => {
+		const name = `${label}: FO-265 the first ${c.input} after opening a chapter never moves the row against it, and nothing moves after rest`;
+		const run = (c.frames || []).filter((frame) => frame.px != null);
+		const rest = restFrame(run), why = c.gap || (!c.moved ? 'the input did not move the view' : rest < 0 ? 'the view was never seen at rest' : '');
+		if (why) return { name, ok: false, detail: `not measured: ${why}` };
+		const toward = FIRST_MOVE.inputs[c.input];
+		const against = Math.max(0, ...run.slice(1).map((b, i) => (run[i].px - b.px) * toward));
+		const after = Math.max(0, ...run.slice(rest).map((frame) => Math.abs(frame.px - run[rest].px)));
+		const travel = (run.at(-1).px - run[0].px) * toward, short = c.asked == null ? 0 : Math.abs(travel - c.asked);
+		return { name, ok: against <= FIRST_MOVE.tol && after <= FIRST_MOVE.tol && short <= FIRST_MOVE.tol,
+			detail: `the row went ${against} painted px against the ${c.input} in one frame and ${after} px after the view came to rest; it travelled ${travel} px${c.asked == null ? '' : ` of the ${c.asked} the wheel asked for`}` };
+	});
+}
+function firstMoveRow([page, from, to]) {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
+	const heldToTheEdge = (node, sc) => { for (let n = node; n && n !== sc; n = n.parentElement) if (/sticky|fixed/.test(getComputedStyle(n).position)) return true; return false; };
+	const rows = [...sc.querySelectorAll(`[data-continuous-workspace-body="${page}"] [id]`)].map((node) => [node, node.getBoundingClientRect()])
+		.filter(([node, r]) => r.height > 20 && r.height < 200 && r.top > view.top + view.height * from && r.top < view.top + view.height * to && !heldToTheEdge(node, sc));
+	return rows.length ? rows[0][0].id : null;
+}
+function armFirstMove([id, expected]) {
+	const sc = document.querySelector('#pm-settings-root #settings-document');
+	const R = window.__pscFirst = { start: sc.scrollTop, sent: false, complete: false, moved: false, heard: 0, frames: [] };
+	let over = false, rested = 0, seen = sc.scrollTop;
+	const hear = () => { R.heard++; };
+	window.addEventListener('wheel', hear, { capture: true, passive: true });
+	window.addEventListener('keydown', hear, { capture: true });
+	sc.addEventListener('scrollend', () => { if (R.heard >= expected) over = true; });
+	const tick = () => {
+		if (R.complete) return;
+		const row = document.getElementById(id);
+		if (sc.scrollTop !== R.start) R.moved = true;
+		if (R.frames.length < 1200) R.frames.push({ px: row ? Math.round(row.getBoundingClientRect().top) - Math.round(sc.getBoundingClientRect().top) : null, scroll: Math.round(sc.scrollTop * 10) / 10, over, all: R.heard >= expected });
+		rested = sc.scrollTop === seen ? rested + 1 : 0;
+		seen = sc.scrollTop;
+		R.complete = R.sent && rested >= 90;
+		requestAnimationFrame(tick);
+	};
+	requestAnimationFrame(tick);
+}
+const twoFramesStill = () => new Promise((resolve) => {
+	const sc = document.querySelector('#pm-settings-root #settings-document');
+	let seen = sc.scrollTop, still = 0;
+	const tick = () => {
+		still = sc.scrollTop === seen ? still + 1 : 0;
+		seen = sc.scrollTop;
+		if (still >= 2) resolve(); else requestAnimationFrame(tick);
+	};
+	requestAnimationFrame(tick);
+});
+async function sendFirstMove(t, f, input) {
+	const sc = f.locator('#pm-settings-root #settings-document'), toward = FIRST_MOVE.inputs[input];
+	await pointOverPage(t, sc);
+	if (input.includes('wheel') || input.startsWith('burst')) {
+		const notches = input.startsWith('burst') ? FIRST_MOVE.burst : 1;
+		const by = input.startsWith('long') ? Math.round(FIRST_MOVE.long * await sc.evaluate((node) => node.clientHeight)) : FIRST_MOVE.notch;
+		for (let notch = 0; notch < notches; notch++) await t.page.mouse.wheel(0, -toward * by);
+		return notches * by;
+	}
+	await sc.evaluate((node) => { node.tabIndex = -1; node.focus({ preventScroll: true }); });
+	await t.page.keyboard.press({ 'page up': 'PageUp', 'page down': 'PageDown', space: 'Space' }[input]);
+}
+async function firstMoveFrom(t, f, input) {
+	await f.evaluate(([domain, page]) => window.PM51.go(domain, page), [FIRST_MOVE.start.domain, FIRST_MOVE.start.page]);
+	await f.waitForSelector(`[data-continuous-workspace-body="${FIRST_MOVE.start.page}"][data-workspace-mounted="true"]`, { timeout: 15000 });
+	await f.waitForFunction(() => document.querySelector('#pm-settings-root #settings-document').scrollTop > 0, null, { timeout: 15000 });
+	await f.evaluate(twoFramesStill);
+	const toward = FIRST_MOVE.inputs[input];
+	const id = await f.evaluate(firstMoveRow, [FIRST_MOVE.start.page, ...FIRST_MOVE.rows[toward]]) || await f.evaluate(firstMoveRow, [FIRST_MOVE.start.page, ...FIRST_MOVE.wider[toward]]);
+	if (!id) return { input, gap: 'no row stood in view to follow' };
+	await f.evaluate(armFirstMove, [id, input.startsWith('burst') ? FIRST_MOVE.burst : 1]);
+	const asked = await sendFirstMove(t, f, input);
+	await f.evaluate(() => { window.__pscFirst.sent = true; });
+	await f.waitForFunction(() => window.__pscFirst.complete, null, { timeout: LATE_HEIGHTS.cap }).catch(() => {});
+	return { input, id, asked, ...await f.evaluate(() => { const R = window.__pscFirst; R.complete = true; return R; }) };
+}
+async function firstMoveLoad(t, surface, look, input) {
+	await t.app.resetLayout().catch(() => {});
+	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	await t.app.look(look, { save: true });
+	await f.locator('#tab-settings').click();
+	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+	return firstMoveFrom(t, f, input);
+}
+async function reportFirstMoves(t, list, label) {
+	for (const [i, row] of firstMoveVerdict(list, label).entries()) {
+		if (!row.ok && list[i].frames) t.log(`${row.name}: following ${list[i].id}; frames ${JSON.stringify(list[i].frames.map((frame) => [frame.px, frame.scroll]))}`);
+		await t.check(row.name, row.ok, row.detail);
+	}
+}
+export async function scaledWheelRoute(t, surface, scale) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	for (const look of scaledLooks(t.args)) {
+		const list = [];
+		for (const input of ['long wheel up', 'long wheel down']) list.push(await firstMoveFrom(t, await openScaledLoad(t, surface, look, scale), input));
+		await reportFirstMoves(t, list, `${look} ${surface} interface scale ${scale}%`);
+	}
+}
+export async function firstMoveRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await muteSound(t.page);
+	await t.viewport(...LATE_HEIGHTS.view);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	for (const look of lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL })) {
+		const label = `${look} ${surface}`, list = [];
+		for (const input of Object.keys(FIRST_MOVE.inputs)) list.push(await firstMoveLoad(t, surface, look, input));
+		await reportFirstMoves(t, list, label);
+	}
+}
+export const SLIDING = { heights: [40, 160, 40], least: 3, tol: 1 };
+export function slidingRowVerdict(list, label) {
+	return list.map((c) => {
+		const why = c.pressed == null ? 'no switch stood in view, so this load proves nothing' : c.pressed < SLIDING.least ? `the row was ${c.pressed} px from its resting place at the press, so this load proves nothing`
+			: !c.flipped ? 'the press did not switch the setting, so nothing was redrawn' : c.seen.some((step) => step.top == null) ? 'the row was taken out of the page' : '';
+		const moved = why ? null : c.seen.map((step) => Math.round((step.top - c.resting) * 10) / 10);
+		return { name: `${label}: FO-265 a row pressed while its section slides in ends where it stands at rest`,
+			ok: !why && moved.every((px) => Math.abs(px) <= SLIDING.tol),
+			detail: why || `${c.pressed} px of slide left at the press; the row then read ${moved.join(', ')} px from its resting place (first with the slide over, then after content put above it was set to ${SLIDING.heights.join(', ')} px)` };
+	});
+}
+function holdSectionBeforeItsSlide() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
+	const slideOf = (node) => { let slide = 0; for (let n = node; n && n !== sc; n = n.parentElement) { const { transform } = getComputedStyle(n); if (transform !== 'none') slide += new DOMMatrixReadOnly(transform).m42; } return Math.round(slide * 10) / 10; };
+	for (const button of sc.querySelectorAll('.setting-row[id] button.toggle[role="switch"]')) {
+		const row = button.closest('.setting-row'), box = row.getBoundingClientRect(), section = row.closest('.section-block');
+		if (!section || !box.height || box.top < view.top + 40 || box.bottom > Math.min(view.bottom, innerHeight) - 40) continue;
+		const resting = box.top - slideOf(row);
+		section.classList.remove('is-revealed', 'pm51-instant');
+		section.classList.add('will-reveal');
+		const caught = window.__pscSliding = { id: row.id, resting, checked: button.getAttribute('aria-checked'), pressed: null };
+		window.addEventListener('pointerdown', () => { caught.pressed = slideOf(row); }, { capture: true, once: true });
+		return caught;
+	}
+	return null;
+}
+async function slideOver() {
+	const { id, checked } = window.__pscSliding, row = document.getElementById(id);
+	if (!row) return false;
+	row.dataset.pscHeld = '';
+	const section = row.closest('.section-block'), sliding = [];
+	section.classList.add('is-revealed');
+	section.classList.remove('will-reveal');
+	for (let n = row; n && n.id !== 'settings-document'; n = n.parentElement) sliding.push(...n.getAnimations());
+	await Promise.all(sliding.map((animation) => animation.finished.catch(() => {})));
+	return row.querySelector('button.toggle')?.getAttribute('aria-checked') !== checked;
+}
+export async function slidingRowRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	for (const look of scaledLooks(t.args)) {
+		const f = await openScaledLoad(t, surface, look, 100);
+		await openChapter(f, 'code');
+		await everyListDrawn(f);
+		await atRest(t, f);
+		const box = await overDocument(t, f);
+		await t.page.mouse.wheel(0, Math.round(box.height));
+		await atRest(t, f);
+		const caught = await f.evaluate(holdSectionBeforeItsSlide);
+		if (caught) await f.locator(`[id="${caught.id}"] button.toggle`).click();
+		let flipped = false;
+		const seen = [];
+		let pressed = null;
+		if (caught) {
+			flipped = await f.evaluate(slideOver);
+			await everyListDrawn(f);
+			await atRest(t, f);
+			pressed = await f.evaluate(() => window.__pscSliding.pressed);
+			seen.push({ top: await f.evaluate(() => document.querySelector('#pm-settings-root [data-psc-held]')?.getBoundingClientRect().top ?? null) });
+			for (const height of SLIDING.heights) {
+				await f.evaluate(changeAboveRow, height);
+				await atRest(t, f);
+				seen.push(await f.evaluate(changeAboveRow, height));
+			}
+		}
+		const list = [{ row: caught?.id, resting: caught?.resting, pressed, flipped, seen }];
+		t.log(`${look} ${surface} row pressed while sliding: ${JSON.stringify(list)}`);
+		await logTrace(t, f, `${look} ${surface} row pressed while sliding`);
+		for (const row of slidingRowVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+export async function keyJumpRoute(t, surface, ch) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const [end, pageDown, track, search, thrice] = KEY_JUMP.inputs;
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const every = [...KEY_JUMP.inputs, ...END_THEN.inputs], asked = t.args.inputs ? String(t.args.inputs).split(',') : every, unknown = asked.filter((input) => !every.includes(input));
+	if (unknown.length) throw new Error(`--set inputs names no input: ${unknown.join(', ')}`);
+	for (const look of looks) {
+		const list = [];
+		let guarded = false;
+		{
+			const other = ch === 'code' ? 'general' : 'code';
+			const open = async (bar, ready) => {
+				const f = await openTracedLoad(t, surface, look);
+				if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+				if (bar) await f.evaluate(drawScrollBar, KEY_JUMP.bar);
+				await openChapter(f, other);
+				if (ready) await openChapter(f, ch);
+				return f;
+			};
+			for (const [bar, inputs] of [[false, [end, pageDown, search, thrice]], [true, [track]]].map(([drawnBar, group]) => [drawnBar, group.filter((input) => asked.includes(input))]).filter(([, group]) => group.length)) {
+				const ref = await open(bar, true), map = await ref.evaluate(wheelDistanceMap), want = {};
+				await restAtTop(t, ref);
+				const target = inputs.includes(search) ? await searchTarget(t, ref, map) : null;
+				if (inputs.includes(search) && !target) { await t.check(`${look} ${surface}: a setting far down ${ch} can be searched for`, false, 'no search result for any of its lower rows'); return; }
+				const drawn = bar ? await ref.evaluate(() => { const s = document.querySelector('#pm-settings-root #settings-document'); return s.offsetWidth - s.clientWidth; }) : 0;
+				await restAtTop(t, ref);
+				const spot = inputs.includes(thrice) ? await titleSpot(ref) : null;
+				for (const input of inputs) { await restAtTop(t, ref); await keyJumpInput(t, ref, input, target); want[input] = (await keyJumpRead(ref, map, input, target)).at; }
+				await logTrace(t, ref, `${look} ${surface} keys ${ch} finished`);
+				const finished = await ref.evaluate(sectionHeights);
+				const done = await open(bar, true);
+				await done.evaluate(wheelDistanceMap);
+				for (const input of inputs) {
+					await restAtTop(t, done); await keyJumpInput(t, done, input, target);
+					const r = await keyJumpRead(done, map, input, target);
+					list.push({ ch, input, late: true, bar: drawn, seen: r.seen, got: r.at, want: want[input] });
+				}
+				await logTrace(t, done, `${look} ${surface} keys ${ch} complete`);
+				for (const input of inputs) {
+					const f = await open(bar, false);
+					await chapterLink(f, ch).click();
+					const pressed = Date.now();
+					let before = null;
+					await keyJumpInput(t, f, input, target, input === thrice ? undefined : async () => { before = await f.evaluate(sectionHeights); }, pressed, input === thrice ? spot : null);
+					const r = await keyJumpRead(f, map, input, target);
+					if (before) {
+						const landed = await f.evaluate(sectionHeights);
+						await f.evaluate(wheelDistanceMap); await restAtTop(t, f); await atRest(t, f);
+						t.log(`${look} ${surface} keys ${ch} heights, ${input}: ${JSON.stringify({ before, landed, drawn: await f.evaluate(sectionHeights), finished })}`);
+					}
+					list.push({ ch, input, late: false, bar: drawn, seen: r.seen, got: r.at, want: want[input] });
+					await logTrace(t, f, `${look} ${surface} keys ${ch} just pressed, ${input}`);
+				}
+			}
+		}
+		t.log(`${look} ${surface} keys and jumps: ${JSON.stringify(list.map((c) => [c.ch, c.input, c.late ? 'complete' : 'fresh', c.want, c.got, c.seen?.waiting, c.seen?.what]))}`);
+		for (const row of keyJumpVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+		const pairs = [];
+		for (const input of END_THEN.inputs.filter((name) => asked.includes(name))) {
+			const open = async (bar, ready) => {
+				const f = await openTracedLoad(t, surface, look);
+				if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+				await openChapter(f, ch === 'code' ? 'general' : 'code');
+				if (ready) await openChapter(f, ch);
+				return f;
+			};
+			pairs.push(await endThenCase(t, surface, look, ch, input, open));
+		}
+		t.log(`${look} ${surface} End then: ${JSON.stringify(pairs)}`);
+		for (const row of endThenVerdict(pairs, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const END_SPACE = { cases: [['code', 'measured'], ['code', 'at once'], ['general', 'measured'], ['general', 'at once'], ['code', 'drawn']], tol: 1, ready: 'pm-settings-heights-ready', wait: 45000 };
+export function endSpaceVerdict(list, label) {
+	return list.map((c) => {
+		const measured = c.kind === 'measured', atOnce = c.kind === 'at once', heights = measured ? [...c.seen, c.landing] : [c.landing];
+		const why = c.landing == null || c.finished == null ? 'the page has no end space' : !(c.finished > 0) ? 'the finished page\'s end space has no height' : c.waitingAfter ? `${c.waitingAfter} lists or pages still waited in the page that should be finished`
+			: measured && !c.heard ? `the page never said its heights are ready (${c.landing} px at landing, ${c.finished} px on the finished page)` : measured && !c.waiting ? 'nothing was left to draw at landing, so this load proves nothing'
+				: atOnce && c.heard ? 'every height was already measured at the wheel, so this was not a chapter never measured' : atOnce && !c.wheelWaiting ? 'nothing was left to draw at the wheel, so this load proves nothing'
+					: c.kind === 'drawn' && !c.lastDrawn ? 'the last page was not drawn at landing' : '';
+		const what = measured ? `of a measured ${c.ch} is as high as on the finished page from its first frame on` : atOnce ? `after a long wheel past the end straight after ${c.ch} is pressed is as high as on the finished page` : `of a ${c.ch} whose last page is drawn is as high as on the finished page`;
+		return { name: `${label}: FO-265 the end space ${what}`,
+			ok: !why && heights.every((h) => h != null && Math.abs(h - c.finished) <= END_SPACE.tol),
+			detail: why || `${c.landing} px ${atOnce ? 'at rest after the wheel' : 'at landing'}, ${c.finished} px on the finished page (${Math.round((c.finished - c.landing) * 10) / 10} px difference); heights seen from the chapter's first frame: ${c.seen.join(', ')}; the last page ${c.lastDrawn ? 'drawn' : 'not drawn'}` };
+	});
+}
+function hearHeightsReady(name) {
+	window.addEventListener(name, () => { window.__pscPasses = (window.__pscPasses || 0) + 1; window.__pscReady = window.__pscReady || performance.timeOrigin + performance.now(); });
+}
+function endSpaceRecorder() {
+	const root = document.getElementById('pm-settings-root'), R = window.__pscEnd = { seen: [], stop: false, old: root.querySelector('#settings-document') };
+	const task = new MessageChannel();
+	const height = (sc) => { const end = sc?.querySelector('.settings-end-space'); return end ? Math.round(end.getBoundingClientRect().height * 10) / 10 : null; };
+	task.port1.onmessage = () => {
+		if (R.stop) return;
+		const sc = root.querySelector('#settings-document');
+		if (sc && sc !== R.old) { const h = height(sc); if (R.seen[R.seen.length - 1] !== h) R.seen.push(h); }
+		requestAnimationFrame(() => task.port2.postMessage(0));
+	};
+	requestAnimationFrame(() => task.port2.postMessage(0));
+}
+function endSpaceRead() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), end = sc.querySelector('.settings-end-space'), bodies = sc.querySelectorAll('[data-continuous-workspace-body]');
+	return { height: end ? Math.round(end.getBoundingClientRect().height * 10) / 10 : null, lastDrawn: bodies[bodies.length - 1]?.dataset.workspaceMounted !== 'false',
+		waiting: [...sc.querySelectorAll('[data-o55-fill], [data-o55-fill-head], [data-workspace-mounted="false"]')].filter((n) => !n.closest('details:not([open])')).length };
+}
+export async function endSpaceRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, END_SPACE.ready);
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		let guarded = false;
+		for (const [ch, kind] of END_SPACE.cases) {
+			const other = ch === 'code' ? 'general' : 'code';
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); if (!guarded) return; }
+			await openChapter(f, other);
+			if (kind === 'measured') await f.waitForFunction(() => !!window.__pscReady, null, { timeout: END_SPACE.wait }).catch(() => {});
+			await f.evaluate(endSpaceRecorder);
+			let wheel = null, heard = false;
+			if (kind === 'at once') {
+				const box = await f.locator('#settings-document').boundingBox();
+				await chapterLink(f, ch).click();
+				await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+				await t.page.mouse.wheel(0, Math.round(box.height * 200)); await atRest(t, f);
+				wheel = await lastInput(f, 'wheel');
+				heard = await f.evaluate((at) => !!window.__pscReady && window.__pscReady <= at, wheel?.wall ?? 0);
+			} else {
+				heard = await f.evaluate(() => !!window.__pscReady);
+				await openChapter(f, ch); await atRest(t, f);
+				if (kind === 'drawn') {
+					const box = await overDocument(t, f);
+					await t.page.mouse.wheel(0, Math.round(box.height * 200)); await atRest(t, f);
+					await restAtTop(t, f); await atRest(t, f);
+				}
+			}
+			const landing = await f.evaluate(endSpaceRead), seen = await f.evaluate(() => { window.__pscEnd.stop = true; return window.__pscEnd.seen; });
+			await f.evaluate(wheelDistanceMap); await restAtTop(t, f); await atRest(t, f);
+			const finished = await f.evaluate(endSpaceRead);
+			list.push({ ch, kind, heard, wheelWaiting: wheel?.waiting ?? 0, landing: landing.height, finished: finished.height, waiting: landing.waiting, waitingAfter: finished.waiting, lastDrawn: landing.lastDrawn, seen });
+			await logTrace(t, f, `${look} ${surface} end space ${ch} ${kind}`);
+		}
+		t.log(`${look} ${surface} end space: ${JSON.stringify(list)}`);
+		for (const row of endSpaceVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+function askedChapters(t, cases) {
+	const asked = t.args.chapters ? String(t.args.chapters).split(',') : Object.keys(cases);
+	const unknown = asked.filter((ch) => !Object.hasOwn(cases, ch));
+	if (unknown.length) throw new Error(`--set chapters names no case: ${unknown.join(', ')}`);
+	return asked.map((ch) => [ch, cases[ch]]);
+}
+
+async function neverOpenedAgainstFinished(t, surface, look, load, wanted, seen) {
+	const list = [];
+	for (const [ch, cases] of askedChapters(t, wanted)) {
+		const other = ch === 'code' ? 'general' : 'code';
+		const ref = await load();
+		await openChapter(ref, other); await openChapter(ref, ch);
+		const { map, box, full, wheelFor } = await finishedDistances(t, ref, cases), fullTheme = await ref.evaluate(() => document.documentElement.getAttribute('data-theme'));
+		await logTrace(t, ref, `${look} ${surface} ${ch} finished`);
+		for (const where of cases) {
+			const f = await load();
+			await openChapter(f, other);
+			await pressChapter(f, ch);
+			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+			await t.page.mouse.wheel(0, wheelFor(where)); await atRest(t, f);
+			const at = await f.evaluate(wheelDistanceWhere), wheel = await f.evaluate(() => window.__pscNever.at);
+			list.push({ ch, where, late: false, wheel: wheelFor(where), full: full[where], fullTheme, went: wheelTravel(map, at.rows, where, at.rest), ...wheel, ...(await f.evaluate(seen)) });
+			await logTrace(t, f, `${look} ${surface} ${ch} ${where}`);
+		}
+	}
+	return list;
+}
+export const NARROW = { widths: [720, 721, 1920], cases: { code: [2, 5.5, 'end'], general: [4] } };
+export function narrowVerdict(list, label) {
+	return list.map((c) => {
+		const [row] = neverOpenedVerdict([c], label), wide = c.asked === NARROW.widths[2];
+		const off = !wide && Math.abs(c.panel - c.asked) > 0.5 ? `the Settings page is ${c.panel} px wide, not ${c.asked}` : wide && !(c.panel > 900) ? `the Settings page is only ${c.panel} px wide` : '';
+		return { name: row.name.replace(': FO-265 ', `: FO-265 with a ${wide ? '1920 px window' : `${c.asked} px Settings page`}, `), ok: !off && row.ok, detail: off || `${row.detail}; Settings page ${c.panel} px wide` };
+	});
+}
+const settingsWidth = () => Math.round(document.getElementById('panel-settings').getBoundingClientRect().width * 100) / 100;
+export async function narrowRoute(t, surface, asked) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const probe = 800;
+	for (const look of looks) {
+		const list = [];
+		await t.viewport(probe, 1080);
+		const first = await openSettingsLoad(t, surface, look);
+		await setLookBySetting(t, first, look);
+		const measured = await first.evaluate(settingsWidth);
+		{
+			await t.viewport(asked === NARROW.widths[2] ? asked : Math.round(probe + asked - measured), 1080);
+			let guarded = false;
+			const load = async () => {
+				const f = await openTracedLoad(t, surface, look);
+				if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+				return f;
+			};
+			const ran = await neverOpenedAgainstFinished(t, surface, look, load, NARROW.cases, () => ({ panel: Math.round(document.getElementById('panel-settings').getBoundingClientRect().width * 100) / 100 }));
+			list.push(...ran.map((c) => ({ ...c, asked })));
+		}
+		t.log(`${look} ${surface} narrow: ${JSON.stringify(list.map((c) => [c.asked, c.panel, c.ch, c.where, c.wheel, c.full, c.went, c.waiting]))}`);
+		for (const row of narrowVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const ROW_TEXT = {
+	kinds: { 'unchanged English': '', '40% longer': ' and also everything else that belongs to it here', 'unbroken long word': ' Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichenverordnungsentwurf', Japanese: '。端末の表示と設定をここでまとめて変更できます。長い説明文が続きます。', 'right to left': ' هذا نص طويل من اليمين إلى اليسار لقياس ارتفاع الصف بدقة' },
+	cases: { code: [5.5, 'end'], general: [4] }
+};
+export function rowTextVerdict(list, label) {
+	return list.map((c) => {
+		const [row] = neverOpenedVerdict([c], label);
+		const off = !c.applied ? 'the changed text is not on the rows' : '';
+		return { name: row.name.replace(': FO-265 ', `: FO-265 with ${c.kind} row text, `), ok: !off && row.ok, detail: off || row.detail };
+	});
+}
+function changeRowText({ more, times, rtl }) {
+	const was = { label: window.PM51.rowLabel, help: window.PM51.rowHelp };
+	if (more) {
+		window.PM51.rowLabel = (s) => was.label(s) + more;
+		window.PM51.rowHelp = (s) => (was.help(s) || '') + more.repeat(times);
+	}
+	if (rtl) document.getElementById('pm-settings-root').dir = 'rtl';
+}
+export async function rowTextRoute(t, surface, kind) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		{
+			const more = ROW_TEXT.kinds[kind], change = { more, times: kind === 'unbroken long word' ? 2 : 3, rtl: kind === 'right to left' };
+			let guarded = false;
+			const load = async () => {
+				const f = await t.app.open({ sandbox: surface === 'sandbox' });
+				await f.evaluate(changeRowText, change);
+				await t.app.look(look, { save: true });
+				await f.evaluate(neverOpenedRecorder);
+				await f.locator('#tab-settings').click();
+				await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+				await t.settle();
+				await f.evaluate(scrollTraceRecorder);
+				if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+				return f;
+			};
+			const ran = await neverOpenedAgainstFinished(t, surface, look, load, ROW_TEXT.cases, `(() => { const k = ${JSON.stringify(change)}, labels = [...document.querySelectorAll('#settings-document .setting-row .setting-label')]; return { applied: k.more ? labels.some((n) => n.textContent.includes(k.more.trim())) : labels.length > 0 && (!k.rtl || document.getElementById('pm-settings-root').dir === 'rtl') }; })()`);
+			list.push(...ran.map((c) => ({ ...c, kind })));
+		}
+		t.log(`${look} ${surface} row text: ${JSON.stringify(list.map((c) => [c.kind, c.ch, c.where, c.wheel, c.full, c.went, c.waiting, c.applied]))}`);
+		for (const row of rowTextVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const HELD_REPORTS = { ch: 'general', from: 'code', views: 3, frames: 4, tries: 3, inset: 40, moved: 100 };
+export function heldReportsVerdict(list, label) {
+	return list.map((c) => {
+		const skipped = c.seen.filter((f) => f.skipped.length), whole = skipped.filter((f) => f.skipped.length === f.shown);
+		const why = !c.wheel ? 'no wheel was seen' : !c.told ? 'no report of a skipped section was held back, so this load proves nothing' : c.seen.length < HELD_REPORTS.frames ? `only ${c.seen.length} frames after the wheel were read`
+			: c.seen.some((f) => !f.shown) ? 'a frame had no section in the view' : !(c.seen[c.seen.length - 1].top > HELD_REPORTS.moved) ? 'the wheel did not move the view' : '';
+		return { name: `${label}: FO-265 reports held back, no section in view is skipped after a long wheel into a ${c.visited ? 'visited' : 'just-pressed'} ${c.ch}, load ${c.load}`,
+			ok: !why && !skipped.length,
+			detail: why || `${skipped.length} of ${c.seen.length} frames had a skipped section in the view, ${whole.length} of them every section in the view (${[...new Set(skipped.flatMap((f) => f.skipped))].join(', ') || 'none'}); view at ${c.seen.map((f) => f.top).join(', ')} px; ${c.told} reports held back; ${c.wheel.waiting} lists or pages still to draw at the wheel` };
+	});
+}
+function holdSkippedReports() {
+	window.__pscHeld = 0;
+	window.addEventListener('contentvisibilityautostatechange', (e) => { window.__pscHeld += 1; e.stopImmediatePropagation(); }, true);
+}
+function readAfterWheel({ frames, inset }) {
+	const root = document.getElementById('pm-settings-root'), seen = window.__pscSkipped = [];
+	window.addEventListener('wheel', () => {
+		const task = new MessageChannel();
+		task.port1.onmessage = () => {
+			const sc = root.querySelector('#settings-document'), view = sc.getBoundingClientRect();
+			const inView = [...sc.querySelectorAll('.settings-section[data-section-id]')].filter((n) => { const box = n.getBoundingClientRect(); return box.height && box.bottom > view.top + inset && box.top < view.bottom - inset; });
+			seen.push({ top: Math.round(sc.scrollTop), shown: inView.length, skipped: inView.filter((n) => !n.firstElementChild.checkVisibility({ contentVisibilityAuto: true })).map((n) => n.dataset.sectionId) });
+			if (seen.length < frames) requestAnimationFrame(() => task.port2.postMessage(0));
+		};
+		requestAnimationFrame(() => task.port2.postMessage(0));
+	}, { passive: true, once: true });
+}
+const twoFrames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+export async function heldReportsRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const { ch, from, views, tries } = HELD_REPORTS;
+	for (const look of looks) {
+		const list = [];
+		let guarded = false;
+		for (const [visited, load] of [[true, 1], ...Array.from({ length: tries }, (_, n) => [false, n + 1])]) {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); if (!guarded) return; }
+			await openChapter(f, from);
+			if (visited) { await openChapter(f, ch); await f.evaluate(wheelDistanceMap); await restAtTop(t, f); await openChapter(f, from); }
+			await atRest(t, f);
+			const box = await overDocument(t, f), by = Math.round(box.height * views);
+			await f.evaluate(holdSkippedReports);
+			await f.evaluate(readAfterWheel, HELD_REPORTS);
+			await chapterLink(f, ch).click();
+			await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+			await f.evaluate(twoFrames);
+			await t.page.mouse.wheel(0, by);
+			await f.waitForFunction((n) => window.__pscSkipped.length >= n, HELD_REPORTS.frames, { timeout: 30000 }).catch(() => {});
+			list.push({ ch, visited, load, by, wheel: await lastInput(f, 'wheel'), told: await f.evaluate(() => window.__pscHeld), seen: await f.evaluate(() => window.__pscSkipped) });
+			await logTrace(t, f, `${look} ${surface} reports held ${visited ? 'visited' : 'just pressed'} ${load}`);
+		}
+		t.log(`${look} ${surface} reports held: ${JSON.stringify(list.map((c) => [c.visited, c.load, c.by, c.told, c.wheel?.waiting, c.seen.map((x) => [x.top, x.shown, x.skipped])]))}`);
+		for (const row of heldReportsVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const HEIGHTS_PASS = { event: 'pm-settings-heights-ready', wait: 150000 };
+const passes = (f) => f.evaluate(() => window.__pscPasses || 0);
+const passAfter = (f, count) => f.waitForFunction((n) => (window.__pscPasses || 0) > n, count, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+const passedNow = (f) => f.evaluate(() => window.PM51.heights?.passed);
+const measuredSince = (f, was) => f.waitForFunction((state) => { const held = window.PM51.heights; return !held || held.passed !== state && held.passed === `${held.version}|${held.look}`; }, was, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+export const AFTER_CHANGE = {
+	appearance: {
+		'UI scale 125%': ['general.visual.ui-scale', '125%'], 'density Compact': ['general.visual.interface-density', 'Compact'], 'padding 1.25x': ['general.visual.padding-scale', '1.25x'],
+		'text size 16': ['general.visual.font-size', '16'], 'another font': ['general.visual.app-font', 'System Fonts'], 'another look': ['general.visual.theme', 'Retro Dark'],
+		'a setting that alters no height': ['safety.approvals.gate-seam', 'on']
+	},
+	widths: { 'from a 1920 px window to a 720 px Settings page': [1920, 720], 'from a 720 px Settings page to a 1920 px window': [720, 1920], 'staying at 1920 px': [1920, 1920] },
+	quiet: ['a setting that alters no height', 'padding 1.25x', 'staying at 1920 px'],
+	moments: ['while lists wait', 'between two visits'],
+	cases: { code: [5.5], general: [4] }, tall: 2
+};
+export function afterChangeVerdict(list, label) {
+	return list.flatMap((c) => {
+		const why = c.ready === false ? `no ${HEIGHTS_PASS.event} came before the change, so this load proves nothing` : !c.applied ? 'the change did not take, or the old value was already the new one' : c.width !== c.finishedWidth ? `the changed page is ${c.width} px wide and the finished page ${c.finishedWidth} px, so this load proves nothing` : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'nothing was left to draw at the wheel, so this load proves nothing'
+			: c.full == null || c.went == null ? 'no row in view to measure from' : '';
+		const distance = { name: `${label}: FO-265 ${c.change}, changed ${c.moment}: a long wheel into ${c.ch} goes as far as on the finished page`,
+			ok: !why && Math.abs(c.went - c.full) <= WHEEL_DISTANCE.tol,
+			detail: why || `went ${c.went} px, the finished page of another load under the new conditions ${c.full} px (${c.full - c.went} px short) for a ${c.wheel} px wheel; ${c.waiting} lists or pages still to draw at the wheel` };
+		if (c.tall === undefined) return [distance];
+		const early = c.ready === false ? `no ${HEIGHTS_PASS.event} came before the change, so this load proves nothing` : !c.applied ? 'the change did not take, or the old value was already the new one' : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'no list was waiting when the height was read, so this load proves nothing' : '';
+		return [distance, { name: `${label}: FO-265 ${c.change}, changed ${c.moment}: with lists waiting the scroll height of ${c.ch} is the finished page's`,
+			ok: !early && Math.abs(c.height - c.tall) <= AFTER_CHANGE.tall,
+			detail: early || `${c.height} px with ${c.waiting} lists or pages still to draw, ${c.tall} px on the finished page of another load under the new conditions (${c.height - c.tall} px difference)` }];
+	});
+}
+const scrollHeightNow = () => document.querySelector('#pm-settings-root #settings-document').scrollHeight;
+const setSetting = ([id, value]) => { window.PM12_KIMI.setSettingFromHost(id, value); return String(window.PM51.value(id)) === String(value); };
+const changeSetting = ([id, value]) => { const was = String(window.PM51.value(id)); window.PM12_KIMI.setSettingFromHost(id, value); return was !== String(value) && String(window.PM51.value(id)) === String(value); };
+const documentWidthNow = () => document.querySelector('#pm-settings-root #settings-document').clientWidth;
+async function afterChange(t, surface, look, change) {
+	const list = [];
+	for (const [ch, cases] of askedChapters(t, AFTER_CHANGE.cases)) {
+		const other = ch === 'code' ? 'general' : 'code';
+		await change.before();
+		const ref = await change.load();
+		await change.atFinished(ref);
+		await openChapter(ref, other); await openChapter(ref, ch);
+		const { map, box, full, wheelFor } = await finishedDistances(t, ref, cases);
+		await atRest(t, ref);
+		const tall = change.heights ? await ref.evaluate(scrollHeightNow) : undefined;
+		const finishedWidth = change.widths ? await ref.evaluate(documentWidthNow) : undefined;
+		await logTrace(t, ref, `${look} ${surface} ${change.name} ${ch} finished`);
+		for (const moment of AFTER_CHANGE.moments) for (const where of cases) {
+			await change.start();
+			const f = await change.load();
+			const ready = await passAfter(f, 0);
+			if (!ready) t.log(`no ${HEIGHTS_PASS.event} before the change`);
+			await openChapter(f, other); await openChapter(f, ch);
+			if (moment === AFTER_CHANGE.moments[1]) await openChapter(f, other);
+			await atRest(t, f);
+			const count = await passes(f), was = await passedNow(f), applied = await change.apply(f);
+			const passed = change.alters ? await passAfter(f, count) : false;
+			if (change.heights && applied) await measuredSince(f, was);
+			await atRest(t, f);
+			if (moment === AFTER_CHANGE.moments[1]) await pressChapter(f, ch);
+			else await restAtTop(t, f);
+			const now = await f.locator('#settings-document').boundingBox();
+			await t.page.mouse.move(now.x + now.width * 0.65, now.y + now.height * 0.55);
+			const height = change.heights ? await f.evaluate(scrollHeightNow) : undefined;
+			const width = change.widths ? await f.evaluate(documentWidthNow) : undefined;
+			await t.page.mouse.wheel(0, wheelFor(where)); await atRest(t, f);
+			const at = await f.evaluate(wheelDistanceWhere), wheel = await lastInput(f, 'wheel');
+			list.push({ ready, tall, height, finishedWidth, width, change: change.name, moment, ch, where, alters: change.alters, applied, passed, wheel: wheelFor(where), full: full[where], went: wheelTravel(map, at.rows, where, at.rest), waiting: wheel?.waiting ?? 0 });
+			await logTrace(t, f, `${look} ${surface} ${change.name} ${ch} ${moment}`);
+		}
+	}
+	return list;
+}
+export async function afterChangeRoute(t, surface, kind, name) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	const alters = !AFTER_CHANGE.quiet.includes(name);
+	let windows = null;
+	if (kind === 'widths') {
+		await t.viewport(800, 1080);
+		const probe = await openSettingsLoad(t, surface, looks[0]), measured = await probe.evaluate(settingsWidth);
+		windows = AFTER_CHANGE.widths[name].map((width) => width === 1920 ? 1920 : Math.round(800 + width - measured));
+	}
+	for (const look of looks) {
+		let guarded = false;
+		const load = async () => {
+			await t.app.resetLayout().catch(() => {});
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			return f;
+		};
+		const setting = AFTER_CHANGE.appearance[name];
+		const change = kind === 'widths' ? {
+			name, alters, load, widths: true,
+			before: () => t.viewport(windows[0], 1080), start: () => t.viewport(windows[0], 1080),
+			atFinished: async (f) => { await passAfter(f, 0); await t.viewport(windows[1], 1080); await atRest(t, f); },
+			apply: async (f) => { await t.viewport(windows[1], 1080); await atRest(t, f); return Math.abs((await t.page.evaluate(() => window.innerWidth)) - windows[1]) < 1; }
+		} : {
+			name, alters, load, heights: true,
+			before: () => t.viewport(1920, 1080), start: () => t.viewport(1920, 1080),
+			atFinished: async (f) => { const count = await passes(f), was = await passedNow(f), applied = await f.evaluate(changeSetting, setting); if (alters) await passAfter(f, count); if (applied) await measuredSince(f, was); await atRest(t, f); },
+			apply: (f) => f.evaluate(changeSetting, setting)
+		};
+		const list = await afterChange(t, surface, look, change);
+		t.log(`${look} ${surface} ${name}: ${JSON.stringify(list.map((c) => [c.ch, c.moment, c.applied, c.passed, c.wheel, c.full, c.went, c.waiting, c.tall, c.height]))}`);
+		for (const row of afterChangeVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const ELSEWHERE = { change: AFTER_CHANGE.appearance['a setting that alters no height'] };
+export function elsewhereVerdict(list, label) {
+	const rows = list.map((c) => {
+		const why = !c.ready ? `no ${HEIGHTS_PASS.event} came before the save, so this load proves nothing` : !c.applied ? 'the save did not take, or the old value was already the new one' : c.height == null || c.finished == null ? 'no height was read' : '';
+		return { name: `${label}: FO-265 after a save elsewhere ${c.ch} arrives at its finished height`,
+			ok: !why && Math.abs(c.height - c.finished) <= AFTER_CHANGE.tall,
+			detail: why || `${c.height} px on arrival with ${c.waiting} lists or pages still to draw, ${c.finished} px on the finished page of another load (${c.height - c.finished} px difference)` };
+	});
+	return [...rows, { name: `${label}: FO-265 after a save elsewhere, something was still to draw in a chapter that was judged`,
+		ok: list.some((c) => c.waiting > 0), detail: `${list.filter((c) => c.waiting > 0).length} of ${list.length} chapters` }];
+}
+function saveThenPress([id, value, ch]) {
+	const was = String(window.PM51.value(id));
+	window.PM12_KIMI.setSettingFromHost(id, value);
+	document.querySelector(`#pm-settings-root .domain-link[data-domain="${ch}"]`).click();
+	return was !== String(value) && String(window.PM51.value(id)) === String(value);
+}
+function heightOnArrival() {
+	return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => {
+		const sc = document.querySelector('#pm-settings-root #settings-document');
+		done({ height: sc.scrollHeight, waiting: [...sc.querySelectorAll('[data-o55-fill], [data-workspace-mounted="false"]')].filter((n) => !n.closest('details:not([open])')).length });
+	})));
+}
+const chapterDrawn = (f, ch) => f.waitForFunction((c) => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === c && !!document.querySelector('#pm-settings-root #settings-document [data-workspace-block]'), ch, { timeout: 30000 });
+export async function elsewhereRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const [id, value] = ELSEWHERE.change;
+	for (const look of lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL })) {
+		const load = async () => { await t.app.resetLayout().catch(() => {}); return openSettingsLoad(t, surface, look); };
+		const ref = await load();
+		await passAfter(ref, 0); await ref.evaluate(setSetting, ELSEWHERE.change); await atRest(t, ref);
+		const finished = new Map();
+		for (const ch of await ref.evaluate(() => [...new Set([...document.querySelectorAll('#pm-settings-root .domain-link[data-domain]')].map((n) => n.dataset.domain))])) {
+			await pressChapter(ref, ch); await chapterDrawn(ref, ch);
+			await ref.evaluate(wheelDistanceMap); await atRest(t, ref);
+			if (!(await ref.evaluate((row) => !!document.getElementById(row), `setting-${id}`))) finished.set(ch, await ref.evaluate(scrollHeightNow));
+		}
+		const list = [];
+		for (const [ch, height] of finished) {
+			const f = await load();
+			const ready = await passAfter(f, 0);
+			const applied = await f.evaluate(saveThenPress, [id, value, ch]);
+			await chapterDrawn(f, ch);
+			list.push({ ch, ready, applied, finished: height, ...(await f.evaluate(heightOnArrival)) });
+		}
+		t.log(`${look} ${surface} elsewhere ${JSON.stringify(list)}`);
+		for (const c of elsewhereVerdict(list, `${look} ${surface}`)) await t.check(c.name, c.ok, c.detail);
+	}
+}
+
+export const WHILE_WAITING = { signals: ['a font arrives', 'the language changes'], chapters: ['code', 'general'], waiting: 3, tol: 1, fills: 90000 };
+export function whileWaitingVerdict(list, label) {
+	return list.map((c) => {
+		const s = c.seen, off = (s.heights || []).reduce((worst, h) => Math.abs(h - s.before) > Math.abs(worst) ? h - s.before : worst, 0);
+		const why = !s.sent ? `never ${WHILE_WAITING.waiting} lists waiting, so the signal was not sent` : s.left !== 0 ? `${s.left} lists were still waiting at the end` : !s.frames ? 'no frame was seen after the signal' : '';
+		return { name: `${label}: FO-265 ${c.signal} while lists wait in ${c.ch}: nothing above the view's foot moves and the scroll height stays until the lists are in`,
+			ok: !why && s.moved.length === 0 && Math.abs(off) <= WHILE_WAITING.tol,
+			detail: why || `${s.waiting} lists waiting at the signal, ${s.frames} frames seen; ${s.moved.length} moves above the view's foot${s.moved.length ? ` (${s.moved.slice(0, 3).map((m) => `${m.key} by ${m.by} px`).join(', ')})` : ''}; scroll height ${s.before} px, furthest ${off} px from it while lists waited` };
+	});
+}
+function watchWhileWaiting({ signal, ch, need }) {
+	const root = document.getElementById('pm-settings-root'), seen = window.__pscSignal = { sent: false, waiting: 0, left: null, before: null, heights: [], moved: [], frames: 0, done: false };
+	const waitingLists = (sc) => [...sc.querySelectorAll('[data-o55-fill], [data-o55-fill-head]')].filter((n) => !n.closest('details:not([open])')).length;
+	const places = (sc) => {
+		const base = sc.getBoundingClientRect().top, at = new Map();
+		for (const node of sc.querySelectorAll('[data-section-id], .setting-row[id]')) {
+			const box = node.getBoundingClientRect();
+			if (!box.height || box.top - base > sc.clientHeight * 1.5) continue;
+			let slide = 0;
+			for (let n = node; n && n !== sc; n = n.parentElement) { const { transform } = getComputedStyle(n); if (transform !== 'none') slide += new DOMMatrixReadOnly(transform).m42; }
+			const top = box.top - slide - base;
+			if (top < sc.clientHeight) at.set(node.dataset.sectionId || node.id, top);
+		}
+		return at;
+	};
+	const task = new MessageChannel();
+	let was = null;
+	const next = () => requestAnimationFrame(() => task.port2.postMessage(0));
+	task.port1.onmessage = () => {
+		if (seen.done) return;
+		const sc = root.querySelector('#settings-document');
+		if (sc && window.__pscNever.opened.at(-1) === ch) {
+			const left = waitingLists(sc);
+			if (!seen.sent) {
+				if (left >= need) {
+					Object.assign(seen, { sent: true, waiting: left, before: sc.scrollHeight });
+					was = places(sc);
+					if (signal === 'a font arrives') document.fonts.dispatchEvent(new FontFaceSetLoadEvent('loadingdone'));
+					else document.documentElement.lang = 'en-GB';
+				}
+			} else if (seen.left !== 0) {
+				const now = places(sc);
+				for (const [key, top] of now) if (was.has(key) && Math.abs(top - was.get(key)) > 1) seen.moved.push({ key, by: Math.round((top - was.get(key)) * 10) / 10 });
+				was = now;
+				if (left) seen.heights.push(sc.scrollHeight);
+				seen.left = left;
+				seen.frames += 1;
+			}
+		}
+		next();
+	};
+	next();
+}
+export async function whileWaitingRoute(t, surface, signal) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		let guarded = false;
+		for (const ch of WHILE_WAITING.chapters) {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await openChapter(f, ch === 'code' ? 'general' : 'code');
+			if (!(await passAfter(f, 0))) t.log(`no ${HEIGHTS_PASS.event} before the chapter was opened`);
+			await f.evaluate(watchWhileWaiting, { signal, ch, need: WHILE_WAITING.waiting });
+			await pressChapter(f, ch);
+			await f.waitForFunction(() => window.__pscSignal.left === 0, null, { timeout: WHILE_WAITING.fills }).catch(() => t.log('the lists were not all filled after the signal'));
+			const seen = await f.evaluate(() => { window.__pscSignal.done = true; return window.__pscSignal; });
+			list.push({ ch, signal, seen });
+			await logTrace(t, f, `${look} ${surface} ${signal} ${ch}`);
+		}
+		t.log(`${look} ${surface} ${signal}: ${JSON.stringify(list.map((c) => ({ ...c, seen: { ...c.seen, heights: [...new Set(c.seen.heights)], moved: c.seen.moved.slice(0, 8) } })))}`);
+		for (const row of whileWaitingVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const LATE_FONT = { ch: 'code', family: 'pm-held-late', donor: 'PM NieR Mono', grow: '300%', url: 'https://pm-held.invalid/late.woff2', tol: 2, steps: 60 };
+export function lateFontVerdict(list, label) {
+	return list.map((c) => {
+		const held = c.pages.filter((p) => p.holds), off = c.pages.filter((p) => Math.abs(p.kept - p.drawn) > LATE_FONT.tol);
+		const why = !c.asked ? 'the held font was never asked for while its page was not drawn, so this load proves nothing' : c.loaded === false ? 'the finished page of the other load never loaded the held font, so this load proves nothing' : !c.passed ? `no ${HEIGHTS_PASS.event} came after the font arrived` : !held.length ? 'the page with the held font was drawn before its height could be read' : !c.alters ? 'the held font alters no height, so this load proves nothing' : '';
+		return { name: `${label}: FO-265 a font that arrives after a page was read: every page not drawn yet has its drawn height`,
+			ok: !why && off.length === 0,
+			detail: why || `${c.pages.length} pages not drawn, the font alters the held one by ${c.alters} px; ${c.pages.map((p) => `${p.id} kept ${p.kept}, drawn ${p.drawn}${p.holds ? ' (held font)' : ''}`).join('; ')}` };
+	});
+}
+export function fontBytes(html, family) {
+	const found = html.match(new RegExp(`@font-face \\{ font-family: "${family}"; src: url\\("data:font/woff2;base64,([^"]+)"`));
+	if (!found) throw new Error(`the page carries no ${family} to hold back`);
+	return Buffer.from(found[1], 'base64');
+}
+const pageHeights = () => [...document.querySelectorAll('#pm-settings-root [data-continuous-workspace-body]')].map((body) => ({
+	id: body.dataset.continuousWorkspaceBody, mounted: body.dataset.workspaceMounted !== 'false', kept: parseFloat(body.style.minHeight) || null,
+	drawn: body.getBoundingClientRect().height, sections: [...body.querySelectorAll('[data-section-id]')].map((n) => n.dataset.sectionId)
+}));
+function holdFont({ family, url, grow, sections }) {
+	const held = sections.map((id) => `[data-section-id="${id}"], [data-section-id="${id}"] *`).join(', ');
+	document.head.insertAdjacentHTML('beforeend', `<style>@font-face { font-family: "${family}"; src: url("${url}"); size-adjust: ${grow}; } ${held} { font-family: "${family}", sans-serif !important; }</style>`);
+}
+const heldFaceLoaded = (family) => [...document.fonts].some((face) => face.family.includes(family) && face.status === 'loaded');
+async function drawEveryPage(t, f) {
+	const box = await overDocument(t, f);
+	for (let n = 0; n < LATE_FONT.steps; n++) {
+		if (!(await f.evaluate(pageHeights)).some((p) => !p.mounted)) break;
+		await t.page.mouse.wheel(0, box.height); await atRest(t, f);
+	}
+	await atRest(t, f);
+	return f.evaluate(pageHeights);
+}
+export async function lateFontRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const bytes = fontBytes((await sourcePage(t.args.page)).text, LATE_FONT.donor);
+	let asked = () => {}, release = () => {}, gate = null, wanted = null;
+	const hold = () => { gate = new Promise((open) => { release = open; }); wanted = new Promise((seen) => { asked = seen; }); };
+	await t.context.route(LATE_FONT.url, async (route) => { asked(true); await gate; await route.fulfill({ body: bytes, contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' } }); });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const first = await openSettingsLoad(t, surface, look);
+		await setLookBySetting(t, first, look);
+		if (!(await guardPaintedLook(t, first, look, `${look} ${surface}`))) return;
+		await openChapter(first, LATE_FONT.ch);
+		const listed = await drawEveryPage(t, first), target = listed.filter((p) => p.sections.length).at(-1);
+		const prepare = async () => {
+			const f = await t.app.open({ sandbox: surface === 'sandbox' });
+			await t.app.look(look, { save: true });
+			await f.evaluate(neverOpenedRecorder);
+			hold();
+			await f.evaluate(holdFont, { family: LATE_FONT.family, url: LATE_FONT.url, grow: LATE_FONT.grow, sections: target.sections });
+			await f.locator('#tab-settings').click();
+			await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+			return f;
+		};
+		const reference = await prepare();
+		await openChapter(reference, LATE_FONT.ch);
+		const without = (await drawEveryPage(t, reference)).find((p) => p.id === target.id).drawn;
+		release();
+		await reference.waitForFunction(() => document.fonts.status === 'loaded');
+		await atRest(t, reference);
+		const withFont = await reference.evaluate(pageHeights);
+		const loaded = await reference.evaluate(heldFaceLoaded, LATE_FONT.family);
+		const f = await prepare();
+		await openChapter(f, LATE_FONT.ch);
+		const came = await Promise.race([wanted, f.evaluate(() => new Promise((done) => setTimeout(done, 60000, false)))]);
+		await f.evaluate(twoFrames);
+		const before = await f.evaluate(() => window.__pscPasses || 0);
+		release();
+		const passed = await passAfter(f, before);
+		await atRest(t, f);
+		const pages = (await f.evaluate(pageHeights)).filter((p) => !p.mounted).map((p) => ({ id: p.id, holds: p.id === target.id, kept: Math.round(p.kept * 10) / 10, drawn: Math.round(withFont.find((q) => q.id === p.id).drawn * 10) / 10 }));
+		const found = { asked: came === true, loaded, passed, alters: Math.round((withFont.find((p) => p.id === target.id).drawn - without) * 10) / 10, pages };
+		t.log(`${look} ${surface} late font in ${target.id}: ${JSON.stringify(found)}`);
+		for (const row of lateFontVerdict([found], `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const IDLE = { seconds: 60, warm: 300000, limit: 0, script: '<script id="pm4-settings-js">', handOn: 'Element.prototype.animate = function (frames, opts)', events: { UpdateLayoutTree: 'style', Layout: 'layout', Paint: 'paint' } };
+export function idleCost(events) {
+	const cost = { style: 0, layout: 0, paint: 0 };
+	for (const e of events) {
+		const kind = IDLE.events[e.name];
+		if (kind && (e.ph === 'X' || e.ph === 'B')) cost[kind] += 1;
+	}
+	return cost;
+}
+export function settingsScript(html) {
+	const lines = html.split('\n'), from = lines.findIndex((line) => line.includes(IDLE.script)), to = lines.findIndex((line, n) => n > from && line.trimStart().startsWith('</script>'));
+	if (from < 0 || to < 0) throw new Error('the page has no Settings script to tell Settings code by');
+	const head = lines.findIndex((line, n) => n > from && n < to && line.includes(IDLE.handOn)), margin = head < 0 ? '' : lines[head].slice(0, lines[head].length - lines[head].trimStart().length);
+	const tail = lines.findIndex((line, n) => n > head && line === `${margin}};`);
+	if (head < 0 || tail < 0 || tail > to) throw new Error('the Settings script has no animate wrapper where its source says one is');
+	return { from: from + 1, to: to + 1, handOn: { from: head + 1, to: tail + 1 } };
+}
+const stackOf = (e) => e.args?.beginData?.stackTrace || e.args?.data?.stackTrace || e.args?.stackTrace || [];
+export function settingsCost(events, inside, script) {
+	const within = (n, range) => n >= range.from && n <= range.to, ofSettings = (frame) => within(frame.lineNumber, script) && !within(frame.lineNumber, script.handOn);
+	const fromSettings = (e) => stackOf(e).some(ofSettings);
+	const cost = { recalcs: 0, forced: 0, causes: {} }, pending = new Map();
+	const count = (causes) => causes.forEach((cause) => { cost.causes[cause] = (cost.causes[cause] || 0) + 1; });
+	const said = (e) => { const d = e.args?.data || {}; return [d.nodeName || e.name, d.reason, d.changedClass, d.changedAttribute, d.changedPseudo].filter(Boolean).join(' | '); };
+	const where = (e) => `script line ${[...new Set(stackOf(e).filter(ofSettings).map((frame) => frame.lineNumber))].slice(0, 3).join(' ')}`;
+	for (const e of [...events].sort((a, b) => a.ts - b.ts)) {
+		const thread = `${e.pid}/${e.tid}`, causes = pending.get(thread) || pending.set(thread, new Set()).get(thread);
+		if (/^(StyleRecalc|ScheduleStyle|StyleInvalidator)InvalidationTracking$/.test(e.name) || e.name === 'ScheduleStyleRecalculation') {
+			if (inside.has(e.args?.data?.nodeId)) causes.add(`element in Settings: ${said(e)}`);
+			if (fromSettings(e)) causes.add(`Settings ${where(e)}`);
+		} else if (e.name === 'UpdateLayoutTree' && (e.ph === 'X' || e.ph === 'B')) {
+			if (fromSettings(e)) causes.add(`Settings ${where(e)}`);
+			if (causes.size) { cost.recalcs += 1; count(causes); causes.clear(); }
+		} else if (e.name === 'Layout' && (e.ph === 'X' || e.ph === 'B') && fromSettings(e)) {
+			cost.forced += 1; count([`layout forced by Settings ${where(e)}`]);
+		}
+	}
+	return cost;
+}
+const most = (causes) => Object.entries(causes).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([cause, n]) => `${n} ${cause}`).join('; ') || 'none';
+export function idleVerdict(list, label) {
+	return list.map((c) => {
+		const busy = ['head', 'main'].filter((page) => !c.warm[page].drained);
+		const why = busy.length ? `the warm-up queue had not emptied after ${IDLE.warm / 1000} s on ${busy.map((page) => `the ${page === 'head' ? 'page under test' : 'main page'} (${c.warm[page].queued} steps queued, waiting for ${c.warm[page].waiting || 'a running step'})`).join(' and ')}`
+			: !c.measured ? `no ${HEIGHTS_PASS.event}, so the measuring had not finished` : !(c.head.total.style + c.head.total.layout + c.head.total.paint > 0) ? 'the trace recorded nothing' : '';
+		const own = (x) => `${x.settings.recalcs} style recalcs and ${x.settings.forced} forced layouts`;
+		const total = (x) => `${x.total.style} style, ${x.total.layout} layout, ${x.total.paint} paint`;
+		return { name: `${label}: FO-265 ${IDLE.seconds} s at rest after the measuring, Settings causes no style recalc and forces no layout`,
+			ok: !why && c.head.settings.recalcs <= IDLE.limit && c.head.settings.forced <= IDLE.limit,
+			detail: why || `Settings caused ${own(c.head)} (main: ${own(c.main)}); its causes: ${most(c.head.settings.causes)}; all told ${total(c.head)}, main ${total(c.main)}; most frequent on the page: ${most(c.head.all)}; on main: ${most(c.main.all)}` };
+	});
+}
+export function idleStory(events) {
+	const from = events.reduce((least, e) => e.ts > 0 && e.ts < least ? e.ts : least, Infinity), second = (e) => Math.floor((e.ts - from) / 1e6);
+	const recalcs = Array(IDLE.seconds + 1).fill(0), elements = Array(IDLE.seconds + 1).fill(0), started = {}, animations = {};
+	for (const e of events) {
+		const data = e.args?.data || {}, at = Math.min(IDLE.seconds, Math.max(0, second(e)));
+		if (e.name === 'UpdateLayoutTree' && (e.ph === 'X' || e.ph === 'B')) { recalcs[at] += 1; elements[at] += e.args?.elementCount ?? 0; }
+		else if (/Style.*InvalidationTracking$/.test(e.name)) {
+			const key = [e.name.replace('InvalidationTracking', ''), data.nodeName, data.reason, data.changedClass, data.changedAttribute, data.changedPseudo, data.changedId].filter(Boolean).join(' | ');
+			const row = started[key] || (started[key] = { count: 0, first: at, last: at });
+			row.count += 1; row.last = at;
+		} else if (e.name === 'Animation' && (data.nodeName || data.compositeFailed !== undefined)) {
+			const id = e.id ?? e.id2?.local ?? data.id, row = animations[id] || (animations[id] = { at });
+			Object.assign(row, Object.fromEntries(['nodeName', 'name', 'displayName', 'compositeFailed', 'unsupportedProperties', 'state'].filter((k) => data[k] !== undefined).map((k) => [k, data[k]])));
+		}
+	}
+	return { recalcs, elements, started: Object.entries(started).sort((a, b) => b[1].count - a[1].count).slice(0, 30), animations: Object.values(animations).slice(0, 40) };
+}
+function watchInside() {
+	const panel = document.getElementById('panel-settings'), held = window.__pscInside = new Set();
+	const keep = (node) => { if (node.nodeType !== 1) return; held.add(node); node.querySelectorAll('*').forEach((child) => held.add(child)); };
+	keep(panel);
+	new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach(keep))).observe(panel, { childList: true, subtree: true });
+}
+async function insideSettings(t, f, events) {
+	const client = await t.page.context().newCDPSession(f).catch(() => t.page.context().newCDPSession(t.page)), inside = new Set();
+	await client.send('DOM.enable'); await client.send('DOM.getDocument', { depth: 0 });
+	for (const nodeId of new Set(events.map((e) => e.args?.data?.nodeId).filter(Boolean))) {
+		const found = await client.send('DOM.resolveNode', { backendNodeId: nodeId }).catch(() => null);
+		if (!found) continue;
+		const answer = await client.send('Runtime.callFunctionOn', { objectId: found.object.objectId, returnByValue: true, functionDeclaration: 'function () { return !!window.__pscInside?.has(this.nodeType === 1 ? this : this.parentElement); }' });
+		if (answer.result.value) inside.add(nodeId);
+	}
+	await client.detach().catch(() => {});
+	return inside;
+}
+const runningAnimations = () => document.getAnimations().filter((a) => a.playState === 'running').map((a) => ({ name: a.animationName || a.transitionProperty || a.id, target: a.effect?.target ? `${a.effect.target.tagName.toLowerCase()}.${String(a.effect.target.className).slice(0, 60)}` : null, endless: a.effect?.getTiming().iterations === Infinity }));
+async function tracedRest(t) {
+	const client = await t.page.context().newCDPSession(t.page), events = [];
+	client.on('Tracing.dataCollected', (e) => events.push(...e.value));
+	await client.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline.stack', 'disabled-by-default-devtools.timeline.invalidationTracking', 'blink.animations'] } });
+	await t.page.waitForTimeout(IDLE.seconds * 1000);
+	const done = new Promise((end) => client.once('Tracing.tracingComplete', end));
+	await client.send('Tracing.end'); await done; await client.detach().catch(() => {});
+	return events;
+}
+const warmEmpty = () => { const s = window.PM_WARM.state(); return s.queued === 0 && s.running === null; };
+async function warmedRest(t, f, name, script) {
+	const drained = await f.waitForFunction(warmEmpty, null, { timeout: IDLE.warm }).then(() => true).catch(() => false);
+	const start = await f.evaluate(() => { window.__pscWarmSeen = new Set(window.PM_WARM.log); return window.PM_WARM.state(); });
+	await f.evaluate(watchInside);
+	const before = await f.evaluate(runningAnimations), sinceLoad = await f.evaluate(() => Math.round(performance.now() / 1000));
+	const events = await tracedRest(t), story = idleStory(events);
+	const total = idleCost(events), settings = settingsCost(events, await insideSettings(t, f, events), script);
+	if (t.args.frames) writeFileSync(`${t.args.frames}/${name.replaceAll(' ', '-')}-trace.json.gz`, gzipSync(JSON.stringify(events)));
+	const after = await f.evaluate(runningAnimations);
+	t.log(`${name} at rest story: ${JSON.stringify({ sinceLoad, runningBefore: before, runningAfter: after, ...story })}`);
+	const end = await f.evaluate(() => ({ state: window.PM_WARM.state(), gained: window.PM_WARM.log.filter((row) => !window.__pscWarmSeen.has(row)) }));
+	t.log(`${name} warm-up: ${JSON.stringify({ drained, start, end: end.state, gained: end.gained })}`);
+	const all = Object.fromEntries(story.started.map(([cause, row]) => [cause, row.count]));
+	t.log(`${name} all told: ${total.style} style, ${total.layout} layout, ${total.paint} paint; most frequent: ${most(all)}; Settings caused ${settings.recalcs} recalcs and ${settings.forced} forced layouts: ${most(settings.causes)}`);
+	return { cost: { total, settings, all }, warm: { drained, queued: start.queued, waiting: start.waiting } };
+}
+async function openOtherPage(t, surface, path, look) {
+	const url = new URL(pageHref(path));
+	url.searchParams.set('cb', String(Date.now())); url.searchParams.set('o55', 'off');
+	if (surface === 'sandbox') await t.openInSandbox(url.href, { settleMs: 300 }); else await t.goto(url.href, { settleMs: 300 });
+	const f = t.root === t.page ? t.page.mainFrame() : t.root;
+	await f.waitForFunction(() => document.documentElement.getAttribute('data-pmr-ready') === '1' && !!window.PM_THEME, null, { timeout: 60000 });
+	await t.app.look(look, { save: true });
+	await f.locator('#tab-settings').click();
+	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+	return f;
+}
+export async function idleRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	if (!t.args.main) { await t.check(`${surface}: the main page to compare with was given (--set main=)`, false); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const first = await t.app.open({ sandbox: surface === 'sandbox' });
+		await t.app.look(look, { save: true }); await first.locator('#tab-settings').click(); await t.settle();
+		await chapterLink(first, 'code').click();
+		const measured = await passAfter(first, 0);
+		await atRest(t, first);
+		const head = await warmedRest(t, first, `${look} ${surface} page under test`, settingsScript((await sourcePage(t.args.page)).text));
+		const other = await openOtherPage(t, surface, t.args.main, look);
+		await chapterLink(other, 'code').click(); await atRest(t, other);
+		const main = await warmedRest(t, other, `${look} ${surface} main page`, settingsScript((await sourcePage(t.args.main)).text));
+		const found = { measured, head: head.cost, main: main.cost, warm: { head: head.warm, main: main.warm } };
+		t.log(`${look} ${surface} at rest: ${JSON.stringify(found)}`);
+		for (const row of idleVerdict([found], `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const MEMORY = { looks: ALL, jumps: 13 };
+export function memoryVerdict(list, label) {
+	const mb = (bytes) => `${(bytes / 1048576).toFixed(1)} MB`;
+	return list.map((c) => {
+		const stages = (x) => x.heap.map(([stage, bytes]) => `${stage} ${mb(bytes)}`).join(', ');
+		const why = !c.head.measured ? `no ${HEIGHTS_PASS.event}, so nothing was measured` : c.head.changed < MEMORY.looks.length - 1 ? `only ${c.head.changed} look changes were followed by a new pass` : !c.head.made ? 'no hidden copy was seen, so there was nothing to be gone' : '';
+		return { name: `${label}: FO-265 the hidden copies are gone after the measuring, ${MEMORY.looks.length} looks and ${MEMORY.jumps} jumps`,
+			ok: !why && c.head.alive === 0 && c.main.alive === 0,
+			detail: why || `${c.head.alive} of ${c.head.made} copies still held; heap: ${stages(c.head)}; main: ${stages(c.main)}` };
+	});
+}
+function watchCopies() {
+	const root = document.getElementById('pm-settings-root'), R = window.__pscCopies = { refs: [] };
+	new MutationObserver((records) => {
+		for (const record of records) for (const node of record.addedNodes) if (node.nodeType === 1 && node.classList.contains('document-layout') && node.style.visibility === 'hidden') R.refs.push(new WeakRef(node));
+	}).observe(root, { childList: true, subtree: true });
+}
+async function memoryRun(t, f, measures) {
+	const client = await t.page.context().newCDPSession(t.page), heap = [];
+	const read = async (stage) => { await client.send('HeapProfiler.collectGarbage'); await client.send('HeapProfiler.collectGarbage'); heap.push([stage, (await client.send('Runtime.getHeapUsage')).usedSize]); };
+	await f.evaluate(watchCopies);
+	await read('before Settings');
+	await f.locator('#tab-settings').click();
+	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+	await chapterLink(f, 'code').click();
+	const measured = measures ? await passAfter(f, 0) : false;
+	await atRest(t, f);
+	await read('after the measuring');
+	let changed = 0;
+	for (const name of MEMORY.looks) {
+		const [family, mode] = name.split('-'), count = await passes(f);
+		const altered = await f.evaluate(([theme, way]) => { const root = () => document.documentElement.getAttribute('data-theme'), was = root(); window.PM12_KIMI.setSettingFromHost('general.visual.theme', theme); window.PM12_KIMI.setSettingFromHost('general.visual.theme-mode', way); return was; }, [family === 'nier' ? 'NieR' : family[0].toUpperCase() + family.slice(1), mode === 'light' ? 'Light' : 'Dark']);
+		await f.waitForFunction(([want, way]) => (document.documentElement.getAttribute('data-theme') || '').endsWith(way) && (document.documentElement.getAttribute('data-theme') || '').startsWith(want === 'nier' ? '' : want), [family, mode], { timeout: 30000 }).catch(() => {});
+		if (measures && altered !== name && await passAfter(f, count)) changed += 1;
+		await atRest(t, f);
+	}
+	await read('after ten looks');
+	for (let n = 0; n < MEMORY.jumps; n += 1) {
+		await f.evaluate((share) => { const sc = document.querySelector('#pm-settings-root #settings-document'); sc.scrollTo({ top: (sc.scrollHeight - sc.clientHeight) * share, behavior: 'instant' }); }, ((n * 5) % MEMORY.jumps) / (MEMORY.jumps - 1));
+		await atRest(t, f);
+	}
+	if (measures) await f.waitForFunction(() => !!window.__pscPasses, null, { timeout: HEIGHTS_PASS.wait }).catch(() => {});
+	await read('after 13 jumps');
+	const copies = await f.evaluate(() => ({ made: window.__pscCopies.refs.length, alive: window.__pscCopies.refs.filter((r) => r.deref()).length }));
+	await client.detach().catch(() => {});
+	return { measured, changed, heap, ...copies };
+}
+export async function memoryRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	if (!t.args.main) { await t.check(`${surface}: the main page to compare with was given (--set main=)`, false); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const head = await memoryRun(t, await t.app.open({ sandbox: surface === 'sandbox' }), true);
+	await t.app.resetLayout().catch(() => {});
+	const url = new URL(pageHref(t.args.main));
+	url.searchParams.set('cb', String(Date.now())); url.searchParams.set('o55', 'off');
+	if (surface === 'sandbox') await t.openInSandbox(url.href, { settleMs: 300 }); else await t.goto(url.href, { settleMs: 300 });
+	const frame = t.root === t.page ? t.page.mainFrame() : t.root;
+	await frame.waitForFunction(() => document.documentElement.getAttribute('data-pmr-ready') === '1' && !!window.PM_THEME, null, { timeout: 60000 });
+	const main = await memoryRun(t, frame, false);
+	t.log(`${surface} memory: ${JSON.stringify({ head, main })}`);
+	for (const row of memoryVerdict([{ head, main }], surface)) await t.check(row.name, row.ok, row.detail);
 }
 
 function wheelOwnershipTrace({ route, stall }) {
@@ -2728,21 +4940,24 @@ export async function rosterWheelRoute(t, surface) {
 			if (!cold) break;
 			await t.page.waitForTimeout(700);
 		}
-		const set = await f.evaluate(() => {
+		const set = await f.evaluate((rosterPlaceSource) => {
 			const d = document.querySelector('#pm-settings-root #settings-document');
 			const l = d && [...d.querySelectorAll('.roster-list')].find((x) => { const cs = getComputedStyle(x); return x.scrollHeight > x.clientHeight + 4 && x.getBoundingClientRect().height > 80 && /^(auto|scroll|overlay)$/.test(cs.overflowY) && cs.overscrollBehaviorY !== 'auto'; });
 			if (!l) return null;
-			l.scrollIntoView({block:'center', behavior:'instant'}); l.scrollTop = l.scrollHeight;
+			l.scrollIntoView({block:'center', behavior:'instant'});
+			const at = new Function(`return ${rosterPlaceSource}`)()({top:d.scrollTop, view:d.clientHeight, max:d.scrollHeight - d.clientHeight, rosterTop:l.getBoundingClientRect().top - d.getBoundingClientRect().top + d.scrollTop, rosterHeight:l.getBoundingClientRect().height});
+			if (at != null) d.scrollTo({top:at, behavior:'instant'});
+			l.scrollTop = l.scrollHeight;
 			l.setAttribute('data-psc-roster-wheel', '');
 			const R = window.__pscRosterWheel = {seen:false};
 			window.addEventListener('wheel', (e) => { if (!R.seen && e.isTrusted) { R.seen = true; R.cancelable = e.cancelable; R.inRoster = l.contains(e.target); } }, {capture:true, passive:true, once:true});
 			return {view:d.clientHeight, room:d.scrollHeight - d.clientHeight - d.scrollTop, overscroll:getComputedStyle(l).overscrollBehaviorY};
-		});
+		}, String(rosterPlace));
 		if (!set) { await t.check(`${surface} ${chapter}: a roster that scrolls and contains its overscroll is on the page`, false, 'none found'); continue; }
 		await t.page.waitForTimeout(500);
 		const before = await f.evaluate(() => { const l = document.querySelector('[data-psc-roster-wheel]'), d = document.querySelector('#pm-settings-root #settings-document'); return {doc:d.scrollTop, roster:l.scrollTop, end:l.scrollHeight - l.clientHeight}; });
-		const b = await f.locator('[data-psc-roster-wheel]').boundingBox();
-		await t.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+		const b = await f.locator('[data-psc-roster-wheel]').boundingBox(), v = await f.locator('#settings-document').boundingBox();
+		await t.page.mouse.move(b.x + b.width / 2, (Math.max(b.y, v.y) + Math.min(b.y + b.height, v.y + v.height)) / 2);
 		await t.page.mouse.wheel(0, set.view);
 		await t.page.waitForTimeout(900);
 		const after = await f.evaluate(() => { const l = document.querySelector('[data-psc-roster-wheel]'), d = document.querySelector('#pm-settings-root #settings-document'); const r = {doc:d.scrollTop, roster:l.scrollTop, ...window.__pscRosterWheel}; l.removeAttribute('data-psc-roster-wheel'); return r; });
@@ -3121,6 +5336,33 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 a long wheel into a fresh chapter goes as far as on the finished page (${surface})`] = (t) => wheelDistanceRoute(t, surface);
 	tests[`FO-265 a long wheel into a chapter never opened in this load goes as far as on another load's finished page (${surface})`] = (t) => neverOpenedRoute(t, surface);
 	tests[`FO-265 finishing the lists of a chapter moves nothing (${surface})`] = (t) => listFinishRoute(t, surface);
+	tests[`FO-265 a long wheel right after a chapter is pressed never films an empty chapter area (${surface})`] = (t) => neverBlankRoute(t, surface);
+	tests[`FO-265 reports of skipped sections held back, no section in view is skipped after a long wheel right after General is pressed (${surface})`] = (t) => heldReportsRoute(t, surface);
+	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
+	for (const ch of KEY_JUMP.chapters) tests[`FO-265 keys and jumps right after ${ch} is pressed land where they do on the finished page (${surface})`] = (t) => keyJumpRoute(t, surface, ch);
+	tests[`FO-265 a row pressed while its section slides in stays while content above it changes height (${surface})`] = (t) => slidingRowRoute(t, surface);
+	tests[`FO-265 pages above that take their height after the view moved leave the reader's row where it is (${surface})`] = (t) => lateHeightsRoute(t, surface);
+	tests[`FO-265 a reader within a screen of a chapter's end keeps the row when the last page takes its height (${surface})`] = (t) => lateEndRoute(t, surface);
+	tests[`FO-265 the first move after opening a chapter never goes against the input (${surface})`] = (t) => firstMoveRoute(t, surface);
+	for (const scale of SCALED.scales) {
+		tests[`FO-265 interface scale ${scale}%: a row in view stays while content above it changes height (${surface})`] = (t) => scaledRowRoute(t, surface, scale);
+		if (scale !== 100) tests[`FO-265 interface scale ${scale}%: a long wheel travels what it asked (${surface})`] = (t) => scaledWheelRoute(t, surface, scale);
+		tests[`FO-265 interface scale ${scale}%: End right after a just-pressed Code stays (${surface})`] = (t) => scaledEndRoute(t, surface, scale);
+	}
+	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key pressed while the frames of a ${ch} press are late is not undone by them (${surface})`] = (t) => lateFirstFrameRoute(t, surface, ch);
+	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key inside the short wait before ${ch} is shown (${surface})`] = (t) => chapterWaitRoute(t, surface, ch);
+	tests[`FO-265 a wheel inside the short wait of a Details link (${surface})`] = (t) => detailsWaitRoute(t, surface);
+	tests[`FO-265 the top row keeps its place when the Wallpaper gallery fills in (${surface})`] = (t) => galleryPlaceRoute(t, surface);
+	tests[`FO-265 no page changes by itself after the signal: after a save elsewhere every chapter arrives at its finished height (${surface})`] = (t) => elsewhereRoute(t, surface);
+	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
+	for (const width of NARROW.widths) tests[`FO-265 a ${width} px wide view: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => narrowRoute(t, surface, width);
+	for (const kind of Object.keys(ROW_TEXT.kinds)) tests[`FO-265 row text ${kind}: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => rowTextRoute(t, surface, kind);
+	for (const name of Object.keys(AFTER_CHANGE.appearance)) tests[`FO-265 appearance, ${name}: a long wheel goes as far as on the finished page (${surface})`] = (t) => afterChangeRoute(t, surface, 'appearance', name);
+	for (const name of Object.keys(AFTER_CHANGE.widths)) tests[`FO-265 width, ${name}: a long wheel goes as far as on the finished page (${surface})`] = (t) => afterChangeRoute(t, surface, 'widths', name);
+	for (const signal of WHILE_WAITING.signals) tests[`FO-265 ${signal} while lists wait: the scroll height stays (${surface})`] = (t) => whileWaitingRoute(t, surface, signal);
+	tests[`FO-265 a font that arrives after a page was read leaves every page not drawn yet at its drawn height (${surface})`] = (t) => lateFontRoute(t, surface);
+	tests[`FO-265 at rest after the measuring, Settings causes no style recalc and forces no layout (${surface})`] = (t) => idleRoute(t, surface);
+	tests[`FO-265 the hidden copies are gone and the heap is reported beside main (${surface})`] = (t) => memoryRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
 		tests[`FO-265 scroll ownership: ${route} (${surface})`] = (t) => wheelOwnershipRoute(t, surface, route);
 	/* FO-245 round 3 (A245 high finding 1): the deep routes onto the chapter's unmounted last page */
@@ -3375,3 +5617,41 @@ for (const surface of ['normal', 'sandbox']) {
 		}
 	};
 }
+
+const PAST_END_STOPS = [[1300, 2443], [2443], [2000]];
+const PAST_END = async (stops) => {
+	const sc = document.getElementById('settings-document');
+	const frame = () => new Promise((r) => requestAnimationFrame(() => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }));
+	const sections = () => [...sc.querySelectorAll('[data-section-id]')].filter((n) => !n.parentElement.closest('[data-section-id]')).slice(2, 7);
+	await new Promise((r) => { sc.addEventListener('scroll', r, { once: true }); setTimeout(r, 300); });
+	for (let i = 0; i < 3; i++) await frame();
+	const go = (to) => { sc.dispatchEvent(new WheelEvent('wheel', { bubbles: true })); sc.scrollTo({ top: to, behavior: 'instant' }); };
+	for (const stop of stops) { go(stop); await frame(); }
+	const passed = sections().find((n) => n.style.contentVisibility) || sections()[1];
+	const aim = Math.round(passed.getBoundingClientRect().bottom - sc.getBoundingClientRect().top + sc.scrollTop + 70);
+	go(aim);
+	const reached = Math.round(sc.scrollTop), frames = [];
+	for (let i = 0; i < 10; i++) { await frame(); frames.push(Math.round(sc.scrollTop)); }
+	return { section: passed.dataset.sectionId, aim, reached, frames };
+};
+tests['the view just past the end of a section filled before it was measured is not pulled back (sandbox)'] = async (t) => {
+	if (!t.app.surfaces().includes('sandbox')) { await t.check('sandbox surface not asked for', true); return; }
+	await t.viewport(1920, 1080);
+	await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	for (const stops of PAST_END_STOPS) {
+		const f = await t.app.open({ sandbox: true });
+		await t.app.resetLayout().catch(() => {});
+		await f.locator('#tab-settings').click();
+		await t.settle();
+		await f.locator('#pm-settings-root .domain-link[data-domain="general"]').first().click();
+		await t.page.waitForTimeout(600);
+		const box = await f.locator('#settings-document').boundingBox();
+		await t.page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await t.page.mouse.wheel(0, 40);
+		const r = await f.evaluate(PAST_END, stops);
+		const what = `after a jump to ${stops.join(' then ')}`;
+		await t.check(`${what}: could judge: the view got 70 px past the section's end`, r.reached >= r.aim - 3, JSON.stringify(r));
+		await t.check(`${what}: the view stays where the jump put it`, r.frames.every((x) => Math.abs(x - r.reached) <= 3), JSON.stringify(r));
+	}
+};
