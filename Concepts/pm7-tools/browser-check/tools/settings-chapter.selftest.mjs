@@ -2537,7 +2537,21 @@ const modeSpread = (img, rect) => {
 		m.paint(); m.turn();
 		assert.deepEqual(behaviors, [interrupted ? 'auto' : undefined], 'an interrupted index jump must reach its destination synchronously');
 	}
-	const throughSwitch = (kind, from, amount = 900) => {
+	const fitBar = (g, renderApp, fit) => {
+		const frame = kit('managers/90-refine-frame.js');
+		Object.assign(g, { renderApp, paintExplain() {}, rfBarFit: fit, rfBarFitAfterLayout: () => g.window.setTimeout(fit) });
+		runInNewContext(between(frame, 'const rfRender = renderApp;', '/* ---- 6.'), g);
+	};
+	{
+		const m = defer(), order = [];
+		fitBar(m.env, () => order.push('draw'), () => order.push('fit'));
+		m.env.o55NavRun(() => m.env.renderApp(), null, true);
+		m.paint(); m.turn();
+		assert.deepEqual(order, ['draw'], 'an uninterrupted chapter leaves its bar measurement until layout');
+		m.turn();
+		assert.deepEqual(order, ['draw', 'fit'], 'the ordinary bar measurement is still requested once');
+	}
+	const throughSwitch = (kind, from, amount = 900, view = 720) => {
 		const m = defer(), g = m.env, fs = kit('kit.d/46-first-screen.js'), listeners = {};
 		class Element {
 			constructor(parentElement, kind) { Object.assign(this, { parentElement, kind, isConnected: true, nodeType: 1 }); }
@@ -2563,7 +2577,8 @@ const modeSpread = (img, rect) => {
 		runInNewContext(between(fs, 'const O55FS_STEP_KEYS', 'let o55fsStepAt') + between(fs, 'const O55FS_MAC', ';\n') + ';\n'
 			+ between(fs, 'const o55fsCarried', "root.addEventListener('wheel', () => { o55fsEdge")
 			+ between(fs, 'const O55FS_JUMP', '/* These global keys belong'), g);
-		g.o55NavRun(() => { old.isConnected = false; origin.isConnected = from === 'link'; sc.scrollTop = 700; }, null, true);
+		fitBar(g, () => { old.isConnected = false; origin.isConnected = from === 'link'; sc.scrollTop = 700; }, () => { sc.clientHeight = view; });
+		g.o55NavRun(() => g.renderApp(), null, true);
 		const send = (type, target) => {
 			const e = { type, target, key: kind === 'end' ? 'End' : 'PageDown', isTrusted: true, cancelable: true, deltaMode: 0, deltaX: 0, deltaY: amount, preventDefault() { this.defaultPrevented = true; } };
 			g.o55LandingInput(e); listeners[type].forEach(fn => fn(e));
@@ -2575,6 +2590,8 @@ const modeSpread = (img, rect) => {
 	};
 	assert.equal(throughSwitch('end', 'link'), 5280, 'End on the chosen link reaches the new document end even when warm');
 	assert.equal(throughSwitch('key', 'link'), 1330, 'PageDown on the chosen link inside the wait steps the destination');
+	assert.equal(throughSwitch('key', 'link', 900, 685), 1299, 'a bar that wraps before the new document is shown shortens its first step');
+	assert.equal(throughSwitch('key', 'content', 900, 755), 1360, 'a shorter bar gives the new document its whole first step');
 	assert.equal(throughSwitch('key', 'content'), 1330, 'a document key is still owned after its node was replaced');
 	assert.equal(throughSwitch('title', 'content'), 1330, 'a title press across the swap gives the following body key to the new document');
 	assert.equal(throughSwitch('wheel', 'content'), 1600, 'the destination gets a wheel over the previous document');
