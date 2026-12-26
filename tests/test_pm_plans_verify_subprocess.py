@@ -1595,7 +1595,8 @@ class ARedCheckWithoutFindingsTests(unittest.TestCase):
 
             with mock.patch.object(pm_plans_verify, "run_validator_subprocess", side_effect=run):
                 report = pm_plans_verify.cmd_check_shards(argparse.Namespace(report=str(of_the_child)))
-            self.assertEqual((report["status"], of_the_child.exists(), started[0].exists()), ("pass", False, False))
+            self.assertEqual((report["check"], report["status"], of_the_child.exists(), started[0].exists()),
+                             ("check-shards", "pass", False, False))
             self.assertNotEqual(started, [of_the_child])
             self.assertRegex(str(started[0]), "/pm-shard-check-[^/]+/report.json$")
 
@@ -1673,6 +1674,8 @@ class ScriptsWithTheirOwnWordForGreenTests(unittest.TestCase):
         for length, field in ((599, "failed"), (601, "report_says")):
             (row,) = self.answer(command, {"status": "fail", "checks": ["x" * (length - 1)]}, 1)[1]
             self.assertEqual({*row} - {*about}, {field} | ({"report_digest"} if field == "report_says" else set()))
+        (row,) = self.answer(command, {"status": "fail", "checks": [f"{pm_plans_verify.ROOT}/Plans/a.md " + "x" * 600]}, 1)[1]
+        self.assertTrue(row["report_says"].startswith('"Plans/a.md xxx'), row["report_says"])
         self.assertEqual(self.answer(command, {"status": "pass", "checks": [passed]}, 0), ("pass", []))
         self.assertEqual(self.answer(command, {"status": "fail", "checks": [broken], "failures": ["e"]}, 1), ("fail", ["e"]))
         for checks, error in ((4, "validator_output_contract_invalid"), ([passed], self.ERROR)):
@@ -1968,6 +1971,8 @@ class Pm7FixtureValidatorTests(unittest.TestCase):
             self.assertEqual({field: report[field] for field in counted}, counted)
             self.assertEqual(report["check"], "validate-pm7-gui-fixtures")
             self.assertTrue(pm_shared_runs.finished(report))
+        report = self.report_of("print('{\"status\": \"pass\"}')\n")
+        self.assertEqual((report["status"], report["failures"]), ("pass", []))
 
 
 class Pm7PageCheckGateTests(unittest.TestCase):
