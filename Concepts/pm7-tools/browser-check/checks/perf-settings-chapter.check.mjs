@@ -3435,7 +3435,7 @@ function lateUnmeasured(c) {
 	if (c.gap) return c.gap;
 	if (c.kind !== 'standing still' && !c.moved) return `the ${c.kind} did not move the view`;
 	if (!c.released) return 'the heights were never released';
-	if (!c.before) return 'no row stood in view to follow';
+	if (!c.before) return 'nothing stood in view to follow';
 	if (nearEnd && c.lastDrawn) return 'the last page was already drawn when its height arrived';
 	if (nearEnd && !(c.lastShrink > c.room)) return `the last page lost ${c.lastShrink} px only with ${c.room} px below the view`;
 	if (turning && !(c.groups?.length >= LATE_HEIGHTS.turns.groups && c.groups.every((by) => by !== 0) && c.groups.reduce((sum, by) => sum + Math.abs(by), 0) >= LATE_HEIGHTS.least)) return `three pages above did not each take a new height (they changed by ${(c.groups || []).join(', ')} px)`;
@@ -3451,11 +3451,14 @@ export function lateHeightsVerdict(list, label) {
 		const why = lateUnmeasured(c);
 		if (why) return { name, reading: c.kind === 'scroll bar', ok: false, detail: `not measured: ${why}` };
 		if (c.after.some((at) => at == null)) return { name, ok: false, detail: 'the row was taken out of the page' };
-		if (moving) return { name, ...lateMovingReading(c) };
+		const followed = c.followed && !c.atEnd ? `; followed ${c.followed}` : '';
+		if (moving) { const read = lateMovingReading(c); return { name, ok: read.ok, detail: read.detail + followed }; }
+		const inCall = nearEnd && c.sameCall?.px != null ? lateApart(c.sameCall, c.before, 'px') : 0;
+		if (inCall > LATE_HEIGHTS.tol) return { name, ok: false, detail: `inside the heights call, before any repaint, ${c.atEnd ? 'the reader' : 'the row'} stood ${inCall} px from where it was, while the last page lost ${c.lastShrink} px (held as ${c.mode}); painted afterwards it was ${c.after.length ? lateApart(c.after.at(-1), c.before, 'px') : 'not seen'}${c.after.length ? ' px off' : ''}${followed}` };
 		const further = (at, far) => lateApart(at, c.before, 'px') - lateApart(far, c.before, 'px') || lateApart(at, c.before, 'y') - lateApart(far, c.before, 'y');
 		const worst = c.after.reduce((far, at) => (further(at, far) > 0 ? at : far), c.after[0]);
 		return { name, reading: c.kind === 'scroll bar', ok: !!worst && lateApart(worst, c.before, 'px') <= LATE_HEIGHTS.tol,
-			detail: worst ? `the row was painted ${lateApart(worst, c.before, 'px')} px at most from where it stood before the height arrived (layout ${worst.y} against ${c.before.y}), while ${nearEnd ? `the last page lost ${c.lastShrink} px` : `${c.shrink} px went from above it`} (held as ${c.mode})` : 'no frame was seen after the release' };
+			detail: worst && c.atEnd ? `no row stood in view; the reader was ${c.before.px} px from the chapter's end and was left ${worst.px} px from it, while the last page lost ${c.lastShrink} px (held as ${c.mode})` : worst ? `the row was painted ${lateApart(worst, c.before, 'px')} px at most from where it stood before the height arrived (layout ${worst.y} against ${c.before.y}), while ${nearEnd ? `the last page lost ${c.lastShrink} px` : `${c.shrink} px went from above it`} (held as ${c.mode})${followed}` : 'no frame was seen after the release' };
 	});
 }
 function holdHeights() {
@@ -3466,17 +3469,22 @@ function holdHeights() {
 		for (const [workspace, page] of learned) { held.pages.set(workspace.id, [workspace, page]); heights.standing.set(workspace.id, page); }
 		return 0;
 	};
+	window.__pscSeen = (page, from) => {
+		const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
+		const stuck = (node) => { for (let n = node; n && n !== sc; n = n.parentElement) if (/sticky|fixed/.test(getComputedStyle(n).position)) return true; return false; };
+		const first = (selector, top, bottom) => [...sc.querySelectorAll(selector)].find((node) => { const r = node.getBoundingClientRect(); return r.width > 0 && r.height >= 8 && r.height < 200 && r.top > view.top + view.height * top && r.bottom < view.top + view.height * bottom && !node.closest('.settings-end-space') && !stuck(node); });
+		const rows = page ? `[data-continuous-workspace-body="${page}"] [id]` : '[data-continuous-workspace-body][data-workspace-mounted="true"] [id]';
+		return { row: first(rows, from, 0.65) || null, other: first('h1, h2, h3, h4, .workspace-separator, button, input, select, a, label, p, li', 0, 0.5) || null };
+	};
 }
 const measureHeld = () => { const heights = window.PM51.heights; window.__pscHeld.place = true; window.__pscHeld.measure = true; heights.go(); };
-function armLateHeights([id, moment, short, LATE_QUIET]) {
+function armLateHeights([moment, short, LATE_QUIET, page, from]) {
 	const sc = document.querySelector('#pm-settings-root #settings-document'), held = window.__pscHeld, place = window.PM51.heights;
-	let followed = id;
-	const inView = () => {
-		const view = sc.getBoundingClientRect(), stuck = (node) => { for (let n = node; n && n !== sc; n = n.parentElement) if (/sticky|fixed/.test(getComputedStyle(n).position)) return true; return false; };
-		const found = [...sc.querySelectorAll('[data-continuous-workspace-body][data-workspace-mounted="true"] [id]')].find((node) => { const r = node.getBoundingClientRect(); return r.height > 20 && r.height < 200 && r.top > view.top && r.bottom < view.top + view.height * 0.65 && !stuck(node); });
-		return found ? found.id : null;
-	};
-	const top = () => { const row = document.getElementById(followed); if (!row) return null; const y = row.getBoundingClientRect().top, from = sc.getBoundingClientRect().top; return { y: Math.round((y - from) * 10) / 10, px: Math.round(y) - Math.round(from) }; };
+	const named = (node) => node ? `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : `.${node.classList[0] || ''}`} "${(node.textContent || node.value || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"` : null;
+	const seenNow = (scope) => { const seen = window.__pscSeen(scope, from); return seen.row || seen.other; };
+	let node = seenNow(page);
+	const room = () => sc.scrollHeight - sc.clientHeight - sc.scrollTop;
+	const top = () => { if (R.atEnd) return { y: Math.round(room() * 10) / 10, px: Math.round(room()) }; if (!node || !node.isConnected) return null; const row = node; const y = row.getBoundingClientRect().top, from = sc.getBoundingClientRect().top; return { y: Math.round((y - from) * 10) / 10, px: Math.round(y) - Math.round(from) }; };
 	const R = window.__pscLate = { start: sc.scrollTop, released: false, applied: false, inputDone: false, complete: false, shrink: 0, mode: '', before: null, after: [], moved: false, turns: 0, groups: [], frames: [], releasedAt: null, sameCall: null, observed: null };
 	const where = () => ({ scroll: Math.round(sc.scrollTop * 10) / 10, y: top()?.y ?? null, px: top()?.px ?? null });
 	const last = () => [...sc.querySelectorAll('[data-workspace-block]')].at(-1);
@@ -3484,16 +3492,20 @@ function armLateHeights([id, moment, short, LATE_QUIET]) {
 		if (R.released || moment === 'never') return;
 		R.released = true;
 		R.mode = `${window.PM51.place.mode}${window.PM51.place.anchor ? ' with an anchor' : ' with no anchor'}`;
-		if (moment !== 'moving') followed = inView();
-		R.id = followed;
+		if (moment !== 'moving') {
+			const seen = window.__pscSeen(null, from), own = page ? window.__pscSeen(page, from).row : null;
+			R.atEnd = !!short && !seen.row && room() <= 2;
+			node = R.atEnd ? null : own || seen.row || seen.other;
+		}
+		R.followed = named(node);
 		R.atRelease = { end: sc.querySelector('.settings-end-space')?.offsetHeight ?? null, scroll: Math.round(sc.scrollTop), height: sc.scrollHeight, going: !!window.PM51.heights.going };
-		R.before = followed ? top() : null;
+		R.before = node || R.atEnd ? top() : null;
 		const end = last().querySelector('[data-continuous-workspace-body]');
 		R.lastDrawn = !['false', 'held'].includes(end?.dataset.workspaceMounted);
 		if (end?.dataset.workspaceMounted === 'held') end.dataset.workspaceMounted = 'false';
 		const measured = short && held.pages.get(end?.dataset.continuousWorkspaceBody);
 		if (measured) held.pages.set(end.dataset.continuousWorkspaceBody, [measured[0], { ...measured[1], height: short.real, last: short.real }]);
-		const tall = last().offsetHeight, height = sc.scrollHeight, row = document.getElementById(followed);
+		const tall = last().offsetHeight, height = sc.scrollHeight, row = node;
 		let turns = [[...held.pages.values()]];
 		if (moment === 'in turn') {
 			const above = turns[0].filter(([workspace]) => { const block = sc.querySelector(`[data-workspace-block="${workspace.id}"]`); return block && row && !block.contains(row) && (row.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_PRECEDING); });
@@ -3539,18 +3551,18 @@ function armLateHeights([id, moment, short, LATE_QUIET]) {
 	};
 	requestAnimationFrame(tick);
 }
-function lateRow([page, top]) {
-	const sc = document.querySelector('#pm-settings-root #settings-document'), view = sc.getBoundingClientRect();
-	const heldToTheEdge = (node, sc) => { for (let n = node; n && n !== sc; n = n.parentElement) if (/sticky|fixed/.test(getComputedStyle(n).position)) return true; return false; };
-	const within = page ? `[data-continuous-workspace-body="${page}"] [id]` : '[data-continuous-workspace-body][data-workspace-mounted="true"] [id]';
-	const rows = [...sc.querySelectorAll(within)].map((node) => [node, node.getBoundingClientRect()])
-		.filter(([node, r]) => r.height > 20 && r.height < 200 && r.top > view.top + view.height * top && r.bottom < view.top + view.height * 0.65 && !heldToTheEdge(node, sc));
-	return rows.length ? rows[0][0].id : null;
+async function pointOverPage(t, sc) {
+	const box = await sc.boundingBox();
+	const [x, y] = await sc.evaluate((node) => {
+		const view = node.getBoundingClientRect(), spots = [[0.65, 0.55], [0.65, 0.3], [0.65, 0.8], [0.92, 0.55], [0.08, 0.55]];
+		return spots.find(([across, down]) => { const hit = document.elementFromPoint(view.left + view.width * across, view.top + view.height * down); return hit && node.contains(hit) && !hit.closest('.roster-list'); }) || spots[0];
+	});
+	await t.page.mouse.move(box.x + box.width * x, box.y + box.height * y);
 }
-async function moveView(t, f, kind, id) {
-	const sc = f.locator('#pm-settings-root #settings-document'), box = await sc.boundingBox();
+async function moveView(t, f, kind) {
+	const sc = f.locator('#pm-settings-root #settings-document');
 	if (kind === 'standing still') return;
-	await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+	await pointOverPage(t, sc);
 	if (kind === 'wheel' || kind === 'wheel down') await t.page.mouse.wheel(0, kind === 'wheel' ? -LATE_HEIGHTS.wheel : LATE_HEIGHTS.end.wheel);
 	else if (kind === 'page up' || kind === 'page down') {
 		await sc.evaluate((node) => { node.tabIndex = -1; node.focus({ preventScroll: true }); });
@@ -3559,7 +3571,7 @@ async function moveView(t, f, kind, id) {
 		const bar = await sc.evaluate((node) => ({ x: node.getBoundingClientRect().right - (node.offsetWidth - node.clientWidth) / 2, wide: node.offsetWidth - node.clientWidth, y: node.getBoundingClientRect().top + (node.scrollTop + node.clientHeight / 2) / node.scrollHeight * node.clientHeight }));
 		await t.page.mouse.move(bar.x, bar.y); await t.page.mouse.down(); await t.page.mouse.move(bar.x, bar.y - LATE_HEIGHTS.drag, { steps: 4 }); await t.page.mouse.up();
 		return bar;
-	} else await f.evaluate((row) => document.getElementById(row).scrollIntoView({ block: 'center', behavior: 'instant' }), id);
+	} else await f.evaluate((from) => { const seen = window.__pscSeen(null, from); (seen.row || seen.other)?.scrollIntoView({ block: 'center', behavior: 'instant' }); }, LATE_HEIGHTS.rowFrom);
 }
 async function lateHeightsOpen(t, surface, look, kind) {
 	await t.app.resetLayout().catch(() => {});
@@ -3577,24 +3589,22 @@ async function lateHeightsMeasure(t, f) {
 	await f.evaluate(measureHeld);
 	return passAfter(f, count);
 }
-async function lateHeightsWatch(t, f, id, kind, moment, short) {
-	await f.evaluate(armLateHeights, [id, moment, short, FIRST_MOVE.quiet]);
-	const bar = await moveView(t, f, kind, id);
+async function lateHeightsWatch(t, f, kind, moment, page, from, short) {
+	await f.evaluate(armLateHeights, [moment, short, FIRST_MOVE.quiet, page, from]);
+	const bar = await moveView(t, f, kind);
 	await f.evaluate(() => { window.__pscLate.inputDone = true; });
 	await f.waitForFunction(() => window.__pscLate.complete, null, { timeout: LATE_HEIGHTS.cap }).catch(() => {});
 	const seen = await f.evaluate(() => { const R = window.__pscLate; R.complete = true; return R; });
-	return { kind, moment, bar, ...seen, id: seen.id || id };
+	return { kind, moment, bar, ...seen };
 }
-async function lateHeightsLoad(t, surface, look, kind, moment, row, where = LATE_HEIGHTS.home) {
+async function lateHeightsLoad(t, surface, look, kind, moment, where = LATE_HEIGHTS.home) {
 	const f = await lateHeightsOpen(t, surface, look, kind);
 	await f.evaluate(([domain, page]) => window.PM51.go(domain, page), [where.domain, where.page]);
 	await f.waitForSelector(`[data-continuous-workspace-body="${where.page}"][data-workspace-mounted="true"]`, { timeout: 15000 });
 	await atRest(t, f);
 	if (!(await lateHeightsMeasure(t, f))) return { kind, moment, gap: 'no heights pass came' };
 	await atRest(t, f);
-	const id = row || await f.evaluate(lateRow, [where.page, LATE_HEIGHTS.rowFrom]);
-	if (!id) return { kind, moment, gap: 'no row stood in view to follow' };
-	return lateHeightsWatch(t, f, id, kind, moment);
+	return lateHeightsWatch(t, f, kind, moment, where.page, LATE_HEIGHTS.rowFrom);
 }
 const lateStandNearEnd = ([room, unsized]) => new Promise((resolve) => {
 	const sc = document.querySelector('#pm-settings-root #settings-document');
@@ -3634,9 +3644,9 @@ async function lateEndLoad(t, surface, look, kind, room) {
 	await f.evaluate(holdLastPage, LATE_HEIGHTS.end.standIn[room] || 0);
 	const near = (unsized) => f.evaluate(lateStandNearEnd, [room, unsized]);
 	const gap = !(await near()) ? 'the view never stood still that near the end' : !(await lateHeightsMeasure(t, f)) ? 'no heights pass came' : !(await f.evaluate(forgetLastPageHeight)) ? 'the pass did not measure the last page' : !(await near(true)) ? 'the view never stood still that near the end once the pages were measured' : '';
-	const id = gap ? null : await f.evaluate(lateRow, [null, 0]);
-	if (!id) return { kind, moment, room, gap: gap || 'no row of a drawn page stood in view to follow', state: await f.evaluate(lateEndState) };
-	return { ...await lateHeightsWatch(t, f, id, kind, moment, { real: LATE_HEIGHTS.end.real }), room };
+	const stands = !gap && await f.evaluate(() => !!window.__pscSeen(null, 0).row);
+	if (!stands) return { kind, moment, room, gap: gap || 'no row of a drawn page stood in view to follow', state: await f.evaluate(lateEndState) };
+	return { ...await lateHeightsWatch(t, f, kind, moment, null, 0, { real: LATE_HEIGHTS.end.real }), room };
 }
 async function lateHeightsReport(t, list, label, what) {
 	t.log(`${label} ${what}: ${JSON.stringify(list.map(({ after, frames, ...c }) => ({ ...c, after: after && [...new Set(after.map((at) => at && at.y))].slice(0, 8) })))}`);
@@ -3655,9 +3665,9 @@ export async function lateHeightsRoute(t, surface) {
 	for (const look of lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL })) {
 		const list = [];
 		const compare = async (kind, moments, where) => {
-			const still = moments.includes('moving') ? await lateHeightsLoad(t, surface, look, kind, 'never', undefined, where) : null;
+			const still = moments.includes('moving') ? await lateHeightsLoad(t, surface, look, kind, 'never', where) : null;
 			const bound = still?.frames ? scrollStep(still.frames) : null;
-			for (const moment of moments) list.push({ ...await lateHeightsLoad(t, surface, look, kind, moment, moment === 'moving' ? still?.id : undefined, where), bound });
+			for (const moment of moments) list.push({ ...await lateHeightsLoad(t, surface, look, kind, moment, where), bound });
 		};
 		for (const [kind, moments] of Object.entries(LATE_HEIGHTS.moments)) await compare(kind, moments, LATE_HEIGHTS.home);
 		for (const kind of LATE_HEIGHTS.turns.kinds) await compare(kind, ['in turn'], LATE_HEIGHTS.turns);
@@ -3676,7 +3686,7 @@ export async function lateEndRoute(t, surface) {
 		await lateHeightsReport(t, list, `${look} ${surface}`, 'near the end');
 	}
 }
-export const FIRST_MOVE = { start: { domain: 'general', page: 'notifications' }, inputs: { 'page up': 1, 'page down': -1, space: -1, 'wheel up': 1, 'wheel down': -1, 'burst up': 1, 'burst down': -1, 'long wheel up': 1, 'long wheel down': -1 }, long: 0.75, notch: 120, burst: 6, tol: 1, quiet: { afterEnd: 5, without: 30 }, rows: { 1: [0, 0.3], [-1]: [0.6, 0.9] } };
+export const FIRST_MOVE = { start: { domain: 'general', page: 'notifications' }, inputs: { 'page up': 1, 'page down': -1, space: -1, 'wheel up': 1, 'wheel down': -1, 'burst up': 1, 'burst down': -1, 'long wheel up': 1, 'long wheel down': -1 }, long: 0.75, notch: 120, burst: 6, tol: 1, quiet: { afterEnd: 5, without: 30 }, rows: { 1: [0, 0.3], [-1]: [0.6, 0.9] }, wider: { 1: [0, 0.6], [-1]: [0.35, 0.95] } };
 const stillFor = (run, from, frames) => from + frames <= run.length && run.slice(from, from + frames).every((frame) => frame.scroll === run[from].scroll);
 export function restFrame(run) {
 	const ended = run.findIndex((frame, i) => frame.over && stillFor(run, i, FIRST_MOVE.quiet.afterEnd));
@@ -3734,8 +3744,8 @@ const twoFramesStill = () => new Promise((resolve) => {
 	requestAnimationFrame(tick);
 });
 async function sendFirstMove(t, f, input) {
-	const sc = f.locator('#pm-settings-root #settings-document'), box = await sc.boundingBox(), toward = FIRST_MOVE.inputs[input];
-	await t.page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.55);
+	const sc = f.locator('#pm-settings-root #settings-document'), toward = FIRST_MOVE.inputs[input];
+	await pointOverPage(t, sc);
 	if (input.includes('wheel') || input.startsWith('burst')) {
 		const notches = input.startsWith('burst') ? FIRST_MOVE.burst : 1;
 		const by = input.startsWith('long') ? Math.round(FIRST_MOVE.long * await sc.evaluate((node) => node.clientHeight)) : FIRST_MOVE.notch;
@@ -3745,23 +3755,43 @@ async function sendFirstMove(t, f, input) {
 	await sc.evaluate((node) => { node.tabIndex = -1; node.focus({ preventScroll: true }); });
 	await t.page.keyboard.press({ 'page up': 'PageUp', 'page down': 'PageDown', space: 'Space' }[input]);
 }
-async function firstMoveLoad(t, surface, look, input) {
-	await t.app.resetLayout().catch(() => {});
-	const f = await t.app.open({ sandbox: surface === 'sandbox' });
-	await t.app.look(look, { save: true });
-	await f.locator('#tab-settings').click();
-	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+async function firstMoveFrom(t, f, input) {
 	await f.evaluate(([domain, page]) => window.PM51.go(domain, page), [FIRST_MOVE.start.domain, FIRST_MOVE.start.page]);
 	await f.waitForSelector(`[data-continuous-workspace-body="${FIRST_MOVE.start.page}"][data-workspace-mounted="true"]`, { timeout: 15000 });
 	await f.waitForFunction(() => document.querySelector('#pm-settings-root #settings-document').scrollTop > 0, null, { timeout: 15000 });
 	await f.evaluate(twoFramesStill);
-	const id = await f.evaluate(firstMoveRow, [FIRST_MOVE.start.page, ...FIRST_MOVE.rows[FIRST_MOVE.inputs[input]]]);
+	const toward = FIRST_MOVE.inputs[input];
+	const id = await f.evaluate(firstMoveRow, [FIRST_MOVE.start.page, ...FIRST_MOVE.rows[toward]]) || await f.evaluate(firstMoveRow, [FIRST_MOVE.start.page, ...FIRST_MOVE.wider[toward]]);
 	if (!id) return { input, gap: 'no row stood in view to follow' };
 	await f.evaluate(armFirstMove, [id, input.startsWith('burst') ? FIRST_MOVE.burst : 1]);
 	const asked = await sendFirstMove(t, f, input);
 	await f.evaluate(() => { window.__pscFirst.sent = true; });
 	await f.waitForFunction(() => window.__pscFirst.complete, null, { timeout: LATE_HEIGHTS.cap }).catch(() => {});
 	return { input, id, asked, ...await f.evaluate(() => { const R = window.__pscFirst; R.complete = true; return R; }) };
+}
+async function firstMoveLoad(t, surface, look, input) {
+	await t.app.resetLayout().catch(() => {});
+	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	await t.app.look(look, { save: true });
+	await f.locator('#tab-settings').click();
+	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+	return firstMoveFrom(t, f, input);
+}
+async function reportFirstMoves(t, list, label) {
+	for (const [i, row] of firstMoveVerdict(list, label).entries()) {
+		if (!row.ok && list[i].frames) t.log(`${row.name}: following ${list[i].id}; frames ${JSON.stringify(list[i].frames.map((frame) => [frame.px, frame.scroll]))}`);
+		await t.check(row.name, row.ok, row.detail);
+	}
+}
+export async function scaledWheelRoute(t, surface, scale) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	for (const look of scaledLooks(t.args)) {
+		const list = [];
+		for (const input of ['long wheel up', 'long wheel down']) list.push(await firstMoveFrom(t, await openScaledLoad(t, surface, look, scale), input));
+		await reportFirstMoves(t, list, `${look} ${surface} interface scale ${scale}%`);
+	}
 }
 export async function firstMoveRoute(t, surface) {
 	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
@@ -3771,10 +3801,7 @@ export async function firstMoveRoute(t, surface) {
 	for (const look of lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL })) {
 		const label = `${look} ${surface}`, list = [];
 		for (const input of Object.keys(FIRST_MOVE.inputs)) list.push(await firstMoveLoad(t, surface, look, input));
-		for (const [i, row] of firstMoveVerdict(list, label).entries()) {
-			if (!row.ok && list[i].frames) t.log(`${row.name}: following ${list[i].id}; frames ${JSON.stringify(list[i].frames.map((frame) => [frame.px, frame.scroll]))}`);
-			await t.check(row.name, row.ok, row.detail);
-		}
+		await reportFirstMoves(t, list, label);
 	}
 }
 export const SLIDING = { heights: [40, 160, 40], least: 3, tol: 1 };
@@ -5293,6 +5320,7 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 the first move after opening a chapter never goes against the input (${surface})`] = (t) => firstMoveRoute(t, surface);
 	for (const scale of SCALED.scales) {
 		tests[`FO-265 interface scale ${scale}%: a row in view stays while content above it changes height (${surface})`] = (t) => scaledRowRoute(t, surface, scale);
+		if (scale !== 100) tests[`FO-265 interface scale ${scale}%: a long wheel travels what it asked (${surface})`] = (t) => scaledWheelRoute(t, surface, scale);
 		tests[`FO-265 interface scale ${scale}%: End right after a just-pressed Code stays (${surface})`] = (t) => scaledEndRoute(t, surface, scale);
 	}
 	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key pressed while the frames of a ${ch} press are late is not undone by them (${surface})`] = (t) => lateFirstFrameRoute(t, surface, ch);

@@ -2582,5 +2582,11 @@ const modeSpread = (img, rect) => {
 	assert.equal(heldLate([-677, 300], { kind: 'scroll bar' }).reading, true, 'a scroll bar row is a reading');
 	assert.equal(heldLate([-677, 300]).reading, false, 'a wheel row is judged');
 
+	assert.equal(nearEnd([0], { atEnd: true, before: lateAt(0), room: 500, lastShrink: 791 }).ok, true, 'a reader at the end who stays there passes');
+	assert.ok(red(nearEnd([756], { atEnd: true, before: lateAt(0), room: 500, lastShrink: 791 })), 'a reader left far above the end fails');
+
+	assert.ok(red(nearEnd([300], { sameCall: lateAt(640) })), 'a row moved by the heights call and put back by a later repair fails');
+	assert.equal(nearEnd([300], { sameCall: lateAt(300) }).ok, true, 'a row the heights call leaves in place passes');
+
 	console.log('PASS FO-265 scroll-check corrections: real end, strips with text, landing, roster place');
 }
