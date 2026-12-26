@@ -4,11 +4,16 @@ const O55P_SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp'
 const o55pScroller = () => root.querySelector('#settings-document');
 const o55pShown = sc => !!(sc && sc.isConnected && sc.clientHeight > 0 && sc.getClientRects().length);
 const o55pZoom = () => parseFloat(getComputedStyle(document.body).zoom) || 1;
-/* Where a node sits in the page's layout, in scroll pixels from the top of the view. Transforms are left out on purpose:
-   a section still sliding in (its reveal), a row under the hover magnet or a NieR glitch are drawn moved but have not
-   moved, and holding a drawn position would hold an animation's frame and jump when it ends. */
-const o55pDocY = n => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
-const o55pTop = (el, sc) => o55pDocY(el) - o55pDocY(sc) - sc.scrollTop;
+function o55pTop(el, sc) {
+  let top = (el.getBoundingClientRect().top - sc.getBoundingClientRect().top) / o55pZoom();
+  for (let n = el; n !== sc; n = n.parentElement) {
+    const { transform, translate } = getComputedStyle(n);
+    if (transform !== 'none') top -= new DOMMatrixReadOnly(transform).m42;
+    if (translate && translate !== 'none') top -= parseFloat(translate.split(' ')[1]) || 0;
+    if (n !== el) top += n.scrollTop;
+  }
+  return top;
+}
 
 const PLACE = PM51.place = {
   mode: 'free',     // free (nothing settled yet) · nav (a jump owns the scroll) · user (the reader scrolls) · hold

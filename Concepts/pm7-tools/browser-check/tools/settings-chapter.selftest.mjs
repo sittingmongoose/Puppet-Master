@@ -2630,3 +2630,45 @@ const modeSpread = (img, rect) => {
 	assert.equal(choose(sc), across, 'without a visible row head the existing reading line still works');
 	console.log('PASS FO-265 the first visible row head stays while that row grows');
 }
+{
+	const src = readFileSync(new URL('../../../onboarding/opus-5.5/src/settings/kit.d/27-place.js', import.meta.url), 'utf8');
+	const read = src.slice(src.indexOf('const o55pZoom'), src.indexOf('const PLACE ='));
+	const correct = src.slice(src.indexOf('function o55pWrite('), src.indexOf('const o55pBoxHeights'));
+	const fractionalRow = zoom => {
+		const writes = [], sc = { scrollTop: 1000, offsetTop: 131, getBoundingClientRect: () => ({ top: 131 * zoom }),
+			scrollTo({ top }) { writes.push(top); this.scrollTop = Math.round(top * zoom) / zoom; }, querySelector: () => null };
+		const part = (parent, y) => ({ parentElement: parent, offsetParent: parent, y, get offsetTop() { return Math.round(this.y); }, scrollTop: 0 });
+		const outer = part(sc, 990), inner = part(outer, 21), row = part(inner, 21.390625);
+		const rest = () => outer.y + inner.y + row.y - sc.scrollTop;
+		row.getBoundingClientRect = () => ({ top: sc.getBoundingClientRect().top + zoom * (rest() - inner.scrollTop + (outer.slide || 0) + (row.magnet || 0)) });
+		const place = { mode: 'hold', own: sc.scrollTop };
+		const style = n => ({ zoom, transform: n.slide ? 'matrix(1,0,0,1,0,' + n.slide + ')' : 'none', translate: n.magnet ? '1px ' + n.magnet + 'px' : 'none' });
+		class Matrix { constructor(s) { this.m42 = parseFloat(s.split(',')[5]); } }
+		const top = new Function('document', 'getComputedStyle', 'DOMMatrixReadOnly', 'PLACE', 'o55pScroller', 'o55pShown', 'o55pResolve',
+			read + correct + '\nreturn o55pTop;')({ body: {} }, style, Matrix, place, () => sc, () => true, a => a.el);
+		place.anchor = { el: row, offset: top(row, sc) };
+		return { outer, inner, row, writes, correct: () => place.correct(), read: () => top(row, sc), rest };
+	};
+	for (const zoom of [1, 1.25, 1.5]) {
+		const grow = fractionalRow(zoom);
+		grow.row.y += .625;
+		grow.correct();
+		assert.equal(grow.writes.length, 1, 'real growth of 0.625 px above the row is taken back');
+		assert.ok(Math.abs(grow.rest() - 32.390625) < .5, 'the row stays within one half pixel after the correction');
+		const m = fractionalRow(zoom);
+		m.outer.y -= .546875; m.inner.y += .46875; m.row.y += .078125;
+		assert.equal(m.rest(), 32.390625);
+		m.correct();
+		assert.deepEqual(m.writes, [], 'a stationary row is not scrolled when its rounded ancestor offsets change');
+		m.outer.slide = 9.25; m.row.magnet = -2.5;
+		assert.equal(m.read(), m.rest(), 'the section slide and the independent hover translation do not move the layout');
+		m.inner.scrollTop = 12;
+		assert.equal(m.read(), m.rest(), 'an inner scroll does not shift the held position in the document');
+		m.correct();
+		assert.deepEqual(m.writes, [], 'interface zoom, motion and an inner scroll require no correction');
+		m.outer.y += 8;
+		m.correct();
+		assert.deepEqual(m.writes, [1008], 'the correction uses layout pixels at each interface scale');
+	}
+	console.log('PASS FO-265 fractional row movement is measured before motion and interface zoom');
+}
