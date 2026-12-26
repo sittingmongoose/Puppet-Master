@@ -129,7 +129,8 @@
     if (!P || typeof P.sessions !== 'function' || typeof P.view !== 'function') { showToast('Not available', 'The terminal is not loaded on this page.', 'warning', 3600); return; }
     /* the button, or the same button drawn again by a row refresh while the screen was open */
     const btn = el && el.closest ? el.closest('[data-action="pm51-o55-terminal-customize"]') : null;
-    const returnFocus = () => (btn && btn.isConnected ? btn : document.querySelector('#pm-settings-root [data-action="pm51-o55-terminal-customize"]'));
+    const opener = btn && new WeakRef(btn);
+    const returnFocus = () => (opener && opener.deref()?.isConnected ? opener.deref() : document.querySelector('#pm-settings-root [data-action="pm51-o55-terminal-customize"]'));
     /* the terminal last typed in, whether or not Home is showing (the screen has its own live preview) */
     const last = () => P.sessions().map(s => P.view(s.id)).filter(v => v && v.root && v.root.isConnected && typeof v.openAppearance === 'function')
       .sort((a, b) => (b.lastInput || 0) - (a.lastInput || 0))[0];

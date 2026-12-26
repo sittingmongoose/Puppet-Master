@@ -291,11 +291,15 @@
     });
   }
   function resetWarm() { ++warmEpoch; clearIntent(); warmRefusals = 0; warmDone.clear(); queueRetain(true); queueWarm(); }
+  function dropWarm() {
+    if (warmObserver) warmObserver.disconnect();
+    warmObserver = null; warmRow = null; warmHover = null; warmTargets.clear();
+  }
   function watchWarm(r) {
     if (!window.IntersectionObserver) return;
-    if (warmObserver) warmObserver.disconnect();
+    dropWarm();
     warmRow = r;
-    warmTargets.clear(); warmHover = null; resetWarm();
+    resetWarm();
     warmObserver = new IntersectionObserver(function (entries) {
       if (warmRow !== r) return;
       entries.forEach(function (entry) {
@@ -536,7 +540,7 @@
     new MutationObserver(function () {
       var r = row();
       if (!mine(r)) {
-        if (warmRow) { warmRow = null; warmTargets.clear(); if (warmObserver) warmObserver.disconnect(); resetWarm(); }
+        if (warmRow) { dropWarm(); resetWarm(); }
         if (document.getElementById('setting-general.visual.theme')) queueMount();
       } else if (warmRow !== r) watchWarm(r);
       watchRetainPanel();

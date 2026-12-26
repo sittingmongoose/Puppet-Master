@@ -1114,7 +1114,7 @@
   }
   function queueBake(e, kind) {
     var job = { e: e, kind: kind, sig: e.__lgSig, epoch: bakeEpoch, wall: wallSourceId, theme: root.getAttribute('data-theme'), vw: innerWidth, vh: innerHeight };
-    if (soonIn && performance.now() < soonUntil && soonIn.contains(e)) job.urgent = true;
+    if (performance.now() < soonUntil && soonIn?.deref()?.contains(e)) job.urgent = true;
     e.__lgBake = job; bakeQ.set(e, job); scheduleBakes();
   }
 
@@ -1222,7 +1222,7 @@
      (a sheet that was not mounted yet, the idle pass not having run) */
   var soonIn = null, soonUntil = 0;
   function bakeSoon(d) {
-    soonIn = d; soonUntil = performance.now() + 1000;
+    soonIn = new WeakRef(d); soonUntil = performance.now() + 1000;
     var ids = [];
     glassSet.forEach(function (e) {
       var j = e.__lgBake; if (!j || !d.contains(e)) return;

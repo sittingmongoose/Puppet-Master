@@ -249,6 +249,7 @@ function o55pInResize(fn) {
   o55pResizeDepth++;
   try { return fn(); } finally { o55pResizeDepth--; }
 }
+const o55pNewObserver = () => new ResizeObserver(entries => o55pInResize(() => o55pOnResize(entries)));
 function o55pApplyWatch(want) {
   /* Keep unchanged observations alive. Re-observing every ancestor during a delivery queues shallower targets which
      cannot deliver in that cycle, producing an undelivered-notifications loop warning. Anchor reads and corrections
@@ -270,7 +271,7 @@ function o55pOnResize(entries) {
 }
 function o55pWatch(sc, anchorEl) {
   if (typeof ResizeObserver !== 'function' || !sc) return;
-  if (!o55pObserver) o55pObserver = new ResizeObserver(entries => o55pInResize(() => o55pOnResize(entries)));
+  if (!o55pObserver) o55pObserver = o55pNewObserver();
   const want = new Set([sc]);
   sc.querySelectorAll('[data-workspace-block], [data-continuous-workspace-body], [data-section-id]').forEach(n => want.add(n));
   /* the anchor's ancestors and everything beside them: any size change above the anchor is one of these */

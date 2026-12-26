@@ -1529,6 +1529,7 @@ function* construct(opts) {
     }
     if (noFocus) park(); else Motion.leave(root, park);
     if (typeof opts.onClose === 'function') { try { opts.onClose(); } catch (_) {} }
+    anchor = null; opts = Object.assign({}, opts, { anchor: null });
   }
   root._pmedClose = close;
   root._pmedPreview = preview;

@@ -1549,7 +1549,14 @@ function pm51AllRestore(windowEl, scroller, anchor) {
   const prev = scroller.style.scrollBehavior; scroller.style.scrollBehavior = 'auto';
   scroller.scrollTop += delta; scroller.style.scrollBehavior = prev;
 }
-let pm51AllScroller = null, pm51AllScrollHandler = null, pm51AllFrame = 0, pm51AllHold = null;
+let pm51AllFrame = 0, pm51AllHold = null, pm51AllWidth = 0;
+const pm51AllScrolled = () => { if (!pm51AllFrame) pm51AllFrame = requestAnimationFrame(() => { pm51AllFrame = 0; refreshAllSettingsVirtual(false); }); };
+const pm51AllResized = entries => {
+  const next = entries[0].target.clientWidth;
+  if (next === pm51AllWidth) return;
+  pm51AllWidth = next; allSettingsView.heights.clear(); pm51AvgRow = { sum: 0, n: 0 }; allSettingsView.start = -1;
+  requestAnimationFrame(() => refreshAllSettingsVirtual(false));
+};
 refreshAllSettingsVirtual = function (resetScroll = false) {
   const viewport = root.querySelector('[data-all-settings-viewport]'), scroller = root.querySelector('#settings-document');
   if (!viewport || !scroller) return;
@@ -1589,13 +1596,11 @@ refreshAllSettingsVirtual = function (resetScroll = false) {
 setupAllSettingsVirtual = function () {
   const viewport = root.querySelector('[data-all-settings-viewport]'), scroller = root.querySelector('#settings-document');
   if (!viewport || !scroller) return;
-  if (pm51AllScroller && pm51AllScrollHandler) pm51AllScroller.removeEventListener('scroll', pm51AllScrollHandler);
-  pm51AllScrollHandler = () => { if (pm51AllFrame) return; pm51AllFrame = requestAnimationFrame(() => { pm51AllFrame = 0; refreshAllSettingsVirtual(false); }); };
-  pm51AllScroller = scroller; scroller.addEventListener('scroll', pm51AllScrollHandler, { passive: true });
+  scroller.addEventListener('scroll', pm51AllScrolled, { passive: true });
   if (allSettingsResizeObserver) allSettingsResizeObserver.disconnect();
   if (typeof ResizeObserver === 'function') {
-    let priorWidth = viewport.clientWidth;
-    allSettingsResizeObserver = new ResizeObserver(() => { const next = viewport.clientWidth; if (next !== priorWidth) { priorWidth = next; allSettingsView.heights.clear(); pm51AvgRow = { sum: 0, n: 0 }; allSettingsView.start = -1; requestAnimationFrame(() => refreshAllSettingsVirtual(false)); } });
+    pm51AllWidth = viewport.clientWidth;
+    allSettingsResizeObserver = new ResizeObserver(pm51AllResized);
     allSettingsResizeObserver.observe(viewport);
   }
   allSettingsView.start = -1; refreshAllSettingsVirtual(false);

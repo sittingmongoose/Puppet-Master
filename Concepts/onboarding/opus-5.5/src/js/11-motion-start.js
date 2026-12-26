@@ -475,7 +475,8 @@
      buttons, at load on Nas1) sent no cancel that reached window and held the queue 30 s. So what is counted is looked
      up in PM_AFTER_LAYOUT (classify), when it is new (an animation's iteration count is not in its event) and again once
      it has been counted a second: one no longer there, or an infinite one (an ambient loop), is let go */
-  const warmAnims = new Map();
+  const warmAnims = new Map(), warmRefs = new WeakMap();
+  const warmRef = (el) => warmRefs.get(el) || (warmRefs.set(el, new WeakRef(el)), warmRefs.get(el));
   const animKey = (k, e) => k + (e.pseudoElement || '') + '|' + (k === 'a' ? e.animationName : e.propertyName);
   const animOn = (k) => (e) => {
     const el = e.target;
@@ -483,20 +484,20 @@
     /* a View Transition's own pseudo-elements (a look's reveal) end with it and are no motion of the page's: counted, the
        lookup asked <html> for every animation under it, 196 ms inside a Light reveal on the VM (FO-188, variant B) */
     if (e.pseudoElement && e.pseudoElement.indexOf('::view-transition') === 0) return;
-    let m = warmAnims.get(el);
-    if (!m) warmAnims.set(el, (m = new Map()));
+    const ref = warmRef(el);
+    let m = warmAnims.get(ref);
+    if (!m) warmAnims.set(ref, (m = new Map()));
     const now = performance.now();
     /* looked up on the next PM_AFTER_LAYOUT (classify), a transition as an animation: one over 1.5 s is ambient (review
        WQ6-4: counted running from its event, a long creep held the gate a second each time it restarted) */
     m.set(animKey(k, e), { at: now, seen: now, fin: undefined });
-    /* elements taken out of the page while nothing is queued are let go here */
     if (warmAnims.size > 50) animState();
   };
   const animOff = (k) => (e) => {
-    const m = warmAnims.get(e.target);
+    const ref = warmRefs.get(e.target), m = warmAnims.get(ref);
     if (!m) return;
     m.delete(animKey(k, e));
-    if (!m.size) warmAnims.delete(e.target);
+    if (!m.size) warmAnims.delete(ref);
   };
   listen('animationstart', animOn('a')); listen('animationend', animOff('a')); listen('animationcancel', animOff('a'));
   listen('transitionrun', animOn('t')); listen('transitionend', animOff('t')); listen('transitioncancel', animOff('t'));
@@ -504,14 +505,15 @@
   const animState = () => {
     const now = performance.now();
     let st = '';
-    warmAnims.forEach((m, el) => {
-      if (!el.isConnected) { warmAnims.delete(el); return; }
+    warmAnims.forEach((m, ref) => {
+      const el = ref.deref();
+      if (!el || !el.isConnected) { warmAnims.delete(ref); return; }
       m.forEach((a, k) => {
         if (now - a.at > 30000) m.delete(k);
         else if (a.fin && now - a.seen <= 1000) st = 'run';
         else if (!st) st = 'ask';
       });
-      if (!m.size) warmAnims.delete(el);
+      if (!m.size) warmAnims.delete(ref);
     });
     return st;
   };
@@ -530,14 +532,14 @@
       const all = document.getAnimations();
       for (let i = 0; i < all.length; i++) {
         const x = all[i], t = x.effect && x.effect.target;
-        if (!t || !warmAnims.has(t)) continue;
+        if (!t || !warmAnims.has(warmRefs.get(t))) continue;
         let arr = byTarget.get(t);
         if (!arr) { arr = []; byTarget.set(t, arr); }
         arr.push(x);
       }
     } catch (_) {}
-    warmAnims.forEach((m, el) => {
-      const list = byTarget.get(el) || [];
+    warmAnims.forEach((m, ref) => {
+      const list = byTarget.get(ref.deref()) || [];
       m.forEach((a, k) => {
         if (a.fin && now - a.seen <= 1000) return;
         const anim = list.find((x) => (k[0] === 'a' ? x.animationName != null && 'a' + (x.effect.pseudoElement || '') + '|' + x.animationName === k
@@ -547,7 +549,7 @@
         try { gone = !anim || anim.playState === 'finished' || anim.playState === 'idle' || anim.effect.getComputedTiming().activeDuration > 1500; } catch (_) { /* gone */ }
         if (gone) m.delete(k); else { a.fin = true; a.seen = now; }
       });
-      if (!m.size) warmAnims.delete(el);
+      if (!m.size) warmAnims.delete(ref);
     });
     warmWake(0, true);
   };

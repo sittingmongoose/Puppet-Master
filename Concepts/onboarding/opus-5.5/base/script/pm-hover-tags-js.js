@@ -486,7 +486,7 @@
     this.scanComplete=true;
   };
   HoverTagController.prototype.whenIdle=function(){
-    var self=this;return new Promise(function(resolve){function inspect(){if(self.scanComplete&&!self.scanning&&!self.scanFrame&&!self.pendingScanScope){resolve(self.lastScan);return;}requestAnimationFrame(inspect);}inspect();});
+    var self=this;return new Promise(function(resolve){function inspect(){if(self.scanComplete&&!self.scanning&&!self.scanFrame&&!self.pendingScanScope&&!self.removedFrame&&!self.removedJob){resolve(self.lastScan);return;}requestAnimationFrame(inspect);}inspect();});
   };
   HoverTagController.prototype.pruneLiveScopes=function(){
     var overlay=activeOverlay(),deepRemove=[],shallowRemove=[];

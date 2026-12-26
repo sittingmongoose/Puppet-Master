@@ -55,6 +55,7 @@ export const tests = {
 				return { before, after: count() };
 			});
 			await frames(f);
+			await f.evaluate(() => window.PM_HOVER_TAG_CONTROLLER.whenIdle());
 			await cdp.send('HeapProfiler.collectGarbage');
 			await cdp.send('HeapProfiler.collectGarbage');
 			const retained = await f.evaluate(() => {
@@ -109,6 +110,7 @@ export const tests = {
 			await t.check('Only the replacement survives a removal and mount in one turn', active.length === 1 && active[0], JSON.stringify(active));
 			await close(t, f, '.pipe-pop');
 			await frames(f);
+			await f.evaluate(() => window.PM_HOVER_TAG_CONTROLLER.whenIdle());
 			await session.send('HeapProfiler.collectGarbage');
 			await session.send('HeapProfiler.collectGarbage');
 			const held = await f.evaluate(() => {
