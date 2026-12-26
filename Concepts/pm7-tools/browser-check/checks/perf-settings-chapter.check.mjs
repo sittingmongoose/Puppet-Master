@@ -3413,7 +3413,7 @@ async function pressWhereItStands(t, f, target, name, at) {
 	const pressed = await pointerPress(f, target, { at, scroll: false });
 	if (!pressed.ok) await t.check(name, false, JSON.stringify(pressed));
 }
-export const LATE_HEIGHTS = { view: [860, 900], tol: 1, least: 100, wheel: 220, drag: 20, rowFrom: 0.05, cap: 30000, shownBar: '#pm-settings-root #settings-document { scrollbar-width: auto !important; scrollbar-gutter: stable !important } #pm-settings-root #settings-document::-webkit-scrollbar { display: block !important; width: 15px !important }', home: { domain: 'general', page: 'notifications' }, moments: { wheel: ['moving', 'stopped', 'settled'], 'page up': ['moving', 'stopped', 'settled'], 'scroll bar': ['stopped', 'settled'], script: ['stopped', 'settled'] }, turns: { domain: 'code', page: 'testing', kinds: ['wheel', 'page up'], groups: 3 }, end: { domain: 'ai', rooms: [120, 500], real: 40, standIn: { 120: 500 }, wheel: 100, moves: { 'standing still': 'still', 'wheel down': 'stopped', 'page down': 'stopped' } } };
+export const LATE_HEIGHTS = { view: [860, 900], tol: 1, least: 100, wheel: 220, drag: 20, rowFrom: 0.05, cap: 30000, shownBar: '#pm-settings-root #settings-document { scrollbar-width: auto !important; scrollbar-gutter: stable !important } #pm-settings-root #settings-document::-webkit-scrollbar { display: block !important; width: 15px !important }', home: { domain: 'general', page: 'notifications' }, moments: { wheel: ['moving', 'stopped', 'settled'], 'page up': ['moving', 'stopped', 'settled'], 'scroll bar': ['stopped', 'settled'], script: ['stopped', 'settled'] }, turns: { domain: 'code', page: 'testing', kinds: ['wheel', 'page up'], groups: 3, lower: { 'page up': 1 } }, end: { domain: 'ai', rooms: [120, 500], real: 40, standIn: { 120: 500 }, wheel: 100, moves: { 'standing still': 'still', 'wheel down': 'stopped', 'page down': 'stopped' } } };
 const lateApart = (a, b, key) => Math.round(Math.abs(a[key] - b[key]) * 10) / 10;
 export function scrollStep(frames) {
 	const pairs = frames.slice(1).map((b, i) => [frames[i], b]).filter(([a, b]) => a.px != null && b.px != null);
@@ -3508,13 +3508,14 @@ function armLateHeights([moment, short, LATE_QUIET, page, from]) {
 		const tall = last().offsetHeight, height = sc.scrollHeight, row = node;
 		let turns = [[...held.pages.values()]];
 		if (moment === 'in turn') {
-			const above = turns[0].filter(([workspace]) => { const block = sc.querySelector(`[data-workspace-block="${workspace.id}"]`); return block && row && !block.contains(row) && (row.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_PRECEDING); });
-			const groups = [0, 1, 2].map((k) => above.filter((_, i) => i % 3 === k)).filter((group) => group.length);
+			const chosen = (held.above || []).filter((id) => held.pages.has(id));
+			const groups = chosen.map((id) => [held.pages.get(id)]);
 			R.turns = groups.length;
-			turns = [...groups, turns[0].filter((entry) => !above.includes(entry))];
+			turns = [...groups, turns[0].filter(([workspace]) => !chosen.includes(workspace.id))];
 		}
 		const apply = (i) => {
 			held.place = false;
+			for (const [workspace] of turns[i]) { const body = sc.querySelector(`[data-continuous-workspace-body="${workspace.id}"]`); if (body?.dataset.workspaceMounted === 'held') body.dataset.workspaceMounted = 'false'; }
 			const blocks = turns[i].map(([workspace]) => sc.querySelector(`[data-workspace-block="${workspace.id}"]`));
 			const tallness = () => blocks.reduce((sum, block) => sum + (block ? block.offsetHeight : 0), 0), were = tallness();
 			place.place(turns[i]);
@@ -3597,11 +3598,27 @@ async function lateHeightsWatch(t, f, kind, moment, page, from, short) {
 	const seen = await f.evaluate(() => { const R = window.__pscLate; R.complete = true; return R; });
 	return { kind, moment, bar, ...seen };
 }
+function holdPagesAbove([page, count]) {
+	const bodies = [...document.querySelectorAll('#pm-settings-root #settings-document [data-continuous-workspace-body]')];
+	const at = bodies.findIndex((body) => body.dataset.continuousWorkspaceBody === page);
+	const free = bodies.slice(0, Math.max(0, at)).filter((body) => body.dataset.workspaceMounted === 'false').slice(-count);
+	window.__pscHeld.above = free.map((body) => { body.dataset.workspaceMounted = 'held'; return body.dataset.continuousWorkspaceBody; });
+}
 async function lateHeightsLoad(t, surface, look, kind, moment, where = LATE_HEIGHTS.home) {
 	const f = await lateHeightsOpen(t, surface, look, kind);
+	if (where.groups) {
+		await f.evaluate((domain) => window.PM51.go(domain), where.domain);
+		await f.waitForSelector(`[data-continuous-workspace-body="${where.page}"]`, { state: 'attached', timeout: 15000 });
+		await f.evaluate(holdPagesAbove, [where.page, where.groups]);
+		await atRest(t, f);
+	}
 	await f.evaluate(([domain, page]) => window.PM51.go(domain, page), [where.domain, where.page]);
 	await f.waitForSelector(`[data-continuous-workspace-body="${where.page}"][data-workspace-mounted="true"]`, { timeout: 15000 });
 	await atRest(t, f);
+	if (where.lower?.[kind]) {
+		await f.evaluate((views) => { const sc = document.querySelector('#pm-settings-root #settings-document'); sc.scrollTop += views * sc.clientHeight; }, where.lower[kind]);
+		await atRest(t, f);
+	}
 	if (!(await lateHeightsMeasure(t, f))) return { kind, moment, gap: 'no heights pass came' };
 	await atRest(t, f);
 	return lateHeightsWatch(t, f, kind, moment, where.page, LATE_HEIGHTS.rowFrom);
