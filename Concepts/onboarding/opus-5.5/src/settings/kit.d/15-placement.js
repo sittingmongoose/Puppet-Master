@@ -57,15 +57,26 @@ scrollOffsetWithin = function (scroller, el) {
    centred). */
 let o55Landing = null;
 PM51.stopLanding = () => { if (o55Landing) o55Landing.stop(); };
+function o55LandingInput(e) {
+  if (!e.isTrusted) return;
+  if (pendingScroll) {
+    const target = pendingScroll;
+    pendingScroll = null;
+    jumpToWorkspace(target.workspace, 'auto');
+    if (target.section) scrollToSection(target.section, false);
+  }
+  PM51.stopLanding();
+}
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown'])
+  window.addEventListener(type, o55LandingInput, { capture: true, passive: true });
 const o55LandAt = (scroller, el) => Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, Math.round(scrollOffsetWithin(scroller, el) - 26)));
 const o55Far = el => { const sc = root.querySelector('#settings-document'); return !!(sc && el && Math.abs(o55LandAt(sc, el) - sc.scrollTop) > sc.clientHeight * 3); };
 function o55Land(el) {
   PM51.stopLanding();
   const scroller = root.querySelector('#settings-document'); if (!scroller || !el) return;
-  const quit = ['wheel', 'touchstart', 'pointerdown', 'keydown'], t0 = performance.now();
+  const t0 = performance.now();
   let last = scroller.scrollTop, still = 0, rested = false, raf = 0;
-  const job = { stop: () => { cancelAnimationFrame(raf); quit.forEach(n => root.removeEventListener(n, job.stop, true)); if (o55Landing === job) o55Landing = null; } };
-  quit.forEach(n => root.addEventListener(n, job.stop, { capture: true, passive: true }));
+  const job = { stop: () => { cancelAnimationFrame(raf); if (o55Landing === job) o55Landing = null; } };
   const step = () => {
     if (!el.isConnected || !scroller.isConnected) return job.stop();
     const top = scroller.scrollTop, aim = o55LandAt(scroller, el), moved = Math.abs(top - last) >= 1;

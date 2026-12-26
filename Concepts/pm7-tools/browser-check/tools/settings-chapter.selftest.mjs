@@ -2331,3 +2331,57 @@ const modeSpread = (img, rect) => {
 	assert.equal(/hostIsNarrow\(\) \?/.test(kit), false, 'no px a row is left there');
 	console.log('PASS FO-265 undrawn pages and the end space: both come from the one owner of heights, and PageDown moves by its own step without asking it');
 }
+{
+	const read = file => readFileSync(new URL('../../../onboarding/opus-5.5/' + file, import.meta.url), 'utf8');
+	const kit = file => read('src/settings/' + file);
+	const placement = kit('kit.d/15-placement.js'), base = read('base/script/pm4-settings-js.js');
+	const between = (text, start, end) => {
+		const i = text.indexOf(start), j = text.indexOf(end, i + 1);
+		assert.ok(i >= 0 && j > i, start);
+		return text.slice(i, j);
+	};
+	const landing = between(placement, 'let o55Landing', '/* Hand-written rows that only repeat');
+	const after = between(base, 'function afterRender()', 'function syncWorkspaceChrome(');
+	const open = (top = 0, section = null) => {
+		const frames = new Set(), events = {}, writes = [], setup = [], target = { top, isConnected: true };
+		const sc = { isConnected: true, clientHeight: 720, scrollHeight: 6000, scrollTop: 0, querySelector: () => ({}), querySelectorAll: () => [],
+			scrollTo: ({ top }) => { writes.push(top); sc.scrollTop = top; } };
+		const noop = () => {}, root = { querySelector: q => q === '#settings-document' ? sc : q === '[data-autofocus]' ? null : target, addEventListener: noop, removeEventListener: noop };
+		const env = { root, PM51: {}, state: { workspace: 'page', activeSection: {} }, diagnostics: { renderCount: 0 }, pendingScroll: { workspace: 'page', section },
+			softRemount: false, preservedScrollTop: null, suppressScrollSpyUntil: 0, performance: { now: () => 0 }, cssEscape: id => id,
+			scrollOffsetWithin: (s, el) => el.top + 26, jumpToWorkspace: () => sc.scrollTo({ top: target.top }), scrollToSection: () => sc.scrollTo({ top: target.top += 100 }),
+			requestAnimationFrame: fn => frames.add(fn) && fn, cancelAnimationFrame: fn => frames.delete(fn),
+			window: { addEventListener: (name, fn, opts) => { assert.equal(opts.capture && opts.passive, true); events[name] = fn; } },
+			sizeSettingsEndSpace: () => setup.push('size'), setupScrollSpy: () => setup.push('spy'), syncWorkspaceChrome: noop,
+			portalRoot: () => root, setupWorkspaceHydration: noop, setupAllSettingsVirtual: noop, armSectionReveal: noop, moveTabInks: noop };
+		runInNewContext(landing + after, env);
+		const input = (type, trusted = true) => events[type]?.({ isTrusted: trusted, target: {} });
+		const paint = () => { const ready = [...frames]; frames.clear(); ready.forEach(fn => fn()); };
+		return { env, sc, writes, setup, target, input, paint };
+	};
+	{
+		const m = open(810);
+		m.input('keydown', false);
+		assert.deepEqual(m.writes, [], 'synthetic input leaves the landing on its normal frame');
+		m.env.afterRender();
+		m.target.top += 60; m.paint(); m.paint();
+		assert.deepEqual(m.writes, [810, 870], 'without input the landing still follows a target that moves');
+	}
+	for (const type of ['keydown', 'wheel', 'pointerdown', 'touchstart']) {
+		const m = open(810);
+		m.env.afterRender(); m.input(type); m.sc.scrollTop += 600;
+		m.paint(); m.paint(); m.paint();
+		assert.equal(m.sc.scrollTop, 1410, type + ' outside the root ends the follower before its first rest');
+	}
+	for (const [type, top, section] of [['keydown', 0], ['wheel', 0], ['keydown', 810], ['pointerdown', 810, 'group'], ['touchstart', 810]]) {
+		const m = open(top, section);
+		m.input(type);
+		const expected = section ? [top, top + 100] : [top];
+		assert.deepEqual(m.writes, expected, type + ' takes the pending destination before moving');
+		assert.deepEqual(m.setup, [], 'only the landing was due before input');
+		m.sc.scrollTop += 600;
+		m.input('keydown'); m.env.afterRender(); m.paint(); m.paint(); m.paint();
+		assert.deepEqual([m.setup, m.writes, m.sc.scrollTop], [['size', 'spy'], expected, expected.at(-1) + 600], 'the delayed frame still sets up the chapter and never lands twice');
+	}
+	console.log('PASS FO-265 pending destinations run before input and only an uninterrupted landing keeps following its target');
+}
