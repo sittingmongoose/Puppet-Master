@@ -316,7 +316,7 @@ PLACE.watch = function () { const sc = o55pScroller(); if (sc) o55pWatch(sc, thi
    forced an extra style pass per frame for the length of a landing. */
 let o55pSettle = 0, o55pBar = false, o55pScrollAt = 0;
 function o55pStopSettle() { clearTimeout(o55pSettle); o55pSettle = 0; }
-const o55pBusy = () => { const now = performance.now(); return pendingScroll || o55pBar || o55Landing || HEIGHTS.going || now - PLACE.navAt < 260 || now - o55pScrollAt < 160; };
+const o55pBusy = () => { const now = performance.now(); return pendingScroll || o55pBar || o55Landing || HEIGHTS.going || o55fsLandStep || now - PLACE.navAt < 260 || now - o55pScrollAt < 160; };
 /* The settled view is read right after the next frame's layout, where reading it costs nothing. Read from the timer, it
    forced a style pass of its own on NieR's and Glass's animated backgrounds. A node newly observed by a ResizeObserver
    reports once, after layout; a hidden one never does, and the observer on the scroller restarts the settle when

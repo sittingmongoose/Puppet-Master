@@ -2408,8 +2408,35 @@ const modeSpread = (img, rect) => {
 			m.above += 40; m.long += 40; m.PLACE.correct(); assert.deepEqual(m.seen(), ['hold', 3840, 100], `${what}: and keeps it when the page grows again`); }
 		{ const m = reader(); m.above += 40; m.at += 40; ask(m); m.above += 25; m.PLACE.correct(); assert.deepEqual(m.seen(), ['hold', 1065, 100], `${what} after someone moved the page along with the row: the place holds on, from the new position`); }
 	}
-	const busy = (o) => new Function('pendingScroll', 'o55pBar', 'o55Landing', 'o55pScrollAt', 'PLACE', 'HEIGHTS', `${place.match(/\nconst o55pBusy = .*/)[0]}\nreturn !!o55pBusy();`)(false, false, null, -1e9, { navAt: -1e9 }, { going: null, ...o });
+	const busy = (o) => new Function('pendingScroll', 'o55pBar', 'o55Landing', 'o55pScrollAt', 'PLACE', 'HEIGHTS', 'o55fsLandStep', `${place.match(/\nconst o55pBusy = .*/)[0]}\nreturn !!o55pBusy();`)(false, false, null, -1e9, { navAt: -1e9 }, { going: null, ...o }, null);
 	assert.deepEqual([busy({}), busy({ going: {} })], [false, true], 'and no place is noted while a wheel or End still waits for its landing');
+	for (const end of [true, false]) {
+		const sc = { isConnected: true, scrollTop: end ? 15687.2 : 0.8 }, holds = [];
+		let deliver, rescheduled = 0;
+		class Observer {
+			constructor(fn) { deliver = fn; }
+			observe(target) { assert.equal(target, sc); }
+			disconnect() {}
+		}
+		const owner = { navAt: -1e9, mode: 'user', hold: () => holds.push(sc.scrollTop) };
+		const settle = place.slice(place.indexOf('const o55pBusy ='), place.indexOf('function o55pSettleSoon('));
+		const read = new Function('PLACE', 'ResizeObserver', 'o55pScroller', 'o55pShown', 'o55pInResize', 'o55pSettleSoon', 'HEIGHTS', `
+			const pendingScroll = null, o55pBar = false, o55Landing = null, o55pScrollAt = -1e9, o55pSettle = 0;
+			let o55fsLandStep = null;
+			${settle}
+			return { start: o55pReadSettled, landing: step => { o55fsLandStep = step; } };
+		`)(owner, Observer, () => sc, () => true, fn => fn(), () => rescheduled++, {});
+		read.start(sc);
+		read.landing({ sc, end, n: 2 });
+		deliver();
+		assert.deepEqual(holds, [], 'a settled read queued before the landing cannot capture its unfinished smooth pixel');
+		assert.equal(rescheduled, 1, 'the settled read stays scheduled until it can take the finished position');
+		read.landing(null);
+		sc.scrollTop = end ? 15688 : 0;
+		read.start(sc);
+		deliver();
+		assert.deepEqual(holds, [sc.scrollTop], 'once the edge has settled the finished position is held');
+	}
 	console.log('PASS FO-265 the reader\'s place: a size report and a scroll event ask one question before they hold it, so a key\'s scroll is never taken back, and a real size change still is');
 	const kit = read('kit.js');
 	assert.match(read('kit.d/10-values.js'), /\n  const est = HEIGHTS\.section\(section, workspace\)\?\.inner \?\? HEIGHTS\.standIn\(\);\n  return `<section [^>]*style="contain-intrinsic-size:auto \$\{est\}px">/, 'a section is drawn at the height the owner knows, and one view high while nobody knows it');
