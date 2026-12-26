@@ -217,7 +217,7 @@ HEIGHTS.rowAt = (rows, y) => {
 
 HEIGHTS.place = (learned, crossing) => {
   if (!learned.length) return 0;
-  const shift = PLACE.correct(() => {
+  return PLACE.correct(() => {
     const bodies = [], sections = [];
     for (const [workspace, page] of learned) {
       const body = o55hBody(workspace);
@@ -230,9 +230,8 @@ HEIGHTS.place = (learned, crossing) => {
     for (const [section, size] of sections) o55fsSize(section, size);
     skipped.forEach(o55fsShowNow);
     o55fsShowFor(skipped);
+    PLACE.sizeEnd();
   }, crossing);
-  PLACE.sizeEnd();
-  return shift;
 };
 HEIGHTS.owe = () => {
   if (HEIGHTS.job) return;

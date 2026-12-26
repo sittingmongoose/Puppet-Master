@@ -2447,12 +2447,51 @@ const modeSpread = (img, rect) => {
 		m.sc.rest += 4000; let owed = 4000; m.PLACE.correct = () => { m.sc.scrollTop += owed; owed = 0; }; m.PLACE.sizeEnd();
 		assert.deepEqual([m.height(), end() - m.sc.scrollTop], [`${size}px`, below - ENDS + size], `a page above that gets its height is no room below the screen: the place takes that back first, and the end space shrinks by no more than the ${below} px the reader has below`); }
 	const held = place.slice(place.indexOf('function o55pWrite('), place.indexOf('const o55pReserveEl')) + place.slice(place.indexOf('function o55pLetGo('), place.indexOf('const o55pBoxHeights')), told = place.slice(place.indexOf("root.addEventListener('scroll', e => {"), place.indexOf('const o55pJump'));
+	const heights = read('kit.d/08-heights.js'), publish = heights.slice(heights.indexOf('HEIGHTS.place ='), heights.indexOf('HEIGHTS.owe ='));
+	const shorterLast = (how, room) => {
+		const { sc, end, body, PLACE, HEIGHTS } = page({ mounted: false, held: null });
+		end.style.height = '280px';
+		const max = () => sc.scrollHeight - VIEW, start = max() - room;
+		let top = start;
+		Object.defineProperty(sc, 'scrollTop', { get: () => top = Math.min(top, max()) });
+		sc.scrollTo = ({ top: next }) => { top = Math.min(next, max()); };
+		sc.getBoundingClientRect = () => ({ top: 0 });
+		const key = make(); key.sc = sc;
+		if (how === 'PageDown') key.key('PageDown');
+		const at = sc.scrollTop, rowY = Math.min(at + 40, REST - 525);
+		const row = { getBoundingClientRect: () => ({ top: rowY - sc.scrollTop, height: 40 }) };
+		const blocks = sc.querySelectorAll;
+		sc.querySelectorAll = q => q === '[data-workspace-block]' ? blocks() : [row];
+		body.style = { set minHeight(h) { sc.rest = REST - 480 + parseFloat(h); } };
+		PLACE.mode = how === 'hold' ? 'hold' : 'user';
+		if (how === 'hold') { PLACE.anchor = { el: row, offset: row.getBoundingClientRect().top }; PLACE.own = top; }
+		new Function('PLACE', 'HEIGHTS', 'sc', 'row', 'body', `
+			const o55pShown = () => true, o55pScroller = () => sc, o55pPick = () => row, o55pResolve = a => a.el, o55pTop = el => el.getBoundingClientRect().top, o55pReserveH = () => 0;
+			const pendingScroll = null, o55Landing = null, o55fsEdge = null, o55fsEdgeHeld = null, o55fsLandStep = null;
+			const o55hBody = () => body, o55fsBare = () => false, o55fsShowNow = () => {}, o55fsShowFor = () => {};
+			${held}
+			${publish}
+		`)(PLACE, HEIGHTS, sc, row, body);
+		const delta = HEIGHTS.place([[{ id: 'last' }, { height: 150, last: 100 }]], how === 'wheel' ? sc : null);
+		return [at, sc.scrollTop, how === 'wheel' ? at + delta : at, end.style.height, delta];
+	};
+	for (const room of [120, 500, 1200]) for (const how of ['reader', 'wheel', 'PageDown', 'hold']) {
+		const at = REST + 280 - VIEW - (how === 'PageDown' ? Math.max(0, room - 787) : room);
+		assert.deepEqual(shorterLast(how, room), [at, at, at, '848px', 0], how + ' sees the finished end space before the first read can clamp a shorter last page with ' + room + ' px left');
+	}
 	const reader = ({ at = 1000, row = 1100, long = 5000 } = {}) => {
 		const m = { above: row, long, at, hear: null }, el = {}, sc = { clientHeight: VIEW, get scrollHeight() { return m.long; }, get scrollTop() { return m.at = Math.max(0, Math.min(m.at, m.long - VIEW)); }, scrollTo: ({ top }) => { m.at = Math.max(0, Math.min(top, m.long - VIEW)); }, querySelector: () => null };
 		m.PLACE = { mode: 'hold', own: at, anchor: at < 1 ? { top: true } : { el, offset: row - at, near: [] }, user() { this.mode = 'user'; this.anchor = null; } };
-		new Function('PLACE', 'root', 'o55pScroller', 'o55pShown', 'o55pResolve', 'o55pTop', 'o55pWatch', 'o55pReserveEl', 'o55pReserveH', 'o55pSetReserve', `let o55pScrollAt = 0;\n${held}\n${told}`)(m.PLACE, { addEventListener: (type, fn) => { m.hear = () => fn({ target: sc }); } }, () => sc, () => true, () => el, () => m.above - sc.scrollTop, () => {}, () => null, () => 0, () => {});
+		new Function('PLACE', 'root', 'o55pScroller', 'o55pShown', 'o55pResolve', 'o55pTop', 'o55pWatch', 'o55pReserveEl', 'o55pReserveH', 'o55pSetReserve', `let o55pScrollAt = 0;\n${held}\n${told}`)(m.PLACE, { addEventListener: (type, fn) => { m.hear = () => fn({ target: sc }); } }, () => sc, () => true, a => a.el, () => m.above - sc.scrollTop, () => {}, () => null, () => 0, () => {});
 		m.seen = () => [m.PLACE.mode, sc.scrollTop, m.above - sc.scrollTop]; return m;
 	};
+	{ const m = reader(); m.PLACE.anchor.el = null;
+		assert.equal(m.PLACE.correct(), 0, 'a lost anchor with no neighbor contributes zero to a step'); }
+	for (const growth of [-1200, 40]) {
+		const m = reader(); m.above += growth;
+		assert.equal(m.PLACE.correct(), 0, 'a correction with ' + growth + ' px above the row leaves no second step');
+		assert.equal(m.at, Math.max(0, 1000 + growth), 'the held position is still taken back, up to the top');
+	}
 	for (const [what, ask] of [['a size report', (m) => m.PLACE.correct()], ['a scroll event', (m) => m.hear()]]) {
 		{ const m = reader(); m.at = 1300; ask(m); m.PLACE.correct(); assert.deepEqual(m.seen(), ['user', 1300, -200], `${what} in the middle of the reader's scroll: the place lets go, and the page isn't scrolled back`); }
 		{ const m = reader(); m.at = 1300; m.above += 40; ask(m); m.PLACE.correct(); assert.deepEqual(m.seen(), ['user', 1300, -160], `${what}, with a size change in the same frame: the scroll still counts`); }

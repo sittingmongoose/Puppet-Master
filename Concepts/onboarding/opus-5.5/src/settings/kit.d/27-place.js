@@ -198,18 +198,19 @@ PLACE.correct = function (change, crossing) {
   if (a) el = o55pResolve(a, sc);
   if (!el) {
     const n = a.near.find(r => o55pResolve(r, sc));
-    if (!n) return;
+    if (!n) return 0;
     el = n.el; want = n.offset;
     this.anchor = { kind: a.kind, el, path: n.path, offset: n.offset, near: a.near.slice(a.near.indexOf(n) + 1) };
     o55pWatch(sc, el);
   }
   let d = o55pTop(el, sc) - want;
   if (crossing) return d;
-  if (Math.abs(d) < .5) return;
+  if (Math.abs(d) < .5) return 0;
   const reserve = a ? o55pReserveH(sc) : 0;
   if (d > 0 && reserve > 0) { const take = Math.min(reserve, d); o55pSetReserve(sc, reserve - take); d -= take; }
-  if (a && sc.scrollTop + d < 0) { o55pSetReserve(sc, o55pReserveH(sc) - (sc.scrollTop + d)); if (sc.scrollTop) o55pWrite(sc, 0); return; }
-  if (Math.abs(d) >= .5) o55pWrite(sc, sc.scrollTop + d);   /* at the bottom the rest cannot be taken back */
+  if (a && sc.scrollTop + d < 0) { o55pSetReserve(sc, o55pReserveH(sc) - (sc.scrollTop + d)); if (sc.scrollTop) o55pWrite(sc, 0); return 0; }
+  if (Math.abs(d) >= .5) o55pWrite(sc, sc.scrollTop + d);
+  return 0;
 };
 
 /* ---------- the end space -------------------------------------------------------------------------------------------- */
