@@ -2357,6 +2357,15 @@ const modeSpread = (img, rect) => {
 	assert.equal(reports({ seen: [shown, shown, shown] }).ok, false);
 	assert.equal(reports({ seen: [shown, shown, shown, { ...shown, top: 0 }] }).ok, false, 'a view the wheel did not move proves nothing');
 
+	const { galleryPlaceVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const gallery = (unforced, held) => galleryPlaceVerdict({ unforced: { frames: 12, without: 0, came: true, row: 'theme', moved: 0, ...unforced }, held: { frames: 7, early: false, top: 807, row: { id: 'wallpaper', y: 38 }, came: true, after: 38, ...held } }, 'glass-light sandbox').map((c) => c.ok);
+	assert.deepEqual(gallery({}, {}), [true, true]);
+	assert.deepEqual(gallery({ moved: 1155 }, {}), [false, true], 'a top row that moves with no frame held is red');
+	assert.deepEqual(gallery({}, { after: -1117 }), [true, false], 'a top row the arriving gallery pushes away is red');
+	assert.deepEqual(gallery({ frames: 0 }, {}), [false, true]);
+	assert.deepEqual(gallery({ came: false }, { came: false }), [false, false]);
+	for (const unproven of [{ frames: 0 }, { early: true }, { top: 0 }, { row: null }, { after: null }]) assert.equal(gallery({}, unproven)[1], false, JSON.stringify(unproven));
+
 	const { keyJumpVerdict, narrowVerdict, rowTextVerdict, KEY_JUMP } = await import('../checks/perf-settings-chapter.check.mjs');
 	const [end, , track, search] = KEY_JUMP.inputs;
 	const jump = (o) => keyJumpVerdict([{ ch: 'code', input: end, late: false, bar: 0, seen: { waiting: 12, what: 'End' }, got: { went: 17000, target: null }, want: { went: 17000, target: null }, ...o }], 'basic-dark normal')[0];

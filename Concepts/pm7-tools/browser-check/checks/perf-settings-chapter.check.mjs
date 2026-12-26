@@ -3003,6 +3003,96 @@ export async function lateFirstFrameRoute(t, surface, ch) {
 		await followsWithNoKey(t, await open(), ch, `${look} ${surface}`);
 	}
 }
+export const GALLERY = { row: 'setting-general.visual.wallpaper', chapter: 'general', other: 'code' };
+export function galleryPlaceVerdict({ unforced, held }, label) {
+	const tol = WHEEL_DISTANCE.tol;
+	const unproven = !unforced.frames ? 'no painted frame showed the Wallpaper row, so this load proves nothing' : !unforced.came ? 'the gallery never came' : '';
+	const lateUnproven = !held.frames ? 'the press asked for no frame, so nothing was late and this load proves nothing'
+		: held.early ? 'the gallery was already there at the key, so this load proves nothing'
+			: !(held.top > tol) || !held.row ? 'the key did not move the page while the frame was held, so this load proves nothing'
+				: !held.came ? 'the gallery never came' : held.after == null ? 'the row that was on top is gone' : '';
+	return [
+		{ name: `${label}: FO-265 with no frame held, the top row keeps its place while the gallery fills in`,
+			ok: !unproven && unforced.moved <= tol,
+			detail: unproven || `${unforced.without} of ${unforced.frames} painted frames showed Wallpaper without its gallery; ${unforced.row} moved ${unforced.moved} px` },
+		{ name: `${label}: FO-265 after a PageDown that comes before the gallery, the top row keeps its place when it fills in`,
+			ok: !lateUnproven && Math.abs(held.after - held.row.y) <= tol,
+			detail: lateUnproven || `${held.row.id} stood ${held.row.y} px under the top of the view before the gallery came and ${held.after} px after it` }
+	];
+}
+function placeOfRow(id) {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), row = id && sc.querySelector(`#${CSS.escape(id)}`);
+	return row ? Math.round(row.getBoundingClientRect().top - sc.getBoundingClientRect().top) : null;
+}
+function topRowInView() {
+	const sc = document.querySelector('#pm-settings-root #settings-document'), top = sc.getBoundingClientRect().top;
+	const row = [...sc.querySelectorAll('.setting-list > .setting-row[id]')].find((r) => r.getBoundingClientRect().height && r.getBoundingClientRect().top >= top);
+	return row ? { id: row.id, y: Math.round(row.getBoundingClientRect().top - top) } : null;
+}
+function watchGalleryArrive(id) {
+	const seen = window.__pscGallery = { frames: 0, without: 0, came: false, row: null, at: null, moved: 0 };
+	window.addEventListener('click', () => {
+		const painted = new MessageChannel();
+		let waited = 0, after = 0;
+		painted.port1.onmessage = () => {
+			const sc = document.querySelector('#pm-settings-root #settings-document'), row = sc?.querySelector(`#${CSS.escape(id)}`);
+			if (row) {
+				seen.frames += 1;
+				seen.came = row.classList.contains('wpk-row');
+				if (!seen.came) seen.without += 1;
+				const top = sc.getBoundingClientRect().top;
+				const first = seen.row ? sc.querySelector(`#${CSS.escape(seen.row)}`) : [...sc.querySelectorAll('.setting-list > .setting-row[id]')].find((r) => r.getBoundingClientRect().top >= top);
+				if (first) {
+					const y = first.getBoundingClientRect().top - top;
+					if (!seen.row) { seen.row = first.id; seen.at = y; }
+					seen.moved = Math.max(seen.moved, Math.round(Math.abs(y - seen.at)));
+				}
+			}
+			if (seen.came ? after++ < 10 : waited++ < 600) requestAnimationFrame(frame);
+			else seen.done = true;
+		};
+		const frame = () => painted.port2.postMessage(0);
+		requestAnimationFrame(frame);
+	}, { capture: true, once: true });
+}
+export async function galleryPlaceRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const [, pageDown] = KEY_JUMP.inputs;
+	for (const look of lookFilter(t.args, { fallback: ['glass-light'], legacy: [], all: ALL })) {
+		let guarded = false;
+		const open = async () => {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { guarded = true; await setLookBySetting(t, f, look); await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await openChapter(f, GALLERY.other);
+			return f;
+		};
+		const free = await open();
+		await free.evaluate(watchGalleryArrive, GALLERY.row);
+		await openChapter(free, GALLERY.chapter);
+		await free.waitForFunction(() => window.__pscGallery.done, null, { timeout: 60000 }).catch(() => {});
+		const unforced = await free.evaluate(() => window.__pscGallery);
+		const f = await open();
+		await f.evaluate(holdFramesAskedByTheNextClick, true);
+		await chapterLink(f, GALLERY.chapter).click();
+		await f.waitForFunction(() => window.__pscAnotherChapterDrawn(), null, { timeout: 30000 });
+		const spot = await titleSpot(f);
+		await t.page.mouse.click(spot.x, spot.y);
+		const frames = await f.evaluate(() => window.__pscHeldFrames());
+		const early = await f.evaluate((id) => !!document.querySelector(`#pm-settings-root #${CSS.escape(id)}.wpk-row`), GALLERY.row);
+		await t.page.keyboard.press(pageDown); await atRest(t, f);
+		const top = await f.evaluate(() => Math.round(document.querySelector('#pm-settings-root #settings-document').scrollTop));
+		const row = await f.evaluate(topRowInView);
+		await f.evaluate(() => window.__pscReleaseFrames());
+		const came = await f.waitForFunction((id) => !!document.querySelector(`#pm-settings-root #${CSS.escape(id)}.wpk-row`), GALLERY.row, { timeout: 30000 }).then(() => true, () => false);
+		await atRest(t, f);
+		const after = await f.evaluate(placeOfRow, row?.id);
+		const held = { frames, early, top, row, came, after };
+		t.log(`${look} ${surface} gallery ${JSON.stringify({ unforced, held })}`);
+		for (const c of galleryPlaceVerdict({ unforced, held }, `${look} ${surface}`)) await t.check(c.name, c.ok, c.detail);
+	}
+}
 function holdWaitsAskedByTheNextClick(wait) {
 	const frame = window.requestAnimationFrame, later = window.setTimeout, Observer = window.ResizeObserver, held = [];
 	let asking = false, holding = true, timers = 0;
@@ -4598,6 +4688,7 @@ for (const surface of ['normal', 'sandbox']) {
 	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key pressed while the frames of a ${ch} press are late is not undone by them (${surface})`] = (t) => lateFirstFrameRoute(t, surface, ch);
 	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key inside the short wait before ${ch} is shown (${surface})`] = (t) => chapterWaitRoute(t, surface, ch);
 	tests[`FO-265 a wheel inside the short wait of a Details link (${surface})`] = (t) => detailsWaitRoute(t, surface);
+	tests[`FO-265 the top row keeps its place when the Wallpaper gallery fills in (${surface})`] = (t) => galleryPlaceRoute(t, surface);
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const width of NARROW.widths) tests[`FO-265 a ${width} px wide view: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => narrowRoute(t, surface, width);
 	for (const kind of Object.keys(ROW_TEXT.kinds)) tests[`FO-265 row text ${kind}: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => rowTextRoute(t, surface, kind);
