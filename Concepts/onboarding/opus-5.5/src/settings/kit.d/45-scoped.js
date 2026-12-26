@@ -161,9 +161,10 @@ o55GoOwner = function (id) {
   return r;
 };
 PM51.goOwner = o55GoOwner;
+PM51.revealSoon = id => window.setTimeout(o55LandingMove(() => PM51.revealSetting(id)), 60);
 const o55ScopedDispatch = dispatchAction;
 dispatchAction = function (action, el) {
-  if (action === 'o55-reveal') { const id = el.dataset.setting; closeOverlay(false); window.setTimeout(() => PM51.revealSetting(id), 60); return; }
+  if (action === 'o55-reveal') { const id = el.dataset.setting; closeOverlay(false); PM51.revealSoon(id); return; }
   return o55ScopedDispatch.apply(this, arguments);
 };
 

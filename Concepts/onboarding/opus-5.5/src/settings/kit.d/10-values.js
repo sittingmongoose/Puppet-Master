@@ -163,10 +163,10 @@ function o55Inherited(setting, value) {
    the Retro value, which was shown as if it were in use on every theme. */
 const o55ThemeNumbers = new Map();
 let o55ThemeNumbersKey = '', o55ThemeNumbersPending = false;
-const o55ThemeNumberRows = () => Object.entries(O55R).filter(([, row]) => row.themeOwn && row.themeToken);
+const o55ThemeNumberRows = Object.entries(O55R).filter(([, row]) => row.themeOwn && row.themeToken);
 const o55ThemeNumberKey = () => JSON.stringify([
   ...['data-theme', 'data-o55-nier', 'data-contrast'].map(name => document.documentElement.getAttribute(name)),
-  ...o55ThemeNumberRows().map(([id]) => typeof o55LookChosen === 'function' ? o55LookChosen(id) : state.settings && state.settings[id])
+  ...o55ThemeNumberRows.map(([id]) => typeof o55LookChosen === 'function' ? o55LookChosen(id) : state.settings && state.settings[id])
 ]);
 function o55ReadThemeNumbers() {
   if (o55ThemeNumbersPending) return;
@@ -176,7 +176,7 @@ function o55ReadThemeNumbers() {
     const style = getComputedStyle(document.documentElement);
     /* Read all three tokens before touching their labels. A manager's string renderer must never force style
        just to reproduce these unchanged numbers (85 ms on the P1000 after a tab selection). */
-    const values = o55ThemeNumberRows().map(([, row]) => [row.themeToken, style.getPropertyValue(row.themeToken).trim()]);
+    const values = o55ThemeNumberRows.map(([, row]) => [row.themeToken, style.getPropertyValue(row.themeToken).trim()]);
     o55ThemeNumbersKey = o55ThemeNumberKey();
     values.forEach(([token, value]) => o55ThemeNumbers.set(token, value));
     root.querySelectorAll('[data-o55-theme-token]').forEach(label => {
@@ -184,18 +184,22 @@ function o55ReadThemeNumbers() {
       const text = "The theme's own" + (value ? ' · ' + value : '');
       if (label.textContent !== text) label.textContent = text;
     });
+    HEIGHTS.textReady();
   };
   if (typeof ResizeObserver === 'function') {
     const ready = new ResizeObserver(() => { ready.disconnect(); read(); }); ready.observe(document.documentElement);
   } else requestAnimationFrame(read);
 }
-function o55ThemeNumber(token) {
-  const key = o55ThemeNumberKey();
-  if (key !== o55ThemeNumbersKey) { o55ThemeNumbers.clear(); o55ThemeNumbersKey = key; }
-  if (!o55ThemeNumbers.has(token)) o55ReadThemeNumbers();
-  return o55ThemeNumbers.get(token) || '';
+function o55ThemeNumbersReady() {
+  if (o55ThemeNumbersPending) return false;
+  if (o55ThemeNumbersKey === o55ThemeNumberKey()) return true;
+  o55ReadThemeNumbers();
+  return false;
 }
-new MutationObserver(() => { o55ThemeNumbers.clear(); o55ReadThemeNumbers(); }).observe(document.documentElement,
+function o55ThemeNumber(token) {
+  return o55ThemeNumbersReady() ? o55ThemeNumbers.get(token) || '' : '';
+}
+new MutationObserver(o55ThemeNumbersReady).observe(document.documentElement,
   { attributes: true, attributeFilter: ['data-theme', 'data-o55-nier', 'data-contrast'] });
 function o55ThemeOwn(setting, value) {
   const row = O55R[setting.id] || {};
@@ -371,11 +375,8 @@ renderSettingsSection = function (section, workspace, index) {
      styles.d/29-navigation-motion.css), sized meanwhile by its intrinsic size. A chapter is drawn new on every visit, so
      that size was never a remembered one: every far section was 460 px, Code & Tools' Terminal look (49 rows, 3,494 px)
      landed inside Chrome's margin of the screen, and it and its neighbour were styled and laid out in the new chapter's
-     first frame, then skipped again in the next (FO-196, lane U, 2026-11-14). Each section now gives its own size from
-     its rows: 64 px and 70 a row (112 when the host is narrow), what 73 drawn sections measure (65 + 71 a row). An
-     arrival at Code & Tools styled 2,666 elements in its first frame and now 1,016; that frame's style and layout went
-     from 133 to 79 ms and release -> first frame from 294 to 221 ms on a P1000 (traces, A-B-B-A). */
-  const est = Math.round(64 + section.settings.length * (hostIsNarrow() ? 112 : 70));
+     first frame, then skipped again in the next (FO-196, lane U, 2026-11-14). */
+  const est = HEIGHTS.section(section, workspace)?.inner ?? HEIGHTS.standIn();
   return `<section class="settings-section o55-group${idle ? ' o55-sec-off' : ''}" id="section-${a(section.id)}" data-section-id="${a(section.id)}" style="contain-intrinsic-size:auto ${est}px">
       <header class="o55-group-head"><h3 class="o55-group-title">${h(section.label)}</h3>${section.description ? `<p class="o55-group-help">${h(section.description)}</p>` : ''}</header>
       ${owners}<div class="setting-list">${section.settings.map(s => renderSettingRow(s, section, workspace)).join('')}</div>

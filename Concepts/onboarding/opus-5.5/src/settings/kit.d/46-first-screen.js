@@ -2,9 +2,9 @@
    cost part; lane U, 2026-11-16). A chapter switch built the whole of the new page in one task and styled and laid it
    all out in the next frame, while the old chapter stayed on screen; only 8 to 19 % of what was built was on screen
    (Code & Tools: 195 of 2,472 elements). Now an arrival (another chapter, Home -> a chapter, a page that has to be
-   drawn new) builds the page's sections down to two screens' height of their estimated size, always through the
+   drawn new) builds the page's sections down to two screens' height, always through the
    section it lands on and one more; every later section is drawn as itself, with its heading, owner line and id, and
-   an empty row list of its estimated height (data-o55-fill="pending"). Its rows are filled:
+   an empty row list (data-o55-fill="pending"). Its rows are filled:
    - when the list comes within a screen of the view (an IntersectionObserver on the page's scroller);
    - in idle slices once the arrival's entrance is over, one section a slice, in page order;
    - at once, before anything reads a far section: a jump to a section, a setting revealed (search, Details links,
@@ -29,14 +29,23 @@ const o55fs = {
   seq: 0,            // renderApp calls
   seen: -1,          // the render whose first section decided the budget
   ws: null,          // the page whose later sections may be shells
-  budget: 0, used: 0, target: null, afterTarget: false,
+  budget: 0, used: 0, target: null, afterTarget: false, unsized: false, unchecked: false,
   pending: new Map(),  // section id -> { section, workspace, index }
   scroller: null, observer: null, idleTimer: 0, idleJob: null, ticket: 0
 };
-const o55fsSkipped = new Set();   /* sections content-visibility skips now (FO-245, below) */
+
 const o55fsRows = s => (s && Array.isArray(s.settings) ? s.settings.length : 0);
-const o55fsRowH = () => (hostIsNarrow() ? 112 : 70);
-const o55fsEst = s => 64 + o55fsRows(s) * o55fsRowH();
+const o55fsHeld = p => HEIGHTS.section(p.section, p.workspace);
+const o55fsRowsTo = (p, top, foot) => {
+  const held = o55fsHeld(p), count = o55fsRows(p.section);
+  return held ? Math.min(count, HEIGHTS.rowAt(held.rows, (foot - top) / o55pZoom() - held.listTop) + 1) : count;
+};
+const o55fsRowsLeft = r => r.nodes.filter(n => n.nodeType === 1).length;
+function o55fsTakes(section, workspace) {
+  const page = HEIGHTS.known(workspace), held = page && page.sections.get(section.id), typical = page ? null : HEIGHTS.typical();
+  if (!page) { o55fs.unchecked = true; o55fs.unsized = !typical; }
+  return page ? (held ? held.height : 0) : typical ? typical.frame + o55fsRows(section) * typical.row : o55fs.budget;
+}
 function o55fsReset() {
   o55fs.ticket++;
   o55fs.pending.clear();
@@ -47,6 +56,7 @@ function o55fsReset() {
   o55fs.scroller = null;
   o55fsAfterFrame = null;
   o55fsClearWheelJump();
+  HEIGHTS.go();
 }
 /* the section an arrival lands on: a jump's section, or the section of the setting it opens */
 function o55fsTarget() {
@@ -61,24 +71,23 @@ function o55fsTarget() {
 const o55fsKit = renderSettingsSection;
 renderSettingsSection = function (section, workspace, index) {
   const plain = section && Array.isArray(section.settings) && workspace && workspace.type === 'settings' && !workspace.virtualAllSettings;
-  if (!plain) return o55fsKit.apply(this, arguments);
+  if (!plain || HEIGHTS.measuring) return o55fsKit.apply(this, arguments);
   if (o55fs.seen !== o55fs.seq) {
     o55fs.seen = o55fs.seq;
     if (o55cMode === 'arrival' && !state.home) {
       o55fsReset();
-      const sc = root.querySelector('#settings-document');
       o55fs.ws = state.workspace;
-      o55fs.budget = 2 * ((sc && sc.clientHeight) || window.innerHeight || 900);
+      o55fs.budget = 2 * HEIGHTS.standIn();
       o55fs.used = 0; o55fs.target = o55fsTarget(); o55fs.afterTarget = false;
     } else if (o55cMode !== 'in-place' && o55cMode !== 'body') {
       o55fsReset(); o55fs.ws = null;   /* the first page after load: drawn in full, as before */
     }
   }
   if (o55cMode === 'arrival' && workspace.id === o55fs.ws) {
-    const isTarget = section.id === o55fs.target, take = o55fs.used < o55fs.budget || isTarget || o55fs.afterTarget;
+    const isTarget = section.id === o55fs.target, foot = o55fs.used + o55fsTakes(section, workspace), take = o55fs.used < o55fs.budget / 2 || foot <= o55fs.budget || isTarget || o55fs.afterTarget;
     if (o55fs.afterTarget) o55fs.afterTarget = false;
     if (isTarget) o55fs.afterTarget = true;
-    o55fs.used += o55fsEst(section);
+    o55fs.used = foot;
     if (take) return o55fsKit.apply(this, arguments);
     o55fs.pending.set(section.id, { section, workspace, index });
     return o55fsShell(section, workspace, index);
@@ -89,18 +98,34 @@ renderSettingsSection = function (section, workspace, index) {
   }
   return o55fsKit.apply(this, arguments);
 };
-/* the section as drawn, without its rows: its own heading, owner line and id; the row list holds its estimated height */
+/* the section as drawn, without its rows: its own heading, owner line and id */
 function o55fsShell(section, workspace, index) {
   const html = o55fsKit.call(this, Object.assign({}, section, { settings: [] }), workspace, index);
-  const idle = section.settings.length > 0 && section.settings.every(st => (O55R[st.id] || {}).when && !PM51.relevant(st.id));
+  const idle = section.settings.length > 0 && section.settings.every(st => (O55R[st.id] || {}).when && !PM51.relevant(st.id)), held = HEIGHTS.section(section, workspace);
   return html
     .replace(/^(\s*<section class="settings-section o55-group)/, idle ? '$1 o55-sec-off' : '$1')
-    .replace(/style="contain-intrinsic-size:auto \d+px"/, `style="contain-intrinsic-size:auto ${o55fsEst(section)}px"`)
-    .replace('<div class="setting-list">', `<div class="setting-list" ${O55FS_ATTR}="pending" style="min-height:${o55fsRows(section) * o55fsRowH()}px">`);
+    .replace('style="contain-intrinsic-size:auto ', 'style="contain-intrinsic-size:')
+    .replace('<div class="setting-list">', `<div class="setting-list" ${O55FS_ATTR}="pending" style="min-height:${held ? held.list : HEIGHTS.standIn()}px">`);
 }
 
 /* ---------- filling ------------------------------------------------------------------------------------------------- */
 const o55fsTake = (nodes, n) => { let i = 0; for (let k = 0; i < nodes.length && k < n; i++) if (nodes[i].nodeType === 1) k++; return nodes.splice(0, i); };
+const o55fsHasRows = nodes => nodes.some(n => n.nodeType === 1);
+const o55fsOwnHeight = list => { list.style.removeProperty('min-height'); if (!list.getAttribute('style')) list.removeAttribute('style'); };
+const O55FS_HEAD = 'data-o55-fill-head';
+function o55fsSpacer(rows) {
+  const d = document.createElement('div');
+  d.setAttribute(O55FS_HEAD, rows); d.setAttribute('aria-hidden', 'true');
+  return d;
+}
+function o55fsSize(sec, held) {
+  const p = o55fs.pending.get(sec.dataset.sectionId), r = p && p.rest;
+  sec.style.containIntrinsicSize = (p ? '' : 'auto ') + (held ? held.inner + 'px' : sec.style.containIntrinsicSize.replace('auto ', ''));
+  if (!held || !p) return;
+  const list = r ? r.list : sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
+  if (list && (!r || o55fsHasRows(r.nodes))) list.style.minHeight = held.list + 'px';
+  if (r && r.head) r.head.spacer.style.height = held.rows[r.head.spacer.getAttribute(O55FS_HEAD)] - held.rows[0] + 'px';
+}
 function o55fsFill(id, take = null) {
   const p = o55fs.pending.get(id);
   if (!p) return false;
@@ -108,35 +133,40 @@ function o55fsFill(id, take = null) {
   if (rest && rest.list.isConnected && sec && sec.contains(rest.list)) {
     if (take != null) return false;
     o55fs.pending.delete(id);
+    const head = rest.head;
+    if (head && head.spacer.isConnected) head.spacer.replaceWith(...head.nodes); else if (head) rest.list.prepend(...head.nodes);
     rest.list.append(...rest.nodes.splice(0));
-    rest.list.style.removeProperty('min-height'); if (!rest.list.getAttribute('style')) rest.list.removeAttribute('style');
+    o55fsOwnHeight(rest.list);
+    o55fsSize(sec, o55fsHeld(p));
     try { o55ArmDisclosures(sec); } catch (e) {}
     if (!o55fs.pending.size) o55fsDone();
     return true;
   }
   p.rest = null;
   const list = sec && sec.querySelector(`:scope > .setting-list[${O55FS_ATTR}]`);
-  if (!list) { o55fs.pending.delete(id); return false; }
+  if (!list) { o55fs.pending.delete(id); if (!o55fs.pending.size) o55fsDone(); return false; }
   const html = o55fsKit.call(null, p.section, p.workspace, p.index);
   o55cKeep(html);
   const tpl = document.createElement('template'); tpl.innerHTML = html;
   const fresh = tpl.content.firstElementChild, rows = fresh && fresh.querySelector(':scope > .setting-list');
   if (o55fs.observer) o55fs.observer.unobserve(list);
   const nodes = rows ? [...rows.childNodes] : [];
-  const part = take != null && nodes.filter(n => n.nodeType === 1).length > take;
-  if (part) { p.rest = { list, nodes }; list.replaceChildren(...o55fsTake(nodes, take)); list.removeAttribute(O55FS_ATTR); }
-  else {
-    o55fs.pending.delete(id);
-    list.replaceChildren(...nodes);
-    list.removeAttribute(O55FS_ATTR); list.style.removeProperty('min-height'); if (!list.getAttribute('style')) list.removeAttribute('style');
-  }
+  const count = nodes.filter(n => n.nodeType === 1).length, span = typeof take === 'number' ? { from: 0, to: take } : take || { from: 0, to: count };
+  const from = Math.min(span.from, count), whole = span.to >= count;
+  const head = from ? { spacer: o55fsSpacer(from), nodes: o55fsTake(nodes, from) } : null;
+  const shown = whole ? nodes.splice(0) : o55fsTake(nodes, span.to - from);
+  if (head || !whole) p.rest = { list, nodes, head }; else o55fs.pending.delete(id);
+  list.replaceChildren(...(head ? [head.spacer] : []), ...shown);
+  list.removeAttribute(O55FS_ATTR);
+  if (whole) o55fsOwnHeight(list);
+  o55fsSize(sec, o55fsHeld(p));
   if (fresh) sec.classList.toggle('o55-sec-off', fresh.classList.contains('o55-sec-off'));
   try { o55ArmDisclosures(sec); } catch (e) { /* cosmetic */ }
   if (!o55fs.pending.size) o55fsDone();
   return true;
 }
 /* every pending section of the page, in page order, up to and with `id` (all of them when id is not on the page) */
-function o55fsFillThrough(id) {
+function o55fsFillTo(id) {
   if (!o55fs.pending.size) return;
   const ids = [...root.querySelectorAll(`#settings-document [data-section-id]`)].map(n => n.dataset.sectionId);
   const stop = ids.indexOf(id);
@@ -145,6 +175,7 @@ function o55fsFillThrough(id) {
     if (stop >= 0 && sid === id) break;
   }
 }
+function o55fsFillThrough(id) { HEIGHTS.ask(id); o55fsFillTo(id); }
 function o55fsFillAll() { if (o55fs.pending.size) o55fsFillThrough(null); }
 /* Scroll events run before the frame's rAF/layout/paint. A fling can outrun IntersectionObserver delivery, so fill
    sections entering the view plus one viewport now (R93 #4). Read section boxes, retaining far content skipping. */
@@ -157,29 +188,35 @@ function o55fsFillNear(sc, margin = sc.clientHeight, part = false) {
       if (!p || (part && p.rest) || sec.closest('details:not([open])')) continue;
       const box = sec.getBoundingClientRect();
       if (box.height && box.bottom >= view.top - margin && box.top <= view.bottom + margin)
-        near.push([sec.dataset.sectionId, part && box.bottom > view.bottom ? Math.ceil((view.bottom - box.top) / o55fsRowH()) + 1 : null]);
+        near.push([sec.dataset.sectionId, part && box.bottom > view.bottom ? o55fsRowsTo(p, box.top, view.bottom) : null]);
     }
     if (!near.length) break;
     for (const [id, take] of near) if (o55fsFill(id, take)) filled++;
   }
   return part ? filled + o55fsFillRestsInView(sc) : filled;
 }
+const o55fsHeadInView = (r, view) => !!r.head && o55fsInView(r.head.spacer.getBoundingClientRect(), view);
+const o55fsRowsEnd = r => { const last = r.list.lastElementChild; return last ? last.getBoundingClientRect().bottom : r.list.getBoundingClientRect().top; };
+function o55fsAddRows(id, r, n) {
+  r.list.append(...o55fsTake(r.nodes, n));
+  if (o55fsHasRows(r.nodes)) return;
+  if (r.head) { r.list.append(...r.nodes.splice(0)); o55fsOwnHeight(r.list); } else o55fsFill(id);
+}
 function o55fsFillRestsInView(sc) {
   let added = 0;
   for (let pass = 0; pass < 8; pass++) {
-    const bottom = sc.getBoundingClientRect().bottom, short = [];
+    const view = sc.getBoundingClientRect(), heads = [], short = [];
     for (const [id, p] of o55fs.pending) {
       const r = p.rest;
       if (!r || !r.list.isConnected || r.list.closest('details:not([open])')) continue;
-      const last = r.list.lastElementChild, edge = last ? last.getBoundingClientRect().bottom : r.list.getBoundingClientRect().top;
-      if (edge < bottom) short.push([id, r, Math.ceil((bottom - edge) / o55fsRowH()) + 1]);
+      if (o55fsHeadInView(r, view)) { heads.push(id); continue; }
+      const edge = o55fsHasRows(r.nodes) ? o55fsRowsEnd(r) : Infinity;
+      if (edge < view.bottom) short.push([id, r, Math.max(1, o55fsRowsTo(p, r.list.closest('[data-section-id]').getBoundingClientRect().top, view.bottom) - o55fsRows(p.section) + o55fsRowsLeft(r))]);
     }
-    if (!short.length) break;
-    for (const [id, r, n] of short) {
-      r.list.append(...o55fsTake(r.nodes, n));
-      if (!r.nodes.some(x => x.nodeType === 1)) o55fsFill(id);
-      added++;
-    }
+    if (!heads.length && !short.length) break;
+    for (const id of heads) o55fsFill(id);
+    for (const [id, r, n] of short) o55fsAddRows(id, r, n);
+    added += heads.length + short.length;
   }
   return added;
 }
@@ -210,14 +247,17 @@ function o55fsHoldWheelJump(jump) {
   jump.held = true;
 }
 function o55fsHoldAfterLayout(jump) {
-  if (typeof ResizeObserver !== 'function') return;
+  if (typeof ResizeObserver !== 'function') return false;
   if (!o55fsJumpWatch) o55fsJumpWatch = new ResizeObserver(([{ target }]) => o55pInResize(() => {
     o55fsJumpWatch.disconnect();
     const current = o55fsWheelJump;
-    if (current?.consumed && current.sc === target && target === root.querySelector('#settings-document'))
-      o55fsHoldWheelJump(current);
+    if (!current?.consumed || current.sc !== target || target !== root.querySelector('#settings-document')) return;
+    if (o55fsJumpMissed(target)) { o55fsFillAndShowInView(target); o55fsRevealInView(target); }
+    o55fsScrollTops.set(target, target.scrollTop);
+    o55fsHoldWheelJump(current);
   }));
   o55fsJumpWatch.observe(jump.sc);
+  return true;
 }
 function o55fsFillNearAfterFrame(sc, jump) {
   if (!jump && o55fsAfterFrame?.sc === sc) return;
@@ -241,52 +281,72 @@ function o55fsDone() {
   clearTimeout(o55fs.idleTimer); o55fs.idleTimer = 0;
   if (o55fs.idleJob && o55fs.idleJob.cancel) o55fs.idleJob.cancel();
   o55fs.idleJob = null;
-  /* the end space under the page's last section was sized from its estimate */
   const sc = root.querySelector('#settings-document'), end = sc && sc.querySelector('.settings-end-space');
   if (sc && end) { try { sizeSettingsEndSpace(sc, end, [...sc.querySelectorAll('[data-section-id]')]); } catch (e) { /* cosmetic */ } }
+  HEIGHTS.go();
 }
 /* after the commit: proximity, then idle slices once the entrance is over */
 function o55fsArm() {
   const sc = root.querySelector('#settings-document'), ticket = o55fs.ticket;
   if (!sc || !o55fs.pending.size) return;
   o55fs.scroller = sc;
+  if (o55fs.unchecked && o55fsFirstWatch) o55fsFirstWatch.observe(sc);
   if (typeof IntersectionObserver === 'function') {
     o55fs.observer = new IntersectionObserver(entries => {
       /* A queued notification can outlive disconnect(). It belongs only to this live chapter and scroller (R97 P2). */
       if (ticket !== o55fs.ticket || !sc.isConnected || sc !== root.querySelector('#settings-document')) return;
       for (const e of entries) if (e.isIntersecting && e.target.isConnected && sc.contains(e.target)) {
         const s = e.target.closest('[data-section-id]');
-        if (s && o55fs.pending.has(s.dataset.sectionId)) o55fsFillThrough(s.dataset.sectionId);
+        if (s && o55fs.pending.has(s.dataset.sectionId)) o55fsFillTo(s.dataset.sectionId);
       }
     }, { root: sc, rootMargin: '100% 0px' });
     sc.querySelectorAll(`.setting-list[${O55FS_ATTR}]`).forEach(l => o55fs.observer.observe(l));
   }
   const slice = dl => {
-    if (ticket !== o55fs.ticket || !o55fs.pending.size) return;
+    if (ticket !== o55fs.ticket) return;
     o55fs.idleJob = null;
+    if (!o55fs.pending.size) { o55fsDone(); return; }
     if (!sc.isConnected || sc !== root.querySelector('#settings-document')) { o55fsReset(); return; }
     const parted = [...o55fs.pending.keys()].find(id => o55fs.pending.get(id).rest);
     const next = parted ? null : [...root.querySelectorAll(`#settings-document .setting-list[${O55FS_ATTR}]`)][0];
     const sec = next && next.closest('[data-section-id]');
     if (!parted && !sec) { o55fsReset(); return; }
-    o55fsFill(parted || sec.dataset.sectionId);
-    if (o55fs.pending.size) ask();
+    try { o55fsFill(parted || sec.dataset.sectionId); if (o55fs.pending.size) ask(); } finally { HEIGHTS.go(); }
   };
   const ask = () => { o55fs.idleJob = window.PM_BUSY && PM_BUSY.idle ? PM_BUSY.idle(slice, 1000) : { cancel: (id => () => cancelIdleCallback(id))(requestIdleCallback(slice, { timeout: 1000 })) }; };
   /* the entrance (pageIn, 220 ms) runs first */
   o55fs.idleTimer = window.setTimeout(() => { o55fs.idleTimer = 0; if (ticket === o55fs.ticket) ask(); }, 450);
 }
+function o55fsFirst() {
+  const sc = root.querySelector('#settings-document'), view = sc && sc.getBoundingClientRect();
+  if (!view || !view.height) return;
+  o55fs.unsized = false;
+  const target = o55fs.target && sc.querySelector(`#section-${cssEscape(o55fs.target)}`), start = (target || sc).getBoundingClientRect().top;
+  const all = [...sc.querySelectorAll('[data-section-id]')].filter(o55fsOpen), sections = all.slice(Math.max(0, all.indexOf(target)));
+  const waits = sec => o55fs.pending.has(sec.dataset.sectionId), next = sections.findIndex(waits), rows = sections.slice(0, next).flatMap(sec => [...sec.querySelectorAll('.setting-row')]).length;
+  if (next < 1 || !rows) return;
+  const drawn = sections[next].getBoundingClientRect().top - start, fills = [];
+  let left = 2 * view.height - drawn;
+  for (const sec of sections.slice(next).filter(waits)) {
+    if (left <= 0) break;
+    fills.push([sec.dataset.sectionId, null]);
+    left -= o55fsRows(o55fs.pending.get(sec.dataset.sectionId).section) * drawn / rows;
+  }
+  o55fsDraw({ fills });
+}
+const o55fsFirstWatch = typeof ResizeObserver === 'function' ? new ResizeObserver(([{ target }]) => {
+  o55fsFirstWatch.disconnect();
+  o55fs.unchecked = false;
+  if (target === root.querySelector('#settings-document') && o55fsJumpMissed(target)) o55fsFillAndShowInView(target);
+}) : null;
 const o55fsRender = renderApp;
 renderApp = function () {
   o55fs.seq++;
   const r = o55fsRender.apply(this, arguments);
+  if (o55fs.unsized) o55fsFirst();
   /* Home and manager-only pages render no plain section, so their replacement must end the old job here. */
   if (o55fs.scroller && o55fs.scroller !== root.querySelector('#settings-document')) o55fsReset();
   if (o55fs.pending.size && !o55fs.observer && !o55fs.idleTimer && !o55fs.idleJob) o55fsArm();
-  for (const s of o55fsSkipped) if (!s.isConnected) o55fsSkipped.delete(s);   /* a redraw's removed sections (FO-245) */
-  /* INTEG4 fix 1 (A152 M4): the never-laid-out set lets go of a replaced chapter's sections here too; it held every
-     retired chapter document (47 roots, +86 MiB after 48 chapter switches) */
-  for (const s of o55fsUnseen) if (!s.isConnected) o55fsUnseen.delete(s);
   /* R153 L3: nor does the pressed-node memory keep a replaced chapter's node */
   if (o55fsPressed && !o55fsPressed.isConnected) o55fsPressed = null;
   return r;
@@ -357,16 +417,9 @@ root.addEventListener('pointerdown', e => {
    sections in the view are touched, so an ordinary scroll, which content-visibility's own margin keeps ahead of, changes
    nothing, a shown section is never skipped again at the hand-back (no one-frame unlock), and an arrival's first frame
    still skips every far section (FO-196). */
-/* FO-248P: a section skipped since it was drawn, which content-visibility has never laid out, still holds its estimated
-   size; a smooth End / Home that crosses it lays it out on the way and the page's anchoring then stops the scroll off its
-   edge (General: Home after a one-step End stopped 70-2,760 px below the top, 6 of 6 presses; main 0). */
-const o55fsLaid = new WeakSet(), o55fsUnseen = new Set();
-root.addEventListener('contentvisibilityautostatechange', e => {
-  const s = e.target;
-  if (!s.matches || !s.matches('.settings-section')) return;
-  if (e.skipped) { o55fsSkipped.add(s); if (!o55fsLaid.has(s)) o55fsUnseen.add(s); }
-  else { o55fsSkipped.delete(s); o55fsLaid.add(s); o55fsUnseen.delete(s); }
-}, true);
+const o55fsLaid = new WeakSet();
+root.addEventListener('contentvisibilityautostatechange', e => { if (!e.skipped) o55fsLaid.add(e.target); }, true);
+const o55fsBare = s => s.firstElementChild?.checkVisibility?.({ contentVisibilityAuto: true }) === false;
 /* shown now, handed back to content-visibility two frames later, by when it has found them relevant */
 function o55fsShowFor(shown) {
   if (shown.length) requestAnimationFrame(() => requestAnimationFrame(() => shown.forEach(s => {
@@ -375,31 +428,22 @@ function o55fsShowFor(shown) {
   })));
 }
 const o55fsInView = (box, view) => box.height > 0 && box.bottom > view.top && box.top < view.bottom;
+const o55fsOpen = n => !n.closest('details:not([open])');
+const o55fsBareIn = (sc, view) => [...sc.querySelectorAll('.settings-section')].filter(s => o55fsOpen(s) && o55fsInView(s.getBoundingClientRect(), view) && o55fsBare(s));
+function o55fsShowNow(s) { s.style.contentVisibility = 'visible'; o55fsLaid.add(s); }
 function o55fsShowNear(sc) {
-  if (!o55fsSkipped.size && !o55fsFresh.size) return 0;
+  const skipped = () => o55fsBareIn(sc, sc.getBoundingClientRect());
+  const first = skipped();
+  if (!first.length) return 0;
   const shown = [];
-  for (let pass = 0; pass < 4; pass++) {
-    const view = sc.getBoundingClientRect(), now = [];
-    for (const s of o55fsSkipped) {
-      if (!s.isConnected) { o55fsSkipped.delete(s); continue; }
-      if (!sc.contains(s) || s.closest('details:not([open])')) continue;
-      if (o55fsInView(s.getBoundingClientRect(), view)) now.push(s);
+  PLACE.correct(() => {
+    for (let pass = 0; pass < 4; pass++) {
+      const now = pass ? skipped() : first;
+      if (!now.length) break;
+      now.forEach(o55fsShowNow);
+      shown.push(...now);
     }
-    /* a page mounted in the last two frames: its sections have not been judged by content-visibility yet (r3, below) */
-    for (const body of o55fsFresh) {
-      if (!body.isConnected) { o55fsFresh.delete(body); continue; }
-      if (!sc.contains(body)) continue;
-      body.querySelectorAll(':scope > .settings-section').forEach(s => {
-        if (s.style.contentVisibility !== 'visible' && !now.includes(s) && !s.closest('details:not([open])') && o55fsInView(s.getBoundingClientRect(), view)) now.push(s);
-      });
-    }
-    if (!now.length) break;
-    for (const s of now) {
-      s.style.contentVisibility = 'visible';
-      if (o55fsSkipped.delete(s)) { o55fsLaid.add(s); o55fsUnseen.delete(s); }
-      shown.push(s);
-    }
-  }
+  });
   o55fsShowFor(shown);
   return shown.length;
 }
@@ -419,18 +463,6 @@ function o55fsShowNear(sc) {
    (O55FS_WHEEL_MS; Chrome 158: a real wheel tick scrolls for 165-190 ms and its last scroll event comes at most 275 ms
    after the last tick; a single long wheel needs its mount 11-31 ms after the wheel). FO-248P adds the step keys'
    window (below); every other scroll mounts as on main: the observer, after the frame. */
-const o55fsFresh = new Set();
-const o55fsMount = mountContinuousWorkspace;
-mountContinuousWorkspace = function (id) {
-  const was = root.querySelector(`[data-continuous-workspace-body="${cssEscape(id)}"]`);
-  const cold = !!(was && was.dataset.workspaceMounted === 'false');
-  const body = o55fsMount.apply(this, arguments);
-  if (cold && body && body.dataset.workspaceMounted === 'true') {
-    o55fsFresh.add(body);
-    requestAnimationFrame(() => requestAnimationFrame(() => o55fsFresh.delete(body)));
-  }
-  return body;
-};
 /* the placeholders in the view, and with `ahead` (1 down, -1 up) those within one more view that way, in page order */
 function o55fsMountNear(sc, ahead = 0) {
   if (!sc.querySelector('[data-continuous-workspace-body][data-workspace-mounted="false"]')) return 0;
@@ -502,13 +534,7 @@ let o55fsStepAt = -Infinity, o55fsStepDir = 0;
 const o55fsStepping = () => performance.now() - o55fsStepAt <= O55FS_WHEEL_MS;
 const o55fsCold = sc => !!(sc && sc.querySelector('[data-continuous-workspace-body][data-workspace-mounted="false"]'));
 /* a section of the document content-visibility has never laid out (outside a closed disclosure) */
-const o55fsUnlaid = sc => {
-  for (const s of o55fsUnseen) {
-    if (!s.isConnected) { o55fsUnseen.delete(s); continue; }
-    if (sc.contains(s) && !s.closest('details:not([open])')) return true;
-  }
-  return false;
-};
+const o55fsUnlaid = sc => [...sc.querySelectorAll('.settings-section')].some(s => !o55fsLaid.has(s) && o55fsOpen(s) && o55fsBare(s));
 window.addEventListener('keydown', e => {
   if (e.isTrusted) PLACE.endScroller = null;
   o55fsEdge = null; o55fsEdgeHeld = null; o55fsStepAt = -Infinity; o55fsLandStep = null;
@@ -558,8 +584,9 @@ const O55FS_EDGE_OWN = '[role="tablist"], [role="tab"], [role="listbox"], [role=
    its text followed by one in the app header left the paragraph as the key's scroller, so End was taken and the document
    landed 19,179 px down (19,214 in the sandbox) where main leaves it still. A press outside the document now reads
    'other' through the same rule below. Only a trusted press is one: a script's synthetic press has no default action. */
+const o55fsCarried = new WeakMap();
 let o55fsPressed = null;   /* the last node pressed at the window: Chrome's scroller for a key with focus on the body */
-window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = e.target; }, { capture: true, passive: true });
+window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = o55fsCarried.get(e) || e.target; }, { capture: true, passive: true });
 /* INTEG4 fix 2 (R153): one rule for who an End / Home belongs to, read by this take-over and by FO-248P's note, so the
    two can never disagree. 'doc': the browser would scroll the settings document with it. 'other': a modifier that does
    not scroll it, a text field, a node outside the document, a widget that owns these keys or an inner scroller that
@@ -568,7 +595,7 @@ window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = e.
    background (focus on the body) it was armed while Chrome gave End to the roster, and a pending wheel's move of the
    document was landed as End's (RTX 3090: the document went 5,235 px down in 7 of 9 trials; main 120 px). */
 function o55fsKeyOwner(e, sc, dir, own) {
-  const t = e.target;
+  const t = o55fsCarried.get(e) || e.target;
   if (t && t.nodeType === 1 && (t.isContentEditable || t.closest(O55FS_EDGE_TEXT))) return 'other';
   const from = !t || t === document.body || t === document.documentElement ? o55fsPressed : t;
   if (!(from instanceof Node) || !from.isConnected) return 'unknown';
@@ -587,13 +614,19 @@ window.addEventListener('keydown', e => {
   const end = e.metaKey ? e.key === 'ArrowDown' : e.key === 'End';
   if (!end && !(e.metaKey ? e.key === 'ArrowUp' : e.key === 'Home')) return;
   const sc = root.querySelector('#settings-document');
-  if (!sc || !(o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()) return;
+  if (!sc || !(o55fsCarried.has(e) || o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()) return;
   if (o55fsEdgeOwner(e, sc, end) !== 'doc') return;
-  if (end ? sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 : sc.scrollTop <= 0) return;
-  e.preventDefault();
-  /* the note's take-over, as if the document had started toward that edge: the landing and its three-frame hold */
-  o55fsEdge = { at: performance.now(), end, top: sc.scrollTop + (end ? -1 : 1) };
-  o55fsEdgeScroll(sc);
+  const land = () => {
+    if (end) HEIGHTS.through(sc, Infinity);
+    if (end ? sc.scrollTop >= sc.scrollHeight - sc.clientHeight - 1 : sc.scrollTop <= 0) return false;
+    /* the note's take-over, as if the document had started toward that edge: the landing and its three-frame hold */
+    o55fsEdge = { at: performance.now(), end, top: sc.scrollTop + (end ? -1 : 1) };
+    o55fsEdgeScroll(sc);
+    return true;
+  };
+  const later = end && HEIGHTS.reach(sc, Infinity, land);
+  if (later) o55fsEdge = null;
+  if (later || land()) e.preventDefault();
 });
 const O55FS_PAGE_STEP = 0.875, O55FS_PAGE_OVERLAP = O55FS_MAC ? 40 : Infinity, O55FS_LINE_STEP = 40;
 const O55FS_STEP_OWN = {
@@ -601,6 +634,26 @@ const O55FS_STEP_OWN = {
   space: O55FS_EDGE_OWN + ', button, summary, select, input, audio, video, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="combobox"]',
   line: O55FS_EDGE_OWN + ', select, audio, video, input[type="radio"], [role="radio"], [role="radiogroup"], [role="combobox"], [role="toolbar"]'
 };
+function o55fsStepKey(e) {
+  if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return null;
+  const space = e.key === ' ' || e.key === 'Spacebar', line = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+  return { space, line, dir: space && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key], own: space ? O55FS_STEP_OWN.space : line ? O55FS_STEP_OWN.line : O55FS_STEP_OWN.page };
+}
+function o55fsCarry(e, finish) {
+  const before = root.querySelector('#settings-document'), t = e.target;
+  let carry = false;
+  if (e.type === 'keydown') {
+    const step = o55fsStepKey(e), own = step ? step.own : O55FS_EDGE_OWN;
+    const dir = step ? step.dir : e.key === 'End' || e.key === 'ArrowDown' ? 1 : -1;
+    carry = t.closest?.('[data-o55-nav-pending]') && !t.closest(own) || before && o55fsKeyOwner(e, before, dir, own) === 'doc';
+  } else if (before && before.contains(t)) {
+    if (e.type === 'wheel') carry = !o55fsInnerTakes(t, before, e.deltaY);
+    if (e.type === 'pointerdown') carry = !t.closest(O55FS_EDGE_TEXT + ', ' + O55FS_EDGE_OWN) && !o55fsInnerTakes(t, before, 1) && !o55fsInnerTakes(t, before, -1);
+  }
+  finish();
+  const after = root.querySelector('#settings-document');
+  if (carry && after && (before !== after || !after.contains(t))) o55fsCarried.set(e, after);
+}
 let o55fsStepBusy = false, o55fsStepDone = -Infinity;
 function o55fsStepDrawn() {
   requestAnimationFrame(() => {
@@ -611,14 +664,13 @@ function o55fsStepDrawn() {
 }
 window.addEventListener('keydown', e => {
   if (!e.isTrusted || e.isComposing || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return;
-  const space = e.key === ' ' || e.key === 'Spacebar', line = e.key === 'ArrowDown' || e.key === 'ArrowUp';
-  if (e.shiftKey && !space) return;
+  const step = o55fsStepKey(e);
+  if (!step || (e.shiftKey && !step.space)) return;
+  const { dir, own, line } = step;
   const sc = root.querySelector('#settings-document');
   const queued = e.repeat && (o55fsStepBusy || e.timeStamp < o55fsStepDone);
-  if (!sc || (!queued && !o55fsCold(sc)) || !o55fsInteractive()) return;
-  const dir = space && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key];
-  if (o55fsKeyOwner(e, sc, dir, space ? O55FS_STEP_OWN.space : line ? O55FS_STEP_OWN.line : O55FS_STEP_OWN.page) !== 'doc') return;
+  if (!sc || (!queued && !o55fsCarried.has(e) && !o55fsCold(sc)) || !o55fsInteractive()) return;
+  if (o55fsKeyOwner(e, sc, dir, own) !== 'doc') return;
   const top = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight;
   if (dir > 0 ? top >= max - 1 : top <= 0) return;
   e.preventDefault();
@@ -637,7 +689,7 @@ function o55fsMountEdge(sc, end) {
   const bodies = [...sc.querySelectorAll('[data-continuous-workspace-body]')];
   if (end) bodies.reverse();
   let h = 0;
-  const need = 2 * (sc.clientHeight || window.innerHeight || 900);
+  const need = HEIGHTS.edge(sc);
   for (const b of bodies) {
     if (h >= need) break;
     const body = b.dataset.workspaceMounted === 'false' ? mountContinuousWorkspace(b.dataset.continuousWorkspaceBody) : b;
@@ -646,6 +698,7 @@ function o55fsMountEdge(sc, end) {
   }
 }
 function o55fsEdgeLand(sc, end) {
+  if (end) HEIGHTS.through(sc, Infinity);
   o55fsMountEdge(sc, end);
   if (end) {
     sc.scrollTo({ top: sc.scrollHeight - sc.clientHeight, behavior: 'instant' });
@@ -702,12 +755,44 @@ function o55fsFillAndShowInView(sc) {
     if (!filled && !shown) return;
   }
 }
-function o55fsRevealInView(sc) {
-  const view = sc.getBoundingClientRect(), reached = [];
-  for (const s of sc.querySelectorAll('.section-block.will-reveal')) {
-    if (!s.closest('details:not([open])') && o55fsInView(s.getBoundingClientRect(), view)) reached.push(s);
+const o55fsHiddenBlocks = (sc, view) => [...sc.querySelectorAll('.section-block.will-reveal')].filter(s => o55fsOpen(s) && o55fsInView(s.getBoundingClientRect(), view));
+function o55fsRevealBlocks(blocks) { for (const s of blocks) { s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant'); } }
+function o55fsRevealInView(sc) { o55fsRevealBlocks(o55fsHiddenBlocks(sc, sc.getBoundingClientRect())); }
+function o55fsJumpPlan(sc) {
+  const view = sc.getBoundingClientRect(), zoom = o55pZoom(), fills = [], adds = [], shows = [];
+  for (const sec of sc.querySelectorAll('[data-section-id]')) {
+    if (!o55fsOpen(sec)) continue;
+    const id = sec.dataset.sectionId, p = o55fs.pending.get(id), hidden = o55fsBare(sec);
+    if (!p && !hidden) continue;
+    const box = sec.getBoundingClientRect();
+    if (!o55fsInView(box, view)) continue;
+    if (hidden) shows.push(sec);
+    if (!p) continue;
+    const r = p.rest, held = o55fsHeld(p), count = o55fsRows(p.section), to = o55fsRowsTo(p, box.top, view.bottom);
+    if (r && (hidden || o55fsHeadInView(r, view))) { fills.push([id, null]); continue; }
+    if (r) { const more = to - count + o55fsRowsLeft(r); if (more > 0) adds.push([id, r, more]); continue; }
+    const from = held ? HEIGHTS.rowAt(held.rows, (view.top - box.top) / zoom - held.listTop) : 0;
+    if (to > from) fills.push([id, { from, to }]);
   }
-  for (const s of reached) { s.classList.remove('will-reveal'); s.classList.add('is-revealed', 'pm51-instant'); }
+  return { fills, adds, shows, reveals: o55fsHiddenBlocks(sc, view) };
+}
+function o55fsDraw({ fills = [], adds = [], shows = [], reveals = [] }) {
+  for (const [id, span] of fills) o55fsFill(id, span);
+  for (const [id, r, n] of adds) o55fsAddRows(id, r, n);
+  shows.forEach(o55fsShowNow);
+  o55fsShowFor(shows);
+  o55fsRevealBlocks(reveals);
+}
+const o55fsJumpFill = sc => o55fsDraw(o55fsJumpPlan(sc));
+function o55fsJumpMissed(sc) {
+  const view = sc.getBoundingClientRect(), seen = n => o55fsOpen(n) && o55fsInView(n.getBoundingClientRect(), view);
+  if (o55fsBareIn(sc, view).length || o55fsHiddenBlocks(sc, view).length) return true;
+  return [...sc.querySelectorAll('[data-section-id]')].some(sec => {
+    const p = o55fs.pending.get(sec.dataset.sectionId), r = p && p.rest;
+    if (!p || !seen(sec)) return false;
+    if (!r) return [...sec.querySelectorAll(`:scope > .setting-list[${O55FS_ATTR}]`)].some(seen);
+    return r.list.isConnected && (o55fsHeadInView(r, view) || (o55fsHasRows(r.nodes) && seen(r.list) && o55fsRowsEnd(r) < view.bottom));
+  });
 }
 root.addEventListener('scroll', e => {
   const sc = e.target;
@@ -717,10 +802,15 @@ root.addEventListener('scroll', e => {
   const jumped = o55fsJumpedSinceLastScroll(sc);
   if (own || o55fsWheeling()) o55fsMountNear(sc);
   else if (o55fsStepping()) o55fsMountNear(sc, o55fsStepDir);
+  if (own && o55fsHoldAfterLayout(own)) {
+    o55fsScrollTops.set(sc, sc.scrollTop);
+    o55fsJumpFill(sc);
+    o55fsFillNearAfterFrame(sc, own);
+    return;
+  }
   if (own || jumped) {
     o55fsFillAndShowInView(sc);
     o55fsRevealInView(sc);
-    if (own) o55fsHoldAfterLayout(own);
     o55fsFillNearAfterFrame(sc, own);
   }
   else { o55fsFillNear(sc); o55fsShowNear(sc); }
@@ -761,13 +851,23 @@ function o55fsInnerTakes(target, sc, dy) {
 window.addEventListener('wheel', e => {
   if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.deltaMode !== 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   const sc = root.querySelector('#settings-document');
-  if (!sc || !(e.target instanceof Node) || !sc.contains(e.target) || Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP) return;
-  const top = sc.scrollTop, to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + e.deltaY));
-  if (Math.abs(to - top) < 1 || o55fsInnerTakes(e.target, sc, e.deltaY)) return;
+  const carried = o55fsCarried.get(e), target = carried || e.target;
+  if (!sc || !(target instanceof Node) || !sc.contains(target)) return;
+  const distance = e.deltaY / o55pZoom();
+  if (!carried && !HEIGHTS.going && Math.abs(distance) < sc.clientHeight * O55FS_JUMP) return;
+  if (o55fsInnerTakes(target, sc, distance)) return;
+  const land = by => {
+    const shift = HEIGHTS.through(sc, by);
+    const top = sc.scrollTop + shift, to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + by));
+    if (Math.abs(to - top) < 1) return false;
+    sc.scrollTo({ top: to, behavior: 'instant' });
+    const landed = sc.scrollTop;
+    if (Math.abs(landed - top) >= 1) o55fsWheelJump = { sc, top: landed, consumed: false, held: false };
+    return true;
+  };
+  if (HEIGHTS.going) HEIGHTS.going.by += distance;
+  else if (!HEIGHTS.reach(sc, distance, land) && !land(distance)) return;
   e.preventDefault();
-  sc.scrollTo({ top: to, behavior: 'instant' });
-  const landed = sc.scrollTop;
-  if (Math.abs(landed - top) >= 1) o55fsWheelJump = { sc, top: landed, consumed: false, held: false };
 }, { passive: false });
 /* These global keys belong to Settings only while its panel can receive input. Onboarding leaves the active class
    in place beneath its inert app; modal dialogs can cover Settings without changing either (R97 P1). */
@@ -786,12 +886,12 @@ document.addEventListener('keydown', e => {
      Select All, including inherited/plaintext-only contenteditable and an editor's focusable descendants. */
   const editing = e.target && (e.target.isContentEditable || e.target.closest && e.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], .cm-editor, .monaco-editor, .ace_editor, .CodeMirror'));
   const selectAll = (e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'a' || e.key === 'A') && !editing;
-  if (o55fs.pending.size && (find || next || selectAll) && o55fsInteractive()) o55fsFillAll();
+  if (o55fs.pending.size && (find || next || selectAll) && o55fsInteractive()) o55fsFillTo(null);
 }, true);
 /* Tab and Shift+Tab (F's L1, 2026-11-17): the browser picks the next control among those that exist, so focus put back
    without scrolling next to an unfilled section (a redraw's or a dialog's focus restore) would pass over it. Every
    pending section is filled before the key's default action, from any control, inputs too (Tab leaves an input), and
    from no control at all (the starting point of a click on text can sit anywhere). On window, so it runs first.
    Only the active Settings view participates: a Tab in Usage must not build its hidden chapter (R93 #8). */
-window.addEventListener('keydown', e => { if (e.key === 'Tab' && o55fs.pending.size && !e.ctrlKey && !e.metaKey && !e.altKey && o55fsInteractive()) o55fsFillAll(); }, true);
+window.addEventListener('keydown', e => { if (e.key === 'Tab' && o55fs.pending.size && !e.ctrlKey && !e.metaKey && !e.altKey && o55fsInteractive()) o55fsFillTo(null); }, true);
 window.addEventListener('beforeprint', o55fsFillAll);

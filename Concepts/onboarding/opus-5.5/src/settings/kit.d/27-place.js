@@ -1,41 +1,33 @@
-/* O55 · the reader's place in Settings (M4, 2026-10-14). An update that is not a navigation never moves what the reader
-   is looking at (M4-DESIGN-DECISION.md, share/puppet-master/2026-10-13-perf-fixes). Three things used to be decided by
-   whichever code ran last in a re-render, and each now has one owner, this file:
-   - the anchor: the row at the reading line (96 px below the top of the page, the line the section tracker reads), or
-     the row of the control just used. While the reader is not scrolling and no jump is under way the page holds it:
-     a layout change above it (an update in place, a late row, a font, a dependent row opening, a manager redrawing its
-     body) is taken back in a ResizeObserver, after layout and before that frame is painted. The anchor is found by
-     hit-testing the line, so a row clipped by its own scroller or covered by a sticky strip is never chosen, and rows
-     inside sticky parts (a manager's roster, its tab strip) are skipped: they do not move with the page. It is held by
-     node while the node lives and found again by its path (ids, then keyed children) when a redraw replaced it; if it
-     is gone (a dependent row hidden), the nearest surviving row above it holds instead. Positions are layout positions,
-     never drawn ones (a reveal slide or the hover magnet would otherwise be held). At the top of the page the page
-     stays at the top, except under the control just used: that row holds there too, on a top reserve if need be.
-   - the end space under the chapter's last section: sized from that section (the engine sized it from whichever
-     section happened to be mounted last, so a redraw at the bottom of General shrank it from 686 to 395 px and pulled
-     the page up), and never shrunk by more than the room left below the screen, so it can never move the reader. The
-     rest of a shrink waits until the reader scrolls up.
-   - the active section: the section tracker judges it while the reader scrolls or a jump lands, and is quiet while the
-     page holds, so an update in place never changes it.
-   A navigation (a chapter, a page tab, a section, a search hit, a Details link) owns the scroll until its landing has
-   come to rest; then the place takes the row at the reading line of the settled view. The reader's own wheel, touch,
-   keys or scroll bar hand the page to the reader in the same way. The in-place redraw itself is 28-in-place.js. */
-
 const O55P_LINE = 96;
 const O55P_STICKY = '.manager-tabs, .pm51-roster, .resource-roster, .pm51-facets, .pm51-popout-search, .workspace-tabs';
 const O55P_SCROLL_KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown', ' ', 'Spacebar']);
 const o55pScroller = () => root.querySelector('#settings-document');
 const o55pShown = sc => !!(sc && sc.isConnected && sc.clientHeight > 0 && sc.getClientRects().length);
 const o55pZoom = () => parseFloat(getComputedStyle(document.body).zoom) || 1;
-/* Where a node sits in the page's layout, in scroll pixels from the top of the view. Transforms are left out on purpose:
-   a section still sliding in (its reveal), a row under the hover magnet or a NieR glitch are drawn moved but have not
-   moved, and holding a drawn position would hold an animation's frame and jump when it ends. */
-const o55pDocY = n => { let y = 0; for (; n; n = n.offsetParent) y += n.offsetTop; return y; };
-const o55pTop = (el, sc) => o55pDocY(el) - o55pDocY(sc) - sc.scrollTop;
+function o55pTop(el, sc) {
+  let top = el.getBoundingClientRect().top, shift = 0;
+  for (let n = el; n !== sc; n = n.parentElement) {
+    const style = getComputedStyle(n);
+    const matrix = style.transform === 'none' ? null : new DOMMatrixReadOnly(style.transform);
+    const scale = style.scale && style.scale !== 'none' ? style.scale.split(' ') : null;
+    const sy = scale ? Number(scale[1] || scale[0]) : 1;
+    const stretch = sy * (matrix?.m22 ?? 1);
+    if (stretch > 0 && stretch !== 1) {
+      const start = n.getBoundingClientRect().top;
+      top = start + (top - start) / stretch;
+      shift += (1 - stretch) * parseFloat(style.transformOrigin.split(' ')[1]);
+    }
+    if (matrix) shift += sy * matrix.m42;
+    if (style.translate && style.translate !== 'none') shift += parseFloat(style.translate.split(' ')[1]) || 0;
+    if (n !== el) shift -= n.scrollTop;
+  }
+  return (top - sc.getBoundingClientRect().top) / o55pZoom() - shift;
+}
 
 const PLACE = PM51.place = {
   mode: 'free',     // free (nothing settled yet) · nav (a jump owns the scroll) · user (the reader scrolls) · hold
   anchor: null,
+  reading: null,
   endScroller: null,
   inPlace: false,   // an in-place redraw is being committed (28-in-place.js)
   own: null,        // the last scrollTop the place wrote, to tell its own scroll events from anyone else's
@@ -43,7 +35,6 @@ const PLACE = PM51.place = {
   spyMay() { return this.mode !== 'hold'; }
 };
 
-/* ---------- finding the row at the reading line --------------------------------------------------------------------- */
 function o55pFixed(el, sc) {
   for (let n = el; n && n !== sc; n = n.parentElement) {
     if (n.matches(O55P_STICKY)) return true;
@@ -78,8 +69,16 @@ function o55pUnitAt(sc, y, across) {
   }
   return null;
 }
-function o55pPick(sc, from) {
-  const top = sc.getBoundingClientRect().top, z = o55pZoom(), y0 = from == null ? top + O55P_LINE * z : from;
+function o55pPick(sc) {
+  const view = sc.getBoundingClientRect();
+  for (const row of sc.querySelectorAll('.setting-row, .pm51-row')) {
+    if (row.checkVisibility?.({ contentVisibilityAuto: true }) === false) continue;
+    const box = row.getBoundingClientRect();
+    if (!box.height || box.top < view.top || box.top >= view.bottom || o55pFixed(row, sc)) continue;
+    const y = box.top + Math.min(1, box.height / 2, (view.bottom - box.top) / 2);
+    if (O55P_ACROSS.some(f => row.contains(document.elementFromPoint(box.left + box.width * f, y)))) return row;
+  }
+  const z = o55pZoom(), y0 = view.top + O55P_LINE * z;
   for (let dy = 0; dy <= 220; dy += 8) { const u = o55pUnitAt(sc, y0 + dy * z); if (u) return u; }
   return null;
 }
@@ -153,12 +152,12 @@ PLACE.capture = function (kind, from) {
    place's correction. It is the browser's again while the reader scrolls or a jump lands. */
 const o55pNative = on => { const sc = o55pScroller(); if (sc && (sc.style.overflowAnchor === 'none') === on) sc.style.overflowAnchor = on ? '' : 'none'; };
 /* capture reads before the browser's anchoring is switched off: a read after that style write forced a second pass */
-PLACE.hold = function (kind, from) { this.mode = 'hold'; o55pStopSettle(); this.capture(kind || 'read', from); o55pNative(false); };
+PLACE.hold = function (kind, from) { this.mode = 'hold'; this.reading = null; o55pStopSettle(); this.capture(kind || 'read', from); o55pNative(false); };
 PLACE.user = function () {
   if (this.mode === 'user' && o55pSettle) return;
   this.mode = 'user'; this.anchor = null; suppressScrollSpyUntil = 0; o55pNative(true); o55pSettleSoon();
 };
-PLACE.nav = function () { this.mode = 'nav'; this.anchor = null; this.endScroller = null; this.navAt = performance.now(); o55pNative(true); o55pSettleSoon(); };
+PLACE.nav = function () { this.mode = 'nav'; this.anchor = null; this.reading = null; this.endScroller = null; this.navAt = performance.now(); o55pNative(true); o55pSettleSoon(); };
 
 function o55pWrite(sc, top) {
   sc.scrollTo({ top, behavior: 'instant' });
@@ -178,63 +177,96 @@ function o55pSetReserve(sc, h) {
   if (!r) { r = document.createElement('div'); r.className = 'o55-top-reserve'; r.setAttribute('aria-hidden', 'true'); doc.insertBefore(r, doc.firstChild); }
   r.style.height = Math.round(h * 100) / 100 + 'px';
 }
-/* take back whatever moved the anchor; runs in the ResizeObserver (layout done, frame not yet painted) */
-PLACE.correct = function () {
-  const a = this.anchor, sc = o55pScroller();
-  if (this.mode !== 'hold' || !a || !o55pShown(sc)) return;
-  if (a.top) { if (sc.scrollTop !== 0 && this.own === 0) o55pWrite(sc, 0); return; }
-  let el = o55pResolve(a, sc), want = a.offset;
+function o55pLetGo(sc) {
+  if (PLACE.reading && PLACE.reading.top !== sc.scrollTop) PLACE.reading = null;
+  if (PLACE.mode !== 'hold' || !PLACE.anchor || PLACE.own == null) return;
+  const at = sc.scrollTop, a = PLACE.anchor, stands = (is, was) => Math.abs(is - was) < 1;
+  if (stands(at, PLACE.own)) return;
+  const cutShort = PLACE.own > at && stands(at, sc.scrollHeight - sc.clientHeight), el = a.top ? null : o55pResolve(a, sc);
+  if (cutShort || (a.top ? at < 1 : el && stands(o55pTop(el, sc), a.offset))) PLACE.own = at;
+  else PLACE.user();
+}
+const o55pReading = () => PLACE.mode === 'user' && !pendingScroll && !o55Landing && !HEIGHTS.going && !o55fsEdge && !o55fsEdgeHeld && !o55fsLandStep;
+const o55pCrossing = (sc, top) => [...sc.querySelectorAll('.workspace-separator, [data-section-id], .setting-row')].find(node => { const box = node.getBoundingClientRect(); return box.height && box.top >= top; }) || sc.querySelector('.settings-end-space');
+PLACE.correct = function (change, crossing) {
+  const sc = crossing || o55pScroller();
+  if (!o55pShown(sc)) { if (change) change(); return 0; }
+  if (!crossing) o55pLetGo(sc);
+  const a = !crossing && this.mode === 'hold' && this.anchor;
+  const reading = !crossing && change && o55pReading();
+  const previous = reading && this.reading && sc.contains(this.reading.el) && this.reading;
+  let el = crossing ? o55pCrossing(sc, sc.getBoundingClientRect().top) : reading && (previous ? previous.el : o55pPick(sc));
+  let want = previous ? previous.offset : el ? o55pTop(el, sc) : a && a.offset;
+  if (change) this.reading = null;
+  if (change) change();
+  if (!el && (!a || a.top)) return 0;
+  if (a) el = o55pResolve(a, sc);
   if (!el) {
     const n = a.near.find(r => o55pResolve(r, sc));
-    if (!n) return;
+    if (!n) return 0;
     el = n.el; want = n.offset;
     this.anchor = { kind: a.kind, el, path: n.path, offset: n.offset, near: a.near.slice(a.near.indexOf(n) + 1) };
     o55pWatch(sc, el);
   }
   let d = o55pTop(el, sc) - want;
-  if (Math.abs(d) < .5) return;
-  const reserve = o55pReserveH(sc);
+  if (crossing) return d;
+  if (a && Math.abs(d) < .5) return 0;
+  const reserve = a ? o55pReserveH(sc) : 0;
   if (d > 0 && reserve > 0) { const take = Math.min(reserve, d); o55pSetReserve(sc, reserve - take); d -= take; }
-  if (sc.scrollTop + d < 0) { o55pSetReserve(sc, o55pReserveH(sc) - (sc.scrollTop + d)); if (sc.scrollTop) o55pWrite(sc, 0); return; }
-  if (Math.abs(d) >= .5) o55pWrite(sc, sc.scrollTop + d);   /* at the bottom the rest cannot be taken back */
+  if (a && sc.scrollTop + d < 0) { o55pSetReserve(sc, o55pReserveH(sc) - (sc.scrollTop + d)); if (sc.scrollTop) o55pWrite(sc, 0); return 0; }
+  if (Math.abs(d) >= .5) o55pWrite(sc, sc.scrollTop + d);
+  if (reading) this.reading = { el, offset: want, top: sc.scrollTop };
+  return 0;
 };
 
 /* ---------- the end space -------------------------------------------------------------------------------------------- */
 const o55pBoxHeights = new WeakMap();
-function o55pLastSection(sc) {
+function o55pLastHeight(sc) {
   const blocks = sc.querySelectorAll('[data-workspace-block]'), block = blocks[blocks.length - 1];
   const body = block && block.querySelector('[data-continuous-workspace-body]');
   if (!body) return null;
-  if (body.dataset.workspaceMounted === 'false') return body;
-  const own = [...body.querySelectorAll('[data-section-id]')].filter(s => s.parentElement.closest('[data-section-id]') === null && (o55pBoxHeights.get(s) || 0) > 0);
-  return own[own.length - 1] || body;
+  const held = HEIGHTS.standing.get(body.dataset.continuousWorkspaceBody);
+  if (!held && (body.dataset.workspaceMounted === 'false' || o55fs.pending.size)) return null;
+  if (body.dataset.workspaceMounted === 'false') return held.last;
+  const last = [...body.querySelectorAll('[data-section-id]')].filter(s => s.parentElement.closest('[data-section-id]') === null).findLast(s => o55fsOpen(s) && o55pBoxHeights.get(s) !== 0);
+  if (last && !o55pBoxHeights.has(last)) return held ? held.last : null;
+  return o55pBoxHeights.get(last || body);
 }
 PLACE.sizeEnd = function (sc, end) {
   sc = sc || o55pScroller(); end = end || (sc && sc.querySelector(':scope > .domain-document > .settings-end-space, .settings-end-space'));
   if (!sc || !end) return;
-  const ch = o55pBoxHeights.get(sc), last = o55pLastSection(sc);
-  const lastHeight = last && o55pBoxHeights.get(last);
+  const ch = o55pBoxHeights.get(sc), lastHeight = o55pLastHeight(sc);
   if (!ch || lastHeight == null) return;
   const want = Math.max(140, ch - Math.min(lastHeight, ch * .62) + 48);
   const set = parseFloat(end.style.height), cur = Number.isFinite(set) ? set : 0;
   let next = want;
   /* shrinking by more than the room below the screen would pull the page up under the reader */
-  if (want < cur) next = Math.max(want, cur - Math.max(0, sc.scrollHeight - ch - sc.scrollTop));
+  if (want < cur) { this.correct(); next = Math.max(want, cur - Math.max(0, sc.scrollHeight - ch - sc.scrollTop)); }
   end.__o55Want = want;
   if (Number.isFinite(set) && Math.abs(next - cur) < .5) return;
   const followEnd = this.endScroller === sc && next > cur && sc.scrollHeight - sc.clientHeight - sc.scrollTop <= 2;
   end.style.height = Math.round(next * 100) / 100 + 'px';
   if (followEnd) o55pWrite(sc, sc.scrollHeight - sc.clientHeight);
 };
+function o55pStoreBox(target, { contentRect, borderBoxSize, zoom }) {
+  const view = target.id === 'settings-document';
+  let height;
+  if (contentRect) height = view ? contentRect.height : (borderBoxSize?.[0]?.blockSize ?? contentRect.height);
+  else if (view) {
+    const cs = getComputedStyle(target);
+    height = target.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  } else height = target.getBoundingClientRect().height / zoom;
+  o55pBoxHeights.set(target, height);
+}
 PLACE.sizeEndNow = function (sc) {
   if (!sc || !sc.isConnected) return;
-  const cs = getComputedStyle(sc);
-  o55pBoxHeights.set(sc, sc.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0));
+  const screen = { zoom: o55pZoom() };
+  o55pStoreBox(sc, screen);
   const blocks = sc.querySelectorAll('[data-workspace-block]'), block = blocks[blocks.length - 1];
   const body = block && block.querySelector('[data-continuous-workspace-body]');
   if (!body) return;
-  o55pBoxHeights.set(body, body.getBoundingClientRect().height);
-  for (const s of body.querySelectorAll('[data-section-id]')) if (s.parentElement.closest('[data-section-id]') === null) o55pBoxHeights.set(s, s.getBoundingClientRect().height);
+  o55pStoreBox(body, screen);
+  for (const s of body.querySelectorAll('[data-section-id]')) if (s.parentElement.closest('[data-section-id]') === null) o55pStoreBox(s, screen);
   this.sizeEnd(sc);
 };
 sizeSettingsEndSpace = function (scroller, end) {
@@ -260,10 +292,7 @@ function o55pApplyWatch(want) {
 /* Layout is done when this runs, so reading it costs nothing. The end space is sized here too: nothing the observer
    watches changes size when it does (the document column and the end space itself are left out on purpose). */
 function o55pOnResize(entries) {
-  entries.forEach(entry => {
-    const box = entry.borderBoxSize && entry.borderBoxSize[0];
-    o55pBoxHeights.set(entry.target, entry.target.id === 'settings-document' ? entry.contentRect.height : box ? box.blockSize : entry.contentRect.height);
-  });
+  entries.forEach(entry => o55pStoreBox(entry.target, entry));
   if (PLACE.mode !== 'hold' && !o55pSettle) o55pSettleSoon();   /* e.g. Settings shown again while a landing was pending */
   PLACE.correct();
   PLACE.sizeEnd();
@@ -299,7 +328,7 @@ PLACE.watch = function () { const sc = o55pScroller(); if (sc) o55pWatch(sc, thi
    forced an extra style pass per frame for the length of a landing. */
 let o55pSettle = 0, o55pBar = false, o55pScrollAt = 0;
 function o55pStopSettle() { clearTimeout(o55pSettle); o55pSettle = 0; }
-const o55pBusy = () => { const now = performance.now(); return pendingScroll || o55pBar || o55Landing || now - PLACE.navAt < 260 || now - o55pScrollAt < 160; };
+const o55pBusy = () => { const now = performance.now(); return pendingScroll || o55pBar || o55Landing || HEIGHTS.going || o55fsLandStep || now - PLACE.navAt < 260 || now - o55pScrollAt < 160; };
 /* The settled view is read right after the next frame's layout, where reading it costs nothing. Read from the timer, it
    forced a style pass of its own on NieR's and Glass's animated backgrounds. A node newly observed by a ResizeObserver
    reports once, after layout; a hidden one never does, and the observer on the scroller restarts the settle when
@@ -362,10 +391,7 @@ root.addEventListener('scroll', e => {
   /* the reader has scrolled the top reserve out of view: it goes, and the browser's anchoring keeps the page still */
   const reserve = PLACE.mode !== 'hold' && o55pReserveEl(sc);
   if (reserve && reserve.getBoundingClientRect().bottom < sc.getBoundingClientRect().top - 1) reserve.remove();
-  if (PLACE.mode !== 'hold' || !PLACE.anchor || Math.abs(sc.scrollTop - (PLACE.own == null ? sc.scrollTop : PLACE.own)) < 1) return;
-  const a = PLACE.anchor, el = a.top ? null : o55pResolve(a, sc);
-  if (a.top ? sc.scrollTop < 1 : el && Math.abs(o55pTop(el, sc) - a.offset) < 1) { PLACE.own = sc.scrollTop; return; }
-  PLACE.user();
+  o55pLetGo(sc);
 }, { capture: true, passive: true });
 
 /* ---------- navigation owns the scroll ----------------------------------------------------------------------------- */

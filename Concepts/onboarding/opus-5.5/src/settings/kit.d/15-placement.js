@@ -55,17 +55,36 @@ scrollOffsetWithin = function (scroller, el) {
    rest away from where the target now is, it is set right at once. The follow ends when the target has stayed put, or
    when the reader scrolls, types or clicks, or a scroll heads elsewhere (PM51.stopLanding: a search hit being
    centred). */
-let o55Landing = null;
+let o55Landing = null, o55NavWaiting = null, o55InputSerial = 0;
+function o55LandingMove(move) {
+  const before = o55InputSerial;
+  return (...args) => { if (before === o55InputSerial) return move(...args); };
+}
 PM51.stopLanding = () => { if (o55Landing) o55Landing.stop(); };
+function o55LandingInput(e) {
+  if (!e.isTrusted) return;
+  const t = e.target;
+  if (e.type === 'keydown' && !root.contains(t) && (t.isContentEditable || t.closest?.(O55FS_EDGE_TEXT + ', ' + O55FS_EDGE_OWN))) return;
+  if (o55NavWaiting && !o55NavChoosing(e)) o55fsCarry(e, o55NavWaiting.finish);
+  ++o55InputSerial;
+  if (pendingScroll) {
+    const target = pendingScroll;
+    pendingScroll = null;
+    jumpToWorkspace(target.workspace, 'auto');
+    if (target.section) scrollToSection(target.section, false);
+  }
+  PM51.stopLanding();
+}
+for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown'])
+  window.addEventListener(type, o55LandingInput, { capture: true, passive: true });
 const o55LandAt = (scroller, el) => Math.max(0, Math.min(scroller.scrollHeight - scroller.clientHeight, Math.round(scrollOffsetWithin(scroller, el) - 26)));
 const o55Far = el => { const sc = root.querySelector('#settings-document'); return !!(sc && el && Math.abs(o55LandAt(sc, el) - sc.scrollTop) > sc.clientHeight * 3); };
 function o55Land(el) {
   PM51.stopLanding();
   const scroller = root.querySelector('#settings-document'); if (!scroller || !el) return;
-  const quit = ['wheel', 'touchstart', 'pointerdown', 'keydown'], t0 = performance.now();
+  const t0 = performance.now();
   let last = scroller.scrollTop, still = 0, rested = false, raf = 0;
-  const job = { stop: () => { cancelAnimationFrame(raf); quit.forEach(n => root.removeEventListener(n, job.stop, true)); if (o55Landing === job) o55Landing = null; } };
-  quit.forEach(n => root.addEventListener(n, job.stop, { capture: true, passive: true }));
+  const job = { stop: () => { cancelAnimationFrame(raf); if (o55Landing === job) o55Landing = null; } };
   const step = () => {
     if (!el.isConnected || !scroller.isConnected) return job.stop();
     const top = scroller.scrollTop, aim = o55LandAt(scroller, el), moved = Math.abs(top - last) >= 1;
@@ -86,7 +105,7 @@ function o55Land(el) {
 const o55JumpLand = jumpToWorkspace;
 jumpToWorkspace = function (wsId, behavior) {
   const block = () => root.querySelector(`[data-workspace-block="${cssEscape(wsId)}"]`);
-  const r = o55JumpLand.call(this, wsId, behavior || (o55Far(block()) ? 'auto' : behavior));
+  const r = o55JumpLand.call(this, wsId, behavior || (o55NavRunning === 'input' || o55Far(block()) ? 'auto' : behavior));
   o55Land(block());
   return r;
 };

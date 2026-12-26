@@ -164,7 +164,12 @@
      Jared had asked for its highlight to follow the scroll (FO-185, 2026-11-13), so it is his, not a repeat to cut.
      The same goes for the centred tab strips (FO-184). ---- */
   const rfRender = renderApp;
-  renderApp = function () { const r = rfRender.apply(this, arguments); paintExplain(); rfBarFitAfterLayout(); return r; };
+  renderApp = function () {
+    const r = rfRender.apply(this, arguments);
+    paintExplain();
+    if (o55NavRunning === 'input') rfBarFit(); else rfBarFitAfterLayout();
+    return r;
+  };
 
   /* ---- 6. Facts: what is true right now, on one line (not rows that look like settings) ----------------------- */
   /* A short value ("4 rules", "5 protected") is placed by its own width, as a one-word value already is. The kit gave

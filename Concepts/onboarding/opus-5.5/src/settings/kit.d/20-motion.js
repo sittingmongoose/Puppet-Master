@@ -93,12 +93,12 @@ PM51.switchTab = function (wsId, tab) {
   const from = tabs.findIndex(t => t.classList.contains('active')), to = tabs.findIndex(t => t.dataset.tab === tab);
   PM51.setTab(wsId, tab);
   if (!page || !oldBody || to < 0) { PM51.refresh(wsId); return; }
-  const ticket = ++o55TabTicket;
+  const ticket = ++o55TabTicket, keepTabs = o55LandingMove(o55KeepTabsInView);
   tabs.forEach((t, i) => { const on = i === to; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
   moveTabInks();
   o55AfterPaint(() => {
   if (ticket !== o55TabTicket || !page.isConnected) return;
-  o55KeepTabsInView(page);
+  keepTabs(page);
   popoutClose({ restoreFocus: false });
   const fresh = o55Fresh(wsId); const nextPage = fresh && fresh.querySelector('.pm51-mgr'); const nextBody = nextPage && nextPage.querySelector(':scope > .manager-body');
   if (!nextBody) { PM51.refresh(wsId); return; }
