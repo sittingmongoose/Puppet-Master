@@ -2346,8 +2346,8 @@ const modeSpread = (img, rect) => {
 		const frames = new Set(), events = {}, writes = [], setup = [], target = { top, isConnected: true };
 		const sc = { isConnected: true, clientHeight: 720, scrollHeight: 6000, scrollTop: 0, querySelector: () => ({}), querySelectorAll: () => [],
 			scrollTo: ({ top }) => { writes.push(top); sc.scrollTop = top; } };
-		const noop = () => {}, root = { querySelector: q => q === '#settings-document' ? sc : q === '[data-autofocus]' ? null : target, addEventListener: noop, removeEventListener: noop };
-		const env = { root, PM51: {}, state: { workspace: 'page', activeSection: {} }, diagnostics: { renderCount: 0 }, pendingScroll: { workspace: 'page', section },
+		const noop = () => {}, root = { contains: t => !!t.inside, querySelector: q => q === '#settings-document' ? sc : q === '[data-autofocus]' ? null : target, addEventListener: noop, removeEventListener: noop };
+		const env = { root, O55FS_EDGE_TEXT: 'input', O55FS_EDGE_OWN: '[role=listbox]', PM51: {}, state: { workspace: 'page', activeSection: {} }, diagnostics: { renderCount: 0 }, pendingScroll: { workspace: 'page', section },
 			softRemount: false, preservedScrollTop: null, suppressScrollSpyUntil: 0, performance: { now: () => 0 }, cssEscape: id => id,
 			scrollOffsetWithin: (s, el) => el.top + 26, jumpToWorkspace: () => sc.scrollTo({ top: target.top }), scrollToSection: () => sc.scrollTo({ top: target.top += 100 }),
 			requestAnimationFrame: fn => frames.add(fn) && fn, cancelAnimationFrame: fn => frames.delete(fn),
@@ -2355,7 +2355,7 @@ const modeSpread = (img, rect) => {
 			sizeSettingsEndSpace: () => setup.push('size'), setupScrollSpy: () => setup.push('spy'), syncWorkspaceChrome: noop,
 			portalRoot: () => root, setupWorkspaceHydration: noop, setupAllSettingsVirtual: noop, armSectionReveal: noop, moveTabInks: noop };
 		runInNewContext(landing + after, env);
-		const input = (type, trusted = true) => events[type]?.({ isTrusted: trusted, target: {} });
+		const input = (type, trusted = true, target = {}) => events[type]?.({ type, key: 'PageDown', isTrusted: trusted, target });
 		const paint = () => { const ready = [...frames]; frames.clear(); ready.forEach(fn => fn()); };
 		return { env, sc, writes, setup, target, input, paint };
 	};
@@ -2384,4 +2384,70 @@ const modeSpread = (img, rect) => {
 		assert.deepEqual([m.setup, m.writes, m.sc.scrollTop], [['size', 'spy'], expected, expected.at(-1) + 600], 'the delayed frame still sets up the chapter and never lands twice');
 	}
 	console.log('PASS FO-265 pending destinations run before input and only an uninterrupted landing keeps following its target');
+	const motion = kit('kit.d/20-motion.js'), search = kit('kit.js');
+	const waiting = kit('kit.d/29-navigation-motion.js');
+	const defer = () => {
+		const m = open(), queue = new Set(), g = m.env;
+		const later = fn => queue.add(fn) && fn, noop = () => {}, row = { classList: { add: () => m.glowed = true, remove: noop },
+			getBoundingClientRect: () => ({ top: 1700 - m.sc.scrollTop, bottom: 1800 - m.sc.scrollTop, height: 100 }) };
+		const tabs = [{ classList: { contains: () => false, toggle: noop }, dataset: { tab: 'chosen' }, setAttribute: noop }];
+		const strip = { getBoundingClientRect: () => ({ top: 50 - m.sc.scrollTop }) };
+		const page = { isConnected: true, querySelector: q => q === '.pm51-tabs' ? strip : {}, querySelectorAll: () => tabs };
+		const old = g.root.querySelector;
+		g.root.querySelector = q => q.startsWith('#setting-') ? row : q.includes('continuous-workspace-body') ? { querySelector: () => page } : old(q);
+		g.root.querySelectorAll = () => [];
+		g.window.setTimeout = later;
+		g.PM51.setTab = noop; g.PM51.refresh = () => m.refreshed = true;
+		m.sc.getBoundingClientRect = () => ({ top: 0, bottom: 720 });
+		Object.assign(g, { setTimeout: later, clearTimeout: fn => queue.delete(fn), o55Still: () => false, document: { getElementById: () => ({ classList: { contains: () => true } }) },
+			ResizeObserver: class { constructor(fn) { this.fn = fn; } observe() { later(this.fn); } disconnect() { queue.delete(this.fn); } },
+			flashSearchHit: noop, matchMedia: () => ({ matches: false }), navigate: noop, goHome: noop, dispatchAction: noop, popoutClose: noop, o55Fresh: noop, pendingScroll: null });
+		runInNewContext(between(motion, 'function o55KeepTabsInView(', "PM51.on('tab'") + waiting + between(search, 'flashSearchHit = function', 'const pm51OriginalAuditWithPlacement'), g);
+		m.turn = () => { const batch = [...queue]; queue.clear(); batch.forEach(fn => fn()); };
+		m.run = (top, prepare) => g.o55NavRun(() => { m.commits = (m.commits || 0) + 1; m.target.top = top; g.pendingScroll = { workspace: 'page' }; }, null, true, prepare);
+		return m;
+	};
+	for (const inside of [false, true]) {
+		const m = defer();
+		m.run(900);
+		m.input('keydown', true, { inside, closest: q => q.includes('input') });
+		assert.equal(m.commits, inside ? 1 : undefined, 'an outside widget keeps its key while a Settings field still ends a jump as before');
+	}
+	for (const stage of ['acknowledgement', 'layout']) {
+		const m = defer();
+		m.run(700, () => true);
+		if (stage === 'layout') { m.paint(); m.turn(); }
+		assert.deepEqual(m.writes, []);
+		m.input('keydown');
+		assert.deepEqual(m.writes, [700], 'a key during ' + stage + ' starts on the chosen page');
+		m.sc.scrollTop += 630; m.paint(); m.turn(); m.env.afterRender(); m.paint(); m.paint();
+		assert.deepEqual([m.commits, m.sc.scrollTop], [1, 1330], 'the old continuation is spent');
+	}
+	{
+		const m = defer();
+		m.run(200);
+		m.input('pointerdown', true, { closest: q => q.includes('navigate-domain') });
+		assert.equal(m.commits, undefined, 'pressing the next chapter keeps the old choice replaceable');
+		m.run(900);
+		assert.deepEqual(m.writes, []);
+		m.paint(); m.turn(); m.env.afterRender();
+		assert.deepEqual([m.commits, m.writes], [1, [900]], 'rapid choices still coalesce');
+	}
+	for (const interrupt of [false, true]) {
+		const m = defer();
+		m.env.flashSearchHit('answer');
+		if (interrupt) m.input('wheel');
+		m.sc.scrollTop = 300;
+		m.turn(); m.turn(); m.turn(); m.turn();
+		assert.deepEqual([m.sc.scrollTop, m.glowed], [interrupt ? 300 : 1390, true], 'search highlights the row but only centers before the next input');
+	}
+	for (const interrupt of [false, true]) {
+		const m = defer();
+		m.env.PM51.switchTab('page', 'chosen');
+		if (interrupt) m.input('keydown');
+		m.sc.scrollTop = 300;
+		m.paint(); m.turn();
+		assert.deepEqual([m.sc.scrollTop, m.refreshed], [interrupt ? 300 : 38, true], 'a tab still changes but only pulls its strip into view before the next input');
+	}
+	console.log('PASS FO-265 input during a navigation wait, a search highlight or a tab change');
 }

@@ -55,10 +55,18 @@ scrollOffsetWithin = function (scroller, el) {
    rest away from where the target now is, it is set right at once. The follow ends when the target has stayed put, or
    when the reader scrolls, types or clicks, or a scroll heads elsewhere (PM51.stopLanding: a search hit being
    centred). */
-let o55Landing = null;
+let o55Landing = null, o55NavWaiting = null, o55InputSerial = 0;
+function o55LandingMove(move) {
+  const before = o55InputSerial;
+  return (...args) => { if (before === o55InputSerial) return move(...args); };
+}
 PM51.stopLanding = () => { if (o55Landing) o55Landing.stop(); };
 function o55LandingInput(e) {
   if (!e.isTrusted) return;
+  const t = e.target;
+  if (e.type === 'keydown' && !root.contains(t) && (t.isContentEditable || t.closest?.(O55FS_EDGE_TEXT + ', ' + O55FS_EDGE_OWN))) return;
+  if (o55NavWaiting && !o55NavChoosing(e)) o55NavWaiting.finish();
+  ++o55InputSerial;
   if (pendingScroll) {
     const target = pendingScroll;
     pendingScroll = null;

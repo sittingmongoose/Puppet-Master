@@ -1195,6 +1195,15 @@ flashSearchHit = function (settingId) {
   let lastTop = null, still = 0, centered = false;
   const glow = row => { row.classList.add('is-flash'); window.setTimeout(() => row.classList.remove('is-flash'), 3600); };
   const find = () => root.querySelector(`#setting-${cssEscape(settingId)}`) || root.querySelector(`[data-setting-id="${cssEscape(settingId)}"]`);
+  const center = o55LandingMove((scroller, row) => {
+    const rect = row.getBoundingClientRect(), sc = scroller ? scroller.getBoundingClientRect() : null;
+    if (scroller && sc && (rect.top < sc.top || rect.bottom > sc.bottom)) {
+      PM51.stopLanding();
+      const abs = rect.top - sc.top + scroller.scrollTop;
+      scroller.scrollTo({ top: Math.max(0, abs - (scroller.clientHeight - rect.height) / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      still = 0;
+    }
+  });
   const step = () => {
     const scroller = root.querySelector('#settings-document');
     const row = find();
@@ -1203,13 +1212,7 @@ flashSearchHit = function (settingId) {
     lastTop = top;
     if (row && !centered) {
       centered = true;
-      const rect = row.getBoundingClientRect(), sc = scroller ? scroller.getBoundingClientRect() : null;
-      if (scroller && sc && (rect.top < sc.top || rect.bottom > sc.bottom)) {
-        if (PM51.stopLanding) PM51.stopLanding(); /* the row is the target now, not its section */
-        const abs = rect.top - sc.top + scroller.scrollTop;
-        scroller.scrollTo({ top: Math.max(0, abs - (scroller.clientHeight - rect.height) / 2), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-        still = 0;
-      }
+      center(scroller, row);
     }
     if (row && centered && (still >= 2 || !scroller)) { glow(row); return; }
     if (performance.now() > deadline) { if (row) glow(row); return; }
