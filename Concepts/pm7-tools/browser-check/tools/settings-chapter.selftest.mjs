@@ -1940,9 +1940,9 @@ const modeSpread = (img, rect) => {
 		const NAMES = ['PM51', 'root', 'D', 'state', 'getDomain', 'cssEscape', 'document', 'renderContinuousWorkspaceBody', 'actionCallbacks', 'o55fs', 'o55fsSize', 'o55fsShowNow', 'o55fsShowFor', 'o55fsFirst', 'o55pZoom', 'requestAnimationFrame', 'MessageChannel', 'ResizeObserver', 'mountContinuousWorkspace', 'o55hMeasure', 'PLACE', 'window', 'o55hCopy', 'renderApp', 'MutationObserver', 'Event', 'performance'], page = { o55ThemeNumbersReady: () => true, o55ThemeNumbersPending: false };
 		const api = new Function('page', ...NAMES.map(given), source(NAMES))(page,
 			PM51, root, { domains }, M.state, here, (id) => id, { documentElement: { getAttributeNames: () => Object.keys(html), getAttribute: (n) => html[n] }, body: { getAttributeNames: () => [], getAttribute: () => null }, get hidden() { return M.hidden; }, get readyState() { return M.ready; }, addEventListener: (type, fn) => { on[type] = fn; }, fonts: { get status() { return M.fonts; }, get size() { return M.faces; }, addEventListener: (type, fn) => { on[type] = fn; } } },
-			render, callbacks, o55fs, (part, held) => { part.own = held.height; }, (part) => { part.shown++; part.skipped = false; }, (parts) => frames.push(() => frames.push(() => parts.forEach((part) => { part.remembered = part.own; part.skipped = true; }))), () => {}, () => 1,
+			render, callbacks, o55fs, (part, held) => { part.own = held.height; }, (part) => { part.shown++; part.skipped = false; }, (parts) => frames.push(() => frames.push(() => parts.forEach((part) => { part.remembered = part.own; part.skipped = true; }))), () => {}, () => M.zoom || 1,
 			(fn) => frames.push(fn), class { constructor() { this.port1 = {}; this.port2 = { postMessage: () => tasks.push(() => this.port1.onmessage()) }; } }, class { constructor(fn) { M.resize = (width, tall) => fn([{ contentRect: { width, height: tall } }]); } observe() {} },
-			(id) => { log.push(`mount ${id}`); const b = bodies.get(id); b.dataset.workspaceMounted = 'true'; b.style.minHeight = ''; b.drawn = M.real[id]; return b; }, read, { sizeEnd: () => ends.push(log.length) }, { innerHeight: 1080, dispatchEvent: (e) => ready.push(e.type), addEventListener: (type, fn) => { input[type] = fn; }, scheduler: scheduler && { postTask: (fn, o) => { scheduler.push(o.priority); tasks.push(fn); } } }, copy, () => {}, class { constructor(fn) { looks.push(fn); } observe() {} }, class { constructor(type) { this.type = type; } }, { now: () => M.clock });
+			(id) => { log.push(`mount ${id}`); const b = bodies.get(id); b.dataset.workspaceMounted = 'true'; b.style.minHeight = ''; b.drawn = M.real[id]; return b; }, read, page.place = { sizeEnd: () => ends.push(log.length) }, { innerHeight: 1080, dispatchEvent: (e) => ready.push(e.type), addEventListener: (type, fn) => { input[type] = fn; }, scheduler: scheduler && { postTask: (fn, o) => { scheduler.push(o.priority); tasks.push(fn); } } }, copy, () => {}, class { constructor(fn) { looks.push(fn); } observe() {} }, class { constructor(type) { this.type = type; } }, { now: () => M.clock });
 		api.redraw(); html.lang = 'de'; looks.forEach((fn) => fn()); on.visibilitychange(); html.lang = 'en'; looks.forEach((fn) => fn()); if (openAtLoad) { M.resize(1000, VIEW); openAtLoad(api); }
 		page.PM_BUSY = { idle: (fn, timeout, o) => { const job = { fn, quiet: !!(o && o.quiet), cancel: () => idle.splice(idle.indexOf(job), 1) }; idle.push(job); return job; } };
 		M.ready = 'interactive'; on.DOMContentLoaded();
@@ -2151,6 +2151,43 @@ const modeSpread = (img, rect) => {
 		m.log.length = 0; m.HEIGHTS.through(m.sc, Infinity); assert.deepEqual(m.log, [], 'the same way again costs nothing');
 		draws(m); assert.deepEqual([m.log.filter((what) => !what.startsWith('mount ')), m.log[0]], [[], 'mount five'], 'and what the landing then draws is no more than was measured'); }
 	{ const m = make(); m.M.view = VIEW; m.open('here'); m.paint(); m.M.scroll = 5 * HEAD; m.log.length = 0; m.HEIGHTS.through(m.sc, Infinity); assert.deepEqual(m.log, ['five', 'four'], 'also where the reader already stands at the end of a page nobody has measured'); }
+	const publishing = (mode = 'user', busy = {}, native = 0, zoom = 1) => {
+		const m = make(), writes = [], size = m.bodies.get('three').style;
+		m.open('here'); m.mount('four'); m.paint();
+		m.page.place.mode = mode;
+		Object.assign(m.page, { pendingScroll: null, o55Landing: null, o55fsEdge: null, o55fsEdgeHeld: null, o55fsLandStep: null, ...busy });
+		m.M.scroll = 3 * HEAD + 1800 + 172;
+		m.M.zoom = zoom;
+		let height = '1800px';
+		Object.defineProperty(size, 'minHeight', { get: () => height, set: h => { height = h; m.M.scroll += native; } });
+		Object.defineProperty(m.sc, 'scrollTop', { get: () => m.M.scroll });
+		m.page.o55pWrite = (sc, top) => { assert.equal(sc, m.sc); writes.push(top - m.M.scroll); m.M.scroll = top; };
+		const headings = m.sc.querySelectorAll;
+		m.sc.querySelectorAll = () => headings().map(h => ({ getBoundingClientRect: () => { const box = h.getBoundingClientRect(); return { ...box, top: box.top * zoom }; } }));
+		const row = () => m.bodies.get('four').getBoundingClientRect().top;
+		m.page.o55pPick = () => ({ getBoundingClientRect: () => ({ top: row() * zoom }) });
+		const publish = h => m.HEIGHTS.place([[m.workspaces[2], { height: h }]]);
+		return { ...m, row, writes, publish };
+	};
+	for (const [height, native, zoom] of [[823, 0, 1], [2300, 0, 1.25], [823, -7, 1.5], [823, -977, 1]]) {
+		const m = publishing('user', {}, native, zoom);
+		m.M.scroll -= 40;
+		const afterKey = m.row(), remaining = height - 1800 - native;
+		m.publish(height);
+		assert.deepEqual([m.row(), m.writes, m.page.place.mode], [afterKey, remaining ? [remaining] : [], 'user'], 'before a hold keep the key step and take out only the change above the row at ' + zoom + 'x with ' + native + ' already taken out');
+	}
+	for (const mode of ['hold', 'nav', 'free']) {
+		const m = publishing(mode); m.publish(823);
+		assert.deepEqual(m.writes, [], 'the height change does not take over ' + mode);
+	}
+	for (const key of ['pendingScroll', 'o55Landing', 'o55fsEdge', 'o55fsEdgeHeld', 'o55fsLandStep', 'going']) {
+		const m = publishing('user', { [key]: {} }); if (key === 'going') m.HEIGHTS.going = {};
+		m.publish(823);
+		assert.deepEqual(m.writes, [], 'the height change leaves the landing to ' + key);
+	}
+	{ const m = publishing(); m.M.real.three = 823;
+		const delta = m.HEIGHTS.through(m.sc, -1000);
+		assert.deepEqual([delta, m.writes], [-977, []], 'a wheel crossing applies the difference itself exactly once'); }
 	{ const m = make(); m.open('here'); m.mount('four'); m.M.scroll = 3 * HEAD + 200; m.log.length = 0;
 		const row = m.bodies.get('four').getBoundingClientRect().top, added = m.HEIGHTS.through(m.sc, -1000);
 		assert.deepEqual([m.log, added, m.bodies.get('four').getBoundingClientRect().top - row], [['four', 'three'], 3000, 3000], 'a wheel up measures the page that reaches above the view and those it crosses, and says how far they push the view down'); }

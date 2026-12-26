@@ -215,8 +215,12 @@ HEIGHTS.rowAt = (rows, y) => {
   return low;
 };
 
-HEIGHTS.place = learned => {
-  const drawn = [];
+const o55hReading = () => PLACE.mode === 'user' && !pendingScroll && !o55Landing && !HEIGHTS.going && !o55fsEdge && !o55fsEdgeHeld && !o55fsLandStep;
+HEIGHTS.place = (learned, crossing) => {
+  if (!learned.length) return 0;
+  const sc = crossing || (o55hReading() && root.querySelector('#settings-document'));
+  const mark = crossing ? o55hMark(sc, sc.getBoundingClientRect().top) : sc && o55pPick(sc);
+  const from = mark && mark.getBoundingClientRect().top, drawn = [];
   for (const [workspace, page] of learned) {
     const body = o55hBody(workspace);
     HEIGHTS.standing.set(workspace.id, page);
@@ -228,7 +232,11 @@ HEIGHTS.place = learned => {
   }
   drawn.forEach(o55fsShowNow);
   o55fsShowFor(drawn);
-  if (learned.length) PLACE.sizeEnd();
+  PLACE.sizeEnd();
+  if (!mark) return 0;
+  const shift = (mark.getBoundingClientRect().top - from) / o55pZoom();
+  if (crossing) return shift;
+  if (shift) o55pWrite(sc, sc.scrollTop + shift);
 };
 HEIGHTS.owe = () => {
   if (HEIGHTS.job) return;
@@ -291,9 +299,8 @@ function o55hCross(sc, way, by, learn) {
 HEIGHTS.through = (sc, by) => {
   const way = o55hWay(sc, by);
   if (!way.length) return 0;
-  const now = o55hNow(), mark = o55hMark(sc, sc.getBoundingClientRect().top), from = mark.getBoundingClientRect().top;
-  HEIGHTS.place(o55hCross(sc, way, by, workspace => HEIGHTS.learn(workspace, now)));
-  return (mark.getBoundingClientRect().top - from) / o55pZoom();
+  const now = o55hNow();
+  return HEIGHTS.place(o55hCross(sc, way, by, workspace => HEIGHTS.learn(workspace, now)), sc);
 };
 HEIGHTS.reach = (sc, by, land) => {
   const way = o55hWay(sc, by), now = o55hNow();
