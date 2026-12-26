@@ -112,7 +112,7 @@ PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft
       + (lead ? `<p class="o55g-lead o55g-st" style="--i:2">${h(lead)}</p>` : '')
       + `<div class="o55g-main o55g-st" style="--i:3">${s.render(draft, api)}${s.words ? `<div class="o55g-words">${s.words(draft)}</div>` : ''}</div>`
       + `<p class="o55g-error" role="alert" hidden></p></div>`;
-    if (!again) { PM51.endDraft(layer); layer.scrollTop = 0; }
+    if (!again) { PM51.releaseDraft(layer); layer.scrollTop = 0; }
     PM51.redraw(layer, drawn);
     for (const field of layer.querySelectorAll('[data-secret]:not([type=password])')) {
       const key = field.dataset.secret;
@@ -122,7 +122,8 @@ PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft
     }
     layer.querySelectorAll('.pm51-panel-card').forEach(c => { if (c.querySelector(':scope > .pm51-pc-body > .o55g-cards')) c.classList.add('o55g-group'); });
     /* the question takes focus unless the step asks for typing (the side panel's own focus pass honours this too) */
-    if (!layer.querySelector('input:not([type="hidden"]):not(.pm51-dd-native):not([type="search"]), textarea')) layer.querySelector('.o55g-title').setAttribute('data-autofocus', '');
+    const input = layer.querySelector('input:not([type="hidden"]):not(.pm51-dd-native):not([type="search"]), textarea');
+    layer.querySelector('.o55g-title').toggleAttribute('data-autofocus', !input);
     pane.classList.remove('o55g-entering', 'o55g-in-back'); void pane.offsetWidth;
     if (!again && !reduced()) { pane.classList.add('o55g-entering'); if (dir < 0) pane.classList.add('o55g-in-back'); window.setTimeout(() => pane.classList.remove('o55g-entering', 'o55g-in-back'), 900); }
     paintChrome();

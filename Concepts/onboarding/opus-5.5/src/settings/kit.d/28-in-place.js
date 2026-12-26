@@ -346,10 +346,11 @@ PM51.releaseDraft = host => {
 PM51.endDraft = host => {
   if (!host) return;
   draftScopes.delete(host);
-  const fields = host.hasAttribute('data-draft') ? [host] : host.querySelectorAll('[data-draft]');
+  const entries = '[data-draft],' + secretField;
+  const fields = host.matches(entries) ? [host] : host.querySelectorAll(entries);
   for (const field of fields) {
     draftScopes.get(draftHost(field))?.delete(field.dataset.draft);
-    if (field.matches(secretField)) continue;
+    if (field.matches(secretField)) { field.remove(); continue; }
     if (field.matches('[type=checkbox],[type=radio]')) field.checked = field.defaultChecked;
     else if (field.matches('select')) field.selectedIndex = Math.max(0, [...field.options].findIndex(option => option.defaultSelected));
     else if (field.matches('input,textarea')) field.value = field.defaultValue;

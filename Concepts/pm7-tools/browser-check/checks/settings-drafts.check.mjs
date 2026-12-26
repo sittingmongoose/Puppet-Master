@@ -174,6 +174,32 @@ export const tests = {
 		await add.click();
 		await t.check('A second Add does not repeat it', await rows.count() === 1);
 	},
+	async 'A refused Add keeps the secret field and a successful Add consumes it once'(t) {
+		const f = await open(t);
+		await goPage(f, { domain: 'code', ws: 'code-reference' });
+		await f.locator('[data-continuous-workspace-body="code-reference"] [data-action="run-setting-action"][data-setting="code.execution.registry-credentials"]').first().click();
+		const inputs = f.locator(drawer + ' .o55-flow-in');
+		const field = key => f.locator(drawer + ' .o55-flow-in[data-key="' + key + '"]');
+		const token = field('token');
+		const add = f.locator(drawer + ' ' + action('o55-flow-add'));
+		const total = () => add.evaluate(el => el.closest('.drawer-wrap')._o55Flow.store.items.length);
+		const count = await total();
+		for (let i = 1; i <= 2; i++) {
+			await token.fill('example');
+			await token.evaluate(node => { window.entered = node; });
+			await add.click();
+			await t.check('A missing address keeps the original input ' + i, await total() === count + i - 1 && await token.evaluate(node => node === window.entered && !!node.value));
+			await field('address').fill('example-' + i + '.test');
+			await field('username').fill('person');
+			await add.click();
+			const consumed = await inputs.evaluateAll(fields => fields.length === 3 && fields.every(el => !el.value) && !window.entered.isConnected);
+			await t.check('A saved line starts with new credentials ' + i, await total() === count + i && consumed);
+			await f.evaluate(() => { delete window.entered; });
+		}
+		await field('address').fill('another.test');
+		await add.click();
+		await t.check('An address alone cannot reuse the previous secret', await total() === count + 2 && await field('address').inputValue() === 'another.test');
+	},
 	async 'A setup code stays in its input across validation, redraw and Back'(t) {
 		const f = await open(t);
 		await goPage(f, { domain: 'system', ws: 'servers', tab: 'servers' });
@@ -183,8 +209,12 @@ export const tests = {
 		const field = f.locator(wizard + ' .o55-srv-code');
 		const begin = async () => {
 			await start.click();
-			await f.locator(wizard + ' ' + action('servers-w-kind') + '[data-kind="cloud"]').click();
-			await f.locator(wizard + ' .o55-srv-addr').fill('example.test');
+			await f.locator(wizard + ' ' + action('servers-w-kind') + '[data-kind="cloud"]').press('Enter');
+			const address = f.locator(wizard + ' .o55-srv-addr');
+			await address.waitFor({ state: 'visible' });
+			await frames(f);
+			await t.check('The next step focuses its address field', await address.evaluate(node => document.activeElement === node));
+			await address.fill('example.test');
 			await next.click();
 			await pair.click();
 		};
