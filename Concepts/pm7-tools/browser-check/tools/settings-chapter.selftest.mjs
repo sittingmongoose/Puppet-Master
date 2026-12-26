@@ -1918,7 +1918,8 @@ const modeSpread = (img, rect) => {
 	assert.ok(measure && copied, 'the one place that lays a page out, and the one that builds the hidden copy, are functions of their own');
 	const KIT = new URL('../../../onboarding/opus-5.5/src/settings/kit.d/', import.meta.url), after = readdirSync(KIT).filter((name) => name.endsWith('.js') && name > '08-heights.js').map((name) => readFileSync(new URL(name, KIT), 'utf8')).join('\n');
 	const later = (name) => new RegExp(`^(?:const|let|function) ${name}\\b`, 'm').test(after), given = (name) => (later(name) ? `later_${name}` : name);
-	const source = (names) => `with (page) {\nlet transferTarget = null;\n${code.replace(measure[0], '\n').replace(copied[0], '\n').replace(/\bo55ScaleKey\b/g, 'scaleKey')}\nlet o55cMode = null, scaleKey = 1;\n${names.filter(later).map((name) => `const ${name} = later_${name};`).join('\n')}\nreturn { HEIGHTS, rows: o55hRows, mount: (id) => mountContinuousWorkspace(id), mode: (m) => { o55cMode = m; }, redraw: () => renderApp(), scale: (k) => { scaleKey = k; } };\n}`;
+	const place = readFileSync(new URL('27-place.js', KIT), 'utf8'), correct = place.slice(place.indexOf('function o55pLetGo('), place.indexOf('const o55pBoxHeights'));
+	const source = (names) => `with (page) {\nlet transferTarget = null;\n${code.replace(measure[0], '\n').replace(copied[0], '\n').replace(/\bo55ScaleKey\b/g, 'scaleKey')}\nlet o55cMode = null, scaleKey = 1;\n${names.filter(later).map((name) => `const ${name} = later_${name};`).join('\n')}\nconst o55fsBare = part => part.skipped !== false, o55pScroller = () => root.querySelector('#settings-document'), o55pShown = sc => !!sc, o55pTop = el => el.getBoundingClientRect().top / o55pZoom(), o55pResolve = a => a.el, o55pReserveH = () => 0;\n${correct}\nreturn { HEIGHTS, rows: o55hRows, mount: (id) => mountContinuousWorkspace(id), mode: (m) => { o55cMode = m; }, redraw: () => renderApp(), scale: (k) => { scaleKey = k; } };\n}`;
 	assert.deepEqual(['o55cMode', 'o55ScaleKey', 'o55fs', 'PLACE'].map(later), [true, true, true, true], 'the stand-in declares after the owner what the page declares after it');
 	const VIEW = 900, HEAD = 40, REAL = { one: 2000, two: 1500, three: 3000, four: 2500, five: 800 };
 	const make = ({ size = true, openAtLoad = false, scheduler } = {}) => {
@@ -2169,6 +2170,24 @@ const modeSpread = (img, rect) => {
 		const publish = h => m.HEIGHTS.place([[m.workspaces[2], { height: h }]]);
 		return { ...m, row, writes, publish };
 	};
+	{ const m = make(), part = (id, skipped) => ({ dataset: { sectionId: id }, own: 1, skipped, shown: 0 });
+		m.open('here'); m.mount('one'); m.paint();
+		const visible = part('one-a', false), skipped = part('one-b', true);
+		m.bodies.get('one').parts = [visible, skipped];
+		m.HEIGHTS.ask(null);
+		assert.deepEqual([visible.own, skipped.own, visible.shown, skipped.shown], [REAL.one / 2, REAL.one / 2, 0, 1], 'size both sections but only force layout for the one the browser skipped');
+		m.paint(); m.paint();
+		assert.deepEqual([visible.skipped, skipped.remembered], [false, REAL.one / 2], 'the visible section never loses its layout while the skipped one remembers the new height'); }
+	for (const kind of ['read', 'control']) {
+		const m = publishing('hold');
+		const el = m.page.o55pPick(), offset = m.row();
+		m.page.place.anchor = { el, offset, kind };
+		m.page.o55pPick = () => assert.fail('a held row has already been chosen');
+		m.publish(823);
+		assert.deepEqual([m.row(), m.writes], [offset, [-977]], 'the held ' + kind + ' stays in place as soon as the size changes, before the resize observer');
+		m.page.place.correct();
+		assert.deepEqual(m.writes, [-977], 'the later resize observation cannot compensate twice');
+	}
 	for (const [height, native, zoom] of [[823, 0, 1], [2300, 0, 1.25], [823, -7, 1.5], [823, -977, 1]]) {
 		const m = publishing('user', {}, native, zoom);
 		m.M.scroll -= 40;

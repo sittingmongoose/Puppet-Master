@@ -215,28 +215,24 @@ HEIGHTS.rowAt = (rows, y) => {
   return low;
 };
 
-const o55hReading = () => PLACE.mode === 'user' && !pendingScroll && !o55Landing && !HEIGHTS.going && !o55fsEdge && !o55fsEdgeHeld && !o55fsLandStep;
 HEIGHTS.place = (learned, crossing) => {
   if (!learned.length) return 0;
-  const sc = crossing || (o55hReading() && root.querySelector('#settings-document'));
-  const mark = crossing ? o55hMark(sc, sc.getBoundingClientRect().top) : sc && o55pPick(sc);
-  const from = mark && mark.getBoundingClientRect().top, drawn = [];
-  for (const [workspace, page] of learned) {
-    const body = o55hBody(workspace);
-    HEIGHTS.standing.set(workspace.id, page);
-    if (body.dataset.workspaceMounted === 'false') { body.style.minHeight = page.height + 'px'; continue; }
-    for (const section of body.querySelectorAll(':scope > .settings-section[data-section-id]')) {
-      o55fsSize(section, page.sections.get(section.dataset.sectionId));
-      drawn.push(section);
+  const shift = PLACE.correct(() => {
+    const bodies = [], sections = [];
+    for (const [workspace, page] of learned) {
+      const body = o55hBody(workspace);
+      HEIGHTS.standing.set(workspace.id, page);
+      if (body.dataset.workspaceMounted === 'false') bodies.push([body, page.height]);
+      else for (const section of body.querySelectorAll(':scope > .settings-section[data-section-id]')) sections.push([section, page.sections.get(section.dataset.sectionId)]);
     }
-  }
-  drawn.forEach(o55fsShowNow);
-  o55fsShowFor(drawn);
+    const skipped = sections.map(([section]) => section).filter(o55fsBare);
+    for (const [body, height] of bodies) body.style.minHeight = height + 'px';
+    for (const [section, size] of sections) o55fsSize(section, size);
+    skipped.forEach(o55fsShowNow);
+    o55fsShowFor(skipped);
+  }, crossing);
   PLACE.sizeEnd();
-  if (!mark) return 0;
-  const shift = (mark.getBoundingClientRect().top - from) / o55pZoom();
-  if (crossing) return shift;
-  if (shift) o55pWrite(sc, sc.scrollTop + shift);
+  return shift;
 };
 HEIGHTS.owe = () => {
   if (HEIGHTS.job) return;
@@ -274,7 +270,6 @@ HEIGHTS.ask = sectionId => {
   const last = pages.findIndex(workspace => (workspace.sections || []).some(section => section.id === sectionId));
   HEIGHTS.place(waiting.filter(workspace => last < 0 || pages.indexOf(workspace) <= last).map(workspace => [workspace, HEIGHTS.learn(workspace, now)]));
 };
-const o55hMark = (sc, top) => [...sc.querySelectorAll('.workspace-separator, [data-section-id], .setting-row')].find(node => { const box = node.getBoundingClientRect(); return box.height && box.top >= top; }) || sc.querySelector('.settings-end-space');
 function o55hWay(sc, by) {
   const waiting = o55hWaiting();
   if (!waiting.length) return [];

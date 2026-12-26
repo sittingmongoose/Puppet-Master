@@ -184,14 +184,18 @@ function o55pLetGo(sc) {
   if (cutShort || (a.top ? at < 1 : el && stands(o55pTop(el, sc), a.offset))) PLACE.own = at;
   else PLACE.user();
 }
-/* take back whatever moved the anchor; runs in the ResizeObserver (layout done, frame not yet painted) */
-PLACE.correct = function () {
-  const sc = o55pScroller();
-  if (!o55pShown(sc)) return;
-  o55pLetGo(sc);
-  const a = this.anchor;
-  if (this.mode !== 'hold' || !a || a.top) return;
-  let el = o55pResolve(a, sc), want = a.offset;
+const o55pReading = () => PLACE.mode === 'user' && !pendingScroll && !o55Landing && !HEIGHTS.going && !o55fsEdge && !o55fsEdgeHeld && !o55fsLandStep;
+const o55pCrossing = (sc, top) => [...sc.querySelectorAll('.workspace-separator, [data-section-id], .setting-row')].find(node => { const box = node.getBoundingClientRect(); return box.height && box.top >= top; }) || sc.querySelector('.settings-end-space');
+PLACE.correct = function (change, crossing) {
+  const sc = crossing || o55pScroller();
+  if (!o55pShown(sc)) { if (change) change(); return 0; }
+  if (!crossing) o55pLetGo(sc);
+  const a = !crossing && this.mode === 'hold' && this.anchor;
+  let el = crossing ? o55pCrossing(sc, sc.getBoundingClientRect().top) : change && o55pReading() && o55pPick(sc);
+  let want = el ? o55pTop(el, sc) : a && a.offset;
+  if (change) change();
+  if (!el && (!a || a.top)) return 0;
+  if (a) el = o55pResolve(a, sc);
   if (!el) {
     const n = a.near.find(r => o55pResolve(r, sc));
     if (!n) return;
@@ -200,10 +204,11 @@ PLACE.correct = function () {
     o55pWatch(sc, el);
   }
   let d = o55pTop(el, sc) - want;
+  if (crossing) return d;
   if (Math.abs(d) < .5) return;
-  const reserve = o55pReserveH(sc);
+  const reserve = a ? o55pReserveH(sc) : 0;
   if (d > 0 && reserve > 0) { const take = Math.min(reserve, d); o55pSetReserve(sc, reserve - take); d -= take; }
-  if (sc.scrollTop + d < 0) { o55pSetReserve(sc, o55pReserveH(sc) - (sc.scrollTop + d)); if (sc.scrollTop) o55pWrite(sc, 0); return; }
+  if (a && sc.scrollTop + d < 0) { o55pSetReserve(sc, o55pReserveH(sc) - (sc.scrollTop + d)); if (sc.scrollTop) o55pWrite(sc, 0); return; }
   if (Math.abs(d) >= .5) o55pWrite(sc, sc.scrollTop + d);   /* at the bottom the rest cannot be taken back */
 };
 
