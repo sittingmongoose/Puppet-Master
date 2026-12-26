@@ -3810,6 +3810,8 @@ export async function heldReportsRoute(t, surface) {
 export const HEIGHTS_PASS = { event: 'pm-settings-heights-ready', wait: 150000 };
 const passes = (f) => f.evaluate(() => window.__pscPasses || 0);
 const passAfter = (f, count) => f.waitForFunction((n) => (window.__pscPasses || 0) > n, count, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+const passedNow = (f) => f.evaluate(() => window.PM51.heights?.passed);
+const measuredSince = (f, was) => f.waitForFunction((state) => { const held = window.PM51.heights; return !held || held.passed !== state && held.passed === `${held.version}|${held.look}`; }, was, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
 export const AFTER_CHANGE = {
 	appearance: {
 		'UI scale 125%': ['general.visual.ui-scale', '125%'], 'density Compact': ['general.visual.interface-density', 'Compact'], 'padding 1.25x': ['general.visual.padding-scale', '1.25x'],
@@ -3860,8 +3862,9 @@ async function afterChange(t, surface, look, change) {
 			await openChapter(f, other); await openChapter(f, ch);
 			if (moment === AFTER_CHANGE.moments[1]) await openChapter(f, other);
 			await atRest(t, f);
-			const count = await passes(f), applied = await change.apply(f);
+			const count = await passes(f), was = await passedNow(f), applied = await change.apply(f);
 			const passed = change.alters ? await passAfter(f, count) : false;
+			if (change.heights && applied) await measuredSince(f, was);
 			await atRest(t, f);
 			if (moment === AFTER_CHANGE.moments[1]) await pressChapter(f, ch);
 			else await restAtTop(t, f);
@@ -3907,7 +3910,7 @@ export async function afterChangeRoute(t, surface, kind, name) {
 		} : {
 			name, alters, load, heights: true,
 			before: () => t.viewport(1920, 1080), start: () => t.viewport(1920, 1080),
-			atFinished: async (f) => { const count = await passes(f); await f.evaluate(setSetting, setting); if (alters) await passAfter(f, count); await atRest(t, f); },
+			atFinished: async (f) => { const count = await passes(f), was = await passedNow(f), applied = await f.evaluate(changeSetting, setting); if (alters) await passAfter(f, count); if (applied) await measuredSince(f, was); await atRest(t, f); },
 			apply: (f) => f.evaluate(changeSetting, setting)
 		};
 		const list = await afterChange(t, surface, look, change);
