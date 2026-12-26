@@ -1157,7 +1157,7 @@ const modeSpread = (img, rect) => {
 	for (; j < code.length; j++) { if (code[j] === '{') depth++; else if (code[j] === '}' && --depth === 0) break; }
 	const body = code.slice(at, code.indexOf('\n', j) + 1);
 	assert.match(body, /\}, \{ passive: false \}\);\n$/, 'not passive and not capturing: it runs after the document\'s horizontal-strip wheel');
-	for (const g of ['!e.cancelable', 'e.defaultPrevented', 'e.ctrlKey', 'e.shiftKey', 'e.deltaMode !== 0', 'Math.abs(e.deltaX) > Math.abs(e.deltaY)', 'const carried = o55fsCarried.get(e), target = carried || e.target;', '!sc.contains(target)', '!carried && !HEIGHTS.going && Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP', 'Math.abs(to - top) < 1', 'o55fsInnerTakes(target, sc, e.deltaY)'])
+	for (const g of ['!e.cancelable', 'e.defaultPrevented', 'e.ctrlKey', 'e.shiftKey', 'e.deltaMode !== 0', 'Math.abs(e.deltaX) > Math.abs(e.deltaY)', 'const carried = o55fsCarried.get(e), target = carried || e.target;', '!sc.contains(target)', 'const distance = e.deltaY / o55pZoom();', '!carried && !HEIGHTS.going && Math.abs(distance) < sc.clientHeight * O55FS_JUMP', 'Math.abs(to - top) < 1', 'o55fsInnerTakes(target, sc, distance)'])
 		assert.ok(body.includes(g), `the jump's guard: ${g}`);
 	assert.ok(body.indexOf('o55fsInnerTakes(') < body.indexOf('e.preventDefault()'), 'every guard runs before the cancel');
 	const jump = Number((code.match(/\nconst O55FS_JUMP = ([\d.]+);/) || [])[1]);
@@ -1178,7 +1178,7 @@ const modeSpread = (img, rect) => {
 	const src = [cut('let o55fsWheelJump', ';'), cut('const o55fsCarried', ';'), cut('const O55FS_JUMP', ';'), cut('function o55fsClearWheelJump(', '\n}\n'), cut('function o55fsTakeWheelJump(', '\n}\n'), cut('function o55fsInnerTakes(', '\n}\n'), cut("window.addEventListener('wheel', e => {", '}, { passive: false });'), 'return { reset: o55fsClearWheelJump, take: o55fsTakeWheelJump, pending: () => !!o55fsWheelJump };'].join('\n');
 	class Node { constructor(o) { Object.assign(this, { parentElement: null, scrollTop: 0, scrollHeight: 50, clientHeight: 50, style: {} }, o); } }
 	class Element extends Node {}
-	const make = (clamp = 19100, through = () => 0, reach = () => false) => {
+	const make = (clamp = 19100, through = () => 0, reach = () => false, zoom = 1) => {
 		const sc = new Element({ id: 'settings-document', scrollHeight: 20000, clientHeight: 900, scrollTop: 1000, jumps: [] }), asked = [];
 		sc.contains = (n) => { for (let x = n; x; x = x.parentElement) if (x === sc) return true; return false; };
 		sc.scrollTo = (o) => { sc.jumps.push(o); sc.scrollTop = Math.min(o.top, clamp); };
@@ -1186,7 +1186,7 @@ const modeSpread = (img, rect) => {
 		let listener = null;
 		const win = { addEventListener: (type, fn) => { if (type === 'wheel') listener = fn; } };
 		const HEIGHTS = { going: null, through: (at, by) => { asked.push({ by, sc: at === sc, moved: sc.jumps.length }); return through(at, by); }, reach: (at, by, land) => { if (reach(at, by)) HEIGHTS.going = { by, land }; return !!HEIGHTS.going; } };
-		const ownership = new Function('root', 'window', 'getComputedStyle', 'Node', 'Element', 'HEIGHTS', src)(root, win, (n) => n.style, Node, Element, HEIGHTS);
+		const ownership = new Function('root', 'window', 'getComputedStyle', 'Node', 'Element', 'HEIGHTS', 'o55pZoom', src)(root, win, (n) => n.style, Node, Element, HEIGHTS, () => zoom);
 		assert.equal(typeof listener, 'function', 'the listener was registered');
 		const wheel = (target, deltaY, o = {}) => { const e = { target, deltaY, deltaX: 0, deltaMode: 0, cancelable: true, defaultPrevented: false, ctrlKey: false, shiftKey: false, ...o, preventDefault() { e.defaultPrevented = true; } }; listener(e); return e; };
 		return { sc, wheel, ownership, asked, HEIGHTS };
@@ -1247,6 +1247,21 @@ const modeSpread = (img, rect) => {
 		sc.scrollTop = 8505;
 		wheel(sc, delta);
 		assert.deepEqual(sc.jumps, [{ top: after + residual + delta, behavior: 'instant' }], 'after ' + name + ' the wheel starts from the current position and applies the remaining shift once');
+	}
+	for (const zoom of [1, 1.25, 1.5]) {
+		const m = make(19100, () => 0, () => false, zoom);
+		const small = m.wheel(m.sc, 449 * zoom);
+		assert.deepEqual([small.defaultPrevented, m.asked.length], [false, 0], 'a wheel below half the painted view stays native at ' + zoom + 'x');
+		m.wheel(m.sc, 450 * zoom);
+		m.wheel(m.sc, -600 * zoom);
+		assert.deepEqual([m.asked.map(a => a.by), m.sc.jumps.map(j => j.top)], [[450, -600], [1450, 850]], 'wheel distances land once in page pixels in both directions at ' + zoom + 'x');
+		const seen = [], waiting = make(19100, () => 0, (sc, by) => { seen.push(by); return true; }, zoom);
+		waiting.wheel(waiting.sc, 800 * zoom);
+		waiting.wheel(waiting.sc, 120);
+		const { by, land } = waiting.HEIGHTS.going;
+		waiting.HEIGHTS.going = null;
+		land(by);
+		assert.deepEqual([seen, by, waiting.sc.scrollTop], [[800], 800 + 120 / zoom, 1800 + 120 / zoom], 'measurement and a following notch share the same page units at ' + zoom + 'x');
 	}
 	console.log('PASS FO-250 long-wheel jump run on stand-ins: notches left alone, one instant jump over rows, contained or movable inner scrollers keep the wheel');
 }
@@ -2757,7 +2772,7 @@ const modeSpread = (img, rect) => {
 		g.document.body = body;
 		g.window.addEventListener = (name, fn) => (listeners[name] ||= []).push(fn);
 		sc.scrollTo = o => { sc.scrollTop = o.top; };
-		Object.assign(g, { Node: Element, Element, navigator: { platform: 'Linux' }, o55fsCold: () => kind === 'title', o55fsUnlaid: () => false, o55fsInteractive: () => true,
+		Object.assign(g, { Node: Element, Element, navigator: { platform: 'Linux' }, o55pZoom: () => 1, o55fsCold: () => kind === 'title', o55fsUnlaid: () => false, o55fsInteractive: () => true,
 			o55fsEdgeScroll: node => { node.scrollTop = node.scrollHeight - node.clientHeight; }, o55fsMountNear: () => {}, o55fsFillNear: () => {}, o55fsShowNear: () => {}, HEIGHTS: { reach: () => false, through: () => 0 },
 			getComputedStyle: n => n.kind === 'roster' ? { overflowY: 'auto', overscrollBehaviorY: 'contain' } : {} });
 		runInNewContext(between(fs, 'const O55FS_STEP_KEYS', 'let o55fsStepAt') + between(fs, 'const O55FS_MAC', ';\n') + ';\n'

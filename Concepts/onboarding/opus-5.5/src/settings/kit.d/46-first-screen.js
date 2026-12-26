@@ -852,8 +852,10 @@ window.addEventListener('wheel', e => {
   if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.deltaMode !== 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   const sc = root.querySelector('#settings-document');
   const carried = o55fsCarried.get(e), target = carried || e.target;
-  if (!sc || !(target instanceof Node) || !sc.contains(target) || (!carried && !HEIGHTS.going && Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP)) return;
-  if (o55fsInnerTakes(target, sc, e.deltaY)) return;
+  if (!sc || !(target instanceof Node) || !sc.contains(target)) return;
+  const distance = e.deltaY / o55pZoom();
+  if (!carried && !HEIGHTS.going && Math.abs(distance) < sc.clientHeight * O55FS_JUMP) return;
+  if (o55fsInnerTakes(target, sc, distance)) return;
   const land = by => {
     const shift = HEIGHTS.through(sc, by);
     const top = sc.scrollTop + shift, to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + by));
@@ -863,8 +865,8 @@ window.addEventListener('wheel', e => {
     if (Math.abs(landed - top) >= 1) o55fsWheelJump = { sc, top: landed, consumed: false, held: false };
     return true;
   };
-  if (HEIGHTS.going) HEIGHTS.going.by += e.deltaY;
-  else if (!HEIGHTS.reach(sc, e.deltaY, land) && !land(e.deltaY)) return;
+  if (HEIGHTS.going) HEIGHTS.going.by += distance;
+  else if (!HEIGHTS.reach(sc, distance, land) && !land(distance)) return;
   e.preventDefault();
 }, { passive: false });
 /* These global keys belong to Settings only while its panel can receive input. Onboarding leaves the active class
