@@ -115,7 +115,7 @@ async function sourceTab(f, tab) {
 }
 async function doctor(f) {
 	await f.evaluate(() => PM51.go('system', 'doctor'));
-	await f.waitForSelector(`${DOCTOR}[data-workspace-mounted="true"]`, { timeout: 15000 });
+	await f.locator(`${DOCTOR}[data-workspace-mounted="true"]`).first().waitFor({ timeout: 15000 });
 	await sleep(f, 900);
 }
 async function click(locator) {

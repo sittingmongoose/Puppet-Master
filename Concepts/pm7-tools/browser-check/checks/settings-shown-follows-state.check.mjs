@@ -14,7 +14,7 @@ async function openSpace(t, ws) {
 		await frames(f, 150);
 		if (!(await f.evaluate((w) => !!document.querySelector(`#pm-settings-root .workspace-tab[data-workspace="${w}"]`), ws))) continue;
 		await f.evaluate(([d, w]) => window.PM51.go(d, w), [domain, ws]);
-		await f.waitForSelector(`[data-continuous-workspace-body="${ws}"][data-workspace-mounted="true"]`, { timeout: 15000 });
+		await f.locator(`[data-continuous-workspace-body="${ws}"][data-workspace-mounted="true"]`).first().waitFor({ timeout: 15000 });
 		await frames(f, 250);
 		return f;
 	}

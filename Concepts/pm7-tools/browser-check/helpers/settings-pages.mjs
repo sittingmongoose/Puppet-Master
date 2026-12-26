@@ -3,7 +3,7 @@ export const frames = f => f.evaluate(() => new Promise(done => requestAnimation
 export async function goPage(f, page) {
 	await f.evaluate((p) => window.PM51.go(p.domain, p.ws), page);
 	if (page.ws) {
-		await f.waitForSelector(`[data-continuous-workspace-body="${page.ws}"][data-workspace-mounted="true"]`, { timeout: 15000 });
+		await f.locator(`[data-continuous-workspace-body="${page.ws}"][data-workspace-mounted="true"]`).first().waitFor({ timeout: 15000 });
 		await f.evaluate((p) => {
 			const tab = p.tab && document.querySelector(`[data-continuous-workspace-body="${p.ws}"] .manager-tab[data-tab="${p.tab}"]`);
 			if (tab && !tab.classList.contains('active')) tab.click();

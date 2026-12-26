@@ -23,7 +23,7 @@ async function go(f, domain, ws, tab) {
 		if (!document.querySelector('#panel-settings.active')) document.getElementById('tab-settings').click();
 		window.PM51.go(d, w);
 	}, [domain, ws]);
-	await f.waitForSelector(`[data-continuous-workspace-body="${ws}"][data-workspace-mounted="true"]`, { timeout: 15000 });
+	await f.locator(`[data-continuous-workspace-body="${ws}"][data-workspace-mounted="true"]`).first().waitFor({ timeout: 15000 });
 	await frames(f);
 	if (tab) {
 		await f.evaluate(([w, id]) => { window.PM51.setTab(w, id); window.PM51.refresh(w, { swap: false }); }, [ws, tab]);

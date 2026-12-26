@@ -145,7 +145,7 @@ async function goPage(walk, page) {
 	const f = walk.f;
 	await f.evaluate((p) => window.PM51.go(p.domain, p.ws), page);
 	if (page.ws) {
-		await f.waitForSelector(`[data-continuous-workspace-body="${page.ws}"][data-workspace-mounted="true"]`, { timeout: 15000 }).catch(() => {});
+		await f.locator(`[data-continuous-workspace-body="${page.ws}"][data-workspace-mounted="true"]`).first().waitFor({ timeout: 15000 }).catch(() => {});
 		await f.evaluate((p) => {
 			const b = document.querySelector(`[data-continuous-workspace-body="${p.ws}"]`);
 			const tab = b && p.tab && b.querySelector(`.manager-tab[data-tab="${p.tab}"]`);
