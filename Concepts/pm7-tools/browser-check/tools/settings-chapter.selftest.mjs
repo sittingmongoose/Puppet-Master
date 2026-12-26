@@ -1933,7 +1933,7 @@ const modeSpread = (img, rect) => {
 			querySelectorAll: () => here().workspaces.map((w) => ({ getBoundingClientRect: () => { const b = at(w.id); return { top: b.top - HEAD, bottom: b.top, height: HEAD, width: 800 }; } })) };
 		const root = { querySelector: (q) => { if (q === '#settings-document') return sc.gone ? null : Object.assign(sc, { clientHeight: M.view, isConnected: true }); const id = (q.match(/body="([^"]+)"/) || [])[1]; return id && here().workspaces.some((w) => w.id === id) ? bodies.get(id) : null; }, addEventListener: (type, fn) => { on[type] = fn; } };
 		const PM51 = {}, o55fs = { get seq() { return M.seq; }, unsized: false, pending: new Set() }, ends = [];
-		const render = (w) => { M.clock += M.piece; if (M.drawn) M.drawn(w.id); callbacks.set(`cb-${++M.serial}`, w.id); return `<p data-callback="cb-${M.serial}">${w.id} ${M.text[w.id] || ''}</p>`; };
+		const render = (w) => { M.clock += M.piece; if (M.drawn) M.drawn(w.id); callbacks.set(`cb-${++M.serial}`, w.id); return `<p data-callback="cb-${M.serial}" style="contain-intrinsic-size:auto ${PM51.heights.standIn()}px">${w.id} ${M.text[w.id] || ''}</p>`; };
 		const copy = (w) => { M.copies++; M.clock += M.piece; const parts = w.sections.map((s) => ({ part: s.id, dataset: { sectionId: s.id }, children: [], matches: () => false, querySelectorAll: () => ({ length: 99 }) })); return { querySelector: () => ({ whole: w, children: parts, matches: () => false, querySelectorAll: (q) => (q === '*' ? { length: 100 * parts.length } : parts) }) }; };
 		const read = ({ workspace: w, sizes }, live) => { M.clock += M.piece; const whole = live.some((part) => part.whole); log.push(whole ? w.id : live.map((part) => part.part).join('+')); if (M.asks === w.id) { M.asks = null; M.fonts = 'loading'; } const each = M.real[w.id] / w.sections.length; live.forEach((part) => sizes.set(part, part.whole ? M.real[w.id] : each));
 			return { height: [...sizes.values()].reduce((sum, height) => sum + height, 0), fits: whole || M.loose !== w.id, read: w.sections.filter((s) => whole || live.some((part) => s.id === part.part)).map((s) => [s.id, { height: each, list: each - HEAD, rows: [0, 10], inner: 1, listTop: HEAD }]).reverse() }; };
@@ -1975,6 +1975,15 @@ const modeSpread = (img, rect) => {
 		m.paint(); m.rest(); assert.deepEqual([m.log, m.height('two')], [['two-a', 'two-b'], 1700], 'only the page that now reads differently is measured again');
 		for (const name of ['data-pm-page-transition', 'data-pm-still', 'data-pm-switch', 'data-pm-switch-layer', 'data-lg-inactive', 'data-lg-tbmenu', 'data-lg-frost', 'data-lg-wall-hold', 'data-ab-goal']) { m.log.length = 0; m.change(name, 'on'); assert.deepEqual([m.open('here').every(Boolean), m.paint(), m.rest(), m.log], [true, [], 1, []], `${name} says what is going on, not how the page looks: every height stays known`); }
 		m.M.view = 850; m.open('there'); assert.equal(m.HEIGHTS.standIn(), VIEW); m.paint(); assert.equal(m.HEIGHTS.standIn(), 850, 'one view is what the document shows, without the bar above it'); m.M.view = 700; m.M.resize(1000, VIEW - 150); assert.equal(m.HEIGHTS.standIn(), 700); }
+	{
+		const m = make();
+		m.open('here'); m.paint(); m.rest(); m.log.length = 0;
+		m.M.view = VIEW - 35; m.open('there'); m.paint();
+		assert.equal(m.HEIGHTS.standIn(), VIEW - 35, 'the previous chapter has a taller toolbar and a shorter view');
+		m.M.state.settings.unrelated = 1;
+		assert.deepEqual(m.open('here'), [true, true, true, true, true], 'a different chapter view is not a change to measured content');
+		assert.deepEqual(m.log, [], 'the content comparison needs no layout even with different toolbar heights');
+	}
 	{
 		const m = make();
 		let row = 'old';

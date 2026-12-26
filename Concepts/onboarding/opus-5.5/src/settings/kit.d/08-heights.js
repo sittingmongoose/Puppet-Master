@@ -203,7 +203,7 @@ HEIGHTS.section = (section, workspace) => {
   const page = HEIGHTS.known(workspace);
   return page && page.sections.get(section.id) || null;
 };
-HEIGHTS.standIn = () => HEIGHTS.view || window.innerHeight;
+HEIGHTS.standIn = () => HEIGHTS.measuring ? 0 : HEIGHTS.view || window.innerHeight;
 const o55hView = tall => { HEIGHTS.view = root.querySelector('#settings-document')?.clientHeight || tall; };
 HEIGHTS.typical = () => {
   const held = [...HEIGHTS.pages.values()].flatMap(page => [...page.sections.values()]).filter(section => section.list), sum = read => held.reduce((all, section) => all + read(section), 0);
