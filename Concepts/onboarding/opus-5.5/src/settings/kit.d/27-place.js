@@ -236,15 +236,25 @@ PLACE.sizeEnd = function (sc, end) {
   end.style.height = Math.round(next * 100) / 100 + 'px';
   if (followEnd) o55pWrite(sc, sc.scrollHeight - sc.clientHeight);
 };
+function o55pStoreBox(target, { contentRect, borderBoxSize, zoom }) {
+  const view = target.id === 'settings-document';
+  let height;
+  if (contentRect) height = view ? contentRect.height : (borderBoxSize?.[0]?.blockSize ?? contentRect.height);
+  else if (view) {
+    const cs = getComputedStyle(target);
+    height = target.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+  } else height = target.getBoundingClientRect().height / zoom;
+  o55pBoxHeights.set(target, height);
+}
 PLACE.sizeEndNow = function (sc) {
   if (!sc || !sc.isConnected) return;
-  const cs = getComputedStyle(sc);
-  o55pBoxHeights.set(sc, sc.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0));
+  const screen = { zoom: o55pZoom() };
+  o55pStoreBox(sc, screen);
   const blocks = sc.querySelectorAll('[data-workspace-block]'), block = blocks[blocks.length - 1];
   const body = block && block.querySelector('[data-continuous-workspace-body]');
   if (!body) return;
-  o55pBoxHeights.set(body, body.getBoundingClientRect().height);
-  for (const s of body.querySelectorAll('[data-section-id]')) if (s.parentElement.closest('[data-section-id]') === null) o55pBoxHeights.set(s, s.getBoundingClientRect().height);
+  o55pStoreBox(body, screen);
+  for (const s of body.querySelectorAll('[data-section-id]')) if (s.parentElement.closest('[data-section-id]') === null) o55pStoreBox(s, screen);
   this.sizeEnd(sc);
 };
 sizeSettingsEndSpace = function (scroller, end) {
@@ -270,10 +280,7 @@ function o55pApplyWatch(want) {
 /* Layout is done when this runs, so reading it costs nothing. The end space is sized here too: nothing the observer
    watches changes size when it does (the document column and the end space itself are left out on purpose). */
 function o55pOnResize(entries) {
-  entries.forEach(entry => {
-    const box = entry.borderBoxSize && entry.borderBoxSize[0];
-    o55pBoxHeights.set(entry.target, entry.target.id === 'settings-document' ? entry.contentRect.height : box ? box.blockSize : entry.contentRect.height);
-  });
+  entries.forEach(entry => o55pStoreBox(entry.target, entry));
   if (PLACE.mode !== 'hold' && !o55pSettle) o55pSettleSoon();   /* e.g. Settings shown again while a landing was pending */
   PLACE.correct();
   PLACE.sizeEnd();

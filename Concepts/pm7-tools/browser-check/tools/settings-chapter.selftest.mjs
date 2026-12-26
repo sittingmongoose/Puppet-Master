@@ -2343,16 +2343,36 @@ const modeSpread = (img, rect) => {
 	{ const m = make(); m.sc.scrollTop = 18800; m.key('PageDown'); assert.equal(m.key('PageDown').defaultPrevented, undefined, 'at the end the key stays the browser\'s'); assert.deepEqual(m.jumps, [19100], 'which a step before it stops at'); }
 	for (const [name, o] of [['a widget\'s own key', { owner: 'other' }], ['a chapter with every page drawn', { cold: false }]]) { const m = make(o); assert.equal(m.key('PageDown').defaultPrevented, undefined); assert.deepEqual(m.jumps, [], `${name} stays the browser's`); }
 
-	const place = read('kit.d/27-place.js'), own = place.slice(place.indexOf('const o55pBoxHeights'), place.indexOf('PLACE.sizeEndNow =')), open = read('kit.d/46-first-screen.js').match(/\nconst o55fsOpen = .*/)[0];
+	const place = read('kit.d/27-place.js'), own = place.slice(place.indexOf('const o55pBoxHeights'), place.indexOf('sizeSettingsEndSpace =')), resize = place.slice(place.indexOf('function o55pOnResize('), place.indexOf('function o55pWatch(')), open = read('kit.d/46-first-screen.js').match(/\nconst o55fsOpen = .*/)[0];
 	const LAST = 330, VIEW = 900, REST = 20000, ENDS = VIEW - LAST + 48;
-	const page = ({ mounted, held, waiting = 0, drawn = null }) => {
+	const page = ({ mounted, held, waiting = 0, drawn = null, zoom = 1 }) => {
 		const section = { parentElement: { closest: () => null }, closest: () => null }, body = { dataset: { continuousWorkspaceBody: 'last', workspaceMounted: String(mounted) }, querySelectorAll: () => drawn == null ? [] : [section] };
 		const end = { style: {} }, sc = { scrollTop: 0, clientHeight: VIEW, rest: REST, get scrollHeight() { return sc.rest + (parseFloat(end.style.height) || 0); }, querySelectorAll: () => [{}, { querySelector: () => body }], querySelector: () => end };
 		const PLACE = { correct() {} }, HEIGHTS = { standing: new Map(held == null ? [] : [['last', { last: held }]]) }, o55fs = { pending: { size: waiting } };
-		const boxes = new Function('PLACE', 'HEIGHTS', 'o55fs', 'o55pScroller', 'o55pWrite', `${open}\n${own}\nreturn o55pBoxHeights;`)(PLACE, HEIGHTS, o55fs, () => sc, () => {});
+		const { boxes, observe } = new Function('PLACE', 'HEIGHTS', 'o55fs', 'o55pScroller', 'o55pWrite', 'o55pZoom', 'getComputedStyle',
+			`${open}\n${own}\n${resize}\nreturn { boxes: o55pBoxHeights, observe: o55pOnResize };`)(PLACE, HEIGHTS, o55fs, () => sc, () => {}, () => zoom, () => ({ paddingTop: '6px', paddingBottom: '10px' }));
 		boxes.set(sc, VIEW); boxes.set(body, 5000); if (drawn != null) boxes.set(section, drawn);
-		PLACE.sizeEnd(); return { sc, end, PLACE, HEIGHTS, body, boxes, section, o55fs, height: () => end.style.height };
+		PLACE.sizeEnd(); return { sc, end, PLACE, HEIGHTS, body, boxes, observe, section, o55fs, height: () => end.style.height };
 	};
+	for (const zoom of [1, 1.25, 1.5]) {
+		const m = page({ mounted: true, held: LAST, drawn: LAST, zoom });
+		Object.assign(m.sc, { id: 'settings-document', isConnected: true, clientHeight: VIEW + 16 });
+		m.PLACE.mode = 'hold';
+		const sizes = [[m.body, 5000.25], [m.section, 344]];
+		for (const [target, height] of sizes) target.getBoundingClientRect = () => ({ height: zoom * height });
+		for (const target of [m.sc, m.body, m.section]) m.boxes.delete(target);
+		const seen = () => [m.boxes.get(m.sc), ...sizes.map(([target]) => m.boxes.get(target)), m.height()];
+		m.PLACE.sizeEndNow(m.sc);
+		assert.deepEqual(seen(), [VIEW, 5000.25, 344, '604px'], `End stores the unscaled view and section heights at ${zoom}x`);
+		const view = { target: m.sc, contentRect: { height: VIEW + 4 }, borderBoxSize: [{ blockSize: VIEW + 20 }] };
+		const changed = sizes.map(([target, height]) => ({ target, borderBoxSize: [{ blockSize: height + 1 }], contentRect: { height: height - 9 } }));
+		m.observe([view, ...changed]);
+		assert.deepEqual(seen(), [VIEW + 4, 5001.25, 345, '607px'], `a later resize stays in page pixels at ${zoom}x`);
+		m.observe([{ target: m.section, contentRect: { height: 346 } }]);
+		assert.deepEqual(seen(), [VIEW + 4, 5001.25, 346, '606px'], 'a size report without border boxes still supplies page pixels');
+		m.PLACE.sizeEndNow(m.sc);
+		assert.deepEqual(seen(), [VIEW, 5000.25, 344, '604px'], 'returning to End uses the same units as the observed resize');
+	}
 	assert.equal(page({ mounted: false, held: LAST }).height(), `${ENDS}px`, 'the end space comes from the last section\'s real height before that page is drawn');
 	assert.equal(page({ mounted: true, held: LAST, drawn: LAST }).height(), `${ENDS}px`, 'and is the same once it is drawn');
 	assert.equal(page({ mounted: true, held: null, drawn: LAST }).height(), `${ENDS}px`, 'as on a page drawn in full that nobody measured');
