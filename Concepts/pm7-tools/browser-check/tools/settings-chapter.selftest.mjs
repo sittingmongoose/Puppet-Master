@@ -901,7 +901,7 @@ const modeSpread = (img, rect) => {
 	assert.match(code, /root\.addEventListener\('contentvisibilityautostatechange', e => \{ if \(!e\.skipped\) o55fsLaid\.add\(e\.target\); \}, true\);/, 'a section counts as laid out from the first time the browser draws it');
 	assert.match(code, /function o55fsShowNow\(s\) \{ s\.style\.contentVisibility = 'visible'; o55fsLaid\.add\(s\); \}/, 'a skipped section shown before its frame (FO-245) is laid out');
 	assert.deepEqual([(code.match(/contentVisibility = 'visible'/g) || []).length, (code.match(/o55fsShowNow/g) || []).length], [1, 3], 'and every show goes through that one place: the in-view pass and a planned jump (C2)');
-	assert.match(code, /    now\.forEach\(o55fsShowNow\);\n    shown\.push\(\.\.\.now\);\n/, 'the in-view pass hands every section it shows back to content-visibility');
+	assert.match(code, /      now\.forEach\(o55fsShowNow\);\n      shown\.push\(\.\.\.now\);\n/, 'the in-view pass hands every section it shows back to content-visibility');
 	assert.match(code, /  shows\.forEach\(o55fsShowNow\);\n  o55fsShowFor\(shows\);\n/, 'and so does a planned jump');
 	assert.match(code, /const o55fsUnlaid = sc => \[\.\.\.sc\.querySelectorAll\('\.settings-section'\)\]\.some\(s => !o55fsLaid\.has\(s\) && o55fsOpen\(s\) && o55fsBare\(s\)\);/, 'only a section of the document outside a closed disclosure counts, and only while the browser skips it');
 	assert.match(note, /const k = o55fsEdge = \{ at: performance\.now\(\), end: e\.key === 'End', top: sc\.scrollTop \};/, 'the note keeps the time, the edge and the position at the key');
