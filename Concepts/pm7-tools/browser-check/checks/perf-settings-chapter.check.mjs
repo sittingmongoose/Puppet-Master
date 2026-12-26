@@ -2912,6 +2912,200 @@ async function keyJumpRead(f, map, input, target) {
 	const seen = await f.evaluate(([search, back]) => window.__pscTrace.inputs.filter((i) => search ? i.kind === 'result' : i.kind === 'key' || i.kind === 'press').at(-back) || null, [input === KEY_JUMP.inputs[3], input === KEY_JUMP.inputs[4] ? KEY_JUMP.repeat.presses : 1]);
 	return { seen, at: { went: wheelTravel(map, at.rows, input === KEY_JUMP.inputs[0] ? 'end' : null, at.rest), target: target ? at.rows[target.row] ?? null : null } };
 }
+function holdFramesAskedByTheNextClick(untilAnotherChapterIsDrawn) {
+	const real = window.requestAnimationFrame, held = [], scrollTo = Element.prototype.scrollTo;
+	let asking = false, writes = 0;
+	Element.prototype.scrollTo = function (...args) { if (this.id === 'settings-document') writes += 1; return scrollTo.apply(this, args); };
+	window.__pscScrollWrites = () => writes;
+	const drawn = () => document.querySelector('#pm-settings-root #settings-document [data-workspace-block]')?.dataset.workspaceBlock;
+	const before = drawn(), swapped = new MutationObserver(() => { if (drawn() && drawn() !== before) { asking = false; swapped.disconnect(); } });
+	window.addEventListener('click', () => {
+		asking = true;
+		if (untilAnotherChapterIsDrawn) swapped.observe(document.querySelector('#pm-settings-root'), { childList: true, subtree: true });
+		else setTimeout(() => { asking = false; }, 0);
+	}, { capture: true, once: true });
+	window.requestAnimationFrame = (frame) => asking ? held.push(frame) : real.call(window, frame);
+	window.__pscAnotherChapterDrawn = () => !!drawn() && drawn() !== before;
+	window.__pscHeldFrames = () => held.length;
+	window.__pscRunHeldFramesHoldingTheirs = () => new Promise((done) => real.call(window, (at) => {
+		const due = held.splice(0);
+		asking = true;
+		for (const frame of due) frame(at);
+		asking = false;
+		done(held.length);
+	}));
+	window.__pscReleaseFrames = () => { window.requestAnimationFrame = real; for (const frame of held.splice(0)) real.call(window, frame); };
+}
+async function followsWithNoKey(t, f, ch, label) {
+	await openChapter(f, ch); await atRest(t, f);
+	const link = f.locator('#pm-settings-root [data-action="jump-workspace"]:visible').nth(1);
+	const workspace = await link.getAttribute('data-workspace');
+	await f.evaluate(holdFramesAskedByTheNextClick, false);
+	await link.click();
+	const held = await f.evaluate(() => window.__pscHeldFrames());
+	await f.evaluate((ws) => {
+		const grown = document.createElement('div');
+		grown.style.height = '300px';
+		document.querySelector(`#pm-settings-root [data-workspace-block="${ws}"]`).before(grown);
+	}, workspace);
+	await f.evaluate(() => window.__pscReleaseFrames()); await atRest(t, f); await t.page.waitForTimeout(WHEEL_DISTANCE.settle);
+	const from = await f.evaluate((ws) => {
+		const scroller = document.querySelector('#pm-settings-root #settings-document');
+		return Math.round(scroller.querySelector(`[data-workspace-block="${ws}"]`).getBoundingClientRect().top - scroller.getBoundingClientRect().top);
+	}, workspace);
+	await t.check(`${label}: FO-265 a jump in ${ch} with no input still ends on its target when 300 px grow above it`,
+		held > 0 && from >= 0 && from <= 26 + WHEEL_DISTANCE.tol,
+		held ? `${workspace} stands ${from} px under the top of the view; ${held} frames held by the press` : 'the press asked for no frame, so nothing was late and this load proves nothing');
+}
+export const LATE_FRAME_MOMENTS = ['before the first frame', 'while the landing is still followed'];
+export async function lateFirstFrameRoute(t, surface, ch) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const [, pageDown] = KEY_JUMP.inputs;
+	for (const look of lookFilter(t.args, { fallback: ['glass-light'], legacy: [], all: ALL })) {
+		const other = ch === 'code' ? 'general' : 'code';
+		let guarded = false;
+		const open = async () => {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { guarded = true; await setLookBySetting(t, f, look); await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await openChapter(f, other);
+			return f;
+		};
+		const ref = await open();
+		await openChapter(ref, ch);
+		const map = await ref.evaluate(wheelDistanceMap);
+		await restAtTop(t, ref); await keyJumpInput(t, ref, pageDown, null);
+		const want = (await keyJumpRead(ref, map, pageDown, null)).at.went;
+		for (const moment of LATE_FRAME_MOMENTS) {
+			const f = await open();
+			await f.evaluate(holdFramesAskedByTheNextClick, true);
+			await chapterLink(f, ch).click();
+			await f.waitForFunction(() => window.__pscAnotherChapterDrawn(), null, { timeout: 30000 });
+			const spot = await titleSpot(f);
+			await t.page.mouse.click(spot.x, spot.y);
+			const held = await f.evaluate(() => window.__pscHeldFrames());
+			const followed = moment === LATE_FRAME_MOMENTS[1] ? await f.evaluate(() => window.__pscRunHeldFramesHoldingTheirs()) : null;
+			const jumped = await f.evaluate(() => window.__pscScrollWrites());
+			await t.page.keyboard.press(pageDown); await atRest(t, f);
+			const before = (await keyJumpRead(f, map, pageDown, null)).at.went;
+			await f.evaluate(() => window.__pscReleaseFrames()); await atRest(t, f);
+			const got = (await keyJumpRead(f, map, pageDown, null)).at.went;
+			const why = !held ? 'the press asked for no frame, so nothing was late and this load proves nothing'
+				: followed === 0 ? 'the first frame asked for no other frame, so nothing was following and this load proves nothing'
+				: followed != null && !jumped ? 'the landing had not written the scroll before the key, so this load proves nothing'
+					: want == null || before == null || got == null ? 'no row in view to measure from'
+						: before <= WHEEL_DISTANCE.tol ? 'the key did not move the page while the frame was held, so this load proves nothing' : '';
+			await t.check(`${look} ${surface}: FO-265 ${pageDown} pressed ${moment} of ${ch} still stands after the frames that were late`,
+				!why && Math.abs(got - want) <= WHEEL_DISTANCE.tol,
+				why || `with the frames held the key moved ${before} px, after them ${got} px; the finished page ${want} px; ${held} frames held by the press${followed == null ? '' : `, ${followed} by its first frame, the scroll written ${jumped} times before the key`}`);
+		}
+		await followsWithNoKey(t, await open(), ch, `${look} ${surface}`);
+	}
+}
+function holdWaitsAskedByTheNextClick(wait) {
+	const frame = window.requestAnimationFrame, later = window.setTimeout, Observer = window.ResizeObserver, held = [];
+	let asking = false, holding = true, timers = 0;
+	window.addEventListener('click', () => { asking = true; later(() => { asking = false; }, 0); }, { capture: true, once: true });
+	window.requestAnimationFrame = (run) => asking ? held.push(run) : frame.call(window, run);
+	window.setTimeout = (run, ms, ...rest) => {
+		if (asking && ms === wait) { timers += 1; held.push(() => run(...rest)); return 0; }
+		return later.call(window, run, ms, ...rest);
+	};
+	window.ResizeObserver = class extends Observer {
+		constructor(run) {
+			const asked = asking;
+			super((...seen) => asked && holding ? held.push(() => run(...seen)) : run(...seen));
+		}
+	};
+	window.__pscHeldWaits = () => timers;
+	window.__pscReleaseWaits = () => {
+		holding = false;
+		Object.assign(window, { requestAnimationFrame: frame, setTimeout: later, ResizeObserver: Observer });
+		for (const run of held.splice(0)) frame.call(window, run);
+	};
+}
+export const CHAPTER_WAIT = { ms: 120, keys: ['PageDown', 'Space'] };
+export async function chapterWaitRoute(t, surface, ch) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const [, pageDown] = KEY_JUMP.inputs;
+	for (const look of lookFilter(t.args, { fallback: ['glass-light'], legacy: [], all: ALL })) {
+		const other = ch === 'code' ? 'general' : 'code';
+		let guarded = false;
+		const open = async () => {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { guarded = true; await setLookBySetting(t, f, look); await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await openChapter(f, other);
+			return f;
+		};
+		const ref = await open();
+		await openChapter(ref, ch);
+		const map = await ref.evaluate(wheelDistanceMap);
+		await restAtTop(t, ref); await keyJumpInput(t, ref, pageDown, null);
+		const want = (await keyJumpRead(ref, map, pageDown, null)).at.went;
+		for (const key of CHAPTER_WAIT.keys) {
+			const f = await open();
+			await atRest(t, f);
+			const shown = () => f.evaluate(() => document.querySelector('#pm-settings-root #settings-document [data-workspace-block]')?.dataset.workspaceBlock);
+			const old = await shown();
+			await f.evaluate(holdWaitsAskedByTheNextClick, CHAPTER_WAIT.ms);
+			await chapterLink(f, ch).click();
+			const held = await f.evaluate(() => window.__pscHeldWaits()), still = await shown(), focus = await f.evaluate(() => document.activeElement?.tagName);
+			await t.page.keyboard.press(key);
+			await f.evaluate(() => window.__pscReleaseWaits()); await atRest(t, f); await t.page.waitForTimeout(WHEEL_DISTANCE.settle);
+			const now = await shown(), got = (await keyJumpRead(f, map, pageDown, null)).at.went;
+			const paging = key === pageDown;
+			const why = !held || still !== old ? 'the chapter did not wait before changing, so this load proves nothing'
+				: !paging && focus !== 'BUTTON' ? `the focus was on ${focus}, not on the pressed button, so this load proves nothing`
+					: now === old ? 'the chapter never changed' : paging && (want == null || got == null) ? 'no row in view to measure from' : '';
+			const top = paging ? null : await f.evaluate(() => Math.round(document.querySelector('#pm-settings-root #settings-document').scrollTop));
+			await t.check(`${look} ${surface}: FO-265 ${paging ? `${key} inside the wait before ${ch} is shown moves it one step` : `${key} on the focused button inside the wait before ${ch} is shown does not page it`}`,
+				!why && (paging ? Math.abs(got - want) <= WHEEL_DISTANCE.tol : top <= WHEEL_DISTANCE.tol),
+				why || (paging ? `the view moved ${got} px; one step on the finished page ${want} px` : `the view stands at ${top} px`));
+		}
+	}
+}
+export const DETAILS_WAIT = { ms: 60, setting: 'personas.library.persona-id', inputs: ['no input', 'a wheel', 'a press beside the panel, then a wheel'] };
+export async function detailsWaitRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	const [none, wheel, dismissed] = DETAILS_WAIT.inputs;
+	for (const look of lookFilter(t.args, { fallback: ['glass-light'], legacy: [], all: ALL })) {
+		let guarded = false;
+		for (const input of DETAILS_WAIT.inputs) {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { guarded = true; await setLookBySetting(t, f, look); await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await f.evaluate((id) => window.PM51.revealSetting(id, { detail: true }), DETAILS_WAIT.setting);
+			const link = f.locator('#pm-settings-root .detail-inspector [data-action="o55-reveal"]').first();
+			await link.waitFor({ state: 'visible', timeout: 10000 });
+			await atRest(t, f);
+			await restAtTop(t, f);
+			const read = () => f.evaluate((id) => {
+				const scroller = document.querySelector('#pm-settings-root #settings-document'), view = scroller.getBoundingClientRect();
+				const rows = [...scroller.querySelectorAll(`[data-setting-id="${id}"]`)].map((n) => n.getBoundingClientRect()).filter((r) => r.height);
+				return { top: Math.round(scroller.scrollTop), shown: rows.some((r) => r.bottom > view.top && r.top < view.bottom) };
+			}, DETAILS_WAIT.setting);
+			const before = await read();
+			await f.evaluate(holdWaitsAskedByTheNextClick, DETAILS_WAIT.ms);
+			await link.click();
+			const held = await f.evaluate(() => window.__pscHeldWaits());
+			const box = await f.locator('#settings-document').boundingBox(), point = { x: box.x + 8, y: box.y + box.height * 0.6 };
+			if (input === dismissed) { await t.page.mouse.click(point.x, point.y); await f.waitForFunction(() => !document.querySelector('.detail-scrim.is-open'), null, { timeout: 10000 }); }
+			if (input !== none) { await t.page.mouse.move(point.x, point.y); await t.page.mouse.wheel(0, 1200); await atRest(t, f); }
+			const moved = await read();
+			await f.evaluate(() => window.__pscReleaseWaits()); await atRest(t, f); await t.page.waitForTimeout(WHEEL_DISTANCE.settle);
+			const final = await read();
+			const why = !held ? 'the link asked for no wait, so this load proves nothing' : before.shown ? 'the setting was already in view, so this load proves nothing'
+				: input === dismissed && Math.abs(moved.top - before.top) <= 200 ? 'the wheel did not move the view, so this load proves nothing' : '';
+			await t.check(`${look} ${surface}: FO-265 a Details link with ${input} inside its wait ${input === none ? 'shows the setting' : 'leaves the view where the input left it'}`,
+				!why && (input === none ? final.shown : Math.abs(final.top - moved.top) <= WHEEL_DISTANCE.tol),
+				why || `view at ${before.top} px before, ${moved.top} px after the input, ${final.top} px at rest; setting ${final.shown ? 'in view' : 'not in view'}`);
+		}
+	}
+}
 async function searchTarget(t, f, map) {
 	const rows = await f.evaluate((y) => Object.entries(y).sort((a, b) => b[1] - a[1]).map(([row]) => ({ row, label: document.getElementById(row)?.querySelector('.setting-label')?.textContent.trim() })).filter((r) => r.label), map.y);
 	const field = f.locator('#pm-settings-root input[placeholder^="Search settings"]').first();
@@ -2971,10 +3165,16 @@ function watchRows() {
 	window.addEventListener('keydown', note, true);
 	window.addEventListener('wheel', note, { capture: true, passive: true });
 	window.addEventListener('click', (e) => { if (e.target.closest?.('.domain-link')) seen.pressed = performance.now(); }, true);
-	const task = new MessageChannel(), next = () => requestAnimationFrame(() => task.port2.postMessage(0));
-	task.port1.onmessage = () => { if (!seen.on) return; seen.frames.push([performance.now(), read()]); next(); };
+	const beforePaint = document.createElement('div');
+	beforePaint.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;visibility:hidden;pointer-events:none';
+	document.body.append(beforePaint);
+	let nudges = 0;
+	new ResizeObserver(() => {
+		if (!seen.on) return;
+		seen.frames.push([performance.now(), read()]);
+		requestAnimationFrame(() => { beforePaint.style.width = `${(nudges++ % 2) ? 1 : 2}px`; });
+	}).observe(beforePaint);
 	seen.frames.push([performance.now(), read()]);
-	next();
 }
 const endOfView = () => { const s = document.querySelector('#pm-settings-root #settings-document'); return [s.scrollTop, s.scrollHeight]; };
 async function endAgain(t, f, input, spot) {
@@ -3349,23 +3549,23 @@ const passAfter = (f, count) => f.waitForFunction((n) => (window.__pscPasses || 
 export const AFTER_CHANGE = {
 	appearance: {
 		'UI scale 125%': ['general.visual.ui-scale', '125%'], 'density Compact': ['general.visual.interface-density', 'Compact'], 'padding 1.25x': ['general.visual.padding-scale', '1.25x'],
-		'text size 16': ['general.visual.font-size', '16'], 'another font': ['general.visual.app-font', 'Orbitron + Rajdhani (Retro)'], 'another look': ['general.visual.theme', 'Retro'],
+		'text size 16': ['general.visual.font-size', '16'], 'another font': ['general.visual.app-font', 'System Fonts'], 'another look': ['general.visual.theme', 'Retro Dark'],
 		'a setting that alters no height': ['safety.approvals.gate-seam', 'on']
 	},
 	widths: { 'from a 1920 px window to a 720 px Settings page': [1920, 720], 'from a 720 px Settings page to a 1920 px window': [720, 1920], 'staying at 1920 px': [1920, 1920] },
-	quiet: ['a setting that alters no height', 'staying at 1920 px'],
+	quiet: ['a setting that alters no height', 'padding 1.25x', 'staying at 1920 px'],
 	moments: ['while lists wait', 'between two visits'],
 	cases: { code: [5.5], general: [4] }, tall: 2
 };
 export function afterChangeVerdict(list, label) {
 	return list.flatMap((c) => {
-		const why = !c.applied ? 'the change did not take' : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'nothing was left to draw at the wheel, so this load proves nothing'
+		const why = !c.applied ? 'the change did not take, or the old value was already the new one' : c.width !== c.finishedWidth ? `the changed page is ${c.width} px wide and the finished page ${c.finishedWidth} px, so this load proves nothing` : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'nothing was left to draw at the wheel, so this load proves nothing'
 			: c.full == null || c.went == null ? 'no row in view to measure from' : '';
 		const distance = { name: `${label}: FO-265 ${c.change}, changed ${c.moment}: a long wheel into ${c.ch} goes as far as on the finished page`,
 			ok: !why && Math.abs(c.went - c.full) <= WHEEL_DISTANCE.tol,
 			detail: why || `went ${c.went} px, the finished page of another load under the new conditions ${c.full} px (${c.full - c.went} px short) for a ${c.wheel} px wheel; ${c.waiting} lists or pages still to draw at the wheel` };
 		if (c.tall === undefined) return [distance];
-		const early = !c.applied ? 'the change did not take' : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'no list was waiting when the height was read, so this load proves nothing' : '';
+		const early = !c.applied ? 'the change did not take, or the old value was already the new one' : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'no list was waiting when the height was read, so this load proves nothing' : '';
 		return [distance, { name: `${label}: FO-265 ${c.change}, changed ${c.moment}: with lists waiting the scroll height of ${c.ch} is the finished page's`,
 			ok: !early && Math.abs(c.height - c.tall) <= AFTER_CHANGE.tall,
 			detail: early || `${c.height} px with ${c.waiting} lists or pages still to draw, ${c.tall} px on the finished page of another load under the new conditions (${c.height - c.tall} px difference)` }];
@@ -3373,6 +3573,8 @@ export function afterChangeVerdict(list, label) {
 }
 const scrollHeightNow = () => document.querySelector('#pm-settings-root #settings-document').scrollHeight;
 const setSetting = ([id, value]) => { window.PM12_KIMI.setSettingFromHost(id, value); return String(window.PM51.value(id)) === String(value); };
+const changeSetting = ([id, value]) => { const was = String(window.PM51.value(id)); window.PM12_KIMI.setSettingFromHost(id, value); return was !== String(value) && String(window.PM51.value(id)) === String(value); };
+const documentWidthNow = () => document.querySelector('#pm-settings-root #settings-document').clientWidth;
 async function afterChange(t, surface, look, change) {
 	const list = [];
 	for (const [ch, cases] of askedChapters(t, AFTER_CHANGE.cases)) {
@@ -3384,6 +3586,7 @@ async function afterChange(t, surface, look, change) {
 		const { map, box, full, wheelFor } = await finishedDistances(t, ref, cases);
 		await atRest(t, ref);
 		const tall = change.heights ? await ref.evaluate(scrollHeightNow) : undefined;
+		const finishedWidth = change.widths ? await ref.evaluate(documentWidthNow) : undefined;
 		await logTrace(t, ref, `${look} ${surface} ${change.name} ${ch} finished`);
 		for (const moment of AFTER_CHANGE.moments) for (const where of cases) {
 			await change.start();
@@ -3400,9 +3603,10 @@ async function afterChange(t, surface, look, change) {
 			const now = await f.locator('#settings-document').boundingBox();
 			await t.page.mouse.move(now.x + now.width * 0.65, now.y + now.height * 0.55);
 			const height = change.heights ? await f.evaluate(scrollHeightNow) : undefined;
+			const width = change.widths ? await f.evaluate(documentWidthNow) : undefined;
 			await t.page.mouse.wheel(0, wheelFor(where)); await atRest(t, f);
 			const at = await f.evaluate(wheelDistanceWhere), wheel = await lastInput(f, 'wheel');
-			list.push({ tall, height, change: change.name, moment, ch, where, alters: change.alters, applied, passed, wheel: wheelFor(where), full: full[where], went: wheelTravel(map, at.rows, where, at.rest), waiting: wheel?.waiting ?? 0 });
+			list.push({ tall, height, finishedWidth, width, change: change.name, moment, ch, where, alters: change.alters, applied, passed, wheel: wheelFor(where), full: full[where], went: wheelTravel(map, at.rows, where, at.rest), waiting: wheel?.waiting ?? 0 });
 			await logTrace(t, f, `${look} ${surface} ${change.name} ${ch} ${moment}`);
 		}
 	}
@@ -3431,18 +3635,178 @@ export async function afterChangeRoute(t, surface, kind, name) {
 		};
 		const setting = AFTER_CHANGE.appearance[name];
 		const change = kind === 'widths' ? {
-			name, alters, load,
-			before: () => t.viewport(windows[1], 1080), atFinished: async () => {}, start: () => t.viewport(windows[0], 1080),
+			name, alters, load, widths: true,
+			before: () => t.viewport(windows[0], 1080), start: () => t.viewport(windows[0], 1080),
+			atFinished: async (f) => { await passAfter(f, 0); await t.viewport(windows[1], 1080); await atRest(t, f); },
 			apply: async (f) => { await t.viewport(windows[1], 1080); await atRest(t, f); return Math.abs((await t.page.evaluate(() => window.innerWidth)) - windows[1]) < 1; }
 		} : {
 			name, alters, load, heights: true,
 			before: () => t.viewport(1920, 1080), start: () => t.viewport(1920, 1080),
 			atFinished: async (f) => { const count = await passes(f); await f.evaluate(setSetting, setting); if (alters) await passAfter(f, count); await atRest(t, f); },
-			apply: (f) => f.evaluate(setSetting, setting)
+			apply: (f) => f.evaluate(changeSetting, setting)
 		};
 		const list = await afterChange(t, surface, look, change);
 		t.log(`${look} ${surface} ${name}: ${JSON.stringify(list.map((c) => [c.ch, c.moment, c.applied, c.passed, c.wheel, c.full, c.went, c.waiting, c.tall, c.height]))}`);
 		for (const row of afterChangeVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const WHILE_WAITING = { signals: ['a font arrives', 'the language changes'], chapters: ['code', 'general'], waiting: 3, tol: 1, fills: 90000 };
+export function whileWaitingVerdict(list, label) {
+	return list.map((c) => {
+		const s = c.seen, off = (s.heights || []).reduce((worst, h) => Math.abs(h - s.before) > Math.abs(worst) ? h - s.before : worst, 0);
+		const why = !s.sent ? `never ${WHILE_WAITING.waiting} lists waiting, so the signal was not sent` : s.left !== 0 ? `${s.left} lists were still waiting at the end` : !s.frames ? 'no frame was seen after the signal' : '';
+		return { name: `${label}: FO-265 ${c.signal} while lists wait in ${c.ch}: nothing above the view's foot moves and the scroll height stays until the lists are in`,
+			ok: !why && s.moved.length === 0 && Math.abs(off) <= WHILE_WAITING.tol,
+			detail: why || `${s.waiting} lists waiting at the signal, ${s.frames} frames seen; ${s.moved.length} moves above the view's foot${s.moved.length ? ` (${s.moved.slice(0, 3).map((m) => `${m.key} by ${m.by} px`).join(', ')})` : ''}; scroll height ${s.before} px, furthest ${off} px from it while lists waited` };
+	});
+}
+function watchWhileWaiting({ signal, ch, need }) {
+	const root = document.getElementById('pm-settings-root'), seen = window.__pscSignal = { sent: false, waiting: 0, left: null, before: null, heights: [], moved: [], frames: 0, done: false };
+	const waitingLists = (sc) => [...sc.querySelectorAll('[data-o55-fill], [data-o55-fill-head]')].filter((n) => !n.closest('details:not([open])')).length;
+	const places = (sc) => {
+		const base = sc.getBoundingClientRect().top, at = new Map();
+		for (const node of sc.querySelectorAll('[data-section-id], .setting-row[id]')) {
+			const box = node.getBoundingClientRect();
+			if (!box.height || box.top - base > sc.clientHeight * 1.5) continue;
+			let slide = 0;
+			for (let n = node; n && n !== sc; n = n.parentElement) { const { transform } = getComputedStyle(n); if (transform !== 'none') slide += new DOMMatrixReadOnly(transform).m42; }
+			const top = box.top - slide - base;
+			if (top < sc.clientHeight) at.set(node.dataset.sectionId || node.id, top);
+		}
+		return at;
+	};
+	const task = new MessageChannel();
+	let was = null;
+	const next = () => requestAnimationFrame(() => task.port2.postMessage(0));
+	task.port1.onmessage = () => {
+		if (seen.done) return;
+		const sc = root.querySelector('#settings-document');
+		if (sc && window.__pscNever.opened.at(-1) === ch) {
+			const left = waitingLists(sc);
+			if (!seen.sent) {
+				if (left >= need) {
+					Object.assign(seen, { sent: true, waiting: left, before: sc.scrollHeight });
+					was = places(sc);
+					if (signal === 'a font arrives') document.fonts.dispatchEvent(new FontFaceSetLoadEvent('loadingdone'));
+					else document.documentElement.lang = 'en-GB';
+				}
+			} else if (seen.left !== 0) {
+				const now = places(sc);
+				for (const [key, top] of now) if (was.has(key) && Math.abs(top - was.get(key)) > 1) seen.moved.push({ key, by: Math.round((top - was.get(key)) * 10) / 10 });
+				was = now;
+				if (left) seen.heights.push(sc.scrollHeight);
+				seen.left = left;
+				seen.frames += 1;
+			}
+		}
+		next();
+	};
+	next();
+}
+export async function whileWaitingRoute(t, surface, signal) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const list = [];
+		let guarded = false;
+		for (const ch of WHILE_WAITING.chapters) {
+			const f = await openTracedLoad(t, surface, look);
+			if (!guarded) { await setLookBySetting(t, f, look); guarded = await guardPaintedLook(t, f, look, `${look} ${surface}`); }
+			await openChapter(f, ch === 'code' ? 'general' : 'code');
+			if (!(await passAfter(f, 0))) t.log(`no ${HEIGHTS_PASS.event} before the chapter was opened`);
+			await f.evaluate(watchWhileWaiting, { signal, ch, need: WHILE_WAITING.waiting });
+			await pressChapter(f, ch);
+			await f.waitForFunction(() => window.__pscSignal.left === 0, null, { timeout: WHILE_WAITING.fills }).catch(() => t.log('the lists were not all filled after the signal'));
+			const seen = await f.evaluate(() => { window.__pscSignal.done = true; return window.__pscSignal; });
+			list.push({ ch, signal, seen });
+			await logTrace(t, f, `${look} ${surface} ${signal} ${ch}`);
+		}
+		t.log(`${look} ${surface} ${signal}: ${JSON.stringify(list.map((c) => ({ ...c, seen: { ...c.seen, heights: [...new Set(c.seen.heights)], moved: c.seen.moved.slice(0, 8) } })))}`);
+		for (const row of whileWaitingVerdict(list, `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
+	}
+}
+
+export const LATE_FONT = { ch: 'code', family: 'pm-held-late', donor: 'PM NieR Mono', url: 'https://pm-held.invalid/late.woff2', tol: 2, steps: 60 };
+export function lateFontVerdict(list, label) {
+	return list.map((c) => {
+		const held = c.pages.filter((p) => p.holds), off = c.pages.filter((p) => Math.abs(p.kept - p.drawn) > LATE_FONT.tol);
+		const why = !c.asked ? 'the held font was never asked for while its page was not drawn, so this load proves nothing' : !c.passed ? `no ${HEIGHTS_PASS.event} came after the font arrived` : !held.length ? 'the page with the held font was drawn before its height could be read' : !c.alters ? 'the held font alters no height, so this load proves nothing' : '';
+		return { name: `${label}: FO-265 a font that arrives after a page was read: every page not drawn yet has its drawn height`,
+			ok: !why && off.length === 0,
+			detail: why || `${c.pages.length} pages not drawn, the font alters the held one by ${c.alters} px; ${c.pages.map((p) => `${p.id} kept ${p.kept}, drawn ${p.drawn}${p.holds ? ' (held font)' : ''}`).join('; ')}` };
+	});
+}
+export function fontBytes(html, family) {
+	const found = html.match(new RegExp(`@font-face \\{ font-family: "${family}"; src: url\\("data:font/woff2;base64,([^"]+)"`));
+	if (!found) throw new Error(`the page carries no ${family} to hold back`);
+	return Buffer.from(found[1], 'base64');
+}
+const pageHeights = () => [...document.querySelectorAll('#pm-settings-root [data-continuous-workspace-body]')].map((body) => ({
+	id: body.dataset.continuousWorkspaceBody, mounted: body.dataset.workspaceMounted !== 'false', kept: parseFloat(body.style.minHeight) || null,
+	drawn: body.getBoundingClientRect().height, sections: [...body.querySelectorAll('[data-section-id]')].map((n) => n.dataset.sectionId)
+}));
+function holdFont({ family, url, section }) {
+	document.head.insertAdjacentHTML('beforeend', `<style>[data-section-id="${section}"], [data-section-id="${section}"] * { font-family: "${family}", sans-serif !important; }</style>`);
+	document.fonts.add(new FontFace(family, `url(${url})`));
+}
+async function drawEveryPage(t, f) {
+	const box = await overDocument(t, f);
+	for (let n = 0; n < LATE_FONT.steps; n++) {
+		if (!(await f.evaluate(pageHeights)).some((p) => !p.mounted)) break;
+		await t.page.mouse.wheel(0, box.height); await atRest(t, f);
+	}
+	await atRest(t, f);
+	return f.evaluate(pageHeights);
+}
+export async function lateFontRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const bytes = fontBytes(readFileSync(t.args.page, 'utf8'), LATE_FONT.donor);
+	let asked = () => {}, release = () => {}, gate = null, wanted = null;
+	const hold = () => { gate = new Promise((open) => { release = open; }); wanted = new Promise((seen) => { asked = seen; }); };
+	await t.context.route(LATE_FONT.url, async (route) => { asked(true); await gate; await route.fulfill({ body: bytes, contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' } }); });
+	const looks = lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL });
+	for (const look of looks) {
+		const first = await openSettingsLoad(t, surface, look);
+		await setLookBySetting(t, first, look);
+		if (!(await guardPaintedLook(t, first, look, `${look} ${surface}`))) return;
+		await openChapter(first, LATE_FONT.ch);
+		const listed = await drawEveryPage(t, first), target = listed.filter((p) => p.sections.length).at(-1), section = target.sections[0];
+		const prepare = async () => {
+			const f = await t.app.open({ sandbox: surface === 'sandbox' });
+			await t.app.look(look, { save: true });
+			await f.evaluate(neverOpenedRecorder);
+			hold();
+			await f.evaluate(holdFont, { family: LATE_FONT.family, url: LATE_FONT.url, section });
+			await f.locator('#tab-settings').click();
+			await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
+			return f;
+		};
+		const reference = await prepare();
+		await openChapter(reference, LATE_FONT.ch);
+		const without = (await drawEveryPage(t, reference)).find((p) => p.id === target.id).drawn;
+		release();
+		await reference.waitForFunction(() => document.fonts.status === 'loaded');
+		await atRest(t, reference);
+		const withFont = await reference.evaluate(pageHeights);
+		const f = await prepare();
+		await openChapter(f, LATE_FONT.ch);
+		const came = await Promise.race([wanted, f.evaluate(() => new Promise((done) => setTimeout(done, 60000, false)))]);
+		await f.evaluate(twoFrames);
+		const before = await f.evaluate(() => window.__pscPasses || 0);
+		release();
+		const passed = await passAfter(f, before);
+		await atRest(t, f);
+		const pages = (await f.evaluate(pageHeights)).filter((p) => !p.mounted).map((p) => ({ id: p.id, holds: p.id === target.id, kept: Math.round(p.kept * 10) / 10, drawn: Math.round(withFont.find((q) => q.id === p.id).drawn * 10) / 10 }));
+		const found = { asked: came === true, passed, alters: Math.round((withFont.find((p) => p.id === target.id).drawn - without) * 10) / 10, pages };
+		t.log(`${look} ${surface} late font in ${section}: ${JSON.stringify(found)}`);
+		for (const row of lateFontVerdict([found], `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
 	}
 }
 
@@ -4230,11 +4594,16 @@ for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-265 reports of skipped sections held back, no section in view is skipped after a long wheel right after General is pressed (${surface})`] = (t) => heldReportsRoute(t, surface);
 	tests[`FO-265 two long wheels straight after a chapter is pressed go as far as on the finished page (${surface})`] = (t) => wheelPairRoute(t, surface);
 	for (const ch of KEY_JUMP.chapters) tests[`FO-265 keys and jumps right after ${ch} is pressed land where they do on the finished page (${surface})`] = (t) => keyJumpRoute(t, surface, ch);
+	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key pressed while the frames of a ${ch} press are late is not undone by them (${surface})`] = (t) => lateFirstFrameRoute(t, surface, ch);
+	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key inside the short wait before ${ch} is shown (${surface})`] = (t) => chapterWaitRoute(t, surface, ch);
+	tests[`FO-265 a wheel inside the short wait of a Details link (${surface})`] = (t) => detailsWaitRoute(t, surface);
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const width of NARROW.widths) tests[`FO-265 a ${width} px wide view: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => narrowRoute(t, surface, width);
 	for (const kind of Object.keys(ROW_TEXT.kinds)) tests[`FO-265 row text ${kind}: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => rowTextRoute(t, surface, kind);
 	for (const name of Object.keys(AFTER_CHANGE.appearance)) tests[`FO-265 appearance, ${name}: a long wheel goes as far as on the finished page (${surface})`] = (t) => afterChangeRoute(t, surface, 'appearance', name);
 	for (const name of Object.keys(AFTER_CHANGE.widths)) tests[`FO-265 width, ${name}: a long wheel goes as far as on the finished page (${surface})`] = (t) => afterChangeRoute(t, surface, 'widths', name);
+	for (const signal of WHILE_WAITING.signals) tests[`FO-265 ${signal} while lists wait: the scroll height stays (${surface})`] = (t) => whileWaitingRoute(t, surface, signal);
+	tests[`FO-265 a font that arrives after a page was read leaves every page not drawn yet at its drawn height (${surface})`] = (t) => lateFontRoute(t, surface);
 	tests[`FO-265 at rest after the measuring, Settings causes no style recalc and forces no layout (${surface})`] = (t) => idleRoute(t, surface);
 	tests[`FO-265 the hidden copies are gone and the heap is reported beside main (${surface})`] = (t) => memoryRoute(t, surface);
 	for (const route of ['smooth-wheel', 'wheel-key', 'slow-owned', 'sibling-scroll', 'index-landing'])
