@@ -2617,6 +2617,8 @@ const modeSpread = (img, rect) => {
 	first.height += 800; second.y += 800;
 	assert.equal(choose(sc), first, 'the same row owns its head when it is taller than the view');
 	first.height = 48; second.y = 69;
+	clipped.y = -1; clipped.height = 39; first.y = 38; second.y = 86;
+	assert.equal(choose(sc), first, 'a head one pixel above the top is clipped and the head 38 px below stays');
 	first.sticky = true;
 	assert.equal(choose(sc), second, 'a sticky row cannot anchor the scrolling content');
 	first.sticky = false; first.covered = true;
