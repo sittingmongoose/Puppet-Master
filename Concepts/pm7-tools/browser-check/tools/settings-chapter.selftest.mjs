@@ -2640,10 +2640,13 @@ const modeSpread = (img, rect) => {
 		const part = (parent, y) => ({ parentElement: parent, offsetParent: parent, y, get offsetTop() { return Math.round(this.y); }, scrollTop: 0 });
 		const outer = part(sc, 990), inner = part(outer, 21), row = part(inner, 21.390625);
 		const rest = () => outer.y + inner.y + row.y - sc.scrollTop;
-		row.getBoundingClientRect = () => ({ top: sc.getBoundingClientRect().top + zoom * (rest() - inner.scrollTop + (outer.slide || 0) + (row.magnet || 0)) });
+		outer.getBoundingClientRect = () => ({ top: sc.getBoundingClientRect().top + zoom * (outer.y - sc.scrollTop + (outer.slide || 0) + 125 * (1 - (outer.scale || 1))) });
+		row.getBoundingClientRect = () => ({ top: outer.getBoundingClientRect().top + zoom * (outer.scale || 1) *
+			(inner.y + row.y - inner.scrollTop + (row.magnet || 0) + 30 * (1 - (row.scale || 1))) });
 		const place = { mode: 'hold', own: sc.scrollTop };
-		const style = n => ({ zoom, transform: n.slide ? 'matrix(1,0,0,1,0,' + n.slide + ')' : 'none', translate: n.magnet ? '1px ' + n.magnet + 'px' : 'none' });
-		class Matrix { constructor(s) { this.m42 = parseFloat(s.split(',')[5]); } }
+		const style = n => ({ zoom, scale: n.scale ? (n === row ? '1 ' : '') + n.scale : 'none', transformOrigin: '50px ' + (n === row ? 30 : 125) + 'px',
+			transform: n.slide ? 'matrix(1,0,0,1,0,' + n.slide + ')' : 'none', translate: n.magnet ? '1px ' + n.magnet + 'px' : 'none' });
+		class Matrix { constructor(s) { this.m22 = 1; this.m42 = parseFloat(s.split(',')[5]); } }
 		const top = new Function('document', 'getComputedStyle', 'DOMMatrixReadOnly', 'PLACE', 'o55pScroller', 'o55pShown', 'o55pResolve',
 			read + correct + '\nreturn o55pTop;')({ body: {} }, style, Matrix, place, () => sc, () => true, a => a.el);
 		place.anchor = { el: row, offset: top(row, sc) };
@@ -2662,6 +2665,10 @@ const modeSpread = (img, rect) => {
 		assert.deepEqual(m.writes, [], 'a stationary row is not scrolled when its rounded ancestor offsets change');
 		m.outer.slide = 9.25; m.row.magnet = -2.5;
 		assert.equal(m.read(), m.rest(), 'the section slide and the independent hover translation do not move the layout');
+		m.outer.slide = 0; m.row.scale = .75;
+		assert.equal(m.read(), m.rest(), 'a row scaled around its centre keeps its layout top');
+		m.outer.scale = .5;
+		assert.equal(m.read(), m.rest(), 'a scaled container changes the drawn distance to its child only');
 		m.inner.scrollTop = 12;
 		assert.equal(m.read(), m.rest(), 'an inner scroll does not shift the held position in the document');
 		m.correct();

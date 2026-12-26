@@ -5,14 +5,23 @@ const o55pScroller = () => root.querySelector('#settings-document');
 const o55pShown = sc => !!(sc && sc.isConnected && sc.clientHeight > 0 && sc.getClientRects().length);
 const o55pZoom = () => parseFloat(getComputedStyle(document.body).zoom) || 1;
 function o55pTop(el, sc) {
-  let top = (el.getBoundingClientRect().top - sc.getBoundingClientRect().top) / o55pZoom();
+  let top = el.getBoundingClientRect().top, shift = 0;
   for (let n = el; n !== sc; n = n.parentElement) {
-    const { transform, translate } = getComputedStyle(n);
-    if (transform !== 'none') top -= new DOMMatrixReadOnly(transform).m42;
-    if (translate && translate !== 'none') top -= parseFloat(translate.split(' ')[1]) || 0;
-    if (n !== el) top += n.scrollTop;
+    const style = getComputedStyle(n);
+    const matrix = style.transform === 'none' ? null : new DOMMatrixReadOnly(style.transform);
+    const scale = style.scale && style.scale !== 'none' ? style.scale.split(' ') : null;
+    const sy = scale ? Number(scale[1] || scale[0]) : 1;
+    const stretch = sy * (matrix?.m22 ?? 1);
+    if (stretch > 0 && stretch !== 1) {
+      const start = n.getBoundingClientRect().top;
+      top = start + (top - start) / stretch;
+      shift += (1 - stretch) * parseFloat(style.transformOrigin.split(' ')[1]);
+    }
+    if (matrix) shift += sy * matrix.m42;
+    if (style.translate && style.translate !== 'none') shift += parseFloat(style.translate.split(' ')[1]) || 0;
+    if (n !== el) shift -= n.scrollTop;
   }
-  return top;
+  return (top - sc.getBoundingClientRect().top) / o55pZoom() - shift;
 }
 
 const PLACE = PM51.place = {
