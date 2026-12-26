@@ -175,6 +175,7 @@ if str(Path(__file__).resolve().parent) not in sys.path:
 _saved_bytecode = sys.dont_write_bytecode
 try:
     sys.dont_write_bytecode = True
+    from pm_event_certificate import describe_lapse, lapse
     from pm_evidence_paths import relative_parts
     from pm_readiness_audit import (
         AUDIT_REL as READINESS_AUDIT_REL,
@@ -246,6 +247,8 @@ STALENESS_ERRORS = {
 }
 STALENESS_ERROR_PREFIXES = ("current_snapshot_",)
 STALE_WHERE_THE_BRANCH_EDITED = {"event_authority_closure_token_ledger_stale": ("stale_pins", "broken_pins")}
+OLD_CHECKSUM_OF_ONE_FILE = "event_authority_closure_frozen_pin_stale"
+PLAN_DOCUMENT_RE = re.compile(r"Plans/[^/]+\.md")
 FAULTS_BY_NAME = frozenset({"checks", *(by_document for by_document, _never_stale in STALE_WHERE_THE_BRANCH_EDITED.values())})
 CURRENT_SNAPSHOT_EXACT_RE = re.compile(r"\Acurrent_snapshot_.+_exact_mismatch\Z")
 # The readiness validator checks the Spec Lock hash of every file it certifies, one kind per family:
@@ -872,7 +875,7 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
             stale = False
     stale = stale or renamed_shard_ref(error, raw, root, context)
     said = {name: value for name, value in raw.items() if name not in {"error", "path"}}
-    unexplained = faults_no_edit_explains(error, raw, context.touched if context else frozenset())
+    unexplained = faults_no_edit_explains(error, raw, context.touched if context else frozenset(), root)
     if unexplained is not None:
         said, stale = unexplained, not any(unexplained.values())
     stale = stale and not is_page_check(check, subcheck)
@@ -893,7 +896,12 @@ def normalize(check: str, subcheck: str, failure: Any, root: Path, context: "Ren
     }
 
 
-def faults_no_edit_explains(error: str, raw: dict[str, Any], edited: Collection[str]) -> dict[str, Any] | None:
+def faults_no_edit_explains(error: str, raw: dict[str, Any], edited: Collection[str],
+                            root: Path) -> dict[str, Any] | None:
+    if error == OLD_CHECKSUM_OF_ONE_FILE:
+        document = str(raw.get("path"))
+        edited_plan = PLAN_DOCUMENT_RE.fullmatch(document) and document in edited and (root / document).is_file()
+        return {} if edited_plan else None
     by_document, never_stale = STALE_WHERE_THE_BRANCH_EDITED.get(error, ("", ""))
     listed, wrong = raw.get(by_document), raw.get(never_stale)
     if not (listed and isinstance(listed, dict) and isinstance(wrong, list)):
@@ -1477,6 +1485,11 @@ def readiness_counter_is_staleness(
 @cache
 def page_subchecks() -> dict[str, str]:
     return {command.replace("-", "_"): command for command in _load_pm_land().PAGE_CHECKS}
+
+
+def says_the_certificate_is_wrong(item: dict[str, Any], fresh: bool) -> bool:
+    return (item["check"], item["subcheck"]) in READINESS_SUBCHECKS and (
+        item["error"].startswith("event_authority_") or (fresh and not item["stale"]))
 
 
 def is_page_check(check: str, subcheck: str) -> bool:
@@ -2808,7 +2821,12 @@ def main() -> int:
                         help="with --record-baseline, record even when gitignored inputs that the shared "
                              "checkout has are missing here; prints a warning, and such a baseline must not "
                              "be committed")
+    parser.add_argument("--renewed-certificate", metavar="DIR",
+                        help="judge the branch with the renewed event certificate in DIR instead of the installed one; "
+                             "the landing then has to install exactly that certificate")
     args = parser.parse_args()
+    if args.renewed_certificate and args.record_baseline:
+        parser.error("--renewed-certificate judges a branch, so it does not go with --record-baseline")
     if args.allow_missing_inputs and not args.record_baseline:
         parser.error("--allow-missing-inputs goes only with --record-baseline")
     if not 1 <= args.jobs <= MAX_JOBS:
@@ -2969,6 +2987,10 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         # The JSON report carries this notice in baseline_currency. Keep it first on stderr too.
         for line in stale_baseline_notice(currency):
             print(line, file=sys.stderr)
+    if args.renewed_certificate and not supports_snapshot:
+        raise RuntimeError("the checked tree's validators cannot be given a renewed certificate")
+    if args.renewed_certificate and not Path(args.renewed_certificate).is_dir():
+        raise RuntimeError(f"the renewed certificate is not a folder: {args.renewed_certificate}")
     if not supports_snapshot:
         print("pm-landing-check: historical target: serial with end-of-run check", file=sys.stderr)
         jobs = 1
@@ -2990,18 +3012,20 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         child_env[SHARED_RUNS_DIR_ENV] = str(args.slots_root)
         child_env[LANDING_BASE_ENV] = args.base
 
+    certificate = Path(args.renewed_certificate).resolve() if args.renewed_certificate else audit_source
     snapshot = None
     if supports_snapshot:
         snapshot_dir = scratch.enter_context(tempfile.TemporaryDirectory(prefix="pm-landing-readiness-"))
         snapshot = Path(snapshot_dir).resolve() / "edition"
-        copy_readiness_edition(audit_source, snapshot)
+        copy_readiness_edition(certificate, snapshot)
         snapshot_hashes = readiness_edition_hashes(snapshot)
         snapshot_stamp = readiness_edition_stamp(snapshot)
-        if snapshot_hashes != live_hashes:
+        if snapshot_hashes != (readiness_edition_hashes(certificate) if args.renewed_certificate else live_hashes):
             raise RuntimeError("readiness audit edition changed while taking its snapshot")
-        snapshot_inputs = readiness_audit_inputs(root, snapshot)
-        require_same_readiness_audit_inputs(audit_inputs, snapshot_inputs, "changed while taking the snapshot")
-        audit_inputs = snapshot_inputs
+        if not args.renewed_certificate:
+            snapshot_inputs = readiness_audit_inputs(root, snapshot)
+            require_same_readiness_audit_inputs(audit_inputs, snapshot_inputs, "changed while taking the snapshot")
+            audit_inputs = snapshot_inputs
         child_env[SNAPSHOT_ENV] = str(snapshot)
         child_env[SNAPSHOT_REPO_ENV] = str(root)
         child_env[SNAPSHOT_WALK_ENV] = "1" if live_edition.is_dir() and not live_edition.is_symlink() else "0"
@@ -3169,6 +3193,9 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         for name, counted in ((entry or {}).get("subchecks") or {}).items()
         if int(counted.get("sampled", 0)) < int(counted.get("reported", 0)) <= int(counted.get("exported", 0) or 0)
     } - current_partial - did_not_finish
+    if args.renewed_certificate and READINESS_SUBCHECKS <= current_partial | did_not_finish:
+        raise RuntimeError("no readiness check gave all its rows, so nothing is proven about the renewed certificate: "
+                           "check again")
     known, baseline_counts = baseline_index(baseline, from_export)
     known_nonstale, baseline_nonstale_counts = baseline_closure_nonstale(baseline, from_export)
     direct, derived = split_touched(touched)
@@ -3244,9 +3271,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 raw = item.get("_raw") if isinstance(item.get("_raw"), dict) else {}
                 fields = item.get("fields") if isinstance(item.get("fields"), dict) else {}
                 snapshot_backstop = (raw.get("terminal_run_id") or fields.get("terminal_run_id")) == snapshot_run_id
-        if snapshot_backstop:
+        of_the_renewed_certificate = bool(args.renewed_certificate) and says_the_certificate_is_wrong(item, fresh)
+        never_excused = snapshot_backstop or of_the_renewed_certificate
+        if never_excused:
             item["stale"] = False
-        if item["stale"] or not rule_two or snapshot_backstop:
+        if item["stale"] or not rule_two or never_excused:
             standing = None
             standing_counts = None
         elif closure_split:
@@ -3257,7 +3286,7 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
             standing = standing_of(run_counts[name], baseline_counts.get(name), on_record.get(id(item)))
             standing_counts = (baseline_counts.get(name), run_counts[name])
         covered = (on_record[id(item)] if standing == UNKNOWN_PRE_EXISTING
-                   else None if standing or item["stale"] or not rule_two or snapshot_backstop
+                   else None if standing or item["stale"] or not rule_two or never_excused
                    else unknown_covered.get((item["check"], item["subcheck"])))
         if covered is not None:
             standing = UNKNOWN_PRE_EXISTING
@@ -3268,8 +3297,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         else:
             counted = {}
         hits = names_branch_path(item, tokens, root, units, snapshot_run_id)
-        if snapshot_backstop and not hits:
-            hits = list(plan_migration_touched)
+        if never_excused and not hits:
+            hits = list(plan_migration_touched) if snapshot_backstop else [READINESS_AUDIT_REL]
         # What the row is, for the line of a subcheck keyed from its export.
         item["_class"] = ("staleness" if item["stale"] else standing if standing
                           else "blocking" if hits or (fresh and is_page_check(item["check"], item["subcheck"]))
@@ -3319,6 +3348,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
     reported = [item for item in items if item["key"] in reported_keys]
     blocking = blocking_items(on_branch, grown, subcheck_growth, new_pages_elsewhere)
     totals = subcheck_totals(counts, listed, did_not_finish)
+    lapsed = lapse(root, snapshot or audit_source, datetime.now(timezone.utc))
+    renewed = {"folder": str(certificate), "files": snapshot_hashes} if args.renewed_certificate else None
 
     inventory_message = pm7_inventory_stale(touched, root)
     pointer_message = snapshot_pointer_refusal(snapshot_pointer_problem, plan_migration_touched)
@@ -3337,6 +3368,8 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
                 "baseline_records_findings": records_findings,
                 "readiness_audit_source": str(audit_source),
                 "readiness_audit_inputs": audit_inputs,
+                "renewed_certificate": renewed,
+                "lapsed_certificate": lapsed,
                 "branch_units": len(units),
                 "derived_paths_excluded": derived,
                 "subchecks_compared_by_total_only": sorted(f"{c}/{s}" for c, s in partial - paired),
@@ -3392,6 +3425,11 @@ def check_main(args: argparse.Namespace, root: Path, source_path: Path,
         print(f"pm-landing-check: baseline {baseline_label} recorded at "
               f"{str(baseline.get('commit'))[:12]}; this checkout is at {commit[:12]}")
         print(f"  readiness audit source: {audit_source}; {len(audit_inputs['files'])} inputs match the baseline")
+        if renewed:
+            print(f"  judged with the renewed event certificate in {renewed['folder']}: this landing has to install "
+                  "exactly that one")
+        if lapsed:
+            print(f"  {describe_lapse(lapsed)}")
         if rule_two:
             print(f"  the baseline is current, so rule 2 applies: {currency['reason']}")
         for check in CHECKS:

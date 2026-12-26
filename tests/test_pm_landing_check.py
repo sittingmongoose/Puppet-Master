@@ -3166,11 +3166,30 @@ class StaleLedgerPins(OneSubcheckLanding):
     def test_a_row_that_counts_pins_and_lists_none_stops_the_landing(self):
         self.assert_blocks([], [{**stale_ledger(Touched="ab"), "stale_pins": {}}])
 
-    def test_a_stale_frozen_pin_stops_the_landing_though_its_document_was_edited(self):
-        self.assert_blocks([], [frozen_pin("Plans/Touched.md")])
+    def test_an_old_checksum_of_a_plan_document_the_branch_edited_does_not_stop_the_landing(self):
+        self.assert_stale([], [frozen_pin("Plans/Touched.md")])
 
-    def test_an_old_stale_frozen_pin_is_old(self):
-        self.assert_old("pre-existing", [frozen_pin("Plans/Touched.md")], [frozen_pin("Plans/Touched.md")])
+    def test_an_old_checksum_of_any_other_file_the_branch_edited_stops_the_landing(self):
+        for path in ("Plans/event_family_registry.json", "Plans/.audits/event-authority/LEDGER.jsonl",
+                     "reports/receipt.md", "Plans/deeper/Touched.md"):
+            with self.subTest(path=path):
+                self.assert_blocks([], [frozen_pin(path)], touched=path)
+                (self.repo / "baseline.json").unlink()
+
+    def test_an_old_checksum_of_a_plan_document_the_branch_deleted_stops_the_landing(self):
+        self.stub(gates={self.SUBCHECK: []})
+        self.record()
+        self.git("rm", "-q", "Plans/Base.md")
+        self.git("commit", "-qm", "deleted")
+        self.stub(gates={self.SUBCHECK: [frozen_pin("Plans/Base.md")]})
+        self.assertEqual(self.compare()[0], 2)
+
+    def test_an_old_checksum_of_a_plan_document_the_branch_left_alone_is_reported_as_new(self):
+        code, report, _new = self.landing([], [frozen_pin("Plans/Base.md")])
+        self.assertEqual((code, report["blocking"], [item["stale"] for item in report["new"]]), (1, 0, [False]))
+
+    def test_an_old_checksum_the_baseline_already_holds_does_not_stop_the_landing(self):
+        self.assert_stale([frozen_pin("Plans/Touched.md")], [frozen_pin("Plans/Touched.md")])
 
 
 class RuleTwoNeedsACurrentBaseline(LandingRun):
@@ -5474,8 +5493,8 @@ class WhatEachRunAlsoReports(LandingRun):
     def test_help_creates_no_files_with_bytecode_enabled(self):
         scripts = self.repo / "scripts"
         scripts.mkdir()
-        for name in ("pm-landing-check.py", "pm_evidence_paths.py", "pm_readiness_audit.py", "pm_shared_runs.py",
-                     "pm_tree_reads.py", "pm_validator_answers.py"):
+        for name in ("pm-landing-check.py", "pm_event_certificate.py", "pm_evidence_paths.py", "pm_readiness_audit.py",
+                     "pm_shared_runs.py", "pm_tree_reads.py", "pm_validator_answers.py"):
             shutil.copyfile(ROOT / "scripts" / name, scripts / name)
         before = set(scripts.rglob("*"))
         # Ignore a developer shell's PYTHONDONTWRITEBYTECODE and PYTHONPYCACHEPREFIX.
