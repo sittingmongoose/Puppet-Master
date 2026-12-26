@@ -2472,7 +2472,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     var panel=document.getElementById('panel-settings');if(!panel)return;
     var closeIfInactive=function(payload){
       var page=payload&&payload.detail?payload.detail.page:payload&&payload.page;
-      if(page==='settings'||(!page&&panel.classList.contains('active')))return;
+      if(page==='settings'||(!page&&panel.classList.contains('active'))){if(panel.classList.contains('active')&&window.PM12_KIMI&&typeof window.PM12_KIMI.resumeTransientUi==='function')window.PM12_KIMI.resumeTransientUi();return;}
       if((page&&page!=='settings')||!panel.classList.contains('active')){
         if(window.PM12_KIMI&&typeof window.PM12_KIMI.closeTransientUi==='function')window.PM12_KIMI.closeTransientUi();
       }
@@ -8379,7 +8379,7 @@ publishPending:(key,projectId,binding)=>{
  snaps[projectId]=fixture;
  pending.delete(key);return {ok:true,project_id:projectId,count:Object.keys(staged.values).length,receipt:staged.receipt,fixtureMode:true};
 },
-discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeOverlay(false);layers.forget(detailLayer());detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
+discardPending:(key)=>({ok:true,discarded:pending.delete(key)})};})(),resumeTransientUi:()=>{if(getDetailNodes().inspector?.classList.contains('is-open')){detailInspectorVisible=true;syncDetailCover();}},closeTransientUi:()=>{clearTransferTarget();settingsSoundPreview.stop('settings-surface-close');if(typeof window.PM51_NOTIF_APP_PREVIEW_STOP==='function')window.PM51_NOTIF_APP_PREVIEW_STOP();hideTooltip();closeOverlay(false);layers.forget(detailLayer());detailInspectorVisible=false;state.detailSetting=null;closeChapterDrawer();state.resourceRosterOpen=false;const active=document.activeElement;if(window.PM7_SETTINGS_TOME.ownsEvent(active)&&typeof active.blur==='function')active.blur();},
       returnToProviderInstallation:(providerId,action)=>{chooseSettingsWorkspace('providers');state.domain='ai';state.providerTab='installation';if(providerId)state.selectedProvider=providerId;renderApp({soft:true});return {providerId,action};},
       navigate,
       renderApp,
