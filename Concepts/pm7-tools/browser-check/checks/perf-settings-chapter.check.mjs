@@ -3810,6 +3810,7 @@ export async function heldReportsRoute(t, surface) {
 export const HEIGHTS_PASS = { event: 'pm-settings-heights-ready', wait: 150000 };
 const passes = (f) => f.evaluate(() => window.__pscPasses || 0);
 const passAfter = (f, count) => f.waitForFunction((n) => (window.__pscPasses || 0) > n, count, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
+const pageText = async (page) => /^https?:/.test(page) ? (await fetch(page)).text() : readFileSync(page, 'utf8');
 const passedNow = (f) => f.evaluate(() => window.PM51.heights?.passed);
 const measuredSince = (f, was) => f.waitForFunction((state) => { const held = window.PM51.heights; return !held || held.passed !== state && held.passed === `${held.version}|${held.look}`; }, was, { timeout: HEIGHTS_PASS.wait }).then(() => true, () => false);
 export const AFTER_CHANGE = {
@@ -4089,7 +4090,7 @@ export async function lateFontRoute(t, surface) {
 	await t.viewport(1920, 1080); await muteSound(t.page);
 	await t.emulate({ reducedMotion: 'no-preference' });
 	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
-	const bytes = fontBytes(readFileSync(t.args.page, 'utf8'), LATE_FONT.donor);
+	const bytes = fontBytes(await pageText(t.args.page), LATE_FONT.donor);
 	let asked = () => {}, release = () => {}, gate = null, wanted = null;
 	const hold = () => { gate = new Promise((open) => { release = open; }); wanted = new Promise((seen) => { asked = seen; }); };
 	await t.context.route(LATE_FONT.url, async (route) => { asked(true); await gate; await route.fulfill({ body: bytes, contentType: 'font/woff2', headers: { 'access-control-allow-origin': '*' } }); });
@@ -4271,10 +4272,10 @@ export async function idleRoute(t, surface) {
 		await chapterLink(first, 'code').click();
 		const measured = await passAfter(first, 0);
 		await atRest(t, first);
-		const head = await warmedRest(t, first, `${look} ${surface} page under test`, settingsScript(readFileSync(t.args.page, 'utf8')));
+		const head = await warmedRest(t, first, `${look} ${surface} page under test`, settingsScript(await pageText(t.args.page)));
 		const other = await openOtherPage(t, surface, t.args.main, look);
 		await chapterLink(other, 'code').click(); await atRest(t, other);
-		const main = await warmedRest(t, other, `${look} ${surface} main page`, settingsScript(readFileSync(t.args.main, 'utf8')));
+		const main = await warmedRest(t, other, `${look} ${surface} main page`, settingsScript(await pageText(t.args.main)));
 		const found = { measured, head: head.cost, main: main.cost, warm: { head: head.warm, main: main.warm } };
 		t.log(`${look} ${surface} at rest: ${JSON.stringify(found)}`);
 		for (const row of idleVerdict([found], `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
