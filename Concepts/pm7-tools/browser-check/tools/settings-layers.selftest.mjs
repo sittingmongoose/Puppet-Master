@@ -30,6 +30,11 @@ for (const [script, escape, tab, global] of remaining) {
 	});
 }
 
+const fakeFrame = window => ({
+	evaluate: (fn, arg) => runInNewContext('(' + fn + ')(arg)', { window, arg, requestAnimationFrame: cb => cb() }),
+	waitForFunction: async fn => assert.ok(runInNewContext('(' + fn + ')()', { document: { querySelector: () => null } })),
+});
+
 test('the opener walk restores a changed catalog before trying a sibling and checks both close paths', async () => {
 	let root, revision = 0;
 	const catalog = new Set(['first', 'second']);
@@ -55,7 +60,7 @@ test('the opener walk restores a changed catalog before trying a sibling and che
 		}
 	};
 	const window = { settingsOpeners: openers, trackPress: () => [] };
-	const frame = { evaluate: (fn, arg) => runInNewContext('(' + fn + ')(arg)', { window, arg, requestAnimationFrame: cb => cb() }) };
+	const frame = fakeFrame(window);
 	const t = { log() {}, page: { keyboard: { press(key) { assert.equal(key, 'Escape'); root = null; } } } };
 	const report = await walkOpeners(t, frame, { shell: true }, () => []);
 	assert.deepEqual(report.faults, []);
@@ -82,7 +87,7 @@ test('a late opener is checked after an earlier save changes the page and unchan
 			}
 		};
 		const window = { settingsOpeners: openers };
-		const frame = { evaluate: (fn, arg) => runInNewContext('(' + fn + ')(arg)', { window, arg, requestAnimationFrame: cb => cb() }) };
+		const frame = fakeFrame(window);
 		const report = await walkOpeners({ log() {} }, frame, { shell: true }, (f, page, path, key) => {
 			observed.push(key);
 			return broken && key === last ? ['unregistered layer'] : [];
