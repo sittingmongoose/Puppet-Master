@@ -1676,8 +1676,9 @@ class ScriptsWithTheirOwnWordForGreenTests(unittest.TestCase):
         self.assertEqual(self.answer(command, {"status": "pass", "checks": [passed]}, 0), ("pass", []))
         self.assertEqual(self.answer(command, {"status": "fail", "checks": [broken], "failures": ["e"]}, 1), ("fail", ["e"]))
         for checks, error in ((4, "validator_output_contract_invalid"), ([passed], self.ERROR)):
-            status, (row,) = self.answer(command, {"status": "fail", "checks": checks}, 1)
+            status, (row,) = self.answer(command, {"status": "fail", "checks": checks, "stopped_at": "Plans/a.md"}, 1)
             self.assertEqual((status, row["error"], row["reads"]), ("fail", error, about["reads"]))
+            self.assertIn('"stopped_at":"Plans/a.md"', row["report_says"])
             self.assertEqual(row.get("detail"), "its failures are a int, not a list" if checks == 4 else None)
         red, rows = self.answer(command, {"status": "pass", "checks": [broken]}, 0)
         self.assertEqual((red, [row["error"] for row in rows]), ("fail", [self.ERROR, about["error"]]))
