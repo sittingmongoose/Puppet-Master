@@ -2543,8 +2543,13 @@ export function neverOpenedRecorder() {
 }
 const chapterLink = (f, ch) => f.locator(`#pm-settings-root .domain-link[data-domain="${ch}"]`).first();
 async function openSettingsLoad(t, surface, look) {
-	const f = await t.app.open({ sandbox: surface === 'sandbox' });
+	let f = await t.app.open({ sandbox: surface === 'sandbox' });
 	await t.app.look(look, { save: true });
+	if (t.args.reload && surface !== 'sandbox') {
+		f = await t.app.open({ sandbox: false });
+		const theme = await f.evaluate(() => document.documentElement.getAttribute('data-theme'));
+		if (theme !== look) throw new Error(`the saved look did not come back with the second load: ${theme}, not ${look}`);
+	}
 	await f.evaluate(neverOpenedRecorder);
 	await f.locator('#tab-settings').click();
 	await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
@@ -3742,6 +3747,59 @@ export async function afterChangeRoute(t, surface, kind, name) {
 	}
 }
 
+export const ELSEWHERE = { change: AFTER_CHANGE.appearance['a setting that alters no height'] };
+export function elsewhereVerdict(list, label) {
+	const rows = list.map((c) => {
+		const why = !c.ready ? `no ${HEIGHTS_PASS.event} came before the save, so this load proves nothing` : !c.applied ? 'the save did not take, or the old value was already the new one' : c.height == null || c.finished == null ? 'no height was read' : '';
+		return { name: `${label}: FO-265 after a save elsewhere ${c.ch} arrives at its finished height`,
+			ok: !why && Math.abs(c.height - c.finished) <= AFTER_CHANGE.tall,
+			detail: why || `${c.height} px on arrival with ${c.waiting} lists or pages still to draw, ${c.finished} px on the finished page of another load (${c.height - c.finished} px difference)` };
+	});
+	return [...rows, { name: `${label}: FO-265 after a save elsewhere, something was still to draw in a chapter that was judged`,
+		ok: list.some((c) => c.waiting > 0), detail: `${list.filter((c) => c.waiting > 0).length} of ${list.length} chapters` }];
+}
+function saveThenPress([id, value, ch]) {
+	const was = String(window.PM51.value(id));
+	window.PM12_KIMI.setSettingFromHost(id, value);
+	document.querySelector(`#pm-settings-root .domain-link[data-domain="${ch}"]`).click();
+	return was !== String(value) && String(window.PM51.value(id)) === String(value);
+}
+function heightOnArrival() {
+	return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => {
+		const sc = document.querySelector('#pm-settings-root #settings-document');
+		done({ height: sc.scrollHeight, waiting: [...sc.querySelectorAll('[data-o55-fill], [data-workspace-mounted="false"]')].filter((n) => !n.closest('details:not([open])')).length });
+	})));
+}
+const chapterDrawn = (f, ch) => f.waitForFunction((c) => document.querySelector('#pm-settings-root .domain-link.active')?.dataset.domain === c && !!document.querySelector('#pm-settings-root #settings-document [data-workspace-block]'), ch, { timeout: 30000 });
+export async function elsewhereRoute(t, surface) {
+	if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
+	await t.viewport(1920, 1080); await muteSound(t.page);
+	await t.emulate({ reducedMotion: 'no-preference' });
+	await t.context.addInitScript(hearHeightsReady, HEIGHTS_PASS.event);
+	const [id, value] = ELSEWHERE.change;
+	for (const look of lookFilter(t.args, { fallback: ['basic-dark', 'glass-light'], legacy: [], all: ALL })) {
+		const load = async () => { await t.app.resetLayout().catch(() => {}); return openSettingsLoad(t, surface, look); };
+		const ref = await load();
+		await passAfter(ref, 0); await ref.evaluate(setSetting, ELSEWHERE.change); await atRest(t, ref);
+		const finished = new Map();
+		for (const ch of await ref.evaluate(() => [...new Set([...document.querySelectorAll('#pm-settings-root .domain-link[data-domain]')].map((n) => n.dataset.domain))])) {
+			await pressChapter(ref, ch); await chapterDrawn(ref, ch);
+			await ref.evaluate(wheelDistanceMap); await atRest(t, ref);
+			if (!(await ref.evaluate((row) => !!document.getElementById(row), `setting-${id}`))) finished.set(ch, await ref.evaluate(scrollHeightNow));
+		}
+		const list = [];
+		for (const [ch, height] of finished) {
+			const f = await load();
+			const ready = await passAfter(f, 0);
+			const applied = await f.evaluate(saveThenPress, [id, value, ch]);
+			await chapterDrawn(f, ch);
+			list.push({ ch, ready, applied, finished: height, ...(await f.evaluate(heightOnArrival)) });
+		}
+		t.log(`${look} ${surface} elsewhere ${JSON.stringify(list)}`);
+		for (const c of elsewhereVerdict(list, `${look} ${surface}`)) await t.check(c.name, c.ok, c.detail);
+	}
+}
+
 export const WHILE_WAITING = { signals: ['a font arrives', 'the language changes'], chapters: ['code', 'general'], waiting: 3, tol: 1, fills: 90000 };
 export function whileWaitingVerdict(list, label) {
 	return list.map((c) => {
@@ -3821,11 +3879,11 @@ export async function whileWaitingRoute(t, surface, signal) {
 	}
 }
 
-export const LATE_FONT = { ch: 'code', family: 'pm-held-late', donor: 'PM NieR Mono', url: 'https://pm-held.invalid/late.woff2', tol: 2, steps: 60 };
+export const LATE_FONT = { ch: 'code', family: 'pm-held-late', donor: 'PM NieR Mono', grow: '300%', url: 'https://pm-held.invalid/late.woff2', tol: 2, steps: 60 };
 export function lateFontVerdict(list, label) {
 	return list.map((c) => {
 		const held = c.pages.filter((p) => p.holds), off = c.pages.filter((p) => Math.abs(p.kept - p.drawn) > LATE_FONT.tol);
-		const why = !c.asked ? 'the held font was never asked for while its page was not drawn, so this load proves nothing' : !c.passed ? `no ${HEIGHTS_PASS.event} came after the font arrived` : !held.length ? 'the page with the held font was drawn before its height could be read' : !c.alters ? 'the held font alters no height, so this load proves nothing' : '';
+		const why = !c.asked ? 'the held font was never asked for while its page was not drawn, so this load proves nothing' : c.loaded === false ? 'the finished page of the other load never loaded the held font, so this load proves nothing' : !c.passed ? `no ${HEIGHTS_PASS.event} came after the font arrived` : !held.length ? 'the page with the held font was drawn before its height could be read' : !c.alters ? 'the held font alters no height, so this load proves nothing' : '';
 		return { name: `${label}: FO-265 a font that arrives after a page was read: every page not drawn yet has its drawn height`,
 			ok: !why && off.length === 0,
 			detail: why || `${c.pages.length} pages not drawn, the font alters the held one by ${c.alters} px; ${c.pages.map((p) => `${p.id} kept ${p.kept}, drawn ${p.drawn}${p.holds ? ' (held font)' : ''}`).join('; ')}` };
@@ -3840,10 +3898,11 @@ const pageHeights = () => [...document.querySelectorAll('#pm-settings-root [data
 	id: body.dataset.continuousWorkspaceBody, mounted: body.dataset.workspaceMounted !== 'false', kept: parseFloat(body.style.minHeight) || null,
 	drawn: body.getBoundingClientRect().height, sections: [...body.querySelectorAll('[data-section-id]')].map((n) => n.dataset.sectionId)
 }));
-function holdFont({ family, url, section }) {
-	document.head.insertAdjacentHTML('beforeend', `<style>[data-section-id="${section}"], [data-section-id="${section}"] * { font-family: "${family}", sans-serif !important; }</style>`);
-	document.fonts.add(new FontFace(family, `url(${url})`));
+function holdFont({ family, url, grow, sections }) {
+	const held = sections.map((id) => `[data-section-id="${id}"], [data-section-id="${id}"] *`).join(', ');
+	document.head.insertAdjacentHTML('beforeend', `<style>@font-face { font-family: "${family}"; src: url("${url}"); size-adjust: ${grow}; } ${held} { font-family: "${family}", sans-serif !important; }</style>`);
 }
+const heldFaceLoaded = (family) => [...document.fonts].some((face) => face.family.includes(family) && face.status === 'loaded');
 async function drawEveryPage(t, f) {
 	const box = await overDocument(t, f);
 	for (let n = 0; n < LATE_FONT.steps; n++) {
@@ -3868,13 +3927,13 @@ export async function lateFontRoute(t, surface) {
 		await setLookBySetting(t, first, look);
 		if (!(await guardPaintedLook(t, first, look, `${look} ${surface}`))) return;
 		await openChapter(first, LATE_FONT.ch);
-		const listed = await drawEveryPage(t, first), target = listed.filter((p) => p.sections.length).at(-1), section = target.sections[0];
+		const listed = await drawEveryPage(t, first), target = listed.filter((p) => p.sections.length).at(-1);
 		const prepare = async () => {
 			const f = await t.app.open({ sandbox: surface === 'sandbox' });
 			await t.app.look(look, { save: true });
 			await f.evaluate(neverOpenedRecorder);
 			hold();
-			await f.evaluate(holdFont, { family: LATE_FONT.family, url: LATE_FONT.url, section });
+			await f.evaluate(holdFont, { family: LATE_FONT.family, url: LATE_FONT.url, grow: LATE_FONT.grow, sections: target.sections });
 			await f.locator('#tab-settings').click();
 			await f.locator('#pm-settings-root .home-page').waitFor({ state: 'visible', timeout: 10000 });
 			return f;
@@ -3886,6 +3945,7 @@ export async function lateFontRoute(t, surface) {
 		await reference.waitForFunction(() => document.fonts.status === 'loaded');
 		await atRest(t, reference);
 		const withFont = await reference.evaluate(pageHeights);
+		const loaded = await reference.evaluate(heldFaceLoaded, LATE_FONT.family);
 		const f = await prepare();
 		await openChapter(f, LATE_FONT.ch);
 		const came = await Promise.race([wanted, f.evaluate(() => new Promise((done) => setTimeout(done, 60000, false)))]);
@@ -3895,8 +3955,8 @@ export async function lateFontRoute(t, surface) {
 		const passed = await passAfter(f, before);
 		await atRest(t, f);
 		const pages = (await f.evaluate(pageHeights)).filter((p) => !p.mounted).map((p) => ({ id: p.id, holds: p.id === target.id, kept: Math.round(p.kept * 10) / 10, drawn: Math.round(withFont.find((q) => q.id === p.id).drawn * 10) / 10 }));
-		const found = { asked: came === true, passed, alters: Math.round((withFont.find((p) => p.id === target.id).drawn - without) * 10) / 10, pages };
-		t.log(`${look} ${surface} late font in ${section}: ${JSON.stringify(found)}`);
+		const found = { asked: came === true, loaded, passed, alters: Math.round((withFont.find((p) => p.id === target.id).drawn - without) * 10) / 10, pages };
+		t.log(`${look} ${surface} late font in ${target.id}: ${JSON.stringify(found)}`);
 		for (const row of lateFontVerdict([found], `${look} ${surface}`)) await t.check(row.name, row.ok, row.detail);
 	}
 }
@@ -4689,6 +4749,7 @@ for (const surface of ['normal', 'sandbox']) {
 	for (const ch of KEY_JUMP.chapters) tests[`FO-265 a key inside the short wait before ${ch} is shown (${surface})`] = (t) => chapterWaitRoute(t, surface, ch);
 	tests[`FO-265 a wheel inside the short wait of a Details link (${surface})`] = (t) => detailsWaitRoute(t, surface);
 	tests[`FO-265 the top row keeps its place when the Wallpaper gallery fills in (${surface})`] = (t) => galleryPlaceRoute(t, surface);
+	tests[`FO-265 no page changes by itself after the signal: after a save elsewhere every chapter arrives at its finished height (${surface})`] = (t) => elsewhereRoute(t, surface);
 	tests[`FO-265 the end space is as high at landing as on the finished page (${surface})`] = (t) => endSpaceRoute(t, surface);
 	for (const width of NARROW.widths) tests[`FO-265 a ${width} px wide view: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => narrowRoute(t, surface, width);
 	for (const kind of Object.keys(ROW_TEXT.kinds)) tests[`FO-265 row text ${kind}: a long wheel into a never opened chapter goes as far as on the finished page (${surface})`] = (t) => rowTextRoute(t, surface, kind);

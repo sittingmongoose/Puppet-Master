@@ -2309,6 +2309,7 @@ const modeSpread = (img, rect) => {
 	assert.equal(late({}, { kept: 780 }).ok, false, 'a height read before the font came is red');
 	assert.equal(late({ asked: false }).ok, false);
 	assert.equal(late({ passed: false }).ok, false);
+	assert.equal(late({ loaded: false }).ok, false, 'a held face the finished page never loaded proves nothing');
 	assert.equal(late({ alters: 0 }).ok, false, 'a font that alters nothing proves nothing');
 	assert.equal(late({}, { holds: false }).ok, false);
 	assert.equal(fontBytes('@font-face { font-family: "Kept"; src: url("data:font/woff2;base64,aGk=") format("woff2"); }', 'Kept').toString(), 'hi');
@@ -2365,6 +2366,13 @@ const modeSpread = (img, rect) => {
 	assert.deepEqual(gallery({ frames: 0 }, {}), [false, true]);
 	assert.deepEqual(gallery({ came: false }, { came: false }), [false, false]);
 	for (const unproven of [{ frames: 0 }, { early: true }, { top: 0 }, { row: null }, { after: null }]) assert.equal(gallery({}, unproven)[1], false, JSON.stringify(unproven));
+
+	const { elsewhereVerdict } = await import('../checks/perf-settings-chapter.check.mjs');
+	const elsewhere = (c) => elsewhereVerdict([{ ch: 'general', ready: true, applied: true, finished: 6737, height: 6737, waiting: 5, ...c }], 'basic-dark normal').map((row) => row.ok);
+	assert.deepEqual(elsewhere({}), [true, true]);
+	assert.deepEqual(elsewhere({ height: 9272 }), [false, true], 'a chapter that arrives at an estimate is red');
+	for (const unproven of [{ ready: false }, { applied: false }, { height: null }, { finished: null }]) assert.equal(elsewhere(unproven)[0], false, JSON.stringify(unproven));
+	assert.equal(elsewhere({ waiting: 0 })[1], false);
 
 	const { keyJumpVerdict, narrowVerdict, rowTextVerdict, KEY_JUMP } = await import('../checks/perf-settings-chapter.check.mjs');
 	const [end, , track, search] = KEY_JUMP.inputs;
