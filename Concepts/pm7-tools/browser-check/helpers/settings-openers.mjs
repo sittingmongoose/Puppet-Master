@@ -123,7 +123,7 @@ export function controls() {
 			return {
 				settings: !!document.querySelector('#panel-settings.active'),
 				layers: window.PMLayers.list().filter(l => !l.passive).length,
-				root: el && [el.tagName, el.getAttribute('role'), el.classList[0], el.querySelector('[role=dialog]')?.getAttribute('aria-label'), el.querySelector('[aria-current=step]')?.dataset.i].join('|'),
+				root: el && [el.tagName, el.getAttribute('role'), el.classList[0], el.querySelector('[role=dialog]')?.getAttribute('aria-label'), el.querySelector('[aria-current=step]')?.dataset.i, [...el.querySelectorAll('.o55-insp-tech code')].find(n => !n.closest('.o55-leaving'))?.textContent].join('|'),
 			};
 		}
 	};
@@ -145,6 +145,8 @@ export async function walkOpeners(t, f, page, observe) {
 		if (pressed % 25 === 0) t.log('Activate ' + [page.domain, page.ws, page.tab, pressed, nested ? 'layer' : 'page', key].join(' '));
 		const used = await f.evaluate(([p, inside, id]) => window.settingsOpeners.press(p, inside, id), [page, nested, key]);
 		if (!used) return false;
+		await frames(f);
+		await f.waitForFunction(() => !document.querySelector('.o55g-fly, .o55-leaving'));
 		await frames(f);
 		return true;
 	};
