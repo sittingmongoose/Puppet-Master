@@ -295,7 +295,10 @@
     const w = PM51.wizardOf(el); if (!w) return; const name = ds(el, 'cat'); if (!CATS.some(c => c[0] === name)) return;
     w.draft.cats = toggleCat(w.draft.cats, name); w.draft.prepared = null; w.draft.keep = [];
     const body = el.closest('.o55g-main'); if (body) body.querySelectorAll('.o55g-card[data-cat]').forEach(c => { const on = w.draft.cats.includes(c.dataset.cat); c.classList.toggle('is-on', on); c.setAttribute('aria-checked', String(on)); });
-    const row = body && body.querySelector('.o55-xfer-all'); if (row) row.outerHTML = allRow(w.draft);
+    const row = body && body.querySelector('.o55-xfer-all'); if (row) {
+      const tpl = document.createElement('template'); tpl.innerHTML = allRow(w.draft);
+      PM51.redraw(row, tpl.content.firstElementChild);
+    }
   });
   PM51.on('transfer-w-all', el => { const w = PM51.wizardOf(el); if (!w) return; w.draft.cats = w.draft.cats.length === CATS.length ? [] : CATS.map(c => c[0]); w.draft.prepared = null; w.draft.keep = []; w.go(w.step()); });
   PM51.on('transfer-w-conflict', el => { const w = PM51.wizardOf(el); if (!w) return; w.draft.conflict = ds(el, 'conflict'); if (w.draft.conflict === 'each') { const at = w.step(); window.setTimeout(() => { if (w.step() === at) w.go(at); }, 0); } else w.next(); });

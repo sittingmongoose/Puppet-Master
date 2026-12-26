@@ -54,8 +54,9 @@ function o55cKey(n) {
   if (n.nodeType === 3) return '#t';
   if (n.nodeType !== 1) return '#' + n.nodeType;
   const t = n.tagName;
+  if ((t === 'INPUT' || t === 'TEXTAREA') && n.matches(secretField)) return t + '@' + [n.type, n.id, n.name, n.dataset.secret, n.dataset.key, n.dataset.i].join('|');
   if (n.id && !o55cAdopted(n, 'id')) return t + '#' + n.id;
-  for (const k of ['data-workspace-block', 'data-continuous-workspace-body', 'data-section-id', 'data-acc']) { const v = n.getAttribute(k); if (v !== null && !o55cAdopted(n, k)) return t + '[' + k + '=' + v + ']'; }
+  for (const k of ['data-draft', 'data-row', 'data-workspace-block', 'data-continuous-workspace-body', 'data-section-id', 'data-acc']) { const v = n.getAttribute(k); if (v !== null && !o55cAdopted(n, k)) return t + '[' + k + '=' + v + ']'; }
   const act = n.getAttribute('data-action');
   if (act) {
     let k = t + '!' + act;
@@ -97,6 +98,7 @@ function o55cAttrs(live, fresh) {
     if (name === 'class' || fresh.hasAttribute(name) || O55C_RUNTIME_ATTR.test(name) || o55cAdopted(live, name) || !o55cKnows(O55C_ATTRS, name)) continue;
     if (name === 'style') { o55cStyle(live, fresh); continue; }
     if (name === 'aria-describedby' && live.hasAttribute('data-pm-hover-bound')) continue;
+    if (name === 'inert' && layers.holds(live)) continue;
     if (name === 'open' && live.tagName === 'DETAILS') continue;   /* a disclosure the reader opened stays open */
     live.removeAttribute(name);
   }
@@ -128,6 +130,7 @@ function o55cRowMotion(live, add, drop) {
 const o55cLeaving = new WeakSet();
 function o55cInsert(parent, node, before) {
   parent.insertBefore(node, before);
+  if (node.nodeType === 1 && draftScopes.has(draftHost(parent))) restoreDrafts(node);
   if (node.nodeType !== 1 || o55Still() || !node.matches('.setting-row[id]') || node.classList.contains('o55-dep-off') || o55cMode !== 'in-place') return;
   const h = node.scrollHeight;
   node.animate([{ height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px', overflow: 'clip' }, { height: h + 'px', opacity: 1, overflow: 'clip' }], { duration: Math.min(420, 200 + h / 12), easing: o55Ease() });
@@ -158,7 +161,8 @@ function o55cKids(live, fresh) {
     if (l && node !== l) { if (at === l) at = l.nextSibling; l.remove(); }   /* replaced outright */
     skip();
     if (node === at) { at = at.nextSibling; continue; }
-    if (node === l) live.insertBefore(l, at);
+    if (node === l && live.moveBefore && live.isConnected && l.isConnected) live.moveBefore(l, at);
+    else if (node === l) live.insertBefore(l, at);
     else o55cInsert(live, node, at);
   }
 }
@@ -168,14 +172,16 @@ function o55cNode(live, fresh) {
   if (o55cOpaque(live)) return live;
   if (o55cMode === 'arrival' && (live.id === 'workspace-stage' || (live.classList.contains('workspace-tabs') && o55cChapter))) return fresh;
   if (live.hasAttribute('data-continuous-workspace-body')) return o55cBodyNode(live, fresh);
-  const readers = o55cReadersOwn(live), drawn = readers ? o55cDrawn(live) : null;
+  const field = live.matches('input,textarea,select');
+  if (field && (live.matches(secretField) || fresh.matches(secretField) || composing.has(live))) return live;
   o55cAttrs(live, fresh);
-  const keeps = readers && o55cDrawn(fresh) === drawn;
-  if (live.tagName === 'SELECT') { o55cKids(live, fresh); if (!keeps && live.value !== fresh.value) live.value = fresh.value; return live; }
-  if (live.tagName === 'TEXTAREA' || live.tagName === 'INPUT') {
-    if (!keeps && live !== document.activeElement && live.value !== fresh.value) live.value = fresh.value;
-    if (!keeps && live.checked !== fresh.checked) live.checked = fresh.checked;
+  if (field) {
+    const edit = draftEntry(live);
+    const value = edit ? edit.value : fresh.value;
+    if (live.tagName === 'SELECT') o55cKids(live, fresh);
     if (live.tagName === 'TEXTAREA') live.defaultValue = fresh.defaultValue;
+    if (live.value !== value) live.value = value;
+    if (live.tagName === 'INPUT') live.checked = edit ? edit.checked : fresh.checked;
     return live;
   }
   if (live.tagName === 'DETAILS' && fresh.open && !live.open) live.open = true;
@@ -203,7 +209,8 @@ let o55cChapter = false;
 commitSettingsShell = function (markup) {
   if (!o55cMode || !root.querySelector(':scope > .pm-shell')) { o55cKeep(markup); root.innerHTML = markup; return; }
   const tpl = document.createElement('template'); tpl.innerHTML = markup;
-  o55cKids(root, tpl.content);
+  if (o55cMode === 'arrival') o55cKids(root, tpl.content);
+  else PM51.redraw(root, () => o55cKids(root, tpl.content));
   if (o55cMode === 'arrival') tabInkGeometryCache = new WeakMap();
 };
 
@@ -278,61 +285,92 @@ dispatchAction = function (action, el, event) {
   return o55cDispatch.apply(this, arguments);
 };
 
-/* ---------- a row drawn again is patched too -------------------------------------------------------------------------- */
-/* A control on the page (a switch, a stepper, a choice) draws its row again (refreshSettingRow, PM51.swapRow). The row
-   used to be replaced: the control lost focus and hover, and the switch's own transition never ran (26-switch-motion.js
-   bridged that). It is patched now, like the page; a row whose tag changed is still replaced. */
-const o55cSwapRow = PM51.swapRow;
-PM51.swapRow = (el, next) => {
-  if (!el || !next || !el.isConnected || el.tagName !== next.tagName) return o55cSwapRow(el, next);
-  [...el.attributes].forEach(att => { if (att.name.startsWith('data-all-setting') && !next.hasAttribute(att.name)) next.setAttribute(att.name, att.value); });
-  const was = o55cMode; o55cMode = was || 'row';
-  try { o55cNode(el, next); } finally { o55cMode = was; }
-};
-
 /* ---------- a manager's save redraws its page in place (FO-130) ------------------------------------------------------ */
 /* A manager redraws its whole page after a change (PM51.refresh: an account's "Use this service", a dropdown, an order
    arrow). The body used to be replaced, so every section on it was a new element that played its entrance again
    (sectionReveal: a fade and a 10 px drop) about half a second after the click, the switch lost focus and hover, and
    its own transition never ran: the whole page shook. A body that is already mounted is patched now, like the page and
    a row: only what differs changes, and a section that is new still arrives as before. */
-PM51.patchInner = (live, html) => {
+function restoreDrafts(node) {
+  const fields = node.hasAttribute('data-draft') ? [node] : node.querySelectorAll('[data-draft]');
+  for (const field of fields) {
+    const edit = draftEntry(field);
+    if (!edit) continue;
+    field.value = edit.value;
+    if (field.tagName === 'INPUT') field.checked = edit.checked;
+  }
+}
+function patchContents(live, html) {
   o55cKeep(html);
-  if (o55cMode || !live.firstElementChild) { live.innerHTML = html; return; }
-  const tpl = document.createElement('template'); tpl.innerHTML = html;
-  o55cMode = 'body';
-  try { o55cKids(live, tpl.content); } finally { o55cMode = null; }
+  if (!live.firstElementChild) {
+    live.innerHTML = html;
+    if (draftScopes.has(draftHost(live))) restoreDrafts(live);
+  } else {
+    const tpl = document.createElement('template'); tpl.innerHTML = html;
+    const previous = o55cMode;
+    o55cMode = 'body';
+    try { o55cKids(live, tpl.content); } finally { o55cMode = previous; }
+  }
   live.querySelectorAll('.pm51-dd').forEach(dd => {
     const select = dd.querySelector('select'), shown = dd.querySelector('.pm51-dd-value'), chosen = select && select.options[select.selectedIndex];
     if (shown && chosen && shown.textContent !== chosen.textContent) shown.textContent = chosen.textContent;
   });
+}
+const secretField = 'input[type=password],input[type=file],[data-secret]';
+const draftScopes = new WeakMap(), composing = new WeakSet();
+const draftHost = el => el.closest('[data-draft-scope],.o55g-layer,.drawer-wrap,.overlay,.detail-inspector,.pm7-mem-sheet,[data-continuous-workspace-body]');
+function draftEntry(field, write = false) {
+  const key = field.dataset.draft;
+  if (!key || !field.matches('input,select,textarea') || field.matches(secretField)) return;
+  const host = draftHost(field);
+  if (!host) return;
+  let fields = draftScopes.get(host);
+  if (write) {
+    if (!fields) draftScopes.set(host, fields = new Map());
+    fields.set(key, { value: field.value, checked: field.checked });
+  }
+  return fields?.get(key);
+}
+const editDraft = event => {
+  if (event.target.matches?.('input,select,textarea')) draftEntry(event.target, true);
 };
-function o55cReadersOwn(el) {
-  return /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && (!el.dataset.action || el.dataset.action === 'pm51-noop') && !['setting', 'i', 'k', 'v'].some(key => key in el.dataset);
-}
-function o55cDrawn(el) {
-  if (el.tagName === 'SELECT') return ([...el.options].find(option => option.defaultSelected) || el.options[0] || {}).value;
-  return el.type === 'checkbox' || el.type === 'radio' ? el.defaultChecked : el.defaultValue;
-}
-function o55cControlName(el) {
-  const row = el.closest('.pm51-row,.o55-le-row,.o55-kv-row');
-  const rowName = row ? [...row.querySelectorAll('.pm51-row-label,.pm51-row-help,.o55-le-name,input:not([type="checkbox"])')].map(part => (part.tagName === 'INPUT' ? part.value : part.textContent).trim()) : [];
-  return JSON.stringify([el.tagName, el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.textContent.trim(), rowName]);
-}
-PM51.redraw = (host, html) => {
-  const surface = host.closest('.drawer-wrap,.overlay,.detail-inspector');
-  const held = surface && surface.contains(document.activeElement) ? document.activeElement : null;
-  if (!held) { PM51.patchInner(host, html); return; }
-  const name = o55cControlName(held), place = placeInSurface(held);
-  PM51.patchInner(host, html);
-  if (held.isConnected && o55cControlName(held) === name) { if (document.activeElement !== held) held.focus({ preventScroll: true }); return; }
-  const peers = controlsIn(surface).filter(control => controlKind(control) === place.kind);
-  const moved = controlsIn(surface).filter(control => o55cControlName(control) === name)
-    .sort((a, b) => Math.abs(peers.indexOf(a) - place.index) - Math.abs(peers.indexOf(b) - place.index))[0];
-  (moved || successorIn(surface, place)).focus({ preventScroll: true });
+document.addEventListener('input', editDraft, true);
+document.addEventListener('change', editDraft, true);
+document.addEventListener('compositionstart', event => composing.add(event.target), true);
+document.addEventListener('compositionend', event => { composing.delete(event.target); editDraft(event); }, true);
+PM51.releaseDraft = host => {
+  draftScopes.delete(host);
+  for (const scope of host.querySelectorAll('[data-draft-scope],.o55g-layer')) draftScopes.delete(scope);
+  if (pendingDraws.size) queueMicrotask(drawSavedSettings);
 };
-PM51.emptyFields = host => host.querySelectorAll('input,textarea,select').forEach(field => {
-  if (field.tagName === 'SELECT') field.value = o55cDrawn(field); else field.value = field.defaultValue;
+PM51.endDraft = host => {
+  if (!host) return;
+  draftScopes.delete(host);
+  const fields = host.hasAttribute('data-draft') ? [host] : host.querySelectorAll('[data-draft]');
+  for (const field of fields) {
+    draftScopes.get(draftHost(field))?.delete(field.dataset.draft);
+    if (field.matches(secretField)) continue;
+    if (field.matches('[type=checkbox],[type=radio]')) field.checked = field.defaultChecked;
+    else if (field.matches('select')) field.selectedIndex = Math.max(0, [...field.options].findIndex(option => option.defaultSelected));
+    else if (field.matches('input,textarea')) field.value = field.defaultValue;
+  }
+};
+const rowKeys = new WeakMap();
+let rowSequence = 0;
+PM51.rowKey = row => {
+  if (!rowKeys.has(row)) rowKeys.set(row, ++rowSequence);
+  return rowKeys.get(row);
+};
+PM51.redraw = (host, content) => redrawWithFocus(host, () => {
+  if (typeof content === 'function') content();
+  else if (content?.nodeType === 1) {
+    const previous = o55cMode;
+    o55cMode = previous || 'row';
+    try {
+      const node = o55cNode(host, content);
+      if (node !== host) host.replaceWith(node);
+    } finally { o55cMode = previous; }
+  } else patchContents(host, content);
 });
 PM51.commitBody = (body, html) => {
   if (body.dataset.workspaceMounted !== 'true') { body.innerHTML = html; return; }
@@ -343,7 +381,7 @@ PM51.commitBody = (body, html) => {
   /* Set before the patch, so the control's place is read with every kept section already in its final pose. */
   body.querySelectorAll('.manager-section:not(.is-revealed)').forEach(sec => sec.classList.add('pm51-instant'));
   const act = document.activeElement;
-  if (act && act.matches && act.matches(O55C_HOLDS)) o55cHold(act, () => PM51.patchInner(body, html)); else PM51.patchInner(body, html);
+  if (act && act.matches && act.matches(O55C_HOLDS)) o55cHold(act, () => PM51.redraw(body, html)); else PM51.redraw(body, html);
 };
 /* The control that made a change keeps its place on screen. A part above it that grows or shrinks with the change (the
    roster stacked above a detail in a narrow window, a status line) moved it, and the browser's own scroll anchoring

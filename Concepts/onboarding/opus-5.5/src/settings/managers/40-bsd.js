@@ -142,7 +142,7 @@
         saveState();
         const tpl = document.createElement('template'); tpl.innerHTML = PM51.settingRows([id], { overrides: OVERRIDES });
         const next = tpl.content.querySelector('.setting-row');
-        if (next) el.replaceWith(next);
+        if (next) PM51.swapRow(el, next);
         syncStats();
         return;
       }

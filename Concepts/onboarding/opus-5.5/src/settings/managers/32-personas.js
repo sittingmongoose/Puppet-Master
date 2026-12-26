@@ -203,7 +203,7 @@
   };
   function tagsCtl(p) {
     const row = O55R[S.tags] || {};
-    return `<div class="o55-tags"><div class="o55-tags-box">${tagList(p).map(t => tagChip(p, t)).join('')}<input class="text-control o55-tags-in" value="" placeholder="${a(row.placeholder || 'Add a tag')}" data-action="pm51-personas-tag-type" data-id="${a(p.id)}" autocomplete="off" aria-label="${a('Add a tag for ' + p.name)}"></div><div class="o55-tags-suggest">${tagSuggest(p, '')}</div></div>`;
+    return `<div class="o55-tags"><div class="o55-tags-box">${tagList(p).map(t => tagChip(p, t)).join('')}<input class="text-control o55-tags-in" data-draft="tag-${a(p.id)}" value="" placeholder="${a(row.placeholder || 'Add a tag')}" data-action="pm51-personas-tag-type" data-id="${a(p.id)}" autocomplete="off" aria-label="${a('Add a tag for ' + p.name)}"></div><div class="o55-tags-suggest">${tagSuggest(p, '')}</div></div>`;
   }
   /* chips: the usual list plus anything this persona already has, so "Standard tools" shows as chosen */
   const PICKS = { [S.prefer]: () => TOOLS, [S.avoid]: () => TOOLS, [S.skills]: () => ((PM51.s().skills) || []).map(k => k.name), [S.plugins]: () => ((PM51.s().plugins) || []).map(k => k.name) };
@@ -260,7 +260,7 @@
     const others = personas().filter(o => o.id !== p.id);
     return intro + PM51.section({ title: 'About', help: 'Its name, what it is for, and other names it answers to.', body: about }) + groups
       + PM51.advanced([
-        PM51.section({ title: 'Try this persona', help: 'See how it would approach a question. This preview cannot run a model.', body: `<div class="pm51-personas-try">${PM51.input('', { action: 'pm51-noop', placeholder: 'Ask something this persona would handle', label: 'Question', cls: 'pm51-personas-question' })}${PM51.btn({ label: 'Try', icon: 'play', action: 'pm51-personas-try', data: { id: p.id } })}</div>` }),
+        PM51.section({ title: 'Try this persona', help: 'See how it would approach a question. This preview cannot run a model.', body: `<div class="pm51-personas-try">${PM51.input('', { data: { draft: 'question-' + p.id }, placeholder: 'Ask something this persona would handle', label: 'Question', cls: 'pm51-personas-question' })}${PM51.btn({ label: 'Try', icon: 'play', action: 'pm51-personas-try', data: { id: p.id } })}</div>` }),
         others.length ? PM51.section({ title: 'Compare with', body: `<div class="pm51-personas-try">${PM51.select(others[0].id, others.map(o => [o.id, o.name]), { action: 'pm51-noop', label: 'Compare with', cls: 'pm51-personas-compare-pick' })}${PM51.btn({ label: 'Compare', icon: 'eye', action: 'pm51-personas-compare', data: { id: p.id } })}</div>` }) : '',
         PM51.section({ title: 'Check every persona', help: 'Routes, tools, crew membership and instructions, for all of them.', action: { label: 'Check all', small: true, icon: 'test', action: 'pm51-personas-validate' } })
       ].join(''), { label: 'Try and check' });
@@ -516,7 +516,7 @@
     const p = personas().find(x => x.id === ds(el, 'id')); if (!p || p.locked) return;
     PM51.panel({
       title: 'Name and purpose', subtitle: p.name, icon: 'user',
-      body: `<div class="o55-setup-fields">${PM51.field('Name', `<input class="text-control o55-pa-name" value="${a(p.name)}" autocomplete="off" data-autofocus/>`, 'Crews that use it follow the new name.')}${PM51.field('What it is for', `<input class="text-control o55-pa-desc" value="${a(p.description || '')}" autocomplete="off"/>`)}</div>`,
+      body: `<div class="o55-setup-fields">${PM51.field('Name', `<input class="text-control o55-pa-name" data-draft="name" value="${a(p.name)}" autocomplete="off" data-autofocus/>`, 'Crews that use it follow the new name.')}${PM51.field('What it is for', `<input class="text-control o55-pa-desc" data-draft="desc" value="${a(p.description || '')}" autocomplete="off"/>`)}</div>`,
       primaryLabel: 'Save', onPrimary: w => {
         const name = String(w.querySelector('.o55-pa-name').value || '').trim(), desc = String(w.querySelector('.o55-pa-desc').value || '').trim();
         if (!name) { PM51.toast('Give it a name', 'A persona needs a name.', 'info'); return false; }
@@ -531,7 +531,7 @@
     const cur = pval(p, S.aliases);
     PM51.panel({
       title: 'Other names it answers to', subtitle: p.name, icon: 'user', summary: 'So "ask the prof" reaches your teacher persona.',
-      body: PM51.field('Names', `<input class="text-control o55-pa-alias" value="${a((Array.isArray(cur) ? cur : []).join(', '))}" placeholder="For example: prof, the teacher" autocomplete="off" data-autofocus/>`, 'Separate them with commas.'),
+      body: PM51.field('Names', `<input class="text-control o55-pa-alias" data-draft="alias" value="${a((Array.isArray(cur) ? cur : []).join(', '))}" placeholder="For example: prof, the teacher" autocomplete="off" data-autofocus/>`, 'Separate them with commas.'),
       primaryLabel: 'Save', onPrimary: w => { const list = String(w.querySelector('.o55-pa-alias').value || '').split(',').map(x => x.trim()).filter(Boolean); p.props = p.props || {}; p.props[S.aliases] = [...new Set(list)]; saveState(); refresh(); PM51.toast('Saved', list.length ? `${p.name} also answers to ${list.join(', ')}.` : `${p.name} answers only to its name.`); }
     });
   });
@@ -541,9 +541,8 @@
     p.props = p.props || {}; p.props[S.tags] = next;
     saveState();
     const input = box.querySelector('.o55-tags-in');
-    box.querySelectorAll('.o55-tag-chip').forEach(n => n.remove());
-    input.insertAdjacentHTML('beforebegin', next.map(t => tagChip(p, t)).join(''));
-    box.querySelector('.o55-tags-suggest').innerHTML = tagSuggest(p, input.value);
+    PM51.redraw(input.parentElement, next.map(t => tagChip(p, t)).join('') + input.outerHTML);
+    PM51.redraw(box.querySelector('.o55-tags-suggest'), tagSuggest(p, input.value));
     const split = box.closest('.pm51-split');
     const rosterRow = split?.querySelector(`.resource-row[data-manager="personas"][data-id="${cssEscape(p.id)}"]`);
     if (rosterRow) {
@@ -558,9 +557,9 @@
     const box = el.closest('.o55-tags'); if (!box) return;
     const input = box.querySelector('.o55-tags-in'), cur = tagList(p);
     const next = uniqueTags(cur.concat(String(raw || '').split(',').map(t => t.trim())));
-    input.value = '';
+    PM51.endDraft(input);
     if (next.length !== cur.length) tagsCommit(p, next, box);
-    else box.querySelector('.o55-tags-suggest').innerHTML = tagSuggest(p, '');
+    else PM51.redraw(box.querySelector('.o55-tags-suggest'), tagSuggest(p, ''));
     input.focus({ preventScroll: true });
   };
   PM51.on('personas-tag-remove', el => {
@@ -572,7 +571,7 @@
   PM51.on('personas-tag-suggest', el => tagAdd(el, ds(el, 'value')));
   PM51.onInput('personas-tag-type', el => {
     const p = personas().find(x => x.id === ds(el, 'id')), box = el.closest('.o55-tags');
-    if (p && box) box.querySelector('.o55-tags-suggest').innerHTML = tagSuggest(p, el.value);
+    if (p && box) PM51.redraw(box.querySelector('.o55-tags-suggest'), tagSuggest(p, el.value));
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ',') return;
@@ -585,7 +584,7 @@
     const p = personas().find(x => x.id === ds(el, 'id')); if (!p || p.locked) return;
     PM51.panel({
       title: 'Instructions', subtitle: p.name, icon: 'file', size: 'wide', summary: 'What this persona reads before every task. Plain sentences are fine.',
-      body: `<textarea class="o55-persona-editor" spellcheck="false" aria-label="Instructions for ${a(p.name)}" data-autofocus>${h(p.prompt || '')}</textarea>`,
+      body: `<textarea class="o55-persona-editor" data-draft="editor" spellcheck="false" aria-label="Instructions for ${a(p.name)}" data-autofocus>${h(p.prompt || '')}</textarea>`,
       primaryLabel: 'Save', onPrimary: w => { p.prompt = w.querySelector('.o55-persona-editor').value.replace(/\r\n/g, '\n'); saveState(); refresh(); PM51.toast('Instructions saved', p.name); }
     });
   });
@@ -616,7 +615,7 @@
     const p = ownPersona(el); if (!p) return;
     PM51.panel({
       title: 'Notes on using tools', subtitle: p.name, icon: 'file', size: 'wide', summary: 'When and how this persona should reach for its tools. Plain sentences are fine.',
-      body: `<textarea class="o55-persona-editor" spellcheck="false" aria-label="Notes on using tools for ${a(p.name)}" placeholder="For example: search the web before guessing a version number, and run the tests after every change." data-autofocus>${h(String(pval(p, S.guidance) || ''))}</textarea>`,
+      body: `<textarea class="o55-persona-editor" data-draft="editor" spellcheck="false" aria-label="Notes on using tools for ${a(p.name)}" placeholder="For example: search the web before guessing a version number, and run the tests after every change." data-autofocus>${h(String(pval(p, S.guidance) || ''))}</textarea>`,
       primaryLabel: 'Save', onPrimary: w => { const v = w.querySelector('.o55-persona-editor').value.replace(/\r\n/g, '\n').trim(); p.props[S.guidance] = v; saveState(); refresh(); PM51.toast('Notes saved', v ? p.name : `${p.name} has no tool notes.`); }
     });
   });

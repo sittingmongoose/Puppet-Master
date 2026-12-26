@@ -172,7 +172,7 @@
   const MODEL_ROW = { 'image-generation': 'media.image.model', 'video-generation': 'media.capabilities.video-model', 'text-to-speech': 'media.capabilities.tts-model', 'audio-generation': 'media.capabilities.music-model', 'image-understanding': 'media.io.vision-model', transcription: 'media.io.transcription-model' };
   const modelPick = (route, want, choices) => PM51.modelSelect(MODEL_ROW[route] || `media.${route}.model`, want || DEFAULT_MODEL, { choices, label: 'Model', cls: 'pm51-media-model' });
   const modelField = (svc, want, fit = true, only = '', route = '') => PM51.field('Model', modelPick(route, want, modelChoices(svc, fit)), svc.id === 'tool' ? 'Built in. Nothing is sent to an AI service.' : only ? 'The service\'s default model is its own model for this job. Other models appear only when they can do it.' : 'Only models you have turned on appear here.');
-  const accountField = (svc, want) => svc.accounts.length > 1 ? PM51.field('Account', PM51.select(want, svc.accounts.map(x => [x.name, x.name]), { label: 'Account', cls: 'pm51-media-account' }), 'The account whose usage this ability spends.') : svc.accounts.length ? PM51.note(`Uses ${svc.accounts[0].name}.`) : PM51.note('No account needed.');
+  const accountField = (svc, want) => svc.accounts.length > 1 ? PM51.field('Account', PM51.select(want, svc.accounts.map(x => [x.name, x.name]), { data: { draft: 'account-' + svc.id }, label: 'Account', cls: 'pm51-media-account' }), 'The account whose usage this ability spends.') : svc.accounts.length ? PM51.note(`Uses ${svc.accounts[0].name}.`) : PM51.note('No account needed.');
   /* "The service's default model" everywhere is the inventory's Service default; picking a model anywhere is the override. */
   function syncModelMode() {
     const any = all().some(x => x.primary && x.primary.provider !== 'Built-in' && x.primary.model);
@@ -208,7 +208,7 @@
   PM51.onChange('media-picture', el => {
     const body = el.closest('.pm51-panel-body'); const slot = body && body.querySelector('.pm51-media-model-slot'); if (!slot) return;
     const pc = PICTURE[el.value];
-    slot.innerHTML = pc ? PM51.field('Model', modelPick('image-generation', DEFAULT_MODEL, [{ value: DEFAULT_MODEL, label: 'The service\'s default model', meta: 'Recommended' }, { value: pc.model, label: pc.model, brand: pc.label }])) : PM51.note('Pictures are not made until you choose a service.');
+    PM51.redraw(slot, pc ? PM51.field('Model', modelPick('image-generation', DEFAULT_MODEL, [{ value: DEFAULT_MODEL, label: 'The service\'s default model', meta: 'Recommended' }, { value: pc.model, label: pc.model, brand: pc.label }])) : PM51.note('Pictures are not made until you choose a service.'));
   });
 
   function changeServicePanel(r) {
@@ -241,8 +241,8 @@
   PM51.onChange('media-svc', el => {
     const r = byId(ds(el, 'route')); const body = el.closest('.pm51-panel-body'); if (!body) return;
     const svc = serviceOptions(r).find(s => s.id === el.value); if (!svc) return;
-    const m = body.querySelector('.pm51-media-model-slot'); if (m) m.innerHTML = modelField(svc, '', !!CAP[r.id], ONLY_FIT[r.id], r.id);
-    const x = body.querySelector('.pm51-media-account-slot'); if (x) x.innerHTML = accountField(svc, svc.accounts[0]?.name);
+    const m = body.querySelector('.pm51-media-model-slot'); if (m) PM51.redraw(m, modelField(svc, '', !!CAP[r.id], ONLY_FIT[r.id], r.id));
+    const x = body.querySelector('.pm51-media-account-slot'); if (x) PM51.redraw(x, accountField(svc, svc.accounts[0]?.name));
   });
 
   /* ---------- backups ------------------------------------------------------------------------------------------- */
@@ -254,6 +254,7 @@
     const now = auto && PM51.modelResolve ? PM51.modelResolve(S.visionBackup, 'auto') : null;
     if (auto) return mode + PM51.note(`Puppet Master picks a signed-in model that can see pictures, starting with the one you use most.${now && now.name ? ` Now: ${now.name}.` : ''}`);
     const rows = fb.map((f, i) => ({
+      id: PM51.rowKey(f),
       label: endpointText(f), help: accountText(f),
       control: PM51.iconBtn({ icon: 'up', label: 'Move up', action: 'pm51-media-fb-move', data: { route: r.id, index: i, dir: -1 }, disabled: i === 0, reason: 'Already first.' }) + PM51.iconBtn({ icon: 'down', label: 'Move down', action: 'pm51-media-fb-move', data: { route: r.id, index: i, dir: 1 }, disabled: i === fb.length - 1, reason: 'Already last.' }) + PM51.iconBtn({ icon: 'trash', label: 'Remove', action: 'pm51-media-fb-remove', data: { route: r.id, index: i } }) + PM51.toggle(f.enabled !== false, { action: 'pm51-media-fb-toggle', data: { route: r.id, index: i }, label: `Use ${endpointText(f)}` })
     }));
@@ -282,7 +283,7 @@
     PM51.panel({
       title: 'Save to', subtitle: `${r.name} · where results are kept`, icon: 'folder',
       body: PM51.panelSection('Where', `<div class="pm51-media-where">${PM51.segmented(where, [['folder', 'A folder'], ['@ask', 'Ask each time'], ['@chat', 'Chat only']], { action: 'pm51-media-where', label: 'Where results go' })}</div>`)
-        + `<div class="pm51-media-folder-part"${where === 'folder' ? '' : ' hidden'}>${PM51.panelSection('Folder', PM51.field('Folder name', PM51.input(where === 'folder' ? cur : SUBFOLDER[r.id] || 'results', { label: 'Folder name', cls: 'pm51-media-folder', placeholder: SUBFOLDER[r.id] || 'results' }), `Inside the results folder, ${folderRoot()}. Change that folder under Pictures & files.`))}</div>`,
+        + `<div class="pm51-media-folder-part"${where === 'folder' ? '' : ' hidden'}>${PM51.panelSection('Folder', PM51.field('Folder name', PM51.input(where === 'folder' ? cur : SUBFOLDER[r.id] || 'results', { data: { draft: 'folder-name' }, label: 'Folder name', cls: 'pm51-media-folder', placeholder: SUBFOLDER[r.id] || 'results' }), `Inside the results folder, ${folderRoot()}. Change that folder under Pictures & files.`))}</div>`,
       primaryLabel: 'Save', onPrimary: wrap => {
         const w = wrap.querySelector('.pm51-media-where button.active')?.dataset.value || where;
         const name = (wrap.querySelector('.pm51-media-folder')?.value || '').trim().replace(/^\/+|\/+$/g, '').replace(/\.\.+/g, '');

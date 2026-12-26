@@ -519,7 +519,7 @@
     });
   }
   function readField(wrap, name) { const el = wrap.querySelector(`[data-field="${name}"]`); return el ? String(el.value || '').trim() : ''; }
-  const area = (field, value, placeholder, rows = 3) => `<textarea class="form-textarea o55-setup-mono" data-field="${a(field)}" rows="${rows}" spellcheck="false" placeholder="${a(placeholder || '')}">${h(value || '')}</textarea>`;
+  const area = (field, value, placeholder, rows = 3) => `<textarea class="form-textarea o55-setup-mono" data-field="${a(field)}" data-draft="${a(field)}" rows="${rows}" spellcheck="false" placeholder="${a(placeholder || '')}">${h(value || '')}</textarea>`;
   /* Edit: every detail the helper asked for, in one panel. A changed program is checked again before it counts as ready. */
   function editPanel(kind, x) {
     const K = KIND[kind], program = programOf(kind, x);

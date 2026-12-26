@@ -451,7 +451,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     if (e.key.length === 1) return e.key.toUpperCase();
     return e.key;
   };
-  const captureField = (value, help) => `<label class="form-field full"><span class="form-label">Shortcut keys</span><input class="form-input pm51-commands-capture" name="keys" value="${a(value || '')}" readonly data-autofocus placeholder="Press keys" aria-describedby="pm51-commands-capture-help"/><div class="form-help" id="pm51-commands-capture-help" data-help="keys" data-help-default="${a(help)}">${h(help)}</div></label>`;
+  const captureField = (value, help) => `<label class="form-field full"><span class="form-label">Shortcut keys</span><input class="form-input pm51-commands-capture" name="keys" data-draft="shortcut" value="${a(value || '')}" readonly data-autofocus placeholder="Press keys" aria-describedby="pm51-commands-capture-help"/><div class="form-help" id="pm51-commands-capture-help" data-help="keys" data-help-default="${a(help)}">${h(help)}</div></label>`;
   /* The engine's dialog autofocus query matches the head's close button first; every dialog here
      puts focus on the field it is about (kit request: honour [data-autofocus] before the close button). */
   function focusFirst(overlay, selector) {
@@ -464,10 +464,11 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     input.addEventListener('keydown', e => {
       if (e.key === 'Escape' || e.key === 'Tab' || e.key === 'Enter') return;
       e.preventDefault(); e.stopPropagation();
-      if (e.key === 'Backspace' || e.key === 'Delete') { input.value = ''; return; }
+      if (e.key === 'Backspace' || e.key === 'Delete') { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); return; }
       const k = keyName(e); if (!k) return;
       const parts = []; if (e.ctrlKey) parts.push('Ctrl'); if (e.altKey) parts.push('Alt'); if (e.shiftKey) parts.push('Shift'); if (e.metaKey) parts.push('Meta'); parts.push(k);
       input.value = parts.join('+');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
       clearError(input);
     });
   }
@@ -699,7 +700,7 @@ html[data-motion="reduced"] #panel-settings .pm51-dialog-group > summary .icon s
     if (dd[1]) dd[1].textContent = keysFor(c) || 'None';
     if (dd[2]) dd[2].textContent = overrideCount(c) ? `${overrideCount(c)} set` : 'None';
     const st = w.querySelector('.pm51-hero-status'); if (st) st.innerHTML = missingPersona(c) ? PM51.status('Needs you', 'attention') : PM51.status(c.enabled ? 'On' : 'Off', c.enabled ? 'ready' : 'off');
-    if (!missingPersona(c)) { const miss = w.querySelector('[data-persona-missing]'); if (miss) miss.remove(); }
+    if (!missingPersona(c)) { const miss = w.querySelector('[data-persona-missing]'); if (miss) PM51.redraw(w, () => miss.remove()); }
     const sub = w.querySelector('.pm51-panel-sub'); if (sub) sub.textContent = c.description || 'No description yet.';
     const path = w.querySelector('[data-scope-path]'); if (path) path.textContent = `Stored as ${pathFor(c)}.`;
     const ph = w.querySelector('[data-placeholders]'); if (ph) ph.innerHTML = placeholderLine(c.template);

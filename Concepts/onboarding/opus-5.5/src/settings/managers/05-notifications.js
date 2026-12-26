@@ -1066,7 +1066,11 @@
   PM51.on('notifications-group-event', el => { const g = groupOf(el); if (!g) return; g.events = toggleIn(g.events, ds(el, 'event')); el.classList.toggle('on'); el.setAttribute('aria-checked', String(el.classList.contains('on'))); saveState(); PM51.refresh(ID, { swap: false }); syncGroupSheet(el, g); });
   PM51.on('notifications-group-dest', el => { const g = groupOf(el); if (!g) return; g.destinations = toggleIn(g.destinations, ds(el, 'dest')); el.classList.toggle('on'); el.setAttribute('aria-checked', String(el.classList.contains('on'))); saveState(); PM51.refresh(ID, { swap: false }); syncGroupSheet(el, g); });
   PM51.onInput('notifications-group-name', el => { const g = groupOf(el); if (!g) return; const v = String(el.value || '').trim(); if (!v) return; g.name = v; saveState(); const title = el.closest('.drawer-wrap')?.querySelector('.pm51-panel-title'); if (title) title.textContent = v; });
-  PM51.onChange('notifications-group-name', () => PM51.refresh(ID, { swap: false }));
+  PM51.onChange('notifications-group-name', el => {
+    const group = groupOf(el);
+    if (group) el.value = group.name;
+    PM51.refresh(ID, { swap: false });
+  });
   PM51.on('notifications-group-remove', el => { const g = groupOf(el); if (!g) return; PM51.confirm(`Remove ${g.name}?`, 'Its alerts keep going to their own destinations; nothing escalates for them any more.', 'Remove', () => { N().agents = (N().agents || []).filter(x => x !== g); closeOverlay(false); save(); PM51.toast('Agent removed', `${g.name} is gone.`); }, true); });
   PM51.on('notifications-add-agent', () => {
     const inApp = dests().find(d => d.type === 'Built-in' || d.type === 'In-app');

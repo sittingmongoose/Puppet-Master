@@ -422,6 +422,7 @@ function o55ListEditor(found) {
   /* a list of known things (services, say) is picked from, not typed: items read as names, Add offers what is left */
   const live = o55ListPick[s.id] ? o55ListPick[s.id]() : null;
   const pick = live && live.length ? live.map(String) : Array.isArray(row.valueChoices) && row.valueChoices.length ? row.valueChoices.map(String) : null;
+  const order = items.map(() => ({}));
   const draw = wrap => {
     const list = wrap.querySelector('.o55-le-list');
     if (pick) {
@@ -429,11 +430,11 @@ function o55ListEditor(found) {
       const add = wrap.querySelector('.o55-le-add');
       if (add) PM51.redraw(add, left.length ? `${PM51.dropdown(left[0], left.map(c => ({ value: c, label: PM51.valueLabel(s.id, c) })), { label: 'New ' + noun, cls: 'o55-le-pick' }).replace('<select ', '<select data-o55-le-new ')}<button type="button" class="btn small" data-o55-le="add">${icon('plus')}<span>Add</span></button>` : `<span class="o55-le-help">Every ${h(noun)} is in the list.</span>`);
     }
-    PM51.redraw(list, items.length ? items.map((x, i) => `<div class="o55-le-row${ordered ? '' : ' is-plain'}" data-i="${i}">${ordered ? `<span class="o55-le-n">${i + 1}</span>` : ''}${pick ? `<span class="o55-le-name">${h(PM51.valueLabel(s.id, x))}</span>` : `<input class="text-control" value="${a(x)}" aria-label="${a(`${cap(noun)} ${i + 1}`)}" data-i="${i}"/>`}${ordered ? `<button type="button" class="icon-btn" data-o55-le="up" data-i="${i}" aria-label="Move up"${i === 0 ? ' aria-disabled="true"' : ''}>${icon('up')}</button><button type="button" class="icon-btn" data-o55-le="down" data-i="${i}" aria-label="Move down"${i === items.length - 1 ? ' aria-disabled="true"' : ''}>${icon('down')}</button>` : ''}<button type="button" class="icon-btn" data-o55-le="remove" data-i="${i}" aria-label="${a('Remove ' + noun)}">${icon('trash')}</button></div>`).join('')
+    PM51.redraw(list, items.length ? items.map((x, i) => `<div data-row="${PM51.rowKey(order[i])}" class="o55-le-row${ordered ? '' : ' is-plain'}" data-i="${i}">${ordered ? `<span class="o55-le-n">${i + 1}</span>` : ''}${pick ? `<span class="o55-le-name">${h(PM51.valueLabel(s.id, x))}</span>` : `<input class="text-control" data-draft="item-${PM51.rowKey(order[i])}" value="${a(x)}" aria-label="${a(`${cap(noun)} ${i + 1}`)}" data-i="${i}"/>`}${ordered ? `<button type="button" class="icon-btn" data-o55-le="up" data-i="${i}" aria-label="Move up"${i === 0 ? ' aria-disabled="true"' : ''}>${icon('up')}</button><button type="button" class="icon-btn" data-o55-le="down" data-i="${i}" aria-label="Move down"${i === items.length - 1 ? ' aria-disabled="true"' : ''}>${icon('down')}</button>` : ''}<button type="button" class="icon-btn" data-o55-le="remove" data-i="${i}" aria-label="${a('Remove ' + noun)}">${icon('trash')}</button></div>`).join('')
       : `<div class="o55-le-empty">${h(row.empty || `No ${o55Plural(row, noun)} yet.`)}</div>`);
   };
   const body = `<div class="o55-le">${row.editorHelp ? `<p class="o55-le-help">${h(row.editorHelp)}</p>` : ''}<div class="o55-le-list"></div>
-      <div class="o55-le-add"><input class="text-control" placeholder="${a(row.placeholder || `Add ${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`)}" aria-label="${a('New ' + noun)}" data-o55-le-new/><button type="button" class="btn small" data-o55-le="add">${icon('plus')}<span>Add</span></button></div></div>`;
+      <div class="o55-le-add"><input class="text-control" placeholder="${a(row.placeholder || `Add ${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`)}" aria-label="${a('New ' + noun)}" data-o55-le-new data-draft="new-item"/><button type="button" class="btn small" data-o55-le="add">${icon('plus')}<span>Add</span></button></div></div>`;
   const wrap = PM51.panel({
     title: PM51.rowLabel(s), eyebrow: found.workspace ? found.workspace.label : '', icon: row.icon || 'list', summary: PM51.rowHelp(s), body,
     primaryLabel: 'Save', onPrimary: w => {
@@ -449,10 +450,10 @@ function o55ListEditor(found) {
   wrap.addEventListener('click', e => {
     const b = e.target.closest('[data-o55-le]'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
     sync(); const i = Number(b.dataset.i), op = b.dataset.o55Le;
-    if (op === 'add') { const inp = wrap.querySelector('[data-o55-le-new]'); const v = inp.value.trim(); if (!v) { inp.focus(); return; } items.push(v); inp.value = ''; }
-    else if (op === 'remove') items.splice(i, 1);
-    else if (op === 'up' && i > 0) items.splice(i - 1, 0, items.splice(i, 1)[0]);
-    else if (op === 'down' && i < items.length - 1) items.splice(i + 1, 0, items.splice(i, 1)[0]);
+    if (op === 'add') { const inp = wrap.querySelector('[data-o55-le-new]'); const v = inp.value.trim(); if (!v) { inp.focus(); return; } items.push(v); order.push({}); PM51.endDraft(inp); }
+    else if (op === 'remove') { items.splice(i, 1); order.splice(i, 1); }
+    else if (op === 'up' && i > 0) for (const list of [items, order]) list.splice(i - 1, 0, list.splice(i, 1)[0]);
+    else if (op === 'down' && i < items.length - 1) for (const list of [items, order]) list.splice(i + 1, 0, list.splice(i, 1)[0]);
     draw(wrap); if (op === 'add') (wrap.querySelector('[data-o55-le-new]') || wrap.querySelector('.o55-le-row:last-child button')).focus();
   });
   wrap.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-o55-le-new]')) { e.preventDefault(); wrap.querySelector('[data-o55-le="add"]').click(); } });
@@ -473,10 +474,10 @@ function o55MapEditor(found) {
   const keyOf = el => el.dataset.key != null ? el.dataset.key : el.value;
   const draw = wrap => {
     const vc = row.valueChoices;
-    const valueCell = (v, i, k) => vc ? `<select class="select-control o55-kv-select" data-v="${i}" aria-label="${a(isFixed(k) ? fixed[k] : vName)}">${vc.map(o => `<option value="${a(o)}"${String(o) === String(v) ? ' selected' : ''}>${h(PM51.valueLabel(s.id, o))}</option>`).join('')}</select>` : `<input class="text-control" value="${a(v)}" aria-label="${a(isFixed(k) ? `${fixed[k]}: ${vName}` : vName)}" data-v="${i}"/>`;
+    const valueCell = (v, i, k) => vc ? `<select class="select-control o55-kv-select" data-v="${i}" data-draft="value-${PM51.rowKey(pairs[i])}" aria-label="${a(isFixed(k) ? fixed[k] : vName)}">${vc.map(o => `<option value="${a(o)}"${String(o) === String(v) ? ' selected' : ''}>${h(PM51.valueLabel(s.id, o))}</option>`).join('')}</select>` : `<input class="text-control" value="${a(v)}" aria-label="${a(isFixed(k) ? `${fixed[k]}: ${vName}` : vName)}" data-v="${i}" data-draft="value-${PM51.rowKey(pairs[i])}"/>`;
     PM51.redraw(wrap.querySelector('.o55-kv-list'), pairs.length ? pairs.map(([k, v], i) => isFixed(k)
-      ? `<div class="o55-kv-row is-fixed"><span class="o55-kv-key" data-k="${i}" data-key="${a(k)}">${h(fixed[k])}</span>${valueCell(v, i, k)}<span aria-hidden="true"></span></div>`
-      : `<div class="o55-kv-row"><input class="text-control" value="${a(k)}" aria-label="${a(kName)}" data-k="${i}"/>${valueCell(v, i, k)}<button type="button" class="icon-btn" data-o55-kv="remove" data-i="${i}" aria-label="Remove">${icon('trash')}</button></div>`).join('')
+      ? `<div class="o55-kv-row is-fixed" data-row="${PM51.rowKey(pairs[i])}"><span class="o55-kv-key" data-k="${i}" data-key="${a(k)}">${h(fixed[k])}</span>${valueCell(v, i, k)}<span aria-hidden="true"></span></div>`
+      : `<div class="o55-kv-row" data-row="${PM51.rowKey(pairs[i])}"><input class="text-control" data-draft="key-${PM51.rowKey(pairs[i])}" value="${a(k)}" aria-label="${a(kName)}" data-k="${i}"/>${valueCell(v, i, k)}<button type="button" class="icon-btn" data-o55-kv="remove" data-i="${i}" aria-label="Remove">${icon('trash')}</button></div>`).join('')
       : `<div class="o55-le-empty">${h(row.empty || 'Nothing here yet.')}</div>`);
   };
   const body = `<div class="o55-kv">${row.editorHelp ? `<p class="o55-le-help">${h(row.editorHelp)}</p>` : ''}<div class="o55-kv-cols"><span>${h(kName)}</span><span>${h(vName)}</span><span></span></div><div class="o55-kv-list"></div>
@@ -492,7 +493,7 @@ function o55MapEditor(found) {
   draw(wrap);
   wrap.addEventListener('click', e => {
     const b = e.target.closest('[data-o55-kv]'); if (!b) return;
-    wrap.querySelectorAll('.o55-kv-row').forEach((r, i) => { pairs[i] = [keyOf(r.querySelector('[data-k]')), r.querySelector('[data-v]').value]; });
+    wrap.querySelectorAll('.o55-kv-row').forEach((r, i) => { pairs[i].splice(0, 2, keyOf(r.querySelector('[data-k]')), r.querySelector('[data-v]').value); });
     if (b.dataset.o55Kv === 'add') pairs.push(['', row.valueChoices ? row.valueChoices[0] : '']); else pairs.splice(Number(b.dataset.i), 1);
     draw(wrap); if (b.dataset.o55Kv === 'add') { const last = wrap.querySelectorAll('.o55-kv-row [data-k]'); last.length && last[last.length - 1].focus(); }
   });
@@ -503,7 +504,7 @@ function o55JsonEditor(found) {
   const s = found.setting;
   PM51.panel({
     title: PM51.rowLabel(s), eyebrow: 'Structured value', icon: 'brackets', summary: PM51.rowHelp(s),
-    body: PM51.panelSection('Edit', `<textarea class="text-control o55-json" spellcheck="false" aria-label="${a(PM51.rowLabel(s))}">${h(JSON.stringify(settingValue(s), null, 2))}</textarea>`, 'This one holds nested data, so it is edited as text. Puppet Master checks it before saving.'),
+    body: PM51.panelSection('Edit', `<textarea class="text-control o55-json" data-draft="json" spellcheck="false" aria-label="${a(PM51.rowLabel(s))}">${h(JSON.stringify(settingValue(s), null, 2))}</textarea>`, 'This one holds nested data, so it is edited as text. Puppet Master checks it before saving.'),
     primaryLabel: 'Check and save', onPrimary: w => {
       const list = Array.isArray(settingValue(s)) || s.control === 'list';
       try { const v = JSON.parse(w.querySelector('.o55-json').value); if (list ? !Array.isArray(v) : (!v || typeof v !== 'object' || Array.isArray(v))) throw new Error(list ? 'This needs to be a list in square brackets.' : 'This needs to be a set of names and values in curly braces.'); if (!commitSettingValue(s.id, v)) return false; saveState(); refreshSettingRow(s.id); showToast('Saved', `${PM51.rowLabel(s)} updated.`, 'success', 2200); }
@@ -518,7 +519,7 @@ function o55NumberDialog(found) {
   const min = o55Bound(row, s, 'min'), max = o55Bound(row, s, 'max');
   PM51.panel({
     title: PM51.rowLabel(s), eyebrow: 'Set a number', icon: 'sliders', size: 'narrow', summary: PM51.rowHelp(s),
-    body: PM51.panelSection('Value', PM51.field(unit ? `Value (${unit})` : 'Value', `<input class="text-control o55-numinput" type="number" inputmode="${row.whole ? 'numeric' : 'decimal'}" step="${a(row.step || 'any')}"${Number.isFinite(min) ? ` min="${min}"` : ''}${Number.isFinite(max) ? ` max="${max}"` : ''} placeholder="${a(row.placeholder || '')}" data-autofocus aria-label="Value"/>`, Number.isFinite(min) && Number.isFinite(max) ? `Between ${min} and ${max}.` : 'Leave it on Automatic to follow the default.')),
+    body: PM51.panelSection('Value', PM51.field(unit ? `Value (${unit})` : 'Value', `<input class="text-control o55-numinput" data-draft="number" type="number" inputmode="${row.whole ? 'numeric' : 'decimal'}" step="${a(row.step || 'any')}"${Number.isFinite(min) ? ` min="${min}"` : ''}${Number.isFinite(max) ? ` max="${max}"` : ''} placeholder="${a(row.placeholder || '')}" data-autofocus aria-label="Value"/>`, Number.isFinite(min) && Number.isFinite(max) ? `Between ${min} and ${max}.` : 'Leave it on Automatic to follow the default.')),
     primaryLabel: 'Use this number', onPrimary: w => {
       const v = Number(w.querySelector('.o55-numinput').value);
       if (w.querySelector('.o55-numinput').value === '' || !Number.isFinite(v) || (Number.isFinite(min) && v < min) || (Number.isFinite(max) && v > max)) { showToast('Enter a number', Number.isFinite(min) && Number.isFinite(max) ? `Between ${min} and ${max}.` : 'A whole number or a decimal.', 'info'); return false; }
@@ -634,8 +635,8 @@ function o55ResetDialog() {
     onOpen: overlay => {
       const f = overlay.querySelector('form'); if (!f) return;
       const sync = (redrawPicker) => {
-        if (redrawPicker) overlay.querySelector('.o55-reset-picker').innerHTML = picker();
-        overlay.querySelector('.o55-reset-preview').innerHTML = preview();
+        if (redrawPicker) PM51.redraw(overlay.querySelector('.o55-reset-picker'), picker());
+        PM51.redraw(overlay.querySelector('.o55-reset-preview'), preview());
         const go = overlay.querySelector('button[type="submit"]'); if (go) go.disabled = d.what !== 'everything' && !pick().length;
       };
       f.addEventListener('change', ev => {

@@ -126,6 +126,7 @@ PM51.link = ({ label, action, data, callback, cls, ui }) => {
 const normOption = o => (o && typeof o === 'object' && !Array.isArray(o)) ? o : (Array.isArray(o) ? { value: o[0], label: o[1] } : { value: o, label: o });
 PM51.dropdown = (value, options, { action, data, cls, label, name, id, search, width, placeholder, disabled, reason } = {}) => {
   const list = (options || []).map(normOption);
+  if (!action && (name || data?.field)) data = { draft: name || data.field, ...data };
   const classes = `select-control pm51-select${cls ? ' ' + cls : ''}`;
   const attrs = `data-action="${a(action || 'pm51-noop')}" ${dataAttrs(data)} ${name ? `name="${a(name)}"` : ''} ${id ? `id="${a(id)}"` : ''} ${label ? `aria-label="${a(label)}"` : ''} ${search ? 'data-dd-search="1"' : ''} ${width ? `data-dd-width="${Number(width)}"` : ''} ${placeholder ? `data-dd-placeholder="${a(placeholder)}"` : ''} ${disabled ? `aria-disabled="true" data-disabled-reason="${a(reason || 'This cannot be changed here.')}"` : ''}`;
   const opts = list.map(o => `<option value="${a(o.value)}"${String(o.value) === String(value) ? ' selected' : ''}${o.meta ? ` data-meta="${a(o.meta)}"` : ''}${o.icon ? ` data-icon="${a(o.icon)}"` : ''}${o.group ? ` data-group="${a(o.group)}"` : ''}${o.disabled ? ' data-disabled="1"' : ''}${o.reason ? ` data-reason="${a(o.reason)}"` : ''}${o.why ? ' data-why="1"' : ''}>${h(o.label)}</option>`).join('');
@@ -176,7 +177,7 @@ PM51.upgradeSelects = html => {
 };
 PM51.toggle = (on, { action, data, label, disabled, reason, ui } = {}) => `<button type="button" class="toggle pm51-toggle${on ? ' on' : ''}" role="switch" aria-checked="${on ? 'true' : 'false'}" ${ui ? `data-ui-action-id="${a(ui)}"` : ''} data-action="${a(disabled ? 'pm51-disabled' : (action || 'pm51-noop'))}" ${dataAttrs(data)} aria-label="${a(label || 'Toggle')}" ${disabled ? `aria-disabled="true" data-pm51-disabled="1" data-disabled-reason="${a(reason || 'This cannot be changed here.')}" data-pm-hover-label="${a(label || 'Toggle')}" data-pm-hover-detail="${a(reason || 'This cannot be changed here.')}"` : ''}></button>`;
 PM51.segmented = (value, options, { action, data, label } = {}) => `<div class="segmented pm51-seg" role="group" ${label ? `aria-label="${a(label)}"` : ''}>${options.map(o => { const v = Array.isArray(o) ? o[0] : o, l = Array.isArray(o) ? o[1] : o; return `<button type="button" class="${String(v) === String(value) ? 'active' : ''}" data-action="${a(action || 'pm51-noop')}" ${dataAttrs(data)} data-value="${a(v)}" aria-pressed="${String(v) === String(value)}">${h(l)}</button>`; }).join('')}</div>`;
-PM51.input = (value, { action, data, placeholder, type, cls, label } = {}) => `<input class="text-control pm51-input${cls ? ' ' + cls : ''}" type="${a(type || 'text')}" value="${a(value == null ? '' : value)}" placeholder="${a(placeholder || '')}" data-action="${a(action || 'pm51-noop')}" ${dataAttrs(data)} ${label ? `aria-label="${a(label)}"` : ''}/>`;
+PM51.input = (value, { action, data, placeholder, type, cls, label } = {}) => `<input class="text-control pm51-input${cls ? ' ' + cls : ''}" type="${a(type || 'text')}" value="${a(value == null ? '' : value)}" placeholder="${a(placeholder || '')}" data-action="${a(action || 'pm51-noop')}" ${dataAttrs(!action && data?.field && type !== 'password' ? { draft: data.field, ...data } : data)} ${label ? `aria-label="${a(label)}"` : ''}/>`;
 PM51.chip = label => PM51.tag(label);
 PM51.chipToggle = (label, on, { action, data, label: aria } = {}) => `<button type="button" class="pm51-chip pm51-chip-toggle${on ? ' is-on' : ''}" aria-pressed="${on ? 'true' : 'false'}" data-action="${a(action || 'pm51-noop')}" ${dataAttrs(data)}>${h(label)}</button>`;
 PM51.tech = text => `<code class="pm51-tech">${h(text)}</code>`;
@@ -606,13 +607,10 @@ PM51.refreshSavedRow = id => {
   pm51SavedRowProjection++;
   try { return refreshSettingRow(id); } finally { pm51SavedRowProjection--; }
 };
-const pm51FocusIndex = el => { const act = document.activeElement; if (!act || !el.contains(act)) return -1; return [...el.querySelectorAll('button, input, select, textarea, [tabindex]')].indexOf(act); };
 PM51.swapRow = (el, next) => {
   if (!el || !next) return;
-  const at = pm51FocusIndex(el);
   [...el.attributes].forEach(att => { if (att.name.startsWith('data-all-setting') && !next.hasAttribute(att.name)) next.setAttribute(att.name, att.value); });
-  el.replaceWith(next);
-  if (at >= 0) { const t = [...next.querySelectorAll('button, input, select, textarea, [tabindex]')][at]; if (t) { try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } } }
+  PM51.redraw(el, next);
 };
 refreshSettingRow = function (id) {
   const override = pm51RowOverrides[id];
@@ -658,16 +656,19 @@ const PANEL_SIZES = { narrow: 420, default: 480, wide: 600 };
 /* Hero sheet: identity header (icon tile, eyebrow, title, summary, status token, facts, progress
    rail), body cards that reveal in a stagger once the spring is under way, sticky footer. The
    drawer spring / backdrop fade / material close are the engine's and stay untouched. */
-openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow = '', icon: ic = '', summary = '', facts = null, steps = null, tone = '', body = '', primaryLabel = '', onPrimary = null, secondaryLabel = '', onSecondary = null, width = 0, size = '', cls = '', closeLabel = 'Close', over = false, danger = false, mode = '', redraw = null }) {
+openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow = '', icon: ic = '', summary = '', facts = null, steps = null, tone = '', body = '', primaryLabel = '', onPrimary = null, secondaryLabel = '', onSecondary = null, width = 0, size = '', cls = '', closeLabel = 'Close', over = false, danger = false, mode = '', redraw = null, current = null }) {
   const returnTarget = captureTransientFocus();
   /* A sheet opened from another sheet (route Set Up -> sign-in, command -> dry run): the outgoing one stays
      still under the incoming spring instead of sliding away beside it. */
   const prev = over ? null : portalRoot().querySelector('.drawer-wrap.is-open:not([data-closing])');
-  if (prev) prev.classList.add('pm51-handoff');
-  if (over) closePopups(); else closeOverlay(false);
+  if (!current && prev) prev.classList.add('pm51-handoff');
+  if (!current) { if (over) closePopups(); else closeOverlay(false); }
   const under = over ? topModal() : null;
-  const wrap = document.createElement('div'); wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget; wrap._pmRedraw = redraw; wrap._pmUnder = under; wrap._pmPage = pm51PageOf(returnTarget);
-  if (prev) window.setTimeout(() => { prev.remove(); wrap.classList.remove('pm51-handoff-in'); }, motionReduced() ? 0 : 270);
+  const wrap = current || document.createElement('div');
+  if (!current) {
+    wrap.className = 'drawer-wrap pm51-drawer-wrap' + (prev ? ' pm51-handoff-in' : ''); wrap._pmReturnFocus = returnTarget; wrap._pmRedraw = redraw; wrap._pmUnder = under;
+    if (prev) window.setTimeout(() => { prev.remove(); wrap.classList.remove('pm51-handoff-in'); }, motionReduced() ? 0 : 270);
+  }
   const secondary = onSecondary ? `<button type="button" class="btn" data-callback="${registerAction(() => { const r = onSecondary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(secondaryLabel || 'Continue')}</button>` : '';
   const primary = onPrimary ? `<button type="button" class="btn ${danger ? 'danger' : 'primary'}" data-callback="${registerAction(() => { const r = onPrimary(wrap); if (r !== false && wrap.isConnected) closeDrawerWrap(wrap); })}">${h(primaryLabel || 'Apply')}</button>` : '';
   const iconName = ic || PANEL_ICONS[state.workspace] || DOMAIN_ICONS[state.domain] || 'settings';
@@ -676,7 +677,7 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
   const railHtml = steps && steps.items && steps.items.length ? `<ol class="pm51-hero-rail" aria-label="Progress">${steps.items.map((label, i) => `<li class="${i < steps.current ? 'is-done' : i === steps.current ? 'is-current' : ''}" ${i === steps.current ? 'aria-current="step"' : ''}><span>${h(label)}</span></li>`).join('')}</ol>` : '';
   const panelMode = mode || (onPrimary ? 'edit' : 'read');
   const px = Number(width) || PANEL_SIZES[size] || 0;
-  wrap.innerHTML = `<aside class="drawer pm51-panel${cls ? ' ' + cls : ''}${tone ? ' tone-' + a(tone) : ''}" tabindex="-1" role="dialog" aria-modal="true" aria-label="${a(title)}" data-mode="${a(panelMode)}" data-size="${a(size || 'default')}" ${px ? `style="width:${px}px"` : ''}>
+  const markup = `<aside class="drawer pm51-panel${cls ? ' ' + cls : ''}${tone ? ' tone-' + a(tone) : ''}" tabindex="-1" role="dialog" aria-modal="true" aria-label="${a(title)}" data-mode="${a(panelMode)}" data-size="${a(size || 'default')}" ${px ? `style="width:${px}px"` : ''}>
     <header class="pm51-panel-head pm51-hero${tone ? ' tone-' + a(tone) : ''}">
       <div class="pm51-hero-top"><span class="pm51-hero-icon">${PM51.headGlyph ? PM51.headGlyph(iconName, 22) : icon(iconName)}</span><div class="pm51-panel-copy">${eyebrow ? `<div class="pm51-hero-eyebrow">${h(eyebrow)}</div>` : ''}<div class="pm51-panel-title">${h(title)}</div>${subtitle ? `<div class="pm51-panel-sub">${h(subtitle)}</div>` : ''}</div><button type="button" class="icon-btn pm51-panel-close" data-action="close-overlay" aria-label="Close">${icon('close')}</button></div>
       ${statusHtml ? `<div class="pm51-hero-status">${statusHtml}</div>` : ''}${summary ? `<p class="pm51-hero-summary">${h(summary)}</p>` : ''}${factsHtml}${railHtml}
@@ -684,7 +685,8 @@ openDrawer = function ({ title, subtitle = '', pill = '', status = null, eyebrow
     <div class="pm51-panel-body">${body}</div>
     <footer class="pm51-panel-foot"><button type="button" class="btn" data-action="close-overlay">${h(closeLabel)}</button><span class="pm51-panel-foot-spacer"></span>${secondary}${primary}</footer>
   </aside>`;
-  o55cKeep(wrap.innerHTML);
+  PM51.redraw(wrap, markup);
+  if (current) return wrap;
   wrap.querySelectorAll('.pm51-panel-body > *').forEach((n, i) => { n.classList.add('pm51-reveal'); n.style.setProperty('--pm51-i', String(i)); });
   const drawer = wrap.querySelector('.drawer');
   mountSurface(wrap); void wrap.offsetWidth;
@@ -799,7 +801,7 @@ PM51.setSel = (id, value) => { PM51.s().sel[id] = value; };
    save (a switch, a choice) never replays the page's entrance (FO-130). */
 PM51.commitBody = (body, html) => { body.innerHTML = html; };
 PM51.refresh = function (wsId, { swap = true } = {}) {
-  popoutClose({ restoreFocus: false });
+  if (!drawingSettings) popoutClose({ restoreFocus: false });
   const body = root.querySelector(`[data-continuous-workspace-body="${cssEscape(wsId)}"]`);
   const domain = getDomain();
   const ws = body && domain.workspaces.find(w => w.id === wsId);
@@ -816,33 +818,38 @@ PM51.refresh = function (wsId, { swap = true } = {}) {
   const mb = body.querySelector('.manager-body');
   if (mb && swap && !motionReduced()) { const phase = body.dataset.pm51Phase === 'a' ? 'b' : 'a'; body.dataset.pm51Phase = phase; mb.classList.add('tab-swap-' + phase); }
   requestAnimationFrame(() => moveTabInks(measureTabInks(true, body)));
-  saveState();
+  if (!drawingSettings) saveState();
+  pendingDraws.delete(wsId);
 };
 PM51.refreshAll = () => { saveState(); renderApp({ soft: !state.home }); };
-const pm51Behind = { pages: new Set(), drawing: false };
-const pm51PageOf = el => el?.closest?.('.drawer-wrap')?._pmPage || el?.closest?.('[data-continuous-workspace-body]')?.dataset.continuousWorkspaceBody || null;
-function pm51DrawPagesBehind() {
-  const pages = [...pm51Behind.pages]; pm51Behind.pages.clear();
-  pm51Behind.drawing = true;
+PM51.pageOf = el => layers.get(el?.closest?.('.drawer-wrap,.overlay'))?.page || el?.closest?.('[data-continuous-workspace-body]')?.dataset.continuousWorkspaceBody || null;
+const pendingDraws = new Set();
+let drawingSettings = false;
+function drawSavedSettings() {
+  if (!pendingDraws.size || drawingSettings) return;
+  drawingSettings = true;
+  const pending = [...pendingDraws];
+  pendingDraws.clear();
   try {
-    for (const id of pages) if (root.querySelector(`[data-continuous-workspace-body="${cssEscape(id)}"][data-workspace-mounted="true"]`)) PM51.refresh(id, { swap: false });
-  } finally { pm51Behind.drawing = false; }
+    for (const target of pending) {
+      if (typeof target === 'string') {
+        const page = root.querySelector(`[data-continuous-workspace-body="${cssEscape(target)}"][data-workspace-mounted="true"]`);
+        if (page) PM51.refresh(target, { swap: false });
+      } else if (target.isConnected) layers.get(target)?.redraw?.(target);
+    }
+  } finally { drawingSettings = false; }
 }
 const pm51SaveState = saveState;
 saveState = function () {
   pm51SaveState.apply(this, arguments);
-  const panels = pm51Behind.drawing ? [] : portalRoot().querySelectorAll('.drawer-wrap');
-  if (!panels.length) return;
-  for (const panel of panels) pm51Behind.pages.add(panel._pmPage || state.workspace);
-  if (window.event?.type !== 'input') queueMicrotask(pm51DrawPagesBehind);
+  if (drawingSettings) return;
+  for (const layer of layers.list()) {
+    if (layer.page) pendingDraws.add(layer.page);
+    if (layer.redraw) pendingDraws.add(layer.el);
+  }
+  if (pendingDraws.size && window.event?.type !== 'input') queueMicrotask(drawSavedSettings);
 };
-const pm51CloseDrawerWrap = closeDrawerWrap;
-closeDrawerWrap = function () {
-  const result = pm51CloseDrawerWrap.apply(this, arguments);
-  if (pm51Behind.pages.size) queueMicrotask(pm51DrawPagesBehind);
-  return result;
-};
-document.addEventListener('change', () => { if (pm51Behind.pages.size) queueMicrotask(pm51DrawPagesBehind); });
+document.addEventListener('change', drawSavedSettings);
 PM51.go = (domain, workspace, options) => navigate(domain, workspace, options || {});
 
 PM51.on('tab', el => { PM51.setTab(ds(el, 'manager'), ds(el, 'tab')); PM51.refresh(ds(el, 'manager')); });
@@ -1556,7 +1563,7 @@ refreshAllSettingsVirtual = function (resetScroll = false) {
   const workspace = getWorkspace(getDomain(), 'project-settings');
   if (windowEl && (start !== allSettingsView.start || end !== allSettingsView.end || resetScroll)) {
     const anchor = resetScroll ? null : pm51AllAnchor(windowEl, scroller, pm51AllHold);
-    allSettingsView.start = start; allSettingsView.end = end; windowEl.innerHTML = renderAllSettingsWindow(rows, start, end, prefix, workspace);
+    allSettingsView.start = start; allSettingsView.end = end; PM51.redraw(windowEl, renderAllSettingsWindow(rows, start, end, prefix, workspace));
     pm51AllRestore(windowEl, scroller, anchor);
     requestAnimationFrame(() => {
       if (generation !== allSettingsView.generation || !windowEl.isConnected) return;

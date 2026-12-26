@@ -16,9 +16,9 @@ const o55FlowNow = () => new Date().toLocaleTimeString([], { hour: 'numeric', mi
 const flowDone = id => { try { window.dispatchEvent(new CustomEvent('pm51-flow-done', { detail: { id } })); } catch (e) { /* nobody listens */ } };
 function o55FlowField(f, saved) {
   const v = saved[f.key] != null ? saved[f.key] : (f.value != null ? f.value : '');
-  const data = `data-key="${a(f.key)}"`;
+  const data = `data-key="${a(f.key)}"${f.type === 'secret' ? '' : ` data-draft="${a(f.key)}"`}`;
   if (f.type === 'secret') return PM51.field(f.label, `<input class="text-control o55-flow-in" ${data} data-secret="1" type="password" autocomplete="off" spellcheck="false" placeholder="${a(saved[f.key] ? 'Saved. Paste a new one to replace it' : (f.placeholder || 'Paste it here'))}"/>`, (f.help ? f.help + ' ' : '') + 'Kept in your server\'s keychain; never shown again.');
-  if (f.type === 'select') return PM51.field(f.label, PM51.select(v || (f.options[0] && (Array.isArray(f.options[0]) ? f.options[0][0] : f.options[0])), f.options, { cls: 'o55-flow-in', data: { key: f.key }, label: f.label }), f.help);
+  if (f.type === 'select') return PM51.field(f.label, PM51.select(v || (f.options[0] && (Array.isArray(f.options[0]) ? f.options[0][0] : f.options[0])), f.options, { cls: 'o55-flow-in', data: { key: f.key, draft: f.key }, label: f.label }), f.help);
   if (f.type === 'toggle') return `<div class="o55-flow-toggle">${PM51.rows([{ label: f.label, help: f.help, control: PM51.toggle(v === true || v === 'on', { action: 'pm51-o55-flow-toggle', data: { key: f.key }, label: f.label }) }])}</div>`;
   if (f.type === 'textarea') return PM51.field(f.label, `<textarea class="form-textarea o55-flow-in${f.mono ? ' o55-setup-mono' : ''}" ${data} rows="${Number(f.rows) || 6}" spellcheck="false" placeholder="${a(f.placeholder || '')}">${h(v)}</textarea>`, f.help);
   return PM51.field(f.label, `<input class="text-control o55-flow-in${f.mono ? ' o55-setup-mono' : ''}" ${data} type="${f.type === 'number' ? 'number' : 'text'}" value="${a(v)}" placeholder="${a(f.placeholder || '')}" autocomplete="off" spellcheck="false"/>`, f.help);
@@ -71,7 +71,7 @@ function o55Flow(found, flow) {
     const listSection = () => {
       const shownItems = flow.itemsFrom ? o55FlowItemsFrom(flow).concat(clone(flow.items || [])) : store.items;
       const n = shownItems.length;
-      const rows = shownItems.map((it, i) => ({ label: it.label, help: it.help, control: [
+      const rows = shownItems.map((it, i) => ({ id: PM51.rowKey(it), label: it.label, help: it.help, control: [
         it.value ? `<span class="pm51-row-value">${h(it.value)}</span>` : '',
         flow.kind === 'order' ? PM51.iconBtn({ icon: 'up', label: `Move ${it.label} up`, action: 'pm51-o55-flow-move', data: { id, i, d: -1 }, disabled: i === 0, reason: 'Already first.' }) + PM51.iconBtn({ icon: 'down', label: `Move ${it.label} down`, action: 'pm51-o55-flow-move', data: { id, i, d: 1 }, disabled: i === n - 1, reason: 'Already last.' }) : '',
         it.action ? PM51.btn({ label: it.action, small: true, icon: it.icon || 'play', action: 'pm51-o55-flow-item', data: { id, i } }) : '',
@@ -108,7 +108,7 @@ PM51.on('o55-flow-toggle', el => { el.classList.toggle('on'); el.setAttribute('a
 PM51.on('o55-flow-move', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f) return; const i = Number(ds(el, 'i')), j = i + Number(ds(el, 'd')); const it = f.store.items; if (j < 0 || j >= it.length) return; [it[i], it[j]] = [it[j], it[i]]; saveState(); w._o55FlowPaint(); });
 PM51.on('o55-flow-remove', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f) return; const i = Number(ds(el, 'i')); const it = f.store.items[i]; if (!it) return; confirmDialog(`Remove ${it.label}?`, f.flow.removeMessage || 'It is taken off this list.', 'Remove', () => { f.store.items.splice(i, 1); saveState(); showToast('Removed', it.label, 'success', 2200); }, true); });
 PM51.on('o55-flow-item', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f) return; const it = f.store.items[Number(ds(el, 'i'))]; if (!it) return; if (it.after) Object.assign(it, it.after, { after: undefined }); saveState(); w._o55FlowPaint(); showToast(it.doneTitle || `${it.action}: done`, it.doneText || (f.flow.external ? 'Example only: nothing left this preview.' : it.label), f.flow.external ? 'info' : 'success', 2600); });
-PM51.on('o55-flow-add', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f || !f.flow.add) return; const vals = {}; const why = o55FlowCollect(w, { fields: f.flow.add.fields }, vals); if (why) { showToast('One more thing', why, 'info', 2400); return; } const tpl = f.flow.add.item || {}; const label = vals[f.flow.add.labelKey || f.flow.add.fields[0].key] || 'New'; f.store.items.push(Object.assign({}, tpl, { label, help: (f.flow.add.helpKeys || []).map(k => vals[k]).filter(Boolean).join(' · ') || tpl.help || '' })); PM51.emptyFields(el.closest('.pm51-panel-section')); saveState(); w._o55FlowPaint(); showToast('Added', label, 'success', 2200); });
+PM51.on('o55-flow-add', el => { const w = o55FlowWrapOf(el); const f = w && w._o55Flow; if (!f || !f.flow.add) return; const vals = {}; const why = o55FlowCollect(w, { fields: f.flow.add.fields }, vals); if (why) { showToast('One more thing', why, 'info', 2400); return; } const tpl = f.flow.add.item || {}; const label = vals[f.flow.add.labelKey || f.flow.add.fields[0].key] || 'New'; f.store.items.push(Object.assign({}, tpl, { label, help: (f.flow.add.helpKeys || []).map(k => vals[k]).filter(Boolean).join(' · ') || tpl.help || '' })); PM51.endDraft(el.closest('.pm51-panel-section')); saveState(); w._o55FlowPaint(); showToast('Added', label, 'success', 2200); });
 /* The inventory's generic action panel gives way to a flow when rows.d has one. */
 const o55RunActionPlain = o55RunAction;
 o55RunAction = function (found) {

@@ -570,7 +570,7 @@ function o55InspPatch(page, html) {
   const tpl = document.createElement('template'); tpl.innerHTML = html;
   const nextHead = tpl.content.querySelector('.detail-head'), nextBody = tpl.content.querySelector('.detail-body');
   const head = page.querySelector(':scope > .detail-head'), body = page.querySelector(':scope > .detail-body');
-  if (!nextHead || !nextBody || !head || !body) { page.innerHTML = html; return; }
+  if (!nextHead || !nextBody || !head || !body) { PM51.redraw(page, html); return; }
   PM51.redraw(head, nextHead.innerHTML);
   const open = [...body.querySelectorAll('details')].map(d => d.open);
   const was = body.querySelector('[data-o55-now]')?.dataset.o55Now;

@@ -2773,12 +2773,11 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   let preservedScrollTop = null;
   let detailHideTimer = null;
   let detailInspectorVisible = false;
-  function controlsIn(node){return [...node.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);}
+  function controlsIn(node){return [...node.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null&&!x.closest('[inert],[aria-hidden=true]'));}
 
-  const controlKind=control=>control.dataset.action||control.dataset.o55Le||control.dataset.o55Kv||control.tagName;
+  const controlKind=control=>control.dataset.draft||control.dataset.action||control.dataset.o55Le||control.dataset.o55Kv||control.tagName;
 
-  function placeInSurface(control){
-    const surface=control.closest('.overlay,.drawer-wrap,.detail-inspector');
+  function placeInSurface(control,surface=control.closest('.overlay,.drawer-wrap,.detail-inspector,.pm7-mem-sheet,[data-continuous-workspace-body]')){
     if(!surface)return null;
     const kind=controlKind(control);
     return {kind,index:controlsIn(surface).filter(x=>controlKind(x)===kind).indexOf(control)};
@@ -3006,7 +3005,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
   function settingsCopyPreviewPage(prepared,page=0){
     const size=40,total=prepared.changes.length,pages=Math.max(1,Math.ceil(total/size)),safePage=Math.max(0,Math.min(pages-1,page)),start=safePage*size,end=Math.min(total,start+size);
-    const rerender=next=>{const holder=portalRoot().querySelector('[data-settings-copy-preview]');if(holder)holder.innerHTML=settingsCopyPreviewPage(prepared,next);};
+    const rerender=next=>{const holder=portalRoot().querySelector('[data-settings-copy-preview]');if(holder)PM51.redraw(holder,settingsCopyPreviewPage(prepared,next));};
     return `<div class="all-settings-summary"><span>${total?`${start+1}–${end} of ${total}`:'No changed values'}</span><span>Page ${safePage+1} of ${pages}</span></div><div class="workflow-list">${prepared.changes.slice(start,end).map((row,i)=>workflowStep(start+i+1,row.label,`${row.id} · ${transferPreviewValue(row.destinationValue)} → ${transferPreviewValue(row.sourceValue)}`,row.decision,'open-transfer-category',{category:row.category,id:row.id})).join('')}</div><div class="table-actions"><button class="btn" ${safePage===0?'disabled':''} data-callback="${registerAction(()=>rerender(safePage-1))}">Previous changed values</button><button class="btn" ${safePage>=pages-1?'disabled':''} data-callback="${registerAction(()=>rerender(safePage+1))}">Next changed values</button></div>`;
   }
   function settingsCopySources(current=window.PM7_SETTINGS_TOME.shellProject()?.id){
@@ -3298,8 +3297,25 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     return id;
   }
 
-  function releaseActionCallbacks(scope){if(!scope)return;const nodes=[];if(scope.nodeType===1&&scope.matches?.('[data-callback]'))nodes.push(scope);if(scope.querySelectorAll)nodes.push(...scope.querySelectorAll('[data-callback]'));for(const node of nodes)actionCallbacks.delete(node.dataset.callback);}
-  function installActionCallbackCleanup(){const observer=new MutationObserver(records=>{for(const record of records)for(const node of record.removedNodes)releaseActionCallbacks(node);});observer.observe(root,{childList:true,subtree:true});const portal=portalRoot();if(portal!==root)observer.observe(portal,{childList:true,subtree:true});}
+  function installActionCallbackCleanup() {
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'attributes') {
+          if (record.oldValue !== record.target.dataset.callback) actionCallbacks.delete(record.oldValue);
+          continue;
+        }
+        for (const node of record.removedNodes) {
+          if (node.nodeType !== 1 || node.isConnected) continue;
+          if (node.dataset.callback) actionCallbacks.delete(node.dataset.callback);
+          for (const control of node.querySelectorAll('[data-callback]')) actionCallbacks.delete(control.dataset.callback);
+        }
+      }
+    });
+    const options = { childList: true, subtree: true, attributeFilter: ['data-callback'], attributeOldValue: true };
+    observer.observe(root, options);
+    const portal = portalRoot();
+    if (portal !== root) observer.observe(portal, options);
+  }
 
   function getDomain(id = state.domain) { return D.domains.find(d => d.id === id) || D.domains[0]; }
   function getWorkspace(domain = getDomain(), id = state.workspace) { return domain.workspaces.find(w => w.id === id) || domain.workspaces[0]; }
@@ -3772,7 +3788,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     const spacer=viewport.querySelector('[data-all-settings-spacer]'),windowEl=viewport.querySelector('[data-all-settings-window]'),count=root.querySelector('[data-all-settings-count]');
     if(spacer)spacer.style.minHeight=`${Math.max(viewport.clientHeight,prefix[rows.length]||0)}px`;
     if(windowEl&&(start!==allSettingsView.start||end!==allSettingsView.end||resetScroll)){
-      allSettingsView.start=start;allSettingsView.end=end;windowEl.innerHTML=renderAllSettingsWindow(rows,start,end,prefix,workspace);
+      allSettingsView.start=start;allSettingsView.end=end;PM51.redraw(windowEl,renderAllSettingsWindow(rows,start,end,prefix,workspace));
       requestAnimationFrame(()=>{
         if(generation!==allSettingsView.generation||!viewport.isConnected||!windowEl.isConnected)return;
         const mounted=[...windowEl.querySelectorAll('.setting-row')];if(!mounted.length)return;
@@ -3961,7 +3977,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     const found = findSettingInDomain(state.detailSetting, getDomain()) || findSettingGlobal(state.detailSetting);
     const { inspector } = getDetailNodes();
     if (!found || !inspector) return false;
-    inspector.innerHTML = renderDetailInspectorBody(found.setting, found.section, found.workspace);
+    PM51.redraw(inspector, renderDetailInspectorBody(found.setting, found.section, found.workspace));
     return true;
   }
 
@@ -4316,7 +4332,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
 
   function syncDetailCover() {
     const el = detailLayer();
-    if (el) layers.open(el, { level: 'detail', group: root, surface: true, close: closeDetailSetting, backdrop: getDetailNodes().scrim });
+    if (el) layers.open(el, { level: 'detail', group: root, surface: true, page: state.workspace, redraw: () => PM51.syncInspector(), close: closeDetailSetting, backdrop: getDetailNodes().scrim });
   }
 
   function mountSurface(el) {
@@ -4326,7 +4342,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
       removeOverlay(el);
       if (restore) restoreTransientFocus(el._pmReturnFocus);
     };
-    layers.mount(el, { group: root, surface: true, scope, backdrop: el, back: el._pmReturnFocus, close }, portal);
+    layers.mount(el, { group: root, surface: true, page: PM51.pageOf(el._pmReturnFocus) || state.workspace, redraw: el._pmRedraw, scope, backdrop: el, back: el._pmReturnFocus, close }, portal);
   }
 
   function closeOverlay(restoreFocus=true, keep=[]) {
@@ -4341,6 +4357,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   }
 
   function removeOverlay(overlay) {
+    PM51.releaseDraft(overlay);
     layers.forget(overlay);
     overlay._pmCleanup?.();
     overlay.remove();
@@ -4355,7 +4372,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
     const under=overlay._pmUnder?.isConnected?overlay._pmUnder:null;
     closePopups();
     removeOverlay(overlay);
-    if(under?._pmRedraw){restoreTransientFocus(overlay._pmReturnFocus);under._pmRedraw(under);return;}
+    if(under?._pmRedraw){restoreTransientFocus(overlay._pmReturnFocus);return;}
     if(under)closeDrawerWrap(under,null,false);
     const back=[overlay._pmReturnFocus,under?._pmReturnFocus].find(target=>target&&!under?.contains(target));
     if(back)restoreTransientFocus(back);
@@ -4364,6 +4381,7 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   function closeDrawerWrap(wrap,onDone,restoreFocus=true) {
     if(!wrap){onDone?.();return;}
     wrap._pmCleanup?.();
+    PM51.releaseDraft(wrap);
     layers.forget(wrap);
     const returnTarget=wrap._pmReturnFocus;
     if(!wrap.isConnected){if(restoreFocus)restoreTransientFocus(returnTarget);onDone?.();return;}
@@ -5262,11 +5280,12 @@ window.PM12_REFERENCE = {"version":"1.0.0","total":891,"inventory_sha256":"be85c
   function formField(label, name, value = '', options = {}) {
     const full = options.full ? ' full' : '';
     const help = options.help ? `<div class="form-help">${escapeHtml(options.help)}</div>` : '';
+    const field = `name="${escAttr(name)}"${options.type === 'password' || options.type === 'file' ? '' : ` data-draft="${escAttr(name)}"`}`;
     let control;
-    if (options.type === 'select') control = `<select class="form-select" name="${escAttr(name)}">${(options.choices || []).map(choice => {const optionValue=choice&&typeof choice==='object'?choice.value:choice,optionLabel=choice&&typeof choice==='object'?choice.label:choice;return `<option value="${escAttr(optionValue)}" ${String(optionValue) === String(value) ? 'selected' : ''}>${escapeHtml(optionLabel)}</option>`;}).join('')}</select>`;
-    else if (options.type === 'textarea') control = `<textarea class="form-textarea" name="${escAttr(name)}">${escapeHtml(value)}</textarea>`;
-    else if (options.type === 'checkbox') return `<label class="check-row${full}"><input type="checkbox" name="${escAttr(name)}" ${value ? 'checked' : ''}/><span><strong>${escapeHtml(label)}</strong>${options.help ? `<br><span class="form-help">${escapeHtml(options.help)}</span>` : ''}</span></label>`;
-    else control = `<input class="form-input" type="${escAttr(options.type || 'text')}" name="${escAttr(name)}" value="${escAttr(value)}" ${options.placeholder ? `placeholder="${escAttr(options.placeholder)}"` : ''} ${options.autofocus ? 'data-autofocus' : ''}/>`;
+    if (options.type === 'select') control = `<select class="form-select" ${field}>${(options.choices || []).map(choice => {const optionValue=choice&&typeof choice==='object'?choice.value:choice,optionLabel=choice&&typeof choice==='object'?choice.label:choice;return `<option value="${escAttr(optionValue)}" ${String(optionValue) === String(value) ? 'selected' : ''}>${escapeHtml(optionLabel)}</option>`;}).join('')}</select>`;
+    else if (options.type === 'textarea') control = `<textarea class="form-textarea" ${field}>${escapeHtml(value)}</textarea>`;
+    else if (options.type === 'checkbox') return `<label class="check-row${full}"><input type="checkbox" ${field} ${value ? 'checked' : ''}/><span><strong>${escapeHtml(label)}</strong>${options.help ? `<br><span class="form-help">${escapeHtml(options.help)}</span>` : ''}</span></label>`;
+    else control = `<input class="form-input" type="${escAttr(options.type || 'text')}" ${field} value="${escAttr(value)}" ${options.placeholder ? `placeholder="${escAttr(options.placeholder)}"` : ''} ${options.autofocus ? 'data-autofocus' : ''}/>`;
     return `<label class="form-field${full}"><span class="form-label">${escapeHtml(label)}</span>${control}${help}</label>`;
   }
 
@@ -6718,7 +6737,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
     const holder = document.createElement('div');
     holder.innerHTML = renderSettingRow(found.setting, found.section, found.workspace);
     const next = holder.firstElementChild;
-    if (next) el.replaceWith(next);
+    if (next) PM51.swapRow(el, next);
   }
 
   function rerender(title = '', message = '', type = 'success') {
@@ -6747,7 +6766,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
     currentPage.querySelectorAll('#provider-roster [data-action="select-provider"]').forEach(row=>{
       const active=row.dataset.provider===provider.id;row.classList.toggle('active',active);row.setAttribute('aria-current',active?'true':'false');
     });
-    currentDetail.replaceWith(nextDetail);
+    PM51.redraw(currentDetail, () => currentDetail.replaceWith(nextDetail));
     const animated=nextDetail.querySelector('.resource-content')||nextDetail,now=performance.now(),interrupted=now-providerSelectionStartedAt<260;
     providerSelectionStartedAt=now;providerSelectionPhase=providerSelectionPhase==='a'?'b':'a';
     animated.classList.add(motionReduced()||interrupted?'tab-swap-settled':`tab-swap-${providerSelectionPhase}`);
@@ -6818,7 +6837,7 @@ if(state.projectSyncTab==='move')return `<div class="card-grid two"><section cla
       default: renderApp({ soft: true }); return;
     }
     const swapNow=performance.now(),interruptedSwap=swapNow-Number(target.dataset.pmSwapStartedAt||0)<260,swapPhase=target.dataset.pmSwapPhase==='a'?'b':'a';
-    target.classList.remove('tab-swap','tab-swap-a','tab-swap-b','tab-swap-settled');target.innerHTML=html;target.dataset.pmSwapStartedAt=String(swapNow);target.dataset.pmSwapPhase=swapPhase;
+    target.classList.remove('tab-swap','tab-swap-a','tab-swap-b','tab-swap-settled');PM51.redraw(target,html);target.dataset.pmSwapStartedAt=String(swapNow);target.dataset.pmSwapPhase=swapPhase;
     target.classList.add(motionReduced()||interruptedSwap?'tab-swap-settled':`tab-swap-${swapPhase}`);
     moveTabInks(inkMeasurements);
   }

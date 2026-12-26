@@ -344,7 +344,7 @@
   function rulesStep(d) {
     const list = draftRules(d), off = d.off || [];
     const rows = list.length ? PM51.rows(list.map(r => ({ label: r.action, help: `${DECISION_WORDS[r.decision] || r.decision}${r.condition && r.condition !== 'Always' ? ' · ' + r.condition : ''} · ${r.from}`, control: PM51.toggle(!off.includes(r.key), { action: 'pm51-permissions-w-rule', data: { key: r.key }, label: `Keep ${r.action}` }) })), { cls: 'o55-perm-wrows' }) : PM51.note('No rules yet. Its four answers decide; add one below if you like.', 'info');
-    const add = `<div class="o55-perm-addrule">${PM51.field('Another rule (optional)', `<input class="text-control o55-pw-ruleact" placeholder="e.g. Delete a branch" autocomplete="off"/>`)}${PM51.field('Answer', PM51.select('Ask', DECISIONS.map(x => [x, DECISION_WORDS[x]]), { cls: 'o55-pw-ruledec', label: 'Answer' }))}${PM51.btn({ label: 'Add', small: true, icon: 'plus', action: 'pm51-permissions-w-addrule' })}</div>`;
+    const add = `<div class="o55-perm-addrule">${PM51.field('Another rule (optional)', `<input class="text-control o55-pw-ruleact" data-draft="rule-action" placeholder="e.g. Delete a branch" autocomplete="off"/>`)}${PM51.field('Answer', PM51.select('Ask', DECISIONS.map(x => [x, DECISION_WORDS[x]]), { cls: 'o55-pw-ruledec', label: 'Answer', data: { draft: 'rule-answer' } }))}${PM51.btn({ label: 'Add', small: true, icon: 'plus', action: 'pm51-permissions-w-addrule' })}</div>`;
     return rows + add + PM51.note(`This project’s ${plural(projectRules().length, 'rule')} also apply with every profile; they stay on the Rules tab.`, 'info');
   }
   function recapStep(d) {
@@ -417,6 +417,7 @@
   PM51.on('permissions-w-addrule', el => {
     const w = PM51.wizardOf(el); if (!w) return; const box = el.closest('.o55-perm-addrule'); const act = String((box.querySelector('.o55-pw-ruleact') || {}).value || '').trim(), dec = (box.querySelector('.o55-pw-ruledec') || {}).value || 'Ask';
     if (!act) { PM51.toast('Say what the rule is about', 'For example: Delete a branch.', 'info'); return; }
+    PM51.endDraft(box);
     w.draft.mine = (w.draft.mine || []).concat([{ action: act, decision: DECISIONS.includes(dec) ? dec : 'Ask', condition: 'Always' }]); w.go(w.step());
   });
 

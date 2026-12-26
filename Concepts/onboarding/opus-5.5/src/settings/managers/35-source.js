@@ -209,8 +209,8 @@
     if (f.kind === 'generic') {
       PM51.panel({
         title: 'Add repository', subtitle: 'A plain Git repository reached by SSH or HTTPS. No reviews or pipelines.',
-        body: PM51.panelSection('Repository', PM51.field('Repository address', PM51.input(f.instanceUrl || '', { placeholder: 'git@example.com:team/project.git', label: 'Repository address', cls: 'pm51-source-addr' }), 'SSH addresses start with git@. HTTPS addresses start with https://.')
-          + PM51.field('Access', PM51.select('SSH key', ['SSH key', 'HTTPS with token'], { label: 'Access', cls: 'pm51-source-access' }), `SSH keys live on ${host()}.`)),
+        body: PM51.panelSection('Repository', PM51.field('Repository address', PM51.input(f.instanceUrl || '', { data: { draft: 'repo-address' }, placeholder: 'git@example.com:team/project.git', label: 'Repository address', cls: 'pm51-source-addr' }), 'SSH addresses start with git@. HTTPS addresses start with https://.')
+          + PM51.field('Access', PM51.select('SSH key', ['SSH key', 'HTTPS with token'], { data: { draft: 'access' }, label: 'Access', cls: 'pm51-source-access' }), `SSH keys live on ${host()}.`)),
         primaryLabel: 'Add repository', onPrimary: wrap => {
           const addr = ((wrap.querySelector('.pm51-source-addr') || {}).value || '').trim();
           if (!/^(git@|https?:\/\/|ssh:\/\/)\S+/.test(addr)) { PM51.toast('Enter a repository address', 'It should start with git@, ssh://, or https://', 'warning'); return false; }
@@ -453,7 +453,7 @@
     const label = f.addressLabel || 'Service address'; const generic = f.kind === 'generic';
     PM51.panel({
       title: label, subtitle: f.name,
-      body: PM51.panelSection('Address', PM51.field(label, PM51.input(f.instanceUrl || '', { placeholder: generic ? 'git@example.com:team/project.git' : 'https://code.example.com', label }), generic ? 'SSH addresses start with git@. HTTPS addresses start with https://.' : 'Where your organization runs it. Include https://.')),
+      body: PM51.panelSection('Address', PM51.field(label, PM51.input(f.instanceUrl || '', { data: { draft: 'address' }, placeholder: generic ? 'git@example.com:team/project.git' : 'https://code.example.com', label }), generic ? 'SSH addresses start with git@. HTTPS addresses start with https://.' : 'Where your organization runs it. Include https://.')),
       primaryLabel: 'Save', onPrimary: wrap => {
         const v = ((wrap.querySelector('input') || {}).value || '').trim();
         const ok = generic ? /^(git@|https?:\/\/|ssh:\/\/)\S+/.test(v) : /^https?:\/\/\S+/.test(v);
@@ -576,7 +576,7 @@
   }
   function connectWizard(f, reauth) {
     const S = sys(), on = connected(f), browser = hasSignIn(f);
-    const draft = { how: browser ? 'browser' : 'token', account: on && !reauth ? '' : (on ? f.defaultAccount : ''), tokenGiven: false, signedIn: false, address: f.instanceUrl || '', via: 'ssh', keyMode: '', keyId: '', newName: `puppet-master-${f.id}`, newType: 'Ed25519', filePath: '~/.ssh/id_ed25519', pasted: '', place: 'auto', checked: false };
+    const draft = { how: browser ? 'browser' : 'token', account: on && !reauth ? '' : (on ? f.defaultAccount : ''), tokenGiven: false, signedIn: false, address: f.instanceUrl || '', via: 'ssh', keyMode: '', keyId: '', newName: `puppet-master-${f.id}`, newType: 'Ed25519', filePath: '~/.ssh/id_ed25519', place: 'auto', checked: false };
     const steps = [];
     if (f.kind === 'instance') steps.push({ label: 'Address', icon: 'globe', title: `Where does your ${f.name} live?`, lead: 'The address your organization uses, starting with https://.',
       render: d => `<div class="o55-setup-fields">${PM51.field(f.addressLabel || 'Service address', `<input class="text-control o55-cw-addr o55-setup-mono" value="${a(d.address)}" placeholder="https://code.example.com" autocomplete="off" spellcheck="false"/>`)}</div>`,
@@ -802,7 +802,7 @@
     const w = workflows().find(x => x.name === ds(el, 'name')); if (!w) return;
     PM51.panel({
       title: `Run ${w.name}`, subtitle: `${w.workflow} · ${TRIGGER[w.trigger] || w.trigger}`,
-      body: PM51.panelSection('Run on', PM51.field('Branch', PM51.select(mainBranch(), withCurrent(repos().map(r => r.branch), mainBranch()), { label: 'Branch' }))) + PM51.note('Runs are started by the app. Nothing is sent in this preview.'),
+      body: PM51.panelSection('Run on', PM51.field('Branch', PM51.select(mainBranch(), withCurrent(repos().map(r => r.branch), mainBranch()), { data: { draft: 'branch' }, label: 'Branch' }))) + PM51.note('Runs are started by the app. Nothing is sent in this preview.'),
       primaryLabel: 'Run', onPrimary: () => PM51.toast('Nothing started', 'Example data only. Runs are started by the app.', 'info')
     });
   });

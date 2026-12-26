@@ -171,10 +171,10 @@
   }
   PM51.manager('skills', { render });
   /* the list redraws in place when its search, Show, Sort or badge choice changes */
-  const redrawList = () => { const host = root.querySelector(`[data-pm51-manager="${ID}"] .pm51-skills-list .pm51-section-body`); if (!host) return; host.innerHTML = listHtml(); PM51.applyFilters(host); const f = host.querySelector('.o55-bound-search input'); if (f && document.activeElement && document.activeElement.matches('.o55-bound-search input')) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } };
+  const redrawList = () => { const host = root.querySelector(`[data-pm51-manager="${ID}"] .pm51-skills-list .pm51-section-body`); if (!host) return; PM51.redraw(host, listHtml()); PM51.applyFilters(host); };
   [S.show, S.sort, S.badges].forEach(id => PM51.watch(id, redrawList));
   PM51.watch(S.perms, () => PM51.refresh(ID, { swap: false }));
-  PM51.watch(S.search, () => { const host = root.querySelector(`[data-pm51-manager="${ID}"] .pm51-skills-list`); if (!host) return; const tpl = document.createElement('template'); tpl.innerHTML = listHtml(); const next = tpl.content.querySelector('.pm51-list, .o55-skills-none, .pm51-empty'); const cur = host.querySelector('.pm51-list, .o55-skills-none, .pm51-empty'); if (next && cur) cur.replaceWith(next); });
+  PM51.watch(S.search, () => { const host = root.querySelector(`[data-pm51-manager="${ID}"] .pm51-skills-list`); if (!host) return; const tpl = document.createElement('template'); tpl.innerHTML = listHtml(); const next = tpl.content.querySelector('.pm51-list, .o55-skills-none, .pm51-empty'); const cur = host.querySelector('.pm51-list, .o55-skills-none, .pm51-empty'); if (next && cur) PM51.redraw(cur, next); });
 
   function openSkill(id) {
     const s = byId(id); if (!s) return;
@@ -227,7 +227,7 @@
   PM51.on('skills-edit', el => {
     const s = byId(ds(el, 'id')); if (!s) return;
     PM51.panel({ title: `${s.name}: instructions`, eyebrow: 'Skill', icon: 'edit', size: 'wide',
-      body: `<div class="o55-setup-fields">${PM51.field('When to use it', `<input class="text-control o55-skl-desc" value="${a(s.description || '')}"/>`)}${PM51.field('What to do', `<textarea class="form-textarea o55-skl-body o55-setup-mono" rows="12" spellcheck="false">${h(s.instructions || TEMPLATE)}</textarea>`, `Saved in ${slug(s.name)}/SKILL.md.`)}</div>`,
+      body: `<div class="o55-setup-fields">${PM51.field('When to use it', `<input class="text-control o55-skl-desc" data-draft="description" value="${a(s.description || '')}"/>`)}${PM51.field('What to do', `<textarea class="form-textarea o55-skl-body o55-setup-mono" rows="12" data-draft="instructions" spellcheck="false">${h(s.instructions || TEMPLATE)}</textarea>`, `Saved in ${slug(s.name)}/SKILL.md.`)}</div>`,
       primaryLabel: 'Save', onPrimary: wrap => { s.description = wrap.querySelector('.o55-skl-desc').value.trim() || s.description; s.instructions = wrap.querySelector('.o55-skl-body').value; saveState(); PM51.refresh(ID, { swap: false }); PM51.toast('Instructions saved', `${s.name} uses them from the next chat.`); } });
   });
   PM51.on('skills-check', el => {

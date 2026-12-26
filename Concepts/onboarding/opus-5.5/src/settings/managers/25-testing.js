@@ -322,7 +322,7 @@
     const k = kindOf(p.kind);
     const picked = (wrap, key) => [...wrap.querySelectorAll(`.pm51-chip-toggle[data-key="${key}"].is-on`)].map(b => b.dataset.value);
     const guided = !k ? '' : PM51.panelSection(p.kind === 'unit' ? 'What runs' : 'How it starts', (p.kind === 'unit'
-        ? PM51.field('Test commands, one per line', `<textarea class="form-textarea o55-setup-mono" data-field="commands" rows="3" spellcheck="false">${h((p.commands || []).join('\n'))}</textarea>`, 'They run in this order.')
+        ? PM51.field('Test commands, one per line', `<textarea class="form-textarea o55-setup-mono" data-field="commands" data-draft="commands" rows="3" spellcheck="false">${h((p.commands || []).join('\n'))}</textarea>`, 'They run in this order.')
         : PM51.field('Command', PM51.input(p.command || '', { data: { field: 'command' }, cls: 'o55-setup-mono' }), 'What you would type in a terminal to start it.'))
         + (p.kind === 'web' || p.kind === 'api' ? PM51.field('Address', PM51.input(p.url || '', { data: { field: 'url' }, cls: 'o55-setup-mono' }), 'Tests wait until this answers.') : ''), '', { icon: 'play' })
       + PM51.panelSection('Passing and results', PM51.field('What counts as a pass', PM51.select(p.pass || 'all', PASS.map(([v, l]) => [v, l]), { data: { field: 'pass' }, label: 'What counts as a pass' }))
@@ -336,7 +336,7 @@
       body: PM51.panelSection('Name and purpose', PM51.field('Name', PM51.input(p.name, { data: { field: 'name' } })) + PM51.field('What it checks', PM51.input(p.description || '', { data: { field: 'description' } })))
         + PM51.panelSection('When it runs', PM51.field('Moment', PM51.select(nowMoment, TRIGGERS.map(t => [t, t === 'Manual or release Goal' ? 'Manual or release' : t]), { data: { field: 'trigger' }, label: 'Moment' }), momentsOf(p).length > 1 ? `It runs at ${momentsOf(p).length} moments now. Picking one here keeps it at that moment only.` : 'The same choice as under When to test.'))
         + guided
-        + PM51.panelSection('Stages', PM51.field('Stages, one per line', `<textarea class="text-control" data-field="stages" rows="5">${h((p.stages || []).join('\n'))}</textarea>`, k ? 'They run in this order. Left as they are, they follow your answers above.' : 'They run in this order.'))
+        + PM51.panelSection('Stages', PM51.field('Stages, one per line', `<textarea class="text-control" data-field="stages" data-draft="stages" rows="5">${h((p.stages || []).join('\n'))}</textarea>`, k ? 'They run in this order. Left as they are, they follow your answers above.' : 'They run in this order.'))
         + (k ? '' : PM51.panelSection('Checks', PM51.field('Browser checks', PM51.input(p.browser || '', { data: { field: 'browser' }, placeholder: 'e.g. Smoke only when GUI-related' })) + PM51.field('Native checks', PM51.input(p.native || '', { data: { field: 'native' }, placeholder: 'e.g. Build check' })))),
       primaryLabel: 'Save',
       onPrimary: wrap => {
@@ -523,7 +523,7 @@
       body: PM51.panelSection('Name', PM51.field('Name', PM51.input(d.name, { data: { field: 'name' } })))
         + PM51.panelSection('What to run', PM51.field('Debugger', PM51.select(d.adapter, withChoice(ADAPTERS, d.adapter), { data: { field: 'adapter' }, label: 'Debugger' })) + PM51.field('Program', PM51.input(d.program || '', { data: { field: 'program' } }), 'What gets started.') + PM51.field('Arguments', PM51.input(d.args || '', { data: { field: 'args' }, placeholder: 'Optional' })))
         + PM51.panelSection('Where', PM51.field('Environment', PM51.select(d.env || 'Project environment', withChoice(ENVS, d.env), { data: { field: 'env' }, label: 'Environment' })) + PM51.field('Working folder', PM51.input(folderText(d.cwd), { data: { field: 'cwd' } }), 'Project folder means the top folder of this project.')
-          + PM51.field('Extra values', `<textarea class="form-textarea o55-setup-mono" data-field="envVars" rows="3" spellcheck="false" placeholder="NAME=value">${h((d.envVars || []).join('\n'))}</textarea>`, 'One NAME=value per line. Keep passwords out: these are saved as plain text.')),
+          + PM51.field('Extra values', `<textarea class="form-textarea o55-setup-mono" data-field="envVars" data-draft="envVars" rows="3" spellcheck="false" placeholder="NAME=value">${h((d.envVars || []).join('\n'))}</textarea>`, 'One NAME=value per line. Keep passwords out: these are saved as plain text.')),
       primaryLabel: 'Save',
       onPrimary: wrap => {
         const vars = lines(readField(wrap, 'envVars')), bad = vars.find(x => !ENV_RE.test(x));

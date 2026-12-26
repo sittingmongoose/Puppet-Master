@@ -65,7 +65,7 @@ function o55NickHtml(msg) {
   const line = x => `<div class="o55-nick-line" role="listitem" data-nick="${a(x.nick)}"><span class="o55-nick-name">${h(x.nick)}</span><span class="o55-nick-eq" aria-hidden="true">means</span>${PM51.modelSelect(O55_NICK_ID, x.model, { choices: o55NickChoicesFor(x.model), action: 'pm51-nick-model', data: { nick: x.nick }, label: `Model for “${x.nick}”` })}${x.builtin ? '<em class="o55-nick-tag">Replaces a built-in</em>' : ''}${PM51.iconBtn({ icon: 'trash', label: `Remove “${x.nick}”`, action: 'pm51-nick-remove', data: { nick: x.nick } })}</div>`;
   const built = ([n, id]) => `<div class="o55-nick-line is-builtin" role="listitem" data-nick="${a(n)}"><span class="o55-nick-name">${h(n)}</span><span class="o55-nick-eq" aria-hidden="true">means</span><span class="o55-nick-model" title="${a(id)}">${h(o55NickModelName(id))}</span><em class="o55-nick-tag">Built in</em>${PM51.iconBtn({ icon: 'edit', label: `Point “${n}” at another model`, action: 'pm51-nick-replace', data: { nick: n } })}</div>`;
   return `<div class="o55-nick" data-setting-id="${a(O55_NICK_ID)}"><div class="o55-nick-list" role="list" aria-label="Model nicknames">${mine.map(line).join('')}${shown.map(built).join('')}</div>
-    <div class="o55-nick-add"><input class="text-control o55-nick-input" type="text" autocomplete="off" spellcheck="false" placeholder="Nickname, for example fast" aria-label="New nickname">${PM51.modelSelect(O55_NICK_ID, '', { choices: o55NickChoicesFor('', { value: '', label: 'Choose a model…', pre: true, none: true }), cls: 'o55-nick-pick', label: 'Model the new nickname means' })}${PM51.btn({ label: 'Add', icon: 'plus', small: true, action: 'pm51-nick-add' })}</div>
+    <div class="o55-nick-add"><input class="text-control o55-nick-input" data-draft="nickname" type="text" autocomplete="off" spellcheck="false" placeholder="Nickname, for example fast" aria-label="New nickname">${PM51.modelSelect(O55_NICK_ID, '', { choices: o55NickChoicesFor('', { value: '', label: 'Choose a model…', pre: true, none: true }), cls: 'o55-nick-pick', data: { draft: 'nickname-model' }, label: 'Model the new nickname means' })}${PM51.btn({ label: 'Add', icon: 'plus', small: true, action: 'pm51-nick-add' })}</div>
     <div class="o55-nick-msg${msg ? ' is-refused' : ''}" role="status" aria-live="polite">${msg ? `${icon('alert')}<span>${h(msg)}</span>` : ''}</div></div>`;
 }
 /* the list redrawn in place after a change; focus goes where the next step is */
@@ -83,7 +83,7 @@ function o55NickRedraw(msg, focus) {
 }
 function o55NickEmptyAddLine(box) {
   const line = box.querySelector('.o55-nick-add');
-  PM51.emptyFields(line); line.querySelectorAll('.o55-msel').forEach(o55MselRefresh);
+  PM51.endDraft(line); line.querySelectorAll('.o55-msel').forEach(o55MselRefresh);
 }
 function o55NickSave(next, said) {
   /* no lines of your own is the default (only the built-ins): the row goes back to it and is no longer Changed */

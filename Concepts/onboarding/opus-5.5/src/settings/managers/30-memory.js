@@ -149,20 +149,14 @@
      the switch stay the same elements and keep the focus and caret */
   function redraw(place, whole = false) {
     const mount = mountOf(place); if (!mount) return;
-    if (whole || !mount.querySelector('.mm-list')) {
-      const act = document.activeElement, keep = act && mount.contains(act) && act.dataset && act.dataset.action ? `[data-action="${cssEscape(act.dataset.action)}"]${act.dataset.id ? `[data-id="${cssEscape(act.dataset.id)}"]` : ''}` : '';
-      mount.innerHTML = bodyHtml(place);
-      decorate(mount);
-      if (keep) { const t = mount.querySelector(keep); if (t) try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } }
-      return;
+    const list = mount.querySelector('.mm-list');
+    if (whole || !list) PM51.redraw(mount, bodyHtml(place));
+    else {
+      const tpl = document.createElement('template'); tpl.innerHTML = listHtml(place);
+      PM51.redraw(list, tpl.content.firstElementChild);
+      const count = mount.querySelector('.mm-count'); if (count) count.textContent = countText();
     }
-    const act = document.activeElement, list = mount.querySelector('.mm-list');
-    const key = act && list.contains(act) && act.dataset ? (act.dataset.id ? `[data-action="${cssEscape(act.dataset.action || '')}"][data-id="${cssEscape(act.dataset.id)}"]` : act.dataset.action ? `[data-action="${cssEscape(act.dataset.action)}"]` : '') : '';
-    const tpl = document.createElement('template'); tpl.innerHTML = listHtml(place);
-    list.replaceWith(tpl.content.firstElementChild);
-    const c = mount.querySelector('.mm-count'); if (c) c.textContent = countText();
     decorate(mount);
-    if (key) { const t = mount.querySelector(`.mm-list ${key}`); if (t) try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } }
   }
   const syncSwitch = () => { ['page', 'sheet'].forEach(p => { const m = mountOf(p); if (m) decorate(m); }); };
   const redrawAll = () => { redraw('page'); redraw('sheet'); };
@@ -193,7 +187,7 @@
   function editDialog(place, note) {
     const isNew = !note, level = note ? note.level : 'project';
     const body = `<label class="form-field full mm-field"><span class="form-label">What should Puppet Master remember?</span>`
-      + `<textarea class="form-textarea" name="text" data-autofocus placeholder="For example: release notes are written for home cooks, not developers.">${h(note ? note.text : '')}</textarea>`
+      + `<textarea class="form-textarea" data-draft="text" name="text" data-autofocus placeholder="For example: release notes are written for home cooks, not developers.">${h(note ? note.text : '')}</textarea>`
       + `<div class="form-help">Write it the way you would tell a colleague.</div></label>`
       + `<div class="form-field full mm-field"><span class="form-label">Where it’s available</span>`
       + PM51.dropdown(level, [{ value: 'project', label: levelPick('project'), meta: levelHelp('project') }, { value: 'every', label: levelPick('every'), meta: levelHelp('every') }], { name: 'level', label: 'Where it’s available', cls: 'form-select' })
@@ -373,7 +367,7 @@
     /* FO-200: a reopen always wins over a close still animating out */
     clearTimeout(closeTimer); closeTimer = 0;
     s.layer.hidden = false;
-    layers.open(s.layer, { close: closeSheet, scope: s.layer, backdrop: s.layer.querySelector('.pm7-mem-scrim') });
+    layers.open(s.layer, { close: closeSheet, redraw: () => redraw('sheet'), scope: s.layer, backdrop: s.layer.querySelector('.pm7-mem-scrim') });
     s.layer.classList.toggle('is-narrow', narrow());
     placeSheet();
     requestAnimationFrame(() => { s.layer.classList.add('is-open'); });
@@ -427,7 +421,7 @@
     PM51.panel({
       title: PM51.rowLabel(s), eyebrow: 'Standing instructions', icon: 'file', size: 'wide',
       summary: project ? 'Saved with the code in .puppet-master/project-rules.md, so everyone on the project gets the same rules.' : 'Every run reads these, in every project. The first version came from your AGENTS.md.',
-      body: `<textarea class="o55-mem-editor" spellcheck="false" aria-label="${a(PM51.rowLabel(s))}" placeholder="${a(project ? 'For example:\n- Run pnpm test before saying something is done.\n- Never edit files under vendor/.' : row.placeholder || '')}" data-autofocus>${h(docText(id))}</textarea>`
+      body: `<textarea class="o55-mem-editor" data-draft="rules" spellcheck="false" aria-label="${a(PM51.rowLabel(s))}" placeholder="${a(project ? 'For example:\n- Run pnpm test before saying something is done.\n- Never edit files under vendor/.' : row.placeholder || '')}" data-autofocus>${h(docText(id))}</textarea>`
         + PM51.note('Write plain sentences or a list. Keep it short: every run reads all of it.', 'info'),
       primaryLabel: 'Save', onPrimary: w => {
         const v = w.querySelector('.o55-mem-editor').value.replace(/\r\n/g, '\n');
@@ -470,7 +464,7 @@
     const wrap = PM51.panel({
       title: 'How the space is split', eyebrow: 'Memory and chat context', icon: 'layers',
       summary: 'Shares of the working space for each kind of content. Protected is the same number as "Never squeeze this share".',
-      body: PM51.panelSection('Shares', `<div class="o55-mem-split-preview">${bar()}</div><div class="o55-mem-split-rows">${PARTS_SPLIT.map(([k, label, help], i) => `<div class="o55-mem-split-row"><i style="background:${SPLIT_COLORS[i]}"></i><div><div class="pm51-row-label">${h(label)}</div><div class="pm51-row-help">${h(help)}</div></div><label class="o55-num"><input class="text-control o55-mem-split-in" type="number" min="0" max="100" step="1" value="${vals[i]}" data-i="${i}" aria-label="${a(label + ' share')}"><span class="o55-unit">%</span></label></div>`).join('')}</div><div class="o55-mem-split-sum">${totalLine()}</div>`),
+      body: PM51.panelSection('Shares', `<div class="o55-mem-split-preview">${bar()}</div><div class="o55-mem-split-rows">${PARTS_SPLIT.map(([k, label, help], i) => `<div class="o55-mem-split-row"><i style="background:${SPLIT_COLORS[i]}"></i><div><div class="pm51-row-label">${h(label)}</div><div class="pm51-row-help">${h(help)}</div></div><label class="o55-num"><input class="text-control o55-mem-split-in" data-draft="share-${a(k)}" type="number" min="0" max="100" step="1" value="${vals[i]}" data-i="${i}" aria-label="${a(label + ' share')}"><span class="o55-unit">%</span></label></div>`).join('')}</div><div class="o55-mem-split-sum">${totalLine()}</div>`),
       primaryLabel: 'Save', onPrimary: () => {
         if (total() !== 100) { PM51.toast('Not 100% yet', `The shares add up to ${total()}%.`, 'info'); return false; }
         const next = Object.assign({}, base); PARTS_SPLIT.forEach(([k], i) => { next[k] = vals[i]; });

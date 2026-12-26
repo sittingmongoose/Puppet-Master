@@ -20,8 +20,11 @@ let o55MorphSeq = 0;
 
 /* Swap oldEl for newEl inside host (which gets position:relative for the duration). dir: -1 left, 1 right, 0 rise. */
 function o55Morph(oldEl, newEl, { host, dir = 0, dur = 300 } = {}) {
+  if (!oldEl?.isConnected) return;
   host = host || oldEl.parentNode;
-  if (!oldEl || !oldEl.isConnected) { return; }
+  PM51.redraw(host, () => animateSwap(oldEl, newEl, host, dir, dur));
+}
+function animateSwap(oldEl, newEl, host, dir, dur) {
   if (o55Still()) { oldEl.replaceWith(newEl); return; }
   /* A morph that interrupts another inherits the host's position from before the chain: the interrupted morph's
      inline position:relative is still on the host, and reading it back would make this morph's cleanup leave it

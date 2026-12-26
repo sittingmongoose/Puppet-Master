@@ -146,10 +146,10 @@
     if (!d.setup.length) return PM51.note('Nothing to set up. It works as soon as it is installed.', 'info');
     return `<div class="o55-setup-fields">${d.setup.map((f, i) => {
       const v = d.config[f.key];
-      if (f.kind === 'signin') return PM51.field(f.label, `<span class="pm51-commands-inline">${f.options && f.options.length > 1 ? PM51.select(v || f.options[0], f.options, { cls: 'o55-plg-field', data: { key: f.key }, label: f.label }) : ''}${PM51.btn({ label: v ? 'Signed in' : 'Sign in with my browser', icon: v ? 'check' : 'external', small: true, action: 'pm51-plugins-signin', data: { key: f.key } })}</span>`, v ? `Signed in to ${v}.` : 'Your browser opens once; the sign-in is kept on your server.');
+      if (f.kind === 'signin') return PM51.field(f.label, `<span class="pm51-commands-inline">${f.options && f.options.length > 1 ? PM51.select(v || f.options[0], f.options, { cls: 'o55-plg-field', data: { key: f.key, draft: f.key }, label: f.label }) : ''}${PM51.btn({ label: v ? 'Signed in' : 'Sign in with my browser', icon: v ? 'check' : 'external', small: true, action: 'pm51-plugins-signin', data: { key: f.key } })}</span>`, v ? `Signed in to ${v}.` : 'Your browser opens once; the sign-in is kept on your server.');
       if (f.kind === 'secret') return PM51.field(f.label, `<input class="text-control o55-plg-secret" data-key="${a(f.key)}" type="password" autocomplete="off" spellcheck="false" placeholder="${a(v || editing ? 'Leave empty to keep the saved one' : 'Paste it here')}"/>`, `${f.site ? `From ${f.site}. ` : ''}Kept in your server's keychain; never shown again.`);
       if (f.kind === 'select') return PM51.field(f.label, PM51.select(v || f.options[0], f.options, { cls: 'o55-plg-field', data: { key: f.key }, label: f.label }));
-      return PM51.field(f.label, `<input class="text-control o55-plg-field" data-key="${a(f.key)}" value="${a(v || '')}" placeholder="${a(f.placeholder || '')}" autocomplete="off" spellcheck="false"${i === 0 ? ' data-autofocus' : ''}/>`);
+      return PM51.field(f.label, `<input class="text-control o55-plg-field" data-draft="${a(f.key)}" data-key="${a(f.key)}" value="${a(v || '')}" placeholder="${a(f.placeholder || '')}" autocomplete="off" spellcheck="false"${i === 0 ? ' data-autofocus' : ''}/>`);
     }).join('')}</div>`;
   }
   function collectSetup(wrap, d) {
@@ -169,7 +169,7 @@
   function pluginWizard(pick, { install } = {}) {
     const existing = install ? byId(install) : null;
     const steps = [];
-    if (!pick && !existing) steps.push({ label: 'Find', title: 'What should the assistant be able to use?', lead: 'Plugins bundle tools and connections. Search, or pick one below.', render: d => `<div class="o55-plg-search">${PM51.input('', { placeholder: 'Search plugins', type: 'search', cls: 'o55-plg-q', label: 'Search plugins' })}</div>` + PM51.tiles(CATALOG.map(c => { const off = !c.local && offOnList(c); return off
+    if (!pick && !existing) steps.push({ label: 'Find', title: 'What should the assistant be able to use?', lead: 'Plugins bundle tools and connections. Search, or pick one below.', render: d => `<div class="o55-plg-search">${PM51.input('', { data: { draft: 'plugin-search' }, placeholder: 'Search plugins', type: 'search', cls: 'o55-plg-q', label: 'Search plugins' })}</div>` + PM51.tiles(CATALOG.map(c => { const off = !c.local && offOnList(c); return off
         /* on the list but switched off, so "Active only" hides it there: the card says so and switches it on (it was a
            dead "Already on your list" card while the list said "hidden by Show", lane-code 2026-11-11) */
         ? { title: c.name, text: c.what, meta: 'On your list · switched off. Choose it to switch it on.', icon: c.icon, action: 'pm51-plugins-catalog-on', data: { id: off.id } }

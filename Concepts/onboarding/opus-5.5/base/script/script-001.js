@@ -236,7 +236,7 @@ window.PMLayers = (() => {
     const layer = top();
     if (layer?.blur && !contains(layer, e.target)) dismiss(layer, false, 'blur');
   }, true);
-  return { root, open, forget, list, top, dismiss, get: el => layers.get(el),
+  return { root, open, forget, list, top, dismiss, holds: node => held.has(node), get: el => layers.get(el),
     mount(el, options, host = root()) { host.append(el); return open(el, options); },
     notices(handler) { placeNotices = handler; }, search(handler) { search = handler; }, hover(handler) { hover = handler; } };
 })();

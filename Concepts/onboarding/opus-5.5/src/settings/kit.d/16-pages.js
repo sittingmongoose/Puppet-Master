@@ -163,7 +163,7 @@ PM51.on('o55-k8s-policy', () => {
   const ctx = findSettingGlobal('code.execution.k8s-context'), clusters = ctx ? o55Options(ctx.setting).filter(Boolean) : [];
   const parse = line => { const m = /^(.*?)(?: in (.*))?$/.exec(String(line || '')); return { acts: (m[1] || '').split(',').map(x => x.trim()).filter(x => O55_K8S_ACTS.some(a => a[0] === x)), ns: (m[2] || '').trim() }; };
   const block = c => { const p = cur[c] != null ? parse(cur[c]) : { acts: ['logs'], ns: '' };
-    return PM51.panelSection(c, `<div class="o55-k8s-cluster" data-cluster="${a(c)}">${PM51.field('Namespaces', `<input class="text-control o55-k8s-ns" type="text" value="${a(p.ns)}" placeholder="All namespaces" autocomplete="off" spellcheck="false">`, 'Separate names with commas; empty means every namespace.')}${PM51.rows(O55_K8S_ACTS.map(([k, l]) => ({ label: l, control: o55PageToggle(p.acts.includes(k), k, `${l} in ${c}`) })))}</div>`); };
+    return PM51.panelSection(c, `<div class="o55-k8s-cluster" data-cluster="${a(c)}">${PM51.field('Namespaces', `<input class="text-control o55-k8s-ns" data-draft="namespace-${a(c)}" type="text" value="${a(p.ns)}" placeholder="All namespaces" autocomplete="off" spellcheck="false">`, 'Separate names with commas; empty means every namespace.')}${PM51.rows(O55_K8S_ACTS.map(([k, l]) => ({ label: l, control: o55PageToggle(p.acts.includes(k), k, `${l} in ${c}`) })))}</div>`); };
   PM51.panel({ title: 'What agents may do in each cluster', eyebrow: 'Containers', icon: 'shield', summary: 'A safety limit: agents cannot go past it, whatever their permissions say.',
     body: clusters.length ? clusters.map(block).join('') : PM51.note('No clusters found yet. Pick a Kubernetes cluster first.', 'info'),
     primaryLabel: clusters.length ? 'Save limits' : '', onPrimary: w => {
@@ -182,7 +182,7 @@ PM51.on('o55-template-fields', () => {
   const paint = () => {
     const items = list(), body = wrap.querySelector('.pm51-panel-body'); if (!body) return;
     PM51.redraw(body, PM51.panelSection('Fields', items.length ? PM51.rows(items.map((x, i) => ({ label: String(x).split(' = ')[0], help: String(x).includes(' = ') ? `Default: ${String(x).split(' = ').slice(1).join(' = ')}` : 'No default', control: PM51.iconBtn({ icon: 'trash', label: `Remove ${x}`, action: 'pm51-o55-template-remove', data: { i } }) }))) : PM51.note('No setup fields yet. Ports and folders from your compose file are suggested when you publish.', 'info'))
-      + PM51.panelSection('Add a field', `<div class="o55-setup-fields">${PM51.field('Kind', PM51.select('Port', ['Port', 'Folder', 'Variable'], { cls: 'o55-tf-kind', label: 'Kind' }))}${PM51.field('Name', '<input class="text-control o55-tf-name" type="text" placeholder="For example: Web UI" autocomplete="off">')}${PM51.field('Default', '<input class="text-control o55-tf-def" type="text" placeholder="For example: 8080" autocomplete="off">')}</div><div class="pm51-mcp-actions">${PM51.btn({ label: 'Add field', icon: 'plus', small: true, action: 'pm51-o55-template-add' })}</div>`));
+      + PM51.panelSection('Add a field', `<div class="o55-setup-fields">${PM51.field('Kind', PM51.select('Port', ['Port', 'Folder', 'Variable'], { cls: 'o55-tf-kind', data: { draft: 'template-kind' }, label: 'Kind' }))}${PM51.field('Name', '<input class="text-control o55-tf-name" data-draft="template-name" type="text" placeholder="For example: Web UI" autocomplete="off">')}${PM51.field('Default', '<input class="text-control o55-tf-def" data-draft="template-default" type="text" placeholder="For example: 8080" autocomplete="off">')}</div><div class="pm51-mcp-actions">${PM51.btn({ label: 'Add field', icon: 'plus', small: true, action: 'pm51-o55-template-add' })}</div>`));
   };
   wrap._o55Paint = paint; paint();
 });
@@ -191,7 +191,7 @@ PM51.on('o55-template-add', el => {
   if (!name.trim()) { showToast('Name the field first', 'For example: Web UI.', 'info', 2400); return; }
   const id = 'code.execution.app-template-config-items', kind = w.querySelector('.o55-tf-kind').value, def = w.querySelector('.o55-tf-def').value.trim();
   const next = (Array.isArray(PM51.value(id)) ? PM51.value(id) : []).concat(`${kind} · ${name.trim()}${def ? ` = ${def}` : ''}`);
-  if (commitSettingValue(id, next)) { PM51.emptyFields(el.closest('.pm51-panel-section')); saveState(); refreshSettingRow(id); const w2 = o55FlowWrapOf(el); if (w2 && w2._o55Paint) w2._o55Paint(); }
+  if (commitSettingValue(id, next)) { PM51.endDraft(el.closest('.pm51-panel-section')); saveState(); refreshSettingRow(id); const w2 = o55FlowWrapOf(el); if (w2 && w2._o55Paint) w2._o55Paint(); }
 });
 PM51.on('o55-template-remove', el => {
   const id = 'code.execution.app-template-config-items', i = Number(el.dataset.i);
@@ -203,7 +203,7 @@ PM51.on('o55-publisher-picture', () => {
   const id = 'code.execution.maintainer-icon', how = PM51.value('code.execution.maintainer-icon') || 'Upload Image', s = PM51.s();
   PM51.panel({ title: 'Publisher picture', eyebrow: 'Containers', icon: 'image', size: 'narrow', summary: 'Shown next to your name in the Unraid store. A square picture works best.',
     body: PM51.panelSection('How', PM51.select(how, [['Upload Image', 'Upload a picture'], ['Image URL', 'Link to a picture']], { cls: 'o55-pic-how', label: 'How' }))
-      + PM51.panelSection('Picture', PM51.field('Link or file', `<input class="text-control o55-pic-src" type="text" value="${a((s.o55Custom || {})[id] || '')}" placeholder="For example: https://example.com/me.png" autocomplete="off" spellcheck="false">`, 'Uploads are copied into the template repository when you publish.')),
+      + PM51.panelSection('Picture', PM51.field('Link or file', `<input class="text-control o55-pic-src" data-draft="source" type="text" value="${a((s.o55Custom || {})[id] || '')}" placeholder="For example: https://example.com/me.png" autocomplete="off" spellcheck="false">`, 'Uploads are copied into the template repository when you publish.')),
     primaryLabel: 'Use this picture', onPrimary: w => {
       const src = w.querySelector('.o55-pic-src').value.trim(); if (!src) { showToast('Add a picture first', 'Paste a link or a file name.', 'info', 2400); return false; }
       s.o55Custom = s.o55Custom || {}; s.o55Custom[id] = src; o55Commit(id, w.querySelector('.o55-pic-how').value, src);

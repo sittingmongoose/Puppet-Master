@@ -1304,7 +1304,7 @@
       case 'address': return addressPanel(p);
       case 'signin-sso': return PM51.panel({
         title: label, subtitle: `${p.name} · company sign-in`, icon: 'users',
-        body: PM51.panelSection('Company sign-in', PM51.field('Sign-in address', PM51.input('', { placeholder: 'https://sso.example.com', label: 'Sign-in address' }), 'Ask your IT team if you are not sure.')) + PM51.panelSection('What happens', PM51.steps([{ title: 'Your company sign-in page opens', desc: 'In a browser window.' }, { title: 'Come back here', desc: 'The account appears under Accounts.' }])),
+        body: PM51.panelSection('Company sign-in', PM51.field('Sign-in address', PM51.input('', { data: { draft: 'sign-in' }, placeholder: 'https://sso.example.com', label: 'Sign-in address' }), 'Ask your IT team if you are not sure.')) + PM51.panelSection('What happens', PM51.steps([{ title: 'Your company sign-in page opens', desc: 'In a browser window.' }, { title: 'Come back here', desc: 'The account appears under Accounts.' }])),
         primaryLabel: 'Continue', onPrimary: () => example('Sign-in requested', 'Example data only. No browser was opened in this preview.')
       });
       case 'import-auth': return PM51.panel({
@@ -1319,7 +1319,7 @@
       });
       case 'attach-server': return PM51.panel({
         title: label, subtitle: `${p.name} · a server you already run`, icon: 'server',
-        body: PM51.panelSection('Server', PM51.field('Server address', PM51.input(PM51.value('ai.accounts.opencode-endpoint') || '', { placeholder: 'http://192.168.1.20:4096', label: 'Server address', cls: 'o55-oc-addr' })) + PM51.field('Server password', PM51.input('', { placeholder: 'Only if the server asks for one', type: 'password', label: 'Server password' }), `Kept in ${keychainHome()}. Never shown again.`)),
+        body: PM51.panelSection('Server', PM51.field('Server address', PM51.input(PM51.value('ai.accounts.opencode-endpoint') || '', { data: { draft: 'server' }, placeholder: 'http://192.168.1.20:4096', label: 'Server address', cls: 'o55-oc-addr' })) + PM51.field('Server password', PM51.input('', { placeholder: 'Only if the server asks for one', type: 'password', label: 'Server password' }), `Kept in ${keychainHome()}. Never shown again.`)),
         primaryLabel: 'Connect', onPrimary: wrap => { const v = wrap.querySelector('.o55-oc-addr')?.value.trim(); if (!v) { PM51.toast('Enter the server address first', 'Puppet Master needs to know where the server is.', 'info'); return false; } if (commitSettingValue('ai.accounts.opencode-endpoint', v)) { saveState(); refreshSettingRow('ai.accounts.opencode-endpoint'); } example('Connect requested', 'Address saved. Example data only. No connection was made in this preview.'); }
       });
       case 'signin-chatgpt': return browserPanel(p, label, 'ChatGPT');
@@ -1343,7 +1343,7 @@
     const where = { 'anthropic-api': 'the Anthropic Console', 'gemini-direct': 'Google AI Studio', vertex: 'the Google Cloud console', 'xai-api': 'the xAI console', 'meta-api': 'Meta\'s developer site', 'cursor-cli': 'your Cursor dashboard', 'openai-codex': 'the OpenAI platform' }[p.id] || `${p.name}'s website`;
     const body = PM51.panelSection(acc ? `A new key for ${acc.nickname}` : 'API key', PM51.field('API key', PM51.input('', { placeholder: 'Paste your key', type: 'password', label: 'API key', cls: 'pm51-providers-key' }), `Copy it from ${where}. It is kept in ${keychainHome()}, never in settings files, and never shown again.`)
       + (p.regions && !acc ? PM51.field('Region', PM51.select(p.regions[0], p.regions, { label: 'Region', cls: 'pm51-providers-region' }), 'Where your plan was bought.') : '')
-      + (p.gcp && !acc ? PM51.field('Google Cloud project', PM51.input('', { placeholder: 'e.g. my-project-123', label: 'Google Cloud project', cls: 'pm51-providers-gcp' }), p.id === 'vertex' ? 'Vertex AI bills this project.' : 'Only for paid tiers.') : ''))
+      + (p.gcp && !acc ? PM51.field('Google Cloud project', PM51.input('', { data: { draft: 'google-project' }, placeholder: 'e.g. my-project-123', label: 'Google Cloud project', cls: 'pm51-providers-gcp' }), p.id === 'vertex' ? 'Vertex AI bills this project.' : 'Only for paid tiers.') : ''))
       + PM51.note('Puppet Master checks the key with one small request before it is used.');
     PM51.panel({
       title: acc ? 'Replace API key' : 'Enter API Key', subtitle: p.name, icon: 'key', body,
@@ -1359,7 +1359,7 @@
   function addressPanel(p) {
     PM51.panel({
       title: 'Enter address', subtitle: `${p.name} · an address on your network`, icon: 'link',
-      body: PM51.panelSection('Model server', PM51.field('Address', PM51.input(p.address || '', { placeholder: 'http://192.168.1.20:11434', label: 'Address', cls: 'pm51-providers-address' }), 'For example Ollama or LM Studio. Works without an outside account when the server is already running.')) + PM51.note('Choose Check connection afterwards to see whether it answers.'),
+      body: PM51.panelSection('Model server', PM51.field('Address', PM51.input(p.address || '', { data: { draft: 'model-server' }, placeholder: 'http://192.168.1.20:11434', label: 'Address', cls: 'pm51-providers-address' }), 'For example Ollama or LM Studio. Works without an outside account when the server is already running.')) + PM51.note('Choose Check connection afterwards to see whether it answers.'),
       primaryLabel: 'Save address', onPrimary: wrap => {
         const v = wrap.querySelector('.pm51-providers-address')?.value.trim();
         if (!v) { PM51.toast('Enter an address first', 'For example http://192.168.1.20:11434', 'info'); return false; }

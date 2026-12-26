@@ -197,13 +197,13 @@
     const dests = bk().destinations.map(d => d.name);
     PM51.panel({
       title: s ? s.name : 'Add schedule', subtitle: s ? `${s.when} · ${s.destination}` : 'When and where backups run on their own.',
-      body: PM51.panelSection('Schedule', PM51.field('Name', PM51.input(s ? s.name : 'Nightly backup', { action: 'pm51-noop', label: 'Name', cls: 'pm51-backup-f-name' }))
-        + PM51.field('Kind', PM51.select(s && /full/i.test(s.name) ? 'Full' : 'Incremental', ['Incremental', 'Full'], { action: 'pm51-noop', label: 'Kind', cls: 'pm51-backup-f-kind' }), 'Incremental saves only what changed. Full saves everything.')
-        + PM51.field('How often', PM51.select(whenParts(s).freq, ['Every day', 'Every week'], { action: 'pm51-noop', label: 'How often', cls: 'pm51-backup-f-freq' }))
-        + PM51.field('Day (weekly only)', PM51.select(whenParts(s).day, DAYS, { action: 'pm51-noop', label: 'Day', cls: 'pm51-backup-f-day' }))
-        + PM51.field('Time', `<input class="text-control pm51-backup-f-time" type="time" value="${a(whenParts(s).time)}" aria-label="Time"/>`)
-        + PM51.field('Destination', PM51.select(s ? s.destination : dests[0], dests, { action: 'pm51-noop', label: 'Destination', cls: 'pm51-backup-f-dest' }))
-        + PM51.field('Keep this many', `<input class="text-control pm51-backup-f-keep" type="number" min="1" max="365" value="${a(parseInt(String(s ? s.retention : '30'), 10) || 30)}" aria-label="Backups to keep"/>`, 'Older ones are removed after a cleanup review.'))
+      body: PM51.panelSection('Schedule', PM51.field('Name', PM51.input(s ? s.name : 'Nightly backup', { action: 'pm51-noop', label: 'Name', data: { draft: 'backup-name' }, cls: 'pm51-backup-f-name' }))
+        + PM51.field('Kind', PM51.select(s && /full/i.test(s.name) ? 'Full' : 'Incremental', ['Incremental', 'Full'], { action: 'pm51-noop', label: 'Kind', data: { draft: 'backup-kind' }, cls: 'pm51-backup-f-kind' }), 'Incremental saves only what changed. Full saves everything.')
+        + PM51.field('How often', PM51.select(whenParts(s).freq, ['Every day', 'Every week'], { action: 'pm51-noop', label: 'How often', data: { draft: 'backup-freq' }, cls: 'pm51-backup-f-freq' }))
+        + PM51.field('Day (weekly only)', PM51.select(whenParts(s).day, DAYS, { action: 'pm51-noop', label: 'Day', data: { draft: 'backup-day' }, cls: 'pm51-backup-f-day' }))
+        + PM51.field('Time', `<input class="text-control pm51-backup-f-time" data-draft="backup-time" type="time" value="${a(whenParts(s).time)}" aria-label="Time"/>`)
+        + PM51.field('Destination', PM51.select(s ? s.destination : dests[0], dests, { action: 'pm51-noop', label: 'Destination', data: { draft: 'backup-dest' }, cls: 'pm51-backup-f-dest' }))
+        + PM51.field('Keep this many', `<input class="text-control pm51-backup-f-keep" data-draft="backup-keep" type="number" min="1" max="365" value="${a(parseInt(String(s ? s.retention : '30'), 10) || 30)}" aria-label="Backups to keep"/>`, 'Older ones are removed after a cleanup review.'))
         + PM51.panelSection('Enabled', PM51.rows([{ label: 'Run this schedule', control: PM51.toggle(s ? !!s.enabled : true, { action: 'pm51-backup-panel-toggle', label: 'Run this schedule' }) }])),
       primaryLabel: 'Save', onPrimary: wrap => {
         const val = cls => { const el = wrap.querySelector('.' + cls); return el ? el.value : ''; };
@@ -235,7 +235,7 @@
       onOpen: overlay => {
         const fam = overlay.querySelector('select[name="family"]'), svc = overlay.querySelector('select[name="type"]');
         if (!fam || !svc) return;
-        const sync = () => { const list = (families.find(f => f[0] === fam.value) || families[0])[1]; const cur = svc.value; svc.innerHTML = list.map(s => `<option value="${a(s)}">${h(s)}</option>`).join(''); svc.value = list.includes(cur) ? cur : list[0]; };
+        const sync = () => { const list = (families.find(f => f[0] === fam.value) || families[0])[1]; const cur = svc.value; PM51.redraw(svc, list.map(s => `<option value="${a(s)}">${h(s)}</option>`).join('')); svc.value = list.includes(cur) ? cur : list[0]; };
         fam.addEventListener('change', sync); sync();
       },
       onSave: data => {

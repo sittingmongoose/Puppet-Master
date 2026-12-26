@@ -35,13 +35,12 @@ function o55gArt(n) {
     + `<circle class="o55g-progress" cx="${C}" cy="${C}" r="${R}" pathLength="100" transform="rotate(-90 ${C} ${C})"/>${nodes}</svg>`;
 }
 
-const o55Wizards = [];
 const o55NotifyBeforeWizards = o55Notify;
-o55Notify = function () { o55NotifyBeforeWizards.apply(this, arguments); o55Wizards.forEach(w => w.reword()); };
+o55Notify = function () { o55NotifyBeforeWizards.apply(this, arguments); for (const { el } of settingsLayers()) el._o55Wizard?.reword(); };
 PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft = {}, start = 0, finishLabel = 'Finish', onFinish }) => {
   let cur = Math.max(0, Math.min(start, steps.length - 1));
   let wrap = null, win = null, dir = 1, moving = false, queued = 0;
-  const recaps = {};
+  const recaps = {}, secretInputs = new Map();
   const reduced = () => motionReduced();
   const api = { draft, step: () => cur, next: () => move(1), back: () => move(-1), go: i => { const to = Math.max(0, Math.min(i, steps.length - 1)), again = to === cur; dir = to >= cur ? 1 : -1; cur = to; paint(again); }, reword: () => { const s = steps[cur], box = s.words && win && win.querySelector('.o55g-layer .o55g-words'); if (box) box.innerHTML = s.words(draft); } };
   const say = msg => { const box = win && win.querySelector('.o55g-error'); if (box) { box.textContent = msg; box.hidden = !msg; if (msg && !reduced()) box.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 260, easing: 'ease-out' }); } };
@@ -99,7 +98,7 @@ PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft
     const s = steps[cur], pane = win.querySelector('.o55g-pane'), layer = pane.querySelector('.o55g-layer');
     /* the outgoing step leaves as an inert copy while the new one staggers in */
     if (layer.childElementCount && !again && !reduced()) {
-      const out = layer.cloneNode(true); out.classList.remove('pm51-panel-body'); out.classList.add('o55g-out'); out.setAttribute('aria-hidden', 'true'); out.inert = true;
+      const out = layer.cloneNode(false); out.innerHTML = layer.innerHTML; out.classList.remove('pm51-panel-body'); out.classList.add('o55g-out'); out.setAttribute('aria-hidden', 'true'); out.inert = true;
       out.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
       pane.appendChild(out); out.scrollTop = layer.scrollTop;
       const retro = o55gFamily() === 'retro';
@@ -113,7 +112,14 @@ PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft
       + (lead ? `<p class="o55g-lead o55g-st" style="--i:2">${h(lead)}</p>` : '')
       + `<div class="o55g-main o55g-st" style="--i:3">${s.render(draft, api)}${s.words ? `<div class="o55g-words">${s.words(draft)}</div>` : ''}</div>`
       + `<p class="o55g-error" role="alert" hidden></p></div>`;
-    if (again) PM51.redraw(layer, drawn); else { layer.innerHTML = drawn; layer.scrollTop = 0; }
+    if (!again) { PM51.endDraft(layer); layer.scrollTop = 0; }
+    PM51.redraw(layer, drawn);
+    for (const field of layer.querySelectorAll('[data-secret]:not([type=password])')) {
+      const key = field.dataset.secret;
+      const kept = secretInputs.get(key);
+      if (kept && kept !== field) field.replaceWith(kept);
+      else secretInputs.set(key, field);
+    }
     layer.querySelectorAll('.pm51-panel-card').forEach(c => { if (c.querySelector(':scope > .pm51-pc-body > .o55g-cards')) c.classList.add('o55g-group'); });
     /* the question takes focus unless the step asks for typing (the side panel's own focus pass honours this too) */
     if (!layer.querySelector('input:not([type="hidden"]):not(.pm51-dd-native):not([type="search"]), textarea')) layer.querySelector('.o55g-title').setAttribute('data-autofocus', '');
@@ -154,9 +160,10 @@ PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft
     + `<span class="o55g-footnote"></span><span class="o55g-grow"></span>`
     + `<button type="button" class="btn primary o55g-primary" data-callback="${registerAction(() => move(1))}"><span>Continue</span>${icon('arrowRight')}</button></footer>`
     + `<div class="o55g-live" aria-live="polite" role="status"></div>`;
+  let stopLook, fit;
   if (window.PMLogo) {
     const brandIcon = win.querySelector('.o55g-brandicon');
-    const offLook = window.PMLogo.onLook(() => { if (!brandIcon.isConnected) { offLook(); return; } brandIcon.innerHTML = pip(); });
+    stopLook = window.PMLogo.onLook(() => { brandIcon.innerHTML = pip(); });
   }
   /* a click on the dimmed page nudges the window rather than closing it with the answers inside */
   layers.get(wrap).nudge = () => {
@@ -174,9 +181,9 @@ PM51.wizard = ({ title, subtitle = '', eyebrow = '', icon: ic = '', steps, draft
     const t = e.target; if (!t.matches || !t.matches('.o55g-layer input:not([type="checkbox"]):not([type="radio"]):not([type="search"])') || t.closest('[data-capture]') || t.classList.contains('pm51-commands-capture')) return;
     e.preventDefault(); move(1);
   });
-  if (typeof ResizeObserver === 'function') { const fit = new ResizeObserver(() => fitRail()); fit.observe(win.querySelector('.o55g-head')); }
+  if (typeof ResizeObserver === 'function') { fit = new ResizeObserver(fitRail); fit.observe(win.querySelector('.o55g-head')); }
   wrap._o55Wizard = api;
-  o55Wizards.push(api);
+  wrap._pmCleanup = () => { stopLook?.(); fit?.disconnect(); secretInputs.clear(); };
   paint();
   return api;
 };

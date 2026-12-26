@@ -328,15 +328,17 @@
     const f = PM51.field;
     const extra = d.keyMode === 'new' ? f('Key name', `<input class="text-control o55-key-name o55-setup-mono" value="${a(d.newName || '')}" autocomplete="off" spellcheck="false"/>`, 'Shown in lists so you can tell keys apart.') + f('Kind of key', PM51.select(d.newType || 'Ed25519', [['Ed25519', 'Ed25519 (recommended)'], ['RSA 4096', 'RSA 4096 (for older computers)']], { cls: 'o55-key-type', label: 'Kind of key' }))
       : d.keyMode === 'file' ? f('Key file', `<input class="text-control o55-key-path o55-setup-mono" value="${a(d.filePath || '~/.ssh/id_ed25519')}" autocomplete="off" spellcheck="false"/>`, 'Only the public half next to it (the .pub file) is read. The private key never leaves this computer.')
-      : d.keyMode === 'paste' ? f('Public key', `<textarea class="form-textarea o55-key-paste o55-setup-mono" rows="3" spellcheck="false" placeholder="ssh-ed25519 AAAA… you@laptop">${h(d.pasted || '')}</textarea>`, 'One line that starts with ssh-ed25519, ssh-rsa or ecdsa-sha2. The private half stays where it is.')
+      : d.keyMode === 'paste' ? f('Public key', `<textarea class="form-textarea o55-key-paste o55-setup-mono" data-secret="public-key" rows="3" spellcheck="false" placeholder="ssh-ed25519 AAAA… you@laptop"></textarea>`, 'One line that starts with ssh-ed25519, ssh-rsa or ecdsa-sha2. The private half stays where it is.')
       : '';
     return PM51.tiles(cards, { action: 'pm51-servers-key-mode', cls: 'o55-key-cards' }) + (extra ? `<div class="o55-setup-fields o55-key-extra">${extra}</div>` : '')
       + PM51.note('Only the public half of a key is read. Private keys are never read, copied or stored.', 'info');
   }
+  const publicKeyFields = new WeakMap();
+  const pastedKey = d => publicKeyFields.get(d)?.value.trim().replace(/\s+/g, ' ') || '';
   function keyCollect(w, d) {
     const v = s => { const el = w && w.querySelector(s); return el ? String(el.value || '').trim() : null; };
-    const n = v('.o55-key-name'), t = v('.o55-key-type'), p = v('.o55-key-path'), x = v('.o55-key-paste');
-    if (n != null) d.newName = n; if (t) d.newType = t; if (p != null) d.filePath = p; if (x != null) d.pasted = x.replace(/\s+/g, ' ');
+    const n = v('.o55-key-name'), t = v('.o55-key-type'), p = v('.o55-key-path'), x = w.querySelector('.o55-key-paste');
+    if (n != null) d.newName = n; if (t) d.newType = t; if (p != null) d.filePath = p; if (x) publicKeyFields.set(d, x);
   }
   const PUB_RE = /^(ssh-(ed25519|rsa|dss)|ecdsa-sha2-[\w-]+|sk-(ssh-ed25519|ecdsa-sha2-[\w-]+)@openssh\.com)\s+[A-Za-z0-9+/=]{16,}/;
   function keyCheck(d) {
@@ -345,14 +347,14 @@
     if (d.keyMode === 'new' && !d.newName) return 'Give the new key a name.';
     if (d.keyMode === 'new' && keys().some(k => k.name.toLowerCase() === d.newName.toLowerCase())) return `There is already a key called ${d.newName}.`;
     if (d.keyMode === 'file' && !/^(~|\/|[A-Za-z]:\\)\S*[^/\\]$/.test(d.filePath || '')) return 'Enter the key file, for example ~/.ssh/id_ed25519.';
-    if (d.keyMode === 'paste' && !PUB_RE.test(d.pasted || '')) return 'That does not look like a public key. It starts with ssh-ed25519, ssh-rsa or ecdsa-sha2.';
+    if (d.keyMode === 'paste' && !PUB_RE.test(pastedKey(d))) return 'That does not look like a public key. It starts with ssh-ed25519, ssh-rsa or ecdsa-sha2.';
     return '';
   }
   function pubOf(d) {
     if (d.keyMode === 'existing') return (keyById(d.keyId) || {}).public || '';
     if (d.keyMode === 'new') return makePublic(d.newType, d.newName, `puppet-master@${slugHost(homeServer().name)}`);
     if (d.keyMode === 'file') return makePublic(/rsa/i.test(d.filePath) ? 'RSA 4096' : 'Ed25519', d.filePath, `you@${slugHost(thisComputer())}`);
-    return d.pasted || '';
+    return pastedKey(d);
   }
   const keyLabel = d => d.keyMode === 'existing' ? ((keyById(d.keyId) || {}).name || 'your key') : d.keyMode === 'new' ? d.newName : d.keyMode === 'file' ? String(d.filePath || '').split(/[\\/]/).pop() : 'the pasted key';
   function commitKey(d) {
@@ -406,7 +408,7 @@
   const track = (wrap, d, api) => { d._last = api.step(); };
   const skipFor = pred => (wrap, d, api) => { const here = api.step(), back = d._last != null && d._last > here; d._last = here; if (pred(d)) window.setTimeout(() => { if (api.step() === here) api.go(back ? here - 1 : here + 1); }, 0); };
   function keyWizard({ target, keyId, onDone, refreshWith } = {}) {
-    const draft = { target: target || null, noExisting: !target, keyMode: keyId && keyById(keyId) ? 'existing' : '', keyId: keyId || '', newName: target ? `puppet-master-${slugHost(target.name)}` : 'puppet-master', newType: 'Ed25519', filePath: '~/.ssh/id_ed25519', pasted: '', place: target && target.canAdd ? 'auto' : '', checked: false };
+    const draft = { target: target || null, noExisting: !target, keyMode: keyId && keyById(keyId) ? 'existing' : '', keyId: keyId || '', newName: target ? `puppet-master-${slugHost(target.name)}` : 'puppet-master', newType: 'Ed25519', filePath: '~/.ssh/id_ed25519', place: target && target.canAdd ? 'auto' : '', checked: false };
     const steps = [{ label: 'Key', icon: 'key', title: target ? `Which key should sign in to ${target.name}?` : 'Which key do you want to add?', lead: target ? 'A key lets Puppet Master connect without a password.' : 'Make a new one, or add one you already have.', render: keyPick, collect: keyCollect, check: keyCheck, recap: keyLabel }];
     if (target) {
       steps.push({ label: 'Put it there', icon: 'copy', title: target.kind === 'git' ? `Add the key to ${target.name}` : `Put the key on ${target.name}`, lead: target.kind === 'git' ? `${target.name} needs the public half so it knows it is you.` : `${target.name} needs the public half once. After that, no password is needed.`, render: placeStep, collect: placeCollect, check: placeCheck, recap: d => d.place === 'auto' ? 'Added for me' : d.place === 'password' ? 'With my password' : 'Added myself' });
@@ -444,11 +446,11 @@
       { title: 'It already runs Puppet Master', text: 'Approve it once with the setup code it shows. No key or password.', icon: 'link', key: 'pair' },
       { title: 'Sign in with an SSH key', text: 'Puppet Master signs in over SSH and installs itself there.', icon: 'key', key: 'ssh', meta: 'For a computer without Puppet Master yet' }
     ].map(t => ({ title: t.title, text: t.text, icon: t.icon, meta: t.meta, selected: d.method === t.key, data: { method: t.key } })), { action: 'pm51-servers-w-method' });
-    if (d.method === 'pair') return tiles + `<div class="o55-setup-fields">${PM51.field('Setup code', `<input class="text-control o55-srv-code o55-setup-mono" value="${a(d.setupCode)}" placeholder="482 913" inputmode="numeric" autocomplete="off"/>`, `Shown on ${whoName(d)}’s setup page.`)}</div>`;
+    if (d.method === 'pair') return tiles + `<div class="o55-setup-fields">${PM51.field('Setup code', `<input class="text-control o55-srv-code o55-setup-mono" data-secret="setup-code" required pattern="\\s*\\d{3}\\s?\\d{3}\\s*" placeholder="482 913" inputmode="numeric" autocomplete="off"/>`, `Shown on ${whoName(d)}’s setup page.`)}</div>`;
     if (d.method === 'ssh') return tiles + `<p class="o55-quiet-line o55-key-which">Which key should it use?</p>` + keyPick(d);
     return tiles;
   }
-  const signCheck = d => !d.method ? 'Choose how it signs in.' : d.method === 'pair' ? (/^\d{3}\s?\d{3}$/.test(d.setupCode || '') ? '' : 'Enter the six-digit setup code.') : !d.user ? 'Go back and enter the username on it.' : keyCheck(d);
+  const signCheck = d => !d.method ? 'Choose how it signs in.' : d.method === 'pair' ? (d.validCode ? '' : 'Enter the six-digit setup code.') : !d.user ? 'Go back and enter the username on it.' : keyCheck(d);
   function nameStep(d) {
     if (!d.name) d.name = d.kind === 'this' ? thisComputer() : (d.foundId && (nearby().find(n => n.id === d.foundId) || {}).brand ? `Home ${(nearby().find(n => n.id === d.foundId) || {}).brand}` : (SUGGEST[d.kind] || ['New server'])[0]);
     return `<div class="o55-setup-fields">${PM51.field('Name', `<input class="text-control o55-srv-name" value="${a(d.name)}" autocomplete="off"/>`)}${(SUGGEST[d.kind] || []).length ? `<div class="pm51-perm-actions o55-srv-suggest">${SUGGEST[d.kind].map(s => PM51.btn({ label: s, small: true, action: 'pm51-servers-w-suggest', data: { name: s } })).join('')}</div>` : ''}</div>`
@@ -469,7 +471,7 @@
     ]), '', { icon: 'server' }) + PM51.note('Only devices you approve can use it.', 'info');
   }
   function serverWizard() {
-    const draft = { kind: '', foundId: '', found: '', address: '', user: '', port: '22', brand: '', method: '', setupCode: '', keyMode: '', keyId: '', newName: '', newType: 'Ed25519', filePath: '~/.ssh/id_ed25519', pasted: '', place: '', checked: false, name: '', runsWork: true, makeDefault: false };
+    const draft = { kind: '', foundId: '', found: '', address: '', user: '', port: '22', brand: '', method: '', validCode: false, keyMode: '', keyId: '', newName: '', newType: 'Ed25519', filePath: '~/.ssh/id_ed25519', place: '', checked: false, name: '', runsWork: true, makeDefault: false };
     const steps = [
       { label: 'Kind', icon: 'server', title: 'What kind of computer will it be?', lead: 'Puppet Master runs on it and does the work, even when this device sleeps.', onShow: track,
         render: d => PM51.tiles(SERVER_KINDS.map(k => ({ title: k.title, text: k.text, icon: k.icon, selected: d.kind === k.id, done: k.id === 'this' && sp().servers.some(s => s.role === 'This computer'), doneMeta: 'Already one of your servers', doneReason: 'This computer is already on your list.', data: { kind: k.id } })), { action: 'pm51-servers-w-kind' }),
@@ -477,7 +479,7 @@
       { label: 'Reach', icon: 'network', title: d => d.kind === 'cloud' ? 'What is its address?' : 'Which one is it?', lead: d => d.kind === 'cloud' ? 'A cloud computer doesn’t show up on your home network. Enter the address its provider shows.' : 'Puppet Master looks on your network. Nothing is changed.',
         render: reachStep, collect: reachCollect, check: d => d.kind === 'this' ? '' : reachCheck(d), onShow: skipFor(d => d.kind === 'this'), recap: d => d.kind === 'this' ? '' : d.found || d.address },
       { label: 'Sign in', icon: 'key', title: d => `How should Puppet Master sign in to ${whoName(d)}?`, lead: 'Only once. After that it connects on its own.',
-        render: signStep, collect: (w, d) => { keyCollect(w, d); const c = w.querySelector('.o55-srv-code'); if (c) d.setupCode = String(c.value || '').trim(); }, check: d => d.kind === 'this' ? '' : signCheck(d), onShow: skipFor(d => d.kind === 'this'), recap: d => d.kind === 'this' ? '' : d.method === 'pair' ? 'Setup code' : `Key ${keyLabel(d)}` },
+        render: signStep, collect: (w, d) => { keyCollect(w, d); const c = w.querySelector('.o55-srv-code'); if (c) d.validCode = c.validity.valid; }, check: d => d.kind === 'this' ? '' : signCheck(d), onShow: skipFor(d => d.kind === 'this'), recap: d => d.kind === 'this' ? '' : d.method === 'pair' ? 'Setup code' : `Key ${keyLabel(d)}` },
       { label: 'Key', icon: 'copy', title: d => `Put the key on ${whoName(d)}`, lead: 'It needs the public half once. After that, no password is needed.',
         render: d => { d.target = serverTarget(d); return placeStep(d); }, collect: placeCollect, check: d => d.kind === 'this' || d.method !== 'ssh' ? '' : placeCheck(d), onShow: skipFor(d => d.kind === 'this' || d.method !== 'ssh'), recap: d => d.kind !== 'this' && d.method === 'ssh' ? (d.place === 'password' ? 'With my password' : 'Added myself') : '' },
       { label: 'Check', icon: 'test', title: 'Check the connection', lead: 'Puppet Master makes sure it can reach it and sign in. Nothing is installed yet.',
@@ -598,30 +600,9 @@
   function tsPaint(w) {
     const host = tsHost(w); if (!host) return;
     clearRefusal(host);
-    const d = w.draft, T = d.ts, had = document.activeElement, fresh = document.createElement('div');
-    fresh.innerHTML = tsConnect(d);
-    const next = fresh.firstElementChild;
-    host.setAttribute('data-ts-state', T.state);
-    /* the steps: each row's mark, tone and status, in place */
-    const rows = [...host.querySelectorAll('[data-ts-steps] > .pm51-step')], want = [...next.querySelectorAll('[data-ts-steps] > .pm51-step')];
-    if (rows.length !== want.length) host.querySelector('[data-ts-steps]').replaceWith(next.querySelector('[data-ts-steps]'));
-    else rows.forEach((li, k) => {
-      const nw = want[k];
-      if (li.className !== nw.className) li.className = nw.className;
-      for (const sel of ['.pm51-step-n', '.pm51-step-end']) { const a0 = li.querySelector(sel), b0 = nw.querySelector(sel); if (a0 && b0 && a0.innerHTML !== b0.innerHTML) a0.innerHTML = b0.innerHTML; }
-    });
-    /* the part below the steps, only when what it says changed */
-    for (const part of ['[data-ts-body]', '[data-ts-foot]']) { const was = host.querySelector(part), now = next.querySelector(part); if (was && now && was.innerHTML !== now.innerHTML) was.innerHTML = now.innerHTML; }
-    /* the demo answers: the same buttons, shown while a step ahead can give them, pressed or not */
-    const demo = host.querySelector('[data-ts-demo]'), ndemo = next.querySelector('[data-ts-demo]');
-    if (demo && ndemo) {
-      demo.hidden = ndemo.hidden;
-      demo.querySelectorAll('[data-code]').forEach(b => { const nb = ndemo.querySelector(`[data-code="${b.dataset.code}"]`); if (!nb) return; b.hidden = nb.hidden; b.classList.toggle('is-on', nb.classList.contains('is-on')); b.setAttribute('aria-pressed', nb.getAttribute('aria-pressed')); });
-    }
-    if (had && had !== document.body && (!had.isConnected || had.closest('[hidden]'))) {
-      const to = host.querySelector('[data-ts-body] button:not([hidden])') || host.querySelector('[data-ts-steps]');
-      if (to) try { to.focus({ preventScroll: true }); } catch (_e) { to.focus(); }
-    }
+    const fresh = document.createElement('template');
+    fresh.innerHTML = tsConnect(w.draft);
+    PM51.redraw(host, fresh.content.firstElementChild);
   }
   function tsConnect(d) {
     const T = d.ts, n = homeServer().name, plan = tsPlan(d), head = d.flavor === 'headscale' ? 'Headscale' : 'Tailscale';
@@ -711,8 +692,7 @@
     const wrap = [...portalRoot().querySelectorAll('.drawer-wrap')].find(x => x._o55Wizard === w);
     const host = wrap && wrap.dataset.closing !== '1' && w.step() === w.draft.connectAt ? wrap.querySelector('.o55g-layer:not(.o55g-out) [data-rl-host]') : null; if (!host) return;
     clearRefusal(host);
-    const had = document.activeElement; host.innerHTML = rlBody(w.draft);
-    if (had && had !== document.body && !had.isConnected) { const to = host.querySelector('button') || host.querySelector('[tabindex]'); if (to) try { to.focus({ preventScroll: true }); } catch (_e) { to.focus(); } }
+    PM51.redraw(host, rlBody(w.draft));
   }
   const awayConnectCheck = d => d.kind === 'tailscale' && !(d.ts && d.ts.state === 'done') ? (d.ts && d.ts.state === 'failed' ? 'That step didn’t work. Try again, or close this and finish it later.' : d.ts && d.ts.started ? 'Wait for the steps to finish.' : 'Press Start first.')
     : d.kind === 'remote-link' && !d.link ? 'Create the link first.' : d.kind === 'vpn' && !d.vpnOn ? 'Connect this device to the VPN first, then switch it on.'
@@ -1168,7 +1148,7 @@
   }
   /* Adding an SSH computer is guided (where it is, its key, putting the key there, a check); editing is one form. */
   function sshWizard() {
-    const draft = { name: '', address: '', user: '', port: '22', folder: '', keyMode: '', keyId: '', newName: '', newType: 'Ed25519', filePath: '~/.ssh/id_ed25519', pasted: '', place: '', checked: false };
+    const draft = { name: '', address: '', user: '', port: '22', folder: '', keyMode: '', keyId: '', newName: '', newType: 'Ed25519', filePath: '~/.ssh/id_ed25519', place: '', checked: false };
     const tgt = d => ({ kind: 'ssh', name: d.name || d.address, user: d.user, address: d.address, port: d.port, folder: d.folder });
     PM51.wizard({ title: 'Add an SSH computer', subtitle: 'Another computer you reach over SSH, for files or for running work.', eyebrow: 'SSH computer', icon: 'terminal', draft, finishLabel: 'Add computer', steps: [
       { label: 'Computer', icon: 'system', title: 'Which computer?', lead: 'Its address, the user you sign in as, and the folder to use.',
@@ -1207,13 +1187,13 @@
     const S = sp();
     openDialog({ title: 'When both sides changed', subtitle: 'What happens when the same file changed on two devices.', body: PM51.form([{ label: 'Policy', name: 'policy', value: S.conflicts.policy, type: 'select', choices: CONFLICT_POLICIES.includes(S.conflicts.policy) ? CONFLICT_POLICIES : [S.conflicts.policy, ...CONFLICT_POLICIES], full: true }]), saveLabel: 'Save', onSave: data => { S.conflicts.policy = String(data.policy || S.conflicts.policy); if (state.projectSync) state.projectSync.conflictPolicy = S.conflicts.policy; refresh(); } });
   }
-  function devicePanel(id) {
+  function devicePanel(id, current) {
     const S = sp(), d = S.devices.find(x => x.id === id); if (!d) return;
     PM51.panel({
       title: d.name, subtitle: `${d.platform} · ${d.role}`, icon: d.platform === 'Web' ? 'browser' : 'system', status: d.state, facts: [{ label: 'Trust', value: d.trust || 'Member' }, { label: 'Last seen', value: d.lastSeen }, { label: 'Role', value: d.role }],
       body: PM51.panelSection('Device', PM51.kv([['Platform', d.platform], ['Role', d.role], ['Trust', d.trust || 'Member'], ['Last seen', d.lastSeen], ['Connection', d.state]]))
         + PM51.panelSection('Actions', `<div class="pm51-servers-actions">${PM51.btn({ label: 'Rename Device', small: true, icon: 'edit', action: 'pm51-servers-device-rename', data: { id } })}${PM51.btn({ label: 'Review Access', small: true, icon: 'shield', action: 'pm51-servers-device-access', data: { id } })}${PM51.btn({ label: 'Check device', small: true, icon: 'test', action: 'pm51-servers-device-check', data: { id } })}${PM51.btn({ label: 'Revoke Device', small: true, danger: true, icon: 'trash', action: 'pm51-servers-device-revoke', data: { id } })}</div>`),
-      primaryLabel: 'Done', onPrimary: () => {}, redraw: () => devicePanel(id)
+      primaryLabel: 'Done', onPrimary: () => {}, current, redraw: wrap => devicePanel(id, wrap)
     });
   }
   function railSteps(steps, doneCount, inProgress) {
@@ -1469,7 +1449,7 @@
   /* devices */
   PM51.on('servers-pair', openPairing);
   PM51.on('servers-pair-copy', () => { const link = sp().pairing.link; PM51.copyOut(link, 'Link', link); });
-  PM51.on('servers-pair-new', () => { const S = sp(); S.pairing.code = newCode(); S.pairing.expiresIn = '10:00'; saveState(); const holder = portalRoot().querySelector('[data-pairing-dialog]'); if (holder) holder.innerHTML = pairingBody(); });
+  PM51.on('servers-pair-new', () => { const S = sp(); S.pairing.code = newCode(); S.pairing.expiresIn = '10:00'; saveState(); const holder = portalRoot().querySelector('[data-pairing-dialog]'); if (holder) PM51.redraw(holder, pairingBody()); });
   PM51.on('servers-device', el => devicePanel(ds(el, 'id')));
   /* A device's own actions (Rename, Review Access, Check device, Revoke) open in place of its panel; when one closes,
      saved or not, the device's panel comes back with what changed (B-5: Rename replaced the panel, and after Save or
@@ -1558,7 +1538,7 @@
     const R = ra(), wrap = el.closest('.pm51-panel') || portalRoot();
     const name = fieldValue(wrap, 'input[data-action="pm51-servers-domain-name"]') || 'pm.example.com', picked = fieldValue(wrap, 'select[data-action="pm51-servers-domain-proxy"]'), proxy = GENERATES.includes(picked) ? picked : 'Caddy';
     R.domain = Object.assign({}, R.domain || {}, { name, proxy, hosting: 'file', generated: true }); saveState();
-    const holder = wrap.querySelector('[data-domain-config]'); if (holder) holder.innerHTML = `<div class="pm51-servers-conf">${h(awayConfig({ domain: name, proxy }))}</div>`;
+    const holder = wrap.querySelector('[data-domain-config]'); if (holder) PM51.redraw(holder, `<div class="pm51-servers-conf">${h(awayConfig({ domain: name, proxy }))}</div>`);
     const step = wrap.querySelectorAll('.pm51-steps.pm51-rail .pm51-step')[1]; if (step && !step.classList.contains('is-done')) { step.classList.add('is-done'); const n = step.querySelector('.pm51-step-n'); if (n) n.innerHTML = icon('check'); const end = step.querySelector('.pm51-step-end'); if (end) end.innerHTML = ''; }
   });
 

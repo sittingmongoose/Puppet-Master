@@ -119,8 +119,8 @@
     list.push({ id: 'tool', label: 'Built-in tool (no AI model)', models: [{ id: 'tool', name: TOOL_MODEL[r.id] || 'Built-in adapter' }], accounts: [] });
     return list;
   }
-  const modelField = (s, want) => PM51.field('Model', PM51.select(want, s.models.map(m => [m.name, m.name]), { label: 'Model', cls: 'pm51-web-model' }), s.id === 'tool' ? 'A built-in tool. Nothing is sent to an AI service.' : 'Only models you have turned on appear here.');
-  const accountField = (s, want) => s.accounts.length ? PM51.field('Account', PM51.select(want, s.accounts.map(x => [x.name, x.name]), { label: 'Account', cls: 'pm51-web-account' }), 'The account whose usage this ability spends.') : PM51.note(s.id === 'tool' ? 'No account needed.' : 'No account needed for this service.');
+  const modelField = (s, want) => PM51.field('Model', PM51.select(want, s.models.map(m => [m.name, m.name]), { data: { draft: 'model-' + s.id }, label: 'Model', cls: 'pm51-web-model' }), s.id === 'tool' ? 'A built-in tool. Nothing is sent to an AI service.' : 'Only models you have turned on appear here.');
+  const accountField = (s, want) => s.accounts.length ? PM51.field('Account', PM51.select(want, s.accounts.map(x => [x.name, x.name]), { data: { draft: 'account-' + s.id }, label: 'Account', cls: 'pm51-web-account' }), 'The account whose usage this ability spends.') : PM51.note(s.id === 'tool' ? 'No account needed.' : 'No account needed for this service.');
   function changeModelPanel(r) {
     const services = serviceOptions(r);
     const curName = r.primary?.type === 'tool' || r.primary?.provider === 'Built-in' ? services[services.length - 1].label : PM51.serviceName(r.primary?.provider);
@@ -144,12 +144,13 @@
   PM51.onChange('web-svc', el => {
     const r = byId(ds(el, 'route')); const body = el.closest('.pm51-panel-body'); if (!body) return;
     const s = serviceOptions(r).find(x => x.id === el.value); if (!s) return;
-    const m = body.querySelector('.pm51-web-model-slot'); if (m) m.innerHTML = modelField(s, s.models[0]?.name);
-    const x = body.querySelector('.pm51-web-account-slot'); if (x) x.innerHTML = accountField(s, s.accounts[0]?.name);
+    const m = body.querySelector('.pm51-web-model-slot'); if (m) PM51.redraw(m, modelField(s, s.models[0]?.name));
+    const x = body.querySelector('.pm51-web-account-slot'); if (x) PM51.redraw(x, accountField(s, s.accounts[0]?.name));
   });
   function fallbackBody(r) {
     const fb = r.fallbacks || (r.fallbacks = []);
     const rows = fb.map((f, i) => ({
+      id: PM51.rowKey(f),
       label: endpointText(f), help: accountText(f),
       control: PM51.iconBtn({ icon: 'up', label: 'Move up', action: 'pm51-web-fb-move', data: { route: r.id, index: i, dir: -1 } }) + PM51.iconBtn({ icon: 'down', label: 'Move down', action: 'pm51-web-fb-move', data: { route: r.id, index: i, dir: 1 } }) + PM51.iconBtn({ icon: 'trash', label: 'Remove', action: 'pm51-web-fb-remove', data: { route: r.id, index: i } }) + PM51.toggle(f.enabled !== false, { action: 'pm51-web-fb-toggle', data: { route: r.id, index: i }, label: endpointText(f) })
     }));
@@ -175,7 +176,7 @@
     const draw = wrap => {
       const body = wrap.querySelector('.o55-chain-edit'); if (!body) return;
       const left = SERVICES.filter(s => !list.includes(s.name) && (!s.chainOnly || ability === 'research'));
-      PM51.redraw(body, (list.length ? PM51.rows(list.map((n, i) => ({ label: svcLabel(n), help: skipWhy(n) ? `${svcState(svc(n))[0]}. Skipped until it can run.` : svcState(svc(n))[0], control: PM51.iconBtn({ icon: 'up', label: 'Move up', callback: () => { if (i) { list.splice(i - 1, 0, list.splice(i, 1)[0]); draw(wrap); } } }) + PM51.iconBtn({ icon: 'down', label: 'Move down', callback: () => { if (i < list.length - 1) { list.splice(i + 1, 0, list.splice(i, 1)[0]); draw(wrap); } } }) + PM51.iconBtn({ icon: 'trash', label: 'Remove', callback: () => { list.splice(i, 1); draw(wrap); } }) })), { cls: 'pm51-web-order' }) : PM51.note('No services. The ability uses only its AI model.'))
+      PM51.redraw(body, (list.length ? PM51.rows(list.map((n, i) => ({ id: n, label: svcLabel(n), help: skipWhy(n) ? `${svcState(svc(n))[0]}. Skipped until it can run.` : svcState(svc(n))[0], control: PM51.iconBtn({ icon: 'up', label: 'Move up', callback: () => { if (i) { list.splice(i - 1, 0, list.splice(i, 1)[0]); draw(wrap); } } }) + PM51.iconBtn({ icon: 'down', label: 'Move down', callback: () => { if (i < list.length - 1) { list.splice(i + 1, 0, list.splice(i, 1)[0]); draw(wrap); } } }) + PM51.iconBtn({ icon: 'trash', label: 'Remove', callback: () => { list.splice(i, 1); draw(wrap); } }) })), { cls: 'pm51-web-order' }) : PM51.note('No services. The ability uses only its AI model.'))
         + (left.length ? `<div class="o55-inline-actions">${left.map(s => PM51.btn({ label: svcLabel(s.name), icon: 'plus', small: true, callback: () => { list.push(s.name); draw(wrap); } })).join('')}</div>` : ''));
     };
     const wrap = PM51.panel({

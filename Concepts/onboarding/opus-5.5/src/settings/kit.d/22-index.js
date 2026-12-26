@@ -133,7 +133,7 @@ PM51.syncIndex = function (ws) {
      serialisation always differ from it), and patched in place: every save rebuilt the index and replayed the open of
      each tab's entries (pm51IndexOpen). An entry list that is new still opens as before (FO-130). */
   const html = pm51IndexGroupInner(w, state.workspace, state.activeSection[state.workspace]);
-  if (pm51IndexDrawn.get(group) !== html) { pm51IndexDrawn.set(group, html); if (PM51.patchInner) PM51.patchInner(group, html); else group.innerHTML = html; }
+  if (pm51IndexDrawn.get(group) !== html) { pm51IndexDrawn.set(group, html); PM51.redraw(group, html); }
   pm51MarkIndex();
 };
 PM51.syncIndexTabs = ws => PM51.syncIndex(ws);
