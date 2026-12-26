@@ -200,8 +200,8 @@ window.PMLayers = (() => {
       stop(e);
       search.run();
     } else if (e.key === 'Escape') {
+      hover?.();
       if (layer) { stop(e); if (!e.repeat) dismiss(layer); }
-      else if (hover?.()) stop(e);
     } else if (e.key === 'Tab' && layer) {
       if (layer.tab === 'close') { stop(e); dismiss(layer, true, 'tab'); return; }
       if (layer.tab?.(e)) { stop(e); return; }

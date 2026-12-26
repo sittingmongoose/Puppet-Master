@@ -869,9 +869,7 @@
        only focus the person moves with Tab or the arrows opens a focus tag, so the focus a press gives a control, and
        focus the application moves (an open, a reveal, a panel focus change, F6), open none. */
     window.PMLayers.hover(function () {
-      if (!self.active && !self.pendingOpenTarget) return false;
-      self.close(true);
-      return true;
+      if (self.active || self.pendingOpenTarget) self.close(true);
     });
     var navKeyAt=-1e9,NAV_KEY_MS=1000;
     document.addEventListener('pointerover',function(event){self.releasePressHold(event.target);var el=event.target&&event.target.closest&&event.target.closest('[data-pm-hover-bound="true"],'+ACTION_SELECTOR+','+SEMANTIC_SELECTOR);if(!el||inOwner(el))return;
