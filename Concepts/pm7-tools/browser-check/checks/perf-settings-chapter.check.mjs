@@ -30,6 +30,7 @@ import { pathToFileURL } from 'node:url';
 import { setLookBySetting, guardPaintedLook } from '../helpers/settings-look.mjs';
 import { muteSound } from '../helpers/quiet-page.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
+import { endTraceRecorder, endTraceReport } from '../helpers/end-trace.mjs';
 import { decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 
 const ALL = ['basic-light', 'basic-dark', 'friendly-light', 'friendly-dark', 'glass-light', 'glass-dark', 'retro-light', 'retro-dark', 'nier-light', 'nier-dark'];
@@ -3216,14 +3217,15 @@ async function searchTarget(t, f, map) {
 }
 export const END_THEN = { inputs: ['End then PageUp', 'End then the wheel up', 'End and stay'], after: 240, apart: 150, views: 2, still: 300, tail: 1000, tol: 1 };
 const rowsApart = (a, b) => { const both = Object.keys(a).filter((id) => id in b); return both.length ? Math.round(Math.max(...both.map((id) => Math.abs(a[id] - b[id]))) * 10) / 10 : null; };
-export function landedThenStill(frames, second) {
+export function landedThenStill(frames, second, standsAtEnd = false) {
 	const first = frames.findIndex(([at]) => at >= second), before = frames[Math.max(0, first - 1)]?.[1];
 	const differs = (a, b) => { const apart = rowsApart(a, b); return apart === null || apart > END_THEN.tol; };
 	const start = first < 0 ? -1 : frames.findIndex(([, rows], n) => n >= first && differs(rows, before));
 	if (start < 0) return { shown: false, landed: false, after: null, moved: null };
 	const end = frames.at(-1)[0];
-	const land = frames.findIndex(([at, rows], n) => n >= start && end - at >= END_THEN.still && frames.slice(n + 1).filter(([later]) => later <= at + END_THEN.still).every(([, next]) => !differs(next, rows)));
-	if (land < 0) return { shown: true, landed: false, after: null, moved: null };
+	const stoodStill = ([at, rows], n) => end - at >= END_THEN.still && frames.slice(n + 1).filter(([later]) => later <= at + END_THEN.still).every(([, next]) => !differs(next, rows));
+	const land = frames.findIndex((frame, n) => n >= start && (standsAtEnd ? frame[2] : stoodStill(frame, n)));
+	if (land < 0) return { shown: true, landed: false, after: standsAtEnd ? Math.round(end - second) : null, moved: null };
 	const moved = frames.slice(land + 1).reduce((worst, [, rows]) => Math.max(worst, rowsApart(rows, frames[land][1]) ?? Infinity), 0);
 	return { shown: true, landed: true, after: Math.round(frames[land][0] - second), moved };
 }
@@ -3231,10 +3233,12 @@ export function endThenVerdict(list, label) {
 	return list.flatMap((c) => {
 		const why = !c.sent ? 'the inputs were not all seen' : !c.waiting ? 'nothing was left to draw at the first key, so this load proves nothing' : c.heard ? 'every height was already known at the first key, so this load proves nothing'
 			: !c.known ? 'the heights were not all known in time' : !c.moves ? 'the inputs did not move the finished page' : '';
-		const name = `${label}: FO-265 ${c.input} right after a just-pressed ${c.ch}`;
+		const name = `${label}: FO-265 ${c.input} right after a just-pressed ${c.ch}`, stays = c.input === END_THEN.inputs[2];
+		const never = stays ? `the page never reached its end in the ${c.after} ms watched after the last input` : 'the rows never came to stand';
+		const stood = stays ? `the page reached its end ${c.after} ms after the last input` : `the rows stood ${c.after} ms after the last input`;
 		return [
 			{ name: `${name}: the last input shows and no row moves again`, ok: !why && c.shown && c.landed && c.moved <= END_THEN.tol,
-				detail: why || (!c.shown ? 'the last input never showed' : !c.landed ? 'the rows never came to stand' : `the rows stood ${c.after} ms after the last input and then moved ${c.moved} px at most until ${END_THEN.tail} ms after every height was known`) },
+				detail: why || (!c.shown ? 'the last input never showed' : !c.landed ? never : `${stood} and then moved ${c.moved} px at most until ${END_THEN.tail} ms after every height was known`) },
 			{ name: `${name}: at rest the rows stand where they stand on the finished page`, ok: !why && c.off !== null && c.off <= END_THEN.tol,
 				detail: why || (c.off === null ? 'no row of the finished page is in view' : `${c.off} px from the finished page, ${c.waiting} lists or pages still to draw at the first key`) },
 			...(c.input !== END_THEN.inputs[2] ? [] : [{ name: `${name}: the end is where End lands once every page is mounted`, ok: !why && c.end <= END_THEN.tol,
@@ -3255,6 +3259,7 @@ function watchRows() {
 		}
 		return rows;
 	};
+	const atEnd = () => { const sc = view(); return sc.scrollHeight - sc.clientHeight - sc.scrollTop < 1; };
 	const seen = window.__pscRows = { frames: [], inputs: [], on: true, read };
 	const note = () => { if (seen.on) seen.inputs.push({ at: performance.now(), heard: window.__pscPasses || 0, waiting: view().querySelectorAll('[data-o55-fill], [data-o55-fill-head], [data-workspace-mounted="false"]').length }); };
 	window.addEventListener('keydown', note, true);
@@ -3266,10 +3271,10 @@ function watchRows() {
 	let nudges = 0;
 	new ResizeObserver(() => {
 		if (!seen.on) return;
-		seen.frames.push([performance.now(), read()]);
+		seen.frames.push([performance.now(), read(), atEnd()]);
 		requestAnimationFrame(() => { beforePaint.style.width = `${(nudges++ % 2) ? 1 : 2}px`; });
 	}).observe(beforePaint);
-	seen.frames.push([performance.now(), read()]);
+	seen.frames.push([performance.now(), read(), atEnd()]);
 }
 const endOfView = () => { const s = document.querySelector('#pm-settings-root #settings-document'); return [s.scrollTop, s.scrollHeight]; };
 async function endAgain(t, f, input, spot) {
@@ -3298,6 +3303,7 @@ export async function endThenCase(t, surface, look, ch, input, open) {
 	const want = await ref.evaluate(() => { const s = window.__pscRows; s.on = false; return { rows: s.read(), frames: s.frames }; });
 	const f = await open(false, false);
 	await f.evaluate(watchRows);
+	if (t.args.endTrace) await f.evaluate(endTraceRecorder);
 	await chapterLink(f, ch).click();
 	const pressed = Date.now();
 	await endThen(t, f, input, pressed, spot);
@@ -3305,7 +3311,8 @@ export async function endThenCase(t, surface, look, ch, input, open) {
 	await t.page.waitForTimeout(END_THEN.tail);
 	await atRest(t, f);
 	const got = await f.evaluate(() => { const s = window.__pscRows; s.on = false; return { rows: s.read(), frames: s.frames, inputs: s.inputs, pressed: s.pressed }; });
-	const first = got.inputs[0], second = input === END_THEN.inputs[2] ? first : got.inputs[1], still = second ? landedThenStill(got.frames, second.at) : { shown: false, landed: false, after: null, moved: null };
+	const first = got.inputs[0], second = input === END_THEN.inputs[2] ? first : got.inputs[1], still = second ? landedThenStill(got.frames, second.at, input === END_THEN.inputs[2]) : { shown: false, landed: false, after: null, moved: null };
+	if (t.args.endTrace) for (const line of await f.evaluate(endTraceReport)) t.log(`end trace ${look} ${surface} ${input}: ${line}`);
 	await logTrace(t, f, `${look} ${surface} keys ${ch} just pressed, ${input}`);
 	const stayed = input === END_THEN.inputs[2] ? await endAgain(t, f, input, spot) : {};
 	return { ...stayed, ch, input, sent: !!second, waiting: first?.waiting ?? 0, heard: first?.heard ?? 0, known, moves: want.frames.length > 0 && (rowsApart(want.frames[0][1], want.rows) ?? Infinity) > END_THEN.tol, off: rowsApart(got.rows, want.rows), ...still, pressToEnd: first && got.pressed ? Math.round(first.at - got.pressed) : null, apart: second ? Math.round(second.at - first.at) : null };

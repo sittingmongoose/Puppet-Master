@@ -2397,6 +2397,11 @@ const modeSpread = (img, rect) => {
 	assert.deepEqual(landedThenStill(film(0, 0, 300, 792, 792, 792, 792, 792), 100), { shown: true, landed: true, after: 200, moved: 0 }, 'a smooth scroll lands and stays');
 	assert.equal(landedThenStill(film(0, 0, 792, 792, 792, 792, 0, 0), 100).moved, 792, 'a late jump after the landing is seen');
 	assert.equal(landedThenStill(film(0, 0, 0, 0, 0, 0), 100).shown, false, 'a lost input never shows');
+	const toEnd = (...rows) => rows.map((y, n) => [n * 100, at(y), y >= 792]);
+	assert.deepEqual(landedThenStill(toEnd(0, 0, 791, 791, 791, 791, 792, 792), 100, true), { shown: true, landed: true, after: 500, moved: 0 }, 'the last pixel to the end is not a move');
+	assert.equal(landedThenStill(toEnd(0, 0, 791, 791, 791, 791, 792, 792), 100).moved, 1, 'where the end is not the mark it is one');
+	assert.equal(landedThenStill(toEnd(0, 0, 792, 792, 794, 794), 100, true).moved, 2, 'a move after the end is reached counts');
+	assert.deepEqual(landedThenStill(toEnd(0, 0, 791, 791, 791, 791), 100, true), { shown: true, landed: false, after: 400, moved: null }, 'a page that stops short never stands');
 	const endPair = (o) => endThenVerdict([{ ch: 'code', input: 'End then PageUp', sent: true, waiting: 9, heard: 0, known: true, moves: true, shown: true, landed: true, after: 90, moved: 0, off: 0, ...o }], 'basic-dark normal').map((row) => row.ok);
 	assert.deepEqual(endPair({}), [true, true]);
 	assert.deepEqual(endPair({ moved: 786 }), [false, true]);
@@ -2406,6 +2411,7 @@ const modeSpread = (img, rect) => {
 	assert.deepEqual(endPair({ heard: 1 }), [false, false]);
 	assert.deepEqual(endPair({ known: false }), [false, false]);
 	assert.deepEqual(endPair({ input: 'End and stay', end: 0 }), [true, true, true]);
+	assert.deepEqual(endPair({ input: 'End and stay', end: 0, landed: false }), [false, true, true]);
 	assert.deepEqual(endPair({ input: 'End and stay', end: 6 }), [true, true, false]);
 	assert.deepEqual(endPair({ input: 'End and stay', end: 0, waiting: 0 }), [false, false, false]);
 
