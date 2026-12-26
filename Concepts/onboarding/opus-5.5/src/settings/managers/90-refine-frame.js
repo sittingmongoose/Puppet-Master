@@ -172,7 +172,7 @@
      (Permissions: "4 rules" over "See rules"; Formatters: "Ready to format" over "Check formatter"). */
   const oneWord0 = PM51.oneWord;
   PM51.oneWord = v => oneWord0(v) || (v != null && String(v).trim().length > 0 && String(v).trim().length <= 18);
-  PM51.facts = (items, { action } = {}) => `<div class="rf-facts">${items.filter(Boolean).map(f => `<span class="rf-fact${f.tone ? ' tone-' + a(f.tone) : ''}">${f.pill || ''}${f.label ? `<span class="rf-fact-label">${h(f.label)}</span>` : ''}${f.value != null ? `<span class="rf-fact-value">${h(String(f.value))}</span>` : ''}${f.end || ''}</span>`).join('')}${action ? `<span class="rf-facts-end">${typeof action === 'string' ? action : PM51.btn(Object.assign({ small: true }, action))}</span>` : ''}</div>`;
+  PM51.facts = (items, { action } = {}) => `<div class="rf-facts">${items.filter(Boolean).map(f => `<span data-pm-pair class="rf-fact${f.tone ? ' tone-' + a(f.tone) : ''}">${f.pill || ''}${f.label ? `<span class="rf-fact-label" data-pm-name>${h(f.label)}</span>` : ''}${f.value != null ? `<span class="rf-fact-value" data-pm-value>${h(String(f.value))}</span>` : ''}${f.end || ''}</span>`).join('')}${action ? `<span class="rf-facts-end">${typeof action === 'string' ? action : PM51.btn(Object.assign({ small: true }, action))}</span>` : ''}</div>`;
 })();
 
 /* Refine · the example says what you just changed (Editor and Terminal Customize, Customize Pip, Adjust NieR).

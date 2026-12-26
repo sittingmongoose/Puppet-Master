@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DRAWN_WORDS, enteredCounts, fullLineMatrix, LINE_SIZES, retiredControlsOf, retiredRecording, retiredWordsDrawn, tests, unnamedRetiredRows } from '../checks/settings-min-text.check.mjs';
+import { DRAWN_WORDS, VALUE_SHAPES, enteredCounts, fullLineMatrix, LINE_SIZES, retiredControlsOf, retiredRecording, retiredWordsDrawn, tests, unnamedRetiredRows } from '../checks/settings-min-text.check.mjs';
 import { LOOKS } from '../browser-check.config.mjs';
 import { lookFilter } from '../helpers/look-filter.mjs';
 
@@ -36,9 +36,9 @@ test('the retired-entry judgment reads the matrix, not the knobs that were typed
 	assert.match(src, /const heldHere = fullLineMatrix\(looks, sizes\) \?/);
 });
 
-const drawnAs = (about = {}) => ({ word: 'Never', settings: [], actions: [], stands: false, name: '', where: 'other', tag: 'button', ...about });
+const drawnAs = (about = {}) => ({ word: 'Never', settings: [], actions: [], control: true, name: '', where: 'other', tag: 'button', ...about });
 
-test('a retired word is drawn only by a setting that stands on the page, an entered action or a named value', () => {
+test('retired words need a named value or a control with its own entered action', () => {
 	const cells = { c: { 'a › b': [['button|Never']], 'a › c': [['button|Never']] } };
 	const listed = new Map([['a › b', 'x.gone'], ['a › c', 'y.gone']].map(([state, id]) => [JSON.stringify([state, 'button|Never']), { id }]));
 	const words = retiredRecording(cells, new Set(), listed, new Map());
@@ -47,11 +47,13 @@ test('a retired word is drawn only by a setting that stands on the page, an ente
 	assert.equal(faults({}).length, 1, 'says nothing about what it is');
 	assert.deepEqual(faults({ actions: ['open-thing'] }), []);
 	assert.match(faults({ actions: ['made-up'] })[0], /action not entered: made-up/);
-	assert.deepEqual(faults({ settings: ['z.other'], stands: true }), []);
+	assert.deepEqual(faults({ settings: ['z.other'], name: 'z.other', control: false }), []);
+	assert.equal(faults({ settings: ['z.other'], name: 'z.other' }).length, 1);
+	assert.equal(faults({ actions: ['made-up', 'pick'], name: 'mark' }).length, 1);
 	assert.equal(faults({ settings: ['z.nowhere'] }).length, 1, 'a setting the page does not have');
-	assert.deepEqual(faults({ name: 'last rotation' }), []);
-	assert.equal(faults({ settings: ['x.gone'], stands: true }).length, 1, 'the retired control');
-	assert.equal(faults({ actions: ['pick'], settings: ['z.other', 'y.gone'], stands: true }).length, 1, 'the other row with the same words retires its control too');
+	assert.deepEqual(faults({ name: 'last rotation', control: false }), []);
+	assert.equal(faults({ settings: ['x.gone'], name: 'last rotation', control: false }).length, 1, 'the retired control');
+	assert.equal(faults({ actions: ['pick'], settings: ['z.other', 'y.gone'] }).length, 1, 'the other row with the same words retires its control too');
 });
 
 test('a retired row may name its control by action, and a row naming neither is a wrong entry', () => {
@@ -85,7 +87,7 @@ const element = (tag, text, children = [], attributes = {}) => {
 		textContent: text || children.map((c) => c.textContent).join(''),
 		getAttribute: (name) => attributes[name] ?? null,
 		matches: () => false,
-		closest: () => null,
+		closest: sel => sel.startsWith('button') && tag === 'button' ? el : null,
 		contains: (other) => other === el || children.some((c) => c.contains(other)),
 		querySelectorAll: () => children.flatMap((c) => [c, ...c.querySelectorAll('*')]),
 	};
@@ -103,7 +105,16 @@ test('retired words are read without regard to capitals or soft hyphens', async 
 	}
 });
 
-const VALUE = '[data-pm-value], .pm51-row-value';
+test('a missing pair builder is a failed check', () => {
+	globalThis.window = { PM51: {} };
+	try {
+		assert.throws(() => VALUE_SHAPES(), /no PM51\.rows row builder/);
+	} finally {
+		delete globalThis.window;
+	}
+});
+
+const VALUE = '[data-pm-value]';
 
 test('every name of an element counts, and each hit carries what the element says it is', async () => {
 	const panel = element('div', '', [element('button', 'Never', [], { title: 'Tidy up', 'data-setting-id': 'x.here' }), element('button', 'Never', [], { 'data-action': 'pick', 'data-value': 'Never' })]);
@@ -111,7 +122,7 @@ test('every name of an element counts, and each hit carries what the element say
 	globalThis.window = { PM51: { setting: (id) => (id === 'x.here' ? {} : null) } };
 	try {
 		const hits = await DRAWN_WORDS([['Never', 'Tidy up'], '']);
-		assert.deepEqual(hits.map((h) => `${h.word}|${h.stands}|${h.settings.join(',')}|${h.actions.join(',')}`), ['Never|true|x.here|', 'Tidy up|true|x.here|', 'Never|false||pick']);
+		assert.deepEqual(hits.map((h) => `${h.word}|${h.control}|${h.settings.join(',')}|${h.actions.join(',')}`), ['Never|true|x.here|', 'Tidy up|true|x.here|', 'Never|true||pick']);
 	} finally {
 		delete globalThis.document;
 		delete globalThis.window;
@@ -120,7 +131,11 @@ test('every name of an element counts, and each hit carries what the element say
 
 const inValueHalf = (value, name, tag) => {
 	const row = element('div', '', [name, value]);
-	row.querySelector = (sel) => (sel === '[data-pm-name]' ? name : null);
+	const descendants = row.querySelectorAll;
+	const unrelated = element('span', 'Nested label');
+	unrelated.closest = sel => sel === '[data-pm-pair]' ? unrelated : null;
+	name.closest = sel => sel === '[data-pm-pair]' ? row : null;
+	row.querySelectorAll = sel => sel === '[data-pm-name]' ? [unrelated, name] : descendants(sel);
 	const marked = { closest: (sel) => (sel === '[data-pm-pair]' ? row : null) };
 	value.closest = (sel) => (sel === 'dd' && tag === 'dd' ? value : sel === VALUE && tag === 'span' ? marked : null);
 	name.matches = (sel) => sel === 'dt';
@@ -154,11 +169,11 @@ const inside = (el, ancestors) => {
 
 test('a home says nothing for a control of its own, and speaks for words that have none', async () => {
 	const home = element('div', '', [], { 'data-setting-id': 'x.here' });
-	home.matches = (sel) => sel === '.o55-home';
+	home.matches = () => false;
 	const button = element('button', 'Never', [], { 'data-action': 'pick' });
 	button.closest = () => button;
 	const loose = element('span', 'Never');
-	loose.closest = (sel) => (sel.startsWith('button') ? home : null);
+	loose.closest = () => null;
 	inside(button, [home]);
 	inside(loose, [home]);
 	const panel = element('div', '', [button, loose]);
@@ -166,7 +181,11 @@ test('a home says nothing for a control of its own, and speaks for words that ha
 	globalThis.window = { PM51: { setting: (id) => (id === 'x.here' ? {} : null) } };
 	try {
 		const hits = await DRAWN_WORDS([['Never'], '']);
-		assert.deepEqual(hits.map((h) => `${h.tag}|${h.stands}|${h.settings.join(',')}`), ['button|false|', 'span|true|x.here']);
+		assert.deepEqual(hits.map((h) => `${h.tag}|${h.control}|${h.settings.join(',')}`), ['button|true|', 'span|false|x.here']);
+		assert.deepEqual(hits.map(h => h.name), ['', 'x.here']);
+		const retired = new Map([['Never', new Set(['x.gone'])]]);
+		assert.equal(retiredWordsDrawn(retired, hits).length, 1);
+		assert.deepEqual(retiredWordsDrawn(retired, hits, new Set(['pick'])), []);
 	} finally {
 		delete globalThis.document;
 		delete globalThis.window;

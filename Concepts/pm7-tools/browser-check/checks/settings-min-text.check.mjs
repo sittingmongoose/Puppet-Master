@@ -304,42 +304,60 @@ const MENU_OPENERS = [
 	'[data-action="pm51-notifications-add-sound"]', '[data-action="pm51-providers-add-account"]',
 ].map((sel) => `#panel-settings ${sel}`).join(', ');
 
+export const VALUE_SHAPES = () => {
+	const kit = window.PM51;
+	const label = 'Marker name';
+	const builders = {
+		rows: value => kit.rows([{ label, value }]),
+		stats: value => kit.stats([{ label, value }]),
+		kv: value => kit.kv([[label, value]]),
+		meter: value => kit.meter({ label, pct: 5, value }),
+		facts: value => kit.facts([{ label, value }]),
+		field: value => kit.field(label, `<span>${value}</span>`),
+		valueWith: value => kit.rows([{ label, control: kit.valueWith(value) }]),
+		pill: value => kit.rows([{ label, pill: kit.pill(value) }]),
+		list: value => kit.list([{ title: label, meta: value }]),
+		steps: value => kit.steps([{ title: label, status: value }]),
+		tag: value => kit.list([{ title: label, end: kit.tag(value) }]),
+	};
+	for (const [builder, build] of Object.entries(builders)) {
+		if (typeof kit?.[builder] !== 'function') throw new Error(`the page has no PM51.${builder} row builder`);
+		for (const value of ['Marker value', 'Markervalue']) {
+			const host = document.createElement('template');
+			host.innerHTML = build(value);
+			const pair = host.content.querySelector('[data-pm-pair]');
+			if (pair?.querySelector('[data-pm-name]')?.textContent.trim() !== label ||
+				pair.querySelector('[data-pm-value]')?.textContent.trim() !== value) throw new Error(`PM51.${builder} did not mark its name and value`);
+		}
+	}
+};
+
 export const DRAWN_WORDS = async ([words, openers]) => {
 	const norm = (s) => (s || '').replace(/\u00ad/g, '').replace(/\s+/g, ' ').trim().slice(0, 90).toLowerCase();
 	const want = new Map();
 	for (const word of words) want.set(norm(word), [...want.get(norm(word)) || [], word]);
-	const CONTROL = 'button, a, input, select, label, summary, [role="button"], [role="menuitem"], [role="option"], [role="radio"], [role="switch"], [role="tab"], [role="combobox"], [data-action], .setting-row, [data-setting], [data-setting-id], [id^="setting-"]';
-	const settingOf = (el) => el.getAttribute('data-setting') || el.getAttribute('data-setting-id') || (el.id.startsWith('setting-') ? el.id.slice('setting-'.length) : '');
-	const settingsSaid = (el) => {
+	const CONTROL = 'button, a, input, select, textarea, label[for], summary, [role="button"], [role="menuitem"], [role="option"], [role="radio"], [role="switch"], [role="tab"], [role="combobox"], [role="checkbox"], [data-action], [data-callback]';
+	const settingOf = el => el.getAttribute('data-setting') || el.getAttribute('data-setting-id') || (el.id.startsWith('setting-') ? el.id.slice('setting-'.length) : '');
+	const settingsOf = (el, control) => {
 		const ids = [];
-		const control = el.closest(CONTROL);
-		const speaksForItself = !!control && !control.matches('.o55-home');
-		for (let at = el; at; at = at.parentElement) {
-			if (speaksForItself && at.matches('.o55-home')) continue;
-			const select = at.classList.contains('pm51-dd') && at.querySelector('select[data-setting]');
-			ids.push(...[settingOf(at), select ? select.getAttribute('data-setting') : ''].filter(Boolean));
+		for (let at = el; at; at = at === control ? null : at.parentElement) {
+			const id = settingOf(at);
+			if (id) ids.push(id);
 		}
 		return ids;
 	};
-	const actionsSaid = (el) => {
-		const actions = [];
-		const control = el.closest(CONTROL);
-		for (let at = el; at; at = at === control ? null : at.parentElement) if (at.getAttribute('data-action')) actions.push(at.getAttribute('data-action'));
-		return actions;
-	};
-	const pairName = (el) => {
-		if (el.closest(CONTROL)) return '';
+	const pairName = el => {
 		const term = el.closest('dd');
 		if (term) {
 			let name = term.previousElementSibling;
 			while (name && !name.matches('dt')) name = name.previousElementSibling;
 			return name ? norm(name.textContent) : '';
 		}
-		const name = el.closest('[data-pm-value], .pm51-row-value')?.closest('[data-pm-pair]')?.querySelector('[data-pm-name]');
-		if (name) return norm(name.textContent);
-		return '';
+		const value = el.closest('[data-pm-value]');
+		const pair = value?.closest('[data-pm-pair]');
+		const name = pair && [...pair.querySelectorAll('[data-pm-name]')].find(n => n.closest('[data-pm-pair]') === pair);
+		return name ? norm(name.textContent) : '';
 	};
-	const stands = (id) => !!window.PM51?.setting?.(id);
 	const namesOf = (el) => [
 		norm([...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')),
 		norm(el.textContent),
@@ -359,12 +377,16 @@ export const DRAWN_WORDS = async ([words, openers]) => {
 		}
 		for (const { el, word } of found) {
 			if (found.some((x) => x.word === word && x.el !== el && el.contains(x.el))) continue;
-			const settings = [...settingsSaid(el), ...(trigger ? settingsSaid(trigger) : [])];
-			hits.push({ word, settings, actions: [...actionsSaid(el), ...(trigger ? actionsSaid(trigger) : [])], stands: settings.some(stands), name: pairName(el), tag: el.tagName.toLowerCase() });
+			const control = el.closest(CONTROL);
+			const settings = settingsOf(el, control);
+			const action = control?.getAttribute('data-action');
+			const name = control ? '' : pairName(el) || settings.find(id => window.PM51?.setting?.(id)) || '';
+			const origin = trigger ? settingsOf(trigger, trigger) : [];
+			hits.push({ word, settings: [...settings, ...origin], actions: action ? [action] : [], control: !!control, name, tag: el.tagName.toLowerCase() });
 		}
 	};
 	for (const root of document.querySelectorAll('#panel-settings, #pm-settings-portals, .pm51-popout, .drawer-wrap, .overlay')) scan(root, null);
-	for (const trigger of document.querySelectorAll(openers)) {
+	for (const trigger of openers ? document.querySelectorAll(openers) : []) {
 		if (trigger.matches('[disabled], [aria-disabled="true"]')) continue;
 		const before = new Set(document.querySelectorAll('.pm51-popout, .drawer-wrap, .overlay'));
 		trigger.click();
@@ -735,7 +757,7 @@ export function retiredWordsDrawn(words, hits, entered = new Set()) {
 			const actions = hit.actions || [];
 			const control = [...hit.settings, ...actions.map(actionControl)].find((id) => retired.has(id));
 			if (control) own.push(`${hit.where} [${hit.tag} ${control}]`);
-			else if (hit.stands || hit.name || actions.some((action) => entered.has(action))) continue;
+			else if (hit.control ? actions.length && entered.has(actions[0]) : hit.name) continue;
 			else if (actions.length) unentered.push(`${hit.where} [${hit.tag}] action not entered: ${actions[0]}`);
 			else nameless.push(`${hit.where} [${hit.tag}]`);
 		}
@@ -764,6 +786,38 @@ export function enteredCounts(entries, reached, looks, sizes) {
 }
 
 export const tests = {};
+tests['Retired words need an action on a control and a name on a value'] = async t => {
+	for (const surface of t.app.surfaces()) {
+		const f = await openSettings(t, surface);
+		await f.evaluate(VALUE_SHAPES);
+		const words = await f.evaluate(() => {
+			const kit = window.PM51;
+			const host = document.createElement('div');
+			const named = ['Fact value', 'Field value', 'Pill value', 'Row value', 'Stat value', 'Linked value'];
+			host.innerHTML = kit.facts([{ label: 'Look', value: named[0] }])
+				+ kit.field('Look', '<span class="pm51-row-value">' + named[1] + '</span>')
+				+ kit.rows([{ label: 'Look', control: kit.pill(named[2]) }, { label: 'Look', value: named[3] }, { label: 'Look', control: kit.valueWith(named[5]) }])
+				+ kit.stats([{ label: 'Look', value: named[4] }])
+				+ kit.field('Look', kit.btn({ label: 'Unentered button', action: 'unentered' }))
+				+ '<div data-setting-id="ai.accounts.provider-connections"><button data-action="pm51-manage-themes">Retired roster button</button>'
+				+ '<button data-action="pick">Entered button</button><span>Passive description</span></div>'
+				+ '<div class="o55-home" data-setting-id="ai.accounts.provider-connections"><button data-action="pm51-manage-themes">Retired home button</button></div>'
+				+ '<span>Value without a name</span>';
+			document.getElementById('pm-settings-root').append(host);
+			return { named, valid: ['Entered button', 'Passive description'], invalid: ['Unentered button', 'Retired roster button', 'Retired home button', 'Value without a name'] };
+		});
+		const expected = [...words.named, ...words.valid, ...words.invalid];
+		const hits = await f.evaluate(DRAWN_WORDS, [expected, '']);
+		for (const word of expected) {
+			const found = hits.filter(hit => hit.word === word);
+			const faults = retiredWordsDrawn(new Map([[word, new Set(['retired'])]]), found, new Set(['pick']));
+			const rejected = words.invalid.includes(word);
+			const named = !words.named.includes(word) || found.every(hit => hit.name === 'look');
+			await t.check(surface + ' ' + word, found.length === 1 && named && !!faults.length === rejected, JSON.stringify({ found, faults }));
+		}
+	}
+};
+
 for (const surface of ['normal', 'sandbox']) {
 	tests[`FO-159 Settings text is 11 px or more (${surface})`] = async (t) => {
 		if (!t.app.surfaces().includes(surface)) { await t.check(`${surface} surface not asked for`, true); return; }
@@ -1037,6 +1091,7 @@ for (const surface of ['normal', 'sandbox']) {
 					const pageRetired = new Set(controlIds.length ? await f.evaluate(PAGE_RETIRED_IDS) : []);
 					const controlsDrawn = new Map();
 					const wordHits = [];
+					if (retiredWords.size) await f.evaluate(VALUE_SHAPES);
 					const states = await walkSettings(t, f, async (where, ws) => {
 						await f.evaluate(LAYOUT_ALL);
 						for (const x of await f.evaluate(SETTING_ROWS, [controlIds])) if (x.row || x.controls) controlsDrawn.set(x.id, where);
@@ -1165,7 +1220,7 @@ for (const surface of ['normal', 'sandbox']) {
 							gone.map((d) => `${d.where} ${d.expected}`).join(' | ') || 'every baseline row matched or was explicitly retired');
 						if (retiredWords.size) {
 							const bad = retiredWordsDrawn(retiredWords, wordHits, wordActions);
-							const unknown = [...new Set(wordHits.filter((hit) => !hit.stands && !hit.name && !hit.actions.some((action) => wordActions.has(action))).flatMap((hit) => hit.actions.slice(0, 1).map((action) => `${hit.word} ${action}`)))];
+							const unknown = [...new Set(wordHits.filter((hit) => hit.control && !wordActions.has(hit.actions[0])).flatMap((hit) => hit.actions.slice(0, 1).map((action) => `${hit.word} ${action}`)))];
 							if (unknown.length) t.log(`actions not entered: ${JSON.stringify(unknown)}`);
 							await t.check(`${id}: the recorded words of every retired row are drawn nowhere else (${retiredWords.size} texts)`, bad.length === 0,
 								bad.join(' | ') || [...retiredWords.keys()].join(', '));
