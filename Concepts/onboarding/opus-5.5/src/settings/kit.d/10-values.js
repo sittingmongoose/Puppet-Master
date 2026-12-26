@@ -163,10 +163,10 @@ function o55Inherited(setting, value) {
    the Retro value, which was shown as if it were in use on every theme. */
 const o55ThemeNumbers = new Map();
 let o55ThemeNumbersKey = '', o55ThemeNumbersPending = false;
-const o55ThemeNumberRows = () => Object.entries(O55R).filter(([, row]) => row.themeOwn && row.themeToken);
+const o55ThemeNumberRows = Object.entries(O55R).filter(([, row]) => row.themeOwn && row.themeToken);
 const o55ThemeNumberKey = () => JSON.stringify([
   ...['data-theme', 'data-o55-nier', 'data-contrast'].map(name => document.documentElement.getAttribute(name)),
-  ...o55ThemeNumberRows().map(([id]) => typeof o55LookChosen === 'function' ? o55LookChosen(id) : state.settings && state.settings[id])
+  ...o55ThemeNumberRows.map(([id]) => typeof o55LookChosen === 'function' ? o55LookChosen(id) : state.settings && state.settings[id])
 ]);
 function o55ReadThemeNumbers() {
   if (o55ThemeNumbersPending) return;
@@ -176,7 +176,7 @@ function o55ReadThemeNumbers() {
     const style = getComputedStyle(document.documentElement);
     /* Read all three tokens before touching their labels. A manager's string renderer must never force style
        just to reproduce these unchanged numbers (85 ms on the P1000 after a tab selection). */
-    const values = o55ThemeNumberRows().map(([, row]) => [row.themeToken, style.getPropertyValue(row.themeToken).trim()]);
+    const values = o55ThemeNumberRows.map(([, row]) => [row.themeToken, style.getPropertyValue(row.themeToken).trim()]);
     o55ThemeNumbersKey = o55ThemeNumberKey();
     values.forEach(([token, value]) => o55ThemeNumbers.set(token, value));
     root.querySelectorAll('[data-o55-theme-token]').forEach(label => {
@@ -184,18 +184,22 @@ function o55ReadThemeNumbers() {
       const text = "The theme's own" + (value ? ' · ' + value : '');
       if (label.textContent !== text) label.textContent = text;
     });
+    HEIGHTS.textReady();
   };
   if (typeof ResizeObserver === 'function') {
     const ready = new ResizeObserver(() => { ready.disconnect(); read(); }); ready.observe(document.documentElement);
   } else requestAnimationFrame(read);
 }
-function o55ThemeNumber(token) {
-  const key = o55ThemeNumberKey();
-  if (key !== o55ThemeNumbersKey) { o55ThemeNumbers.clear(); o55ThemeNumbersKey = key; }
-  if (!o55ThemeNumbers.has(token)) o55ReadThemeNumbers();
-  return o55ThemeNumbers.get(token) || '';
+function o55ThemeNumbersReady() {
+  if (o55ThemeNumbersPending) return false;
+  if (o55ThemeNumbersKey === o55ThemeNumberKey()) return true;
+  o55ReadThemeNumbers();
+  return false;
 }
-new MutationObserver(() => { o55ThemeNumbers.clear(); o55ReadThemeNumbers(); }).observe(document.documentElement,
+function o55ThemeNumber(token) {
+  return o55ThemeNumbersReady() ? o55ThemeNumbers.get(token) || '' : '';
+}
+new MutationObserver(o55ThemeNumbersReady).observe(document.documentElement,
   { attributes: true, attributeFilter: ['data-theme', 'data-o55-nier', 'data-contrast'] });
 function o55ThemeOwn(setting, value) {
   const row = O55R[setting.id] || {};

@@ -1937,7 +1937,7 @@ const modeSpread = (img, rect) => {
 		const copy = (w) => { M.copies++; M.clock += M.piece; const parts = w.sections.map((s) => ({ part: s.id, dataset: { sectionId: s.id }, children: [], matches: () => false, querySelectorAll: () => ({ length: 99 }) })); return { querySelector: () => ({ whole: w, children: parts, matches: () => false, querySelectorAll: (q) => (q === '*' ? { length: 100 * parts.length } : parts) }) }; };
 		const read = ({ workspace: w, sizes }, live) => { M.clock += M.piece; const whole = live.some((part) => part.whole); log.push(whole ? w.id : live.map((part) => part.part).join('+')); if (M.asks === w.id) { M.asks = null; M.fonts = 'loading'; } const each = M.real[w.id] / w.sections.length; live.forEach((part) => sizes.set(part, part.whole ? M.real[w.id] : each));
 			return { height: [...sizes.values()].reduce((sum, height) => sum + height, 0), fits: whole || M.loose !== w.id, read: w.sections.filter((s) => whole || live.some((part) => s.id === part.part)).map((s) => [s.id, { height: each, list: each - HEAD, rows: [0, 10], inner: 1, listTop: HEAD }]).reverse() }; };
-		const NAMES = ['PM51', 'root', 'D', 'state', 'getDomain', 'cssEscape', 'document', 'renderContinuousWorkspaceBody', 'actionCallbacks', 'o55fs', 'o55fsSize', 'o55fsShowNow', 'o55fsShowFor', 'o55fsFirst', 'o55pZoom', 'requestAnimationFrame', 'MessageChannel', 'ResizeObserver', 'mountContinuousWorkspace', 'o55hMeasure', 'PLACE', 'window', 'o55hCopy', 'renderApp', 'MutationObserver', 'Event', 'performance'], page = {};
+		const NAMES = ['PM51', 'root', 'D', 'state', 'getDomain', 'cssEscape', 'document', 'renderContinuousWorkspaceBody', 'actionCallbacks', 'o55fs', 'o55fsSize', 'o55fsShowNow', 'o55fsShowFor', 'o55fsFirst', 'o55pZoom', 'requestAnimationFrame', 'MessageChannel', 'ResizeObserver', 'mountContinuousWorkspace', 'o55hMeasure', 'PLACE', 'window', 'o55hCopy', 'renderApp', 'MutationObserver', 'Event', 'performance'], page = { o55ThemeNumbersReady: () => true, o55ThemeNumbersPending: false };
 		const api = new Function('page', ...NAMES.map(given), source(NAMES))(page,
 			PM51, root, { domains }, M.state, here, (id) => id, { documentElement: { getAttributeNames: () => Object.keys(html), getAttribute: (n) => html[n] }, body: { getAttributeNames: () => [], getAttribute: () => null }, get hidden() { return M.hidden; }, get readyState() { return M.ready; }, addEventListener: (type, fn) => { on[type] = fn; }, fonts: { get status() { return M.fonts; }, get size() { return M.faces; }, addEventListener: (type, fn) => { on[type] = fn; } } },
 			render, callbacks, o55fs, (part, held) => { part.own = held.height; }, (part) => { part.shown++; part.skipped = false; }, (parts) => frames.push(() => frames.push(() => parts.forEach((part) => { part.remembered = part.own; part.skipped = true; }))), () => {}, () => 1,
@@ -1950,8 +1950,46 @@ const modeSpread = (img, rect) => {
 		const open = (domain) => { M.seq++; M.state.domain = domain; M.state.workspace = here().workspaces[0].id; for (const b of bodies.values()) { b.dataset.workspaceMounted = 'false'; b.style.minHeight = ''; } api.mode('arrival'); const known = here().workspaces.map((w) => !!api.HEIGHTS.known(w)); api.mode(null); return known; };
 		const paint = () => { frames.splice(0).forEach((fn) => fn()); const before = [...log]; tasks.splice(0).forEach((fn) => fn()); return before; };
 		const rest = () => { let n = 0; while (idle.length && n++ < 500) idle.shift().fn(); return n; }, settle = () => { while (idle.length && !idle[0].quiet) idle.shift().fn(); }, change = (name, value) => { html[name] = value; looks.forEach((fn) => fn()); };
-		return { ...api, M, PM51, o55fs, log, idle, html, callbacks, sc, bodies, open, paint, rest, height, workspaces, ends, settle, change, ready, on, input, task: () => tasks.shift()(), tasks };
+		return { ...api, M, PM51, o55fs, log, idle, html, page, callbacks, sc, bodies, open, paint, rest, height, workspaces, ends, settle, change, ready, on, input, task: () => tasks.shift()(), tasks };
 	};
+	const themePage = () => {
+		const m = make(), labels = [{ dataset: { o55ThemeToken: '--size' }, textContent: '' }], reads = [];
+		let theme = 'dark', styleReads = 0;
+		const values = readFileSync(new URL('10-values.js', KIT), 'utf8');
+		const numbers = values.slice(values.indexOf('const o55ThemeNumbers ='), values.indexOf('function o55ThemeOwn('));
+		const api = new Function('HEIGHTS', 'O55R', 'root', 'state', 'document', 'getComputedStyle', 'ResizeObserver', 'MutationObserver', numbers + '\nreturn { ready: () => o55ThemeNumbersReady(), pending: () => o55ThemeNumbersPending, number: o55ThemeNumber };')(
+			m.HEIGHTS, { size: { themeOwn: true, themeToken: '--size' } }, { querySelectorAll: () => labels }, m.M.state,
+			{ documentElement: { getAttribute: name => name === 'data-theme' ? theme : null } },
+			() => { styleReads++; return { getPropertyValue: () => theme === 'dark' ? '1px' : '2px' }; },
+			class { constructor(fn) { reads.push(fn); } observe() {} disconnect() {} }, class { observe() {} });
+		m.page.o55ThemeNumbersReady = api.ready;
+		Object.defineProperty(m.page, 'o55ThemeNumbersPending', { get: api.pending });
+		m.M.drawn = id => { if (id === 'one') m.M.text.one = api.number('--size'); };
+		m.open('here'); m.paint();
+		return { m, reads, labels, change: () => { theme = 'light'; m.change('data-theme', theme); }, styleReads: () => styleReads };
+	};
+	{
+		const { m, reads, labels, styleReads, change } = themePage();
+		m.rest();
+		assert.deepEqual([m.ready.length, m.M.copies, reads.length, styleReads()], [0, 0, 1, 0], 'measurement waits for the first theme captions without reading style during a draw');
+		reads.shift()(); m.rest();
+		assert.deepEqual([m.ready.length, m.M.text.one, labels[0].textContent, styleReads()], [1, '1px', "The theme's own · 1px", 1], 'the label and the measured markup use the same completed read');
+		m.open('there'); m.M.state.settings.unrelated = 1;
+		assert.deepEqual(m.open('here'), [true, true, true, true, true], 'changing an unrelated value keeps the measured page with its theme caption');
+		m.paint(); m.rest(); change(); m.rest();
+		assert.deepEqual([m.ready.length, reads.length, styleReads()], [2, 1, 1], 'a new look waits for its own captions');
+		reads.shift()(); m.rest();
+		assert.deepEqual([m.ready.length, m.M.text.one, styleReads()], [3, '2px', 2], 'a completed read resumes measurement with the current value');
+	}
+	{
+		const { m, reads, styleReads } = themePage();
+		m.HEIGHTS.through(m.sc, 100);
+		assert.deepEqual([m.height('one'), reads.length, styleReads()], [REAL.one, 1, 0], 'an urgent movement can still use the current layout without forcing the numeric style read');
+		reads.shift()(); m.rest();
+		assert.equal(m.M.text.one, '1px', 'a provisional copy made by urgent movement cannot become the final measurement');
+		m.open('there'); m.M.state.settings.unrelated = 1;
+		assert.equal(m.open('here')[0], true, 'even a visit begun before the first theme read retains its height after a save');
+	}
 	{ const m = make();
 		assert.deepEqual(m.open('here'), [false, false, false, false, false], 'a chapter nobody has measured in this load has no known height');
 		assert.deepEqual([[...m.log], m.paint()], [[], []], 'and nothing is measured before its first frame is painted');

@@ -126,7 +126,7 @@ function o55hMeasure({ copy, body, sizes }, live) {
 }
 function o55hStart(workspace, now) {
   const html = o55hDraw(workspace), owned = Object.keys(PM51.rowOwners).filter(id => html.includes(`id="${id}"`));
-  const work = { workspace, ...now, html, owned, rows: o55hOwned(owned), sign: o55hSign([o55hPlain(html)]), parted: true }, held = HEIGHTS.pages.get(workspace.id);
+  const work = { workspace, ...now, html, owned, rows: o55hOwned(owned), sign: o55hSign([o55hPlain(html)]), early: o55ThemeNumbersPending, parted: true }, held = HEIGHTS.pages.get(workspace.id);
   return held && held.look === work.look && held.sign === work.sign && held.rows === work.rows ? { ...work, held } : work;
 }
 function o55hBegin(workspace, now) {
@@ -249,6 +249,7 @@ const o55hNext = now => {
 HEIGHTS.step = () => {
   HEIGHTS.job = null;
   if (!HEIGHTS.size || document.hidden || o55hFontsComing() || o55fs.idleJob || HEIGHTS.going) return;
+  if (!o55ThemeNumbersReady()) return;
   const now = o55hNow(), next = o55hNext(now);
   for (const [id, work] of HEIGHTS.begun) if (!o55hStands(work, now)) HEIGHTS.begun.delete(id);
   if (!next) {
@@ -337,7 +338,7 @@ for (const type of ['pointerover', 'focusin']) root.addEventListener(type, e => 
   HEIGHTS.near = link ? link.dataset.domain : HEIGHTS.near;
 }, { capture: true, passive: true });
 for (const type of ['visibilitychange', 'DOMContentLoaded']) document.addEventListener(type, HEIGHTS.go);
-if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => {
+HEIGHTS.textReady = () => {
   const early = [...HEIGHTS.pages.keys()].filter(id => HEIGHTS.pages.get(id).early);
   for (const [id, work] of HEIGHTS.begun) if (work.early) HEIGHTS.begun.delete(id);
   if (early.length) {
@@ -347,7 +348,8 @@ if (document.fonts && document.fonts.addEventListener) document.fonts.addEventLi
   }
   HEIGHTS.check();
   HEIGHTS.go();
-});
+};
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', HEIGHTS.textReady);
 if (typeof MutationObserver === 'function') {
   const looks = new MutationObserver(HEIGHTS.check);
   for (const node of [document.documentElement, document.body]) looks.observe(node, { attributes: true });
