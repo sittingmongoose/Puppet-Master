@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { runInNewContext } from 'node:vm';
 import { readdirSync, readFileSync } from 'node:fs';
-import { slidingRowVerdict, scaledRowVerdict, layoutTop, firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, jumpRecalcBackground, jumpRecalcRecorder, jumpRecalcBuilt, homeTerminalsQuiet, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
+import { lateHeightsVerdict, slidingRowVerdict, scaledRowVerdict, layoutTop, firstScreenVerdict, restoreJudgeable, flingVerdict, hoverVerdict, arrivalVerdict, FILL_WAIT, press, selectAllModifier, clipEndInRects, clippedRows, scaleNote, flingScrollGate, filmFling, flingFilm, FLING_FILM, FLING_RETRY, flingAttempt, retryFling, flingRetryVerdict, captureCpuDetail, flingJump, jumpStillVerdict, jumpStillWorst, jumpRecalcs, jumpRecalcVerdict, jumpRecalcBackground, jumpRecalcRecorder, jumpRecalcBuilt, homeTerminalsQuiet, shortWheelVerdict, twoWheelVerdict, twoWheelFilm, wheelDistanceVerdict, listFinishVerdict, neverOpenedVerdict, wheelTravel, FLING_ROUTES, FLING_LOOKS, flingLooks, flingRoute, runFlingLook, filmBands, tabEndVerdict, tabEndRoute, TAB_END_TRAVEL, rosterEndVerdict, rosterEndRoute, wpkHomeVerdict, wpkHomeRoute, GUARD_TRAVEL, ROSTER_MIN_ROOM, WPK_MIN_TOP, endLandVerdict, endLandRoute, endLandKey, END_GAP, END_REPS, END_MIN_TRAVEL, END_SETTLE, END_CAP, PGDN, pgdnFilm, pgdnAttempt, pgdnVerdict, pgdnRoute, armFling, filteredRosterVerdict, filteredRosterRoute, focusedEndVerdict, focusedEndRoute, A152_FOCUSED, A152_BACKGROUND, reverseVerdict, reverseAfterEndRoute, A152_REVERSE, lifetimeVerdict, chapterLifetimeRoute, A152_LIFETIME, headerEndVerdict, headerEndRoute, R154_HEADER, chapterCardEndVerdict, chapterCardEndRoute, R155_CARD, tests } from '../checks/perf-settings-chapter.check.mjs';
 import { encodePng, decodePng } from '../../../onboarding/opus-5.5/tools/pm7_parity_png.mjs';
 const uncomment = (src) => src.replace(/"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
 	(token) => token.startsWith('/') ? token.replace(/[^\n]/g, ' ') : token);
@@ -692,7 +692,7 @@ const modeSpread = (img, rect) => {
 		// a trusted click on plain text; then a trusted End, recorded as the input on the frames' clock
 		pin(/if\(route==='end'\)\{/, 'the End route branch');
 		pin(/b\?\.focus\(\{preventScroll:true\}\);return !!b&&document\.activeElement===b;/, 'End from a visible button focused without scrolling');
-		pin(/if\(at\)\{await f\.locator\('\[data-psc-text-click\]'\)\.click\(\{position:at\}\);/, 'End after a trusted click on plain text');
+		pin(/if\(at\)\{await pressWhereItStands\(t, f, f\.locator\('\[data-psc-text-click\]'\), `[^`]*`, at\);/, 'End after a trusted click on plain text');
 		assert.equal((src.match(/await t\.page\.keyboard\.press\('End'\);/g) || []).length, 3, 'both End branches press a trusted End, and the Home branch one before its Home');
 		pin(/await f\.evaluate\(\(\)=>\{window\.__pscFling\.commitEpoch=performance\.timeOrigin\+performance\.now\(\);\}\);\n\t*await t\.page\.keyboard\.press\('Home'\);/, 'Home: the comparison window opens after End settled and the text click, right before the Home key');
 		assert.ok(src.indexOf("}else if(route==='home'){") < src.indexOf('window.__pscFling.commitEpoch=performance.timeOrigin') , 'Home: the window opens in its own branch');
@@ -808,7 +808,7 @@ const modeSpread = (img, rect) => {
 	}
 	const rsrc = String(rosterEndRoute), wsrc = String(wpkHomeRoute);
 	for (const [re, msg] of [[/guardPage\(t, surface, 'general', 'ai'\)/, 'a fresh AI & Providers'], [/rl\.querySelectorAll\('\.resource-row'\)/, 'a provider row of the roster'],
-		[/await f\.locator\('\[data-psc-guard\]'\)\.click\(/, 'a trusted click on the row'],
+		[/await pressWhereItStands\(t, f, f\.locator\('\[data-psc-guard\]'\), /, 'a trusted click on the row'],
 		[/if\(e\.key!=='End'\|\|!e\.isTrusted\|\|R\.key\)return;R\.key=true;const a=document\.activeElement;R\.focusRoster=!!a&&rl\.contains\(a\);/, 'the trusted End and the focus in the roster at the key'],
 		[/R\.coldAtKey=sc\.querySelectorAll\('\[data-continuous-workspace-body\]\[data-workspace-mounted="false"\]'\)\.length;R\.rosterStart=/, 'the cold pages and the roster at the key'],
 		[/R\.maxTravel=Math\.max\(R\.maxTravel,Math\.round\(Math\.abs\(e\.target\.scrollTop-R\.start\)\)\);/, 'every scroll of the document is measured'],
@@ -816,14 +816,14 @@ const modeSpread = (img, rect) => {
 		[/for \(const row of rosterEndVerdict\(r\)\) await t\.check\(`\$\{surface\}: \$\{row\.name\}`,row\.ok,row\.detail\);/, 'the live sink records each row']])
 		assert.ok(live(rsrc, re), `the roster route: ${msg}`);
 	for (const [re, msg] of [[/guardPage\(t, surface, 'code', 'general'\)/, 'a fresh General'], [/await t\.page\.mouse\.wheel\(0,120\);/, 'a real wheel'],
-		[/await f\.locator\('#pm-settings-root #settings-document \.wpk-row \.wpk-tile'\)\.first\(\)\.click\(/, 'a trusted click on the first tile'],
+		[/await pressWhereItStands\(t, f, f\.locator\('#pm-settings-root #settings-document \.wpk-row \.wpk-tile'\)\.first\(\), /, 'a trusted click on the first tile'],
 		[/if\(e\.key!=='Home'\|\|!e\.isTrusted\|\|R\.key\)return;R\.key=true;R\.focusFirst=document\.activeElement===first;R\.coldAtKey=/, 'the trusted Home and the focus on the first tile at the key'],
 		[/R\.start=sc\.scrollTop;R\.startTop=Math\.round\(sc\.scrollTop\);/, 'the document position at the key'],
 		[/R\.maxTravel=Math\.max\(R\.maxTravel,Math\.round\(Math\.abs\(e\.target\.scrollTop-R\.start\)\)\);/, 'every scroll of the document is measured'],
 		[/await t\.page\.keyboard\.press\('Home'\);/, 'a trusted Home'],
 		[/for \(const row of wpkHomeVerdict\(r\)\) await t\.check\(`\$\{surface\}: \$\{row\.name\}`,row\.ok,row\.detail\);/, 'the live sink records each row']])
 		assert.ok(live(wsrc, re), `the wallpaper picker route: ${msg}`);
-	assert.ok(wsrc.indexOf('mouse.wheel(0,120)') < wsrc.indexOf('.wpk-tile\').first().click(') && wsrc.indexOf('.wpk-tile\').first().click(') < wsrc.indexOf("keyboard.press('Home')"), 'the wheel, then the click, then Home');
+	assert.ok(wsrc.indexOf('mouse.wheel(0,120)') < wsrc.indexOf('.wpk-tile\').first(), ') && wsrc.indexOf('.wpk-tile\').first(), ') < wsrc.indexOf("keyboard.press('Home')"), 'the wheel, then the click, then Home');
 	console.log('PASS widget guards: End on the roster scrolls the roster and Home on the wallpaper picker keeps the document still (main\'s behaviour), judged only with unmounted pages at the key');
 }
 
@@ -1263,7 +1263,7 @@ const modeSpread = (img, rect) => {
 		[/\.domain-link\[data-domain="general"\]'\)\.first\(\)\.click\(\);[^\n]*\n\t*await f\.locator\('#pm-settings-root \.domain-link\[data-domain="code"\]'\)\.first\(\)\.click\(\);/, 'each press enters Code & Tools fresh from General'],
 		[/const from = i % 2 \? 'text' : 'button', keyName = endLandKey\(platform, i\);/, 'both starts and browser-platform key selection'],
 		[/const platform = await f\.evaluate\(\(\) => navigator\.platform\);/, 'the platform comes from browser JavaScript'],
-		[/b\?\.focus\(\{preventScroll:true\}\);/, 'the button focused without scrolling'], [/await f\.locator\('\[data-psc-end-text\]'\)\.click\(\{position:at\}\);/, 'a trusted click on plain text'],
+		[/b\?\.focus\(\{preventScroll:true\}\);/, 'the button focused without scrolling'], [/await pressWhereItStands\(t, f, f\.locator\('\[data-psc-end-text\]'\), `[^`]*`, at\);/, 'a trusted click on plain text'],
 		[/if\(e\.key!=='End'\|\|!e\.isTrusted\|\|R\.key\)return;R\.key=true;/, 'the trusted End'],
 		[/R\.focusOk=from==='button'\?!!a&&a\.tagName==='BUTTON'&&sc\.contains\(a\):a===document\.body;/, 'the focus each start must give'],
 		[/R\.coldAtKey=sc\.querySelectorAll\('\[data-continuous-workspace-body\]\[data-workspace-mounted="false"\]'\)\.length;R\.travelWant=Math\.round\(sc\.scrollHeight-sc\.clientHeight-sc\.scrollTop\);/, 'the cold pages and the distance at the key'],
@@ -2528,6 +2528,28 @@ const modeSpread = (img, rect) => {
 	assert.equal(slid([100], { pressed: 0 }).ok, false, 'a slide already over at the press proves nothing');
 	assert.equal(slid([100], { flipped: false }).ok, false, 'a press that switched nothing proves nothing');
 	assert.equal(slid([], { pressed: null }).ok, false, 'no sliding section caught proves nothing');
+
+	const lateAt = (y) => ({ y, px: Math.round(y) });
+	const heldLate = (after, more = {}) => lateHeightsVerdict([{ kind: 'wheel', moment: 'stopped', reference: lateAt(300), moved: true, released: true, shrink: 977, mode: 'user with no anchor', after: after.map((y) => y == null ? null : lateAt(y)), ...more }], label)[0];
+	assert.equal(heldLate([300, 300.5]).ok, true, 'a row that stays while the pages above shrink passes');
+	assert.equal(heldLate([-677, 300]).ok, false, 'a row that left and came back after the view stopped fails');
+	assert.equal(heldLate([-677, 300], { moment: 'moving' }).ok, true, 'while the view moves only where the row ends counts');
+	assert.equal(heldLate([-677], { moment: 'moving' }).ok, false, 'a row left displaced after a moving view fails');
+	assert.equal(heldLate([300], { shrink: 0 }).ok, false, 'pages above that kept their height prove nothing');
+	assert.equal(heldLate([300], { moved: false }).ok, false, 'a view that did not move proves nothing');
+	assert.equal(heldLate([300], { released: false }).ok, false, 'heights never released prove nothing');
+	assert.equal(heldLate([null]).ok, false, 'a row taken out of the page fails');
+	assert.equal(heldLate([300], { reference: null }).ok, false, 'no row to follow proves nothing');
+	assert.equal(heldLate([751.9], { reference: lateAt(753.1) }).ok, true, 'one painted pixel is inside the limit');
+	assert.equal(heldLate([302]).ok, false, 'two painted pixels off fails');
+	assert.equal(heldLate([298]).ok, false, 'two painted pixels short fails');
+	assert.equal(heldLate([300], { moment: 'in turn', turns: 2 }).ok, false, 'fewer than three pages in turn proves nothing');
+	assert.equal(heldLate([300], { moment: 'in turn', turns: 3 }).ok, true, 'three pages in turn that leave the row pass');
+	const nearEnd = (after, more = {}) => heldLate(after, { kind: 'standing still', moment: 'still', moved: false, room: 120, lastShrink: 210, lastDrawn: false, ...more });
+	assert.equal(nearEnd([300]).ok, true, 'a row that stays near the end passes');
+	assert.equal(nearEnd([510]).ok, false, 'a row pulled by the end of the page fails');
+	assert.equal(nearEnd([300], { lastDrawn: true }).ok, false, 'a last page drawn before its height arrived proves nothing');
+	assert.equal(nearEnd([300], { lastShrink: 100 }).ok, false, 'a last page that lost less than the room below proves nothing');
 
 	console.log('PASS FO-265 scroll-check corrections: real end, strips with text, landing, roster place');
 }

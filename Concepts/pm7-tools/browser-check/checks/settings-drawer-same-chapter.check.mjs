@@ -1,3 +1,4 @@
+import { press } from '../helpers/press.mjs';
 // FO-241 (batch 20 lane L8; pre-existing on main 1e11fe17a7): at narrow Settings widths the chapter rail folds
 // behind the top bar's menu button (.mobile-menu, container settings-host <= 720px). Pressing the chapter that is
 // already active takes navigate()'s no-remount early return: it cleared state.railOpen but left the .rail-open
@@ -223,10 +224,9 @@ for (const surface of ['normal', 'sandbox']) {
 			if (!(await t.check(`${cell} same chapter: an index chip lies under the old scrim, right of the drawer`, !!chip, 'no visible index chip right of x=300'))) return;
 			t.log(`${cell} same chapter: chip "${chip.label}" at ${Math.round(chip.cx)},${Math.round(chip.cy)}; covered before the click: ${chip.covered}`);
 			const scrollBefore = await f.evaluate(() => { const s = document.querySelector('#settings-document'); return s ? s.scrollTop : null; });
-			const clicked = await f.locator(`#panel-settings .index-link[data-section="${chip.section}"]`).first().click({ timeout: 3000 }).then(() => true).catch((e) => {
-				t.log(`${cell} same chapter: the chip click was refused: ${String(e.message).split('\n')[0].slice(0, 160)}`);
-				return false;
-			});
+			const chipPress = await press(f, f.locator(`#panel-settings .index-link[data-section="${chip.section}"]`).first(), { scroll: false });
+			if (!chipPress.ok) t.log(`${cell} same chapter: the chip press was refused: ${JSON.stringify(chipPress)}`);
+			const clicked = chipPress.ok;
 			const moved = clicked && await f.waitForFunction((before) => {
 				const s = document.querySelector('#settings-document');
 				return !!s && Math.abs(s.scrollTop - before) > 4;
