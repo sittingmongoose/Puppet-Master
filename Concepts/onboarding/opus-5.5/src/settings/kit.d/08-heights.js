@@ -155,8 +155,12 @@ function o55hKeep({ workspace, look, content, owned, rows, sign, early, held, bo
   HEIGHTS.pages.set(workspace.id, page);
   return page;
 }
-const o55hReady = (workspace, now) => {
+const o55hReady = (workspace, now, arriving = false) => {
   const page = HEIGHTS.pages.get(workspace.id);
+  if (arriving && page && page.look === now.look && page.content !== now.content) {
+    const work = o55hBegin(workspace, now);
+    return work.held ? o55hKeep(work) : null;
+  }
   return o55hStands(page, now) && page.rows === o55hOwned(page.owned) ? page : null;
 };
 function o55hPiece(workspace, now, most) {
@@ -172,15 +176,15 @@ HEIGHTS.learn = (workspace, now) => {
 };
 
 const o55hWaiting = () => HEIGHTS.size ? getDomain().workspaces.filter(workspace => !HEIGHTS.standing.has(workspace.id) && o55hBody(workspace)) : [];
-const o55hStanding = () => {
+const o55hStanding = (arriving = false) => {
   const now = o55hNow();
   HEIGHTS.look = now.look;
-  return new Map(getDomain().workspaces.map(workspace => [workspace.id, o55hReady(workspace, now)]).filter(([, page]) => page));
+  return new Map(getDomain().workspaces.map(workspace => [workspace.id, o55hReady(workspace, now, arriving)]).filter(([, page]) => page));
 };
 HEIGHTS.known = workspace => {
   if (o55cMode === 'arrival' && HEIGHTS.visit !== o55fs.seq) {
     HEIGHTS.visit = o55fs.seq; HEIGHTS.entering = true; HEIGHTS.going = null;
-    HEIGHTS.standing = o55hStanding();
+    HEIGHTS.standing = o55hStanding(true);
     if (HEIGHTS.job) HEIGHTS.job.cancel();
     HEIGHTS.job = null;
     HEIGHTS.owe();

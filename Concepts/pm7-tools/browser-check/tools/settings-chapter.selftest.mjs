@@ -1967,10 +1967,28 @@ const modeSpread = (img, rect) => {
 		m.log.length = 0; assert.deepEqual([m.open('there'), m.paint(), m.rest(), m.log, m.ready.length], [[true], [], 1, [], 1], 'a chapter opened for the first time is known at once and nothing is measured');
 		assert.deepEqual([m.open('here'), m.paint(), m.rest(), m.log], [[true, true, true, true, true], [], 1, []], 'so is one opened again');
 		m.M.text.two = 'longer'; m.M.real.two = 1700; m.M.state.settings.x = 1; m.open('there'); m.log.length = 0;
-		assert.deepEqual(m.open('here'), [false, false, false, false, false], 'after a setting changed no old height is used unchecked');
+		const before = m.M.serial, copies = m.M.copies;
+		assert.deepEqual(m.open('here'), [true, false, true, true, true], 'a save between visits keeps only the pages whose content is checked and identical');
+		assert.deepEqual([m.M.serial - before, m.M.copies - copies, m.log], [5, 0, []], 'each page was checked once and no layout was forced on arrival');
+		assert.deepEqual(m.workspaces.map(w => m.HEIGHTS.known(w)?.height), [REAL.one, undefined, REAL.three, REAL.four, REAL.five], 'the unchanged pages have exact heights before the first frame');
 		m.paint(); m.rest(); assert.deepEqual([m.log, m.height('two')], [['two-a', 'two-b'], 1700], 'only the page that now reads differently is measured again');
 		for (const name of ['data-pm-page-transition', 'data-pm-still', 'data-pm-switch', 'data-pm-switch-layer', 'data-lg-inactive', 'data-lg-tbmenu', 'data-lg-frost', 'data-lg-wall-hold', 'data-ab-goal']) { m.log.length = 0; m.change(name, 'on'); assert.deepEqual([m.open('here').every(Boolean), m.paint(), m.rest(), m.log], [true, [], 1, []], `${name} says what is going on, not how the page looks: every height stays known`); }
 		m.M.view = 850; m.open('there'); assert.equal(m.HEIGHTS.standIn(), VIEW); m.paint(); assert.equal(m.HEIGHTS.standIn(), 850, 'one view is what the document shows, without the bar above it'); m.M.view = 700; m.M.resize(1000, VIEW - 150); assert.equal(m.HEIGHTS.standIn(), 700); }
+	{
+		const m = make();
+		let row = 'old';
+		m.PM51.rowOwners.live = () => ({ outerHTML: row });
+		m.M.text.one = 'id="live"';
+		m.open('here'); m.paint(); m.rest(); m.log.length = 0;
+		m.open('there'); m.M.state.settings.unrelated = 1;
+		assert.deepEqual(m.open('here'), [true, true, true, true, true], 'a change outside this chapter never puts view-high substitutes back');
+		m.open('there'); m.M.state.settings.unrelated = 2; row = 'changed';
+		assert.deepEqual(m.open('here'), [false, true, true, true, true], 'an assigned row still has to match even if the page markup is identical');
+		m.open('there'); m.M.resize(650, VIEW);
+		const serial = m.M.serial;
+		assert.deepEqual(m.open('here'), [false, false, false, false, false], 'another width invalidates every height even after a save');
+		assert.deepEqual([m.M.serial, m.log], [serial, []], 'without a matching layout there is no content check or measurement on arrival');
+	}
 	{ const m = make(); m.open('here'); m.paint(); m.rest(); m.log.length = 0; m.ready.length = 0;
 		for (const id of Object.keys(m.M.real)) m.M.real[id] += 5;
 		m.change('data-theme', 'other'); assert.equal(m.workspaces.some((w) => m.HEIGHTS.known(w)), false, 'a change of look while Settings is open ends the use of every old height at once');
