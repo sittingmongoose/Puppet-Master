@@ -432,6 +432,26 @@ const modeSpread = (img, rect) => {
 		assert.match(blankRows[4].detail, /at 133\.6 ms after the wheel/, 'FO-265 times the first frame that shows the moved view');
 	}
 	{
+		const MID = frame(2), lands = (ms) => [...at(-83.5, 5, SRC), ...at(16.7, Math.round(ms / 16.7) - 1, MID), ...at(ms, 20, DST)];
+		assert.equal(run(lands(133.6)).dest.dt, 16.7, 'a frame that is neither the source nor the landed view is the first to leave the source');
+		assert.equal(run(lands(133.6)).shown.dt, 133.6, 'FO-265 times the landed view, not a frame between the two');
+		assert.equal(v(lands(133.6)).ok, true, 'that film shows no blank frame');
+		assert.equal(flingVerdict(fling({}), run(lands(133.6)))[4].ok, false, 'FO-265: a view that lands 133.6 ms after the wheel is late although other pixels changed at 16.7 ms');
+		const soon = flingVerdict(fling({}), run(lands(66.8)))[4];
+		assert.equal(soon.ok, true, `FO-265: the same frame between the two, then the landed view at 66.8 ms, passes: ${soon.detail}`);
+		assert.match(soon.detail, /landed view at 66\.8 ms after the wheel/);
+		const slow = [...at(-83.5, 5, SRC), ...at(100.2, 3, MID), ...at(150.3, 20, DST)];
+		assert.equal(run(slow).resolved, false, 'that late film also lost frames before its first change');
+		const kept = flingRetryVerdict([{ k: 1, ...flingAttempt(fling({}), run(slow)) }, { k: 2, ...flingAttempt(fling({}), run(good)) }]);
+		assert.equal(kept[4].ok, false, 'FO-265: a retry does not drop a frame filmed without the landed view 133.6 ms after the wheel');
+		assert.match(kept[4].detail, /attempt 1 filmed a frame without the landed view 133\.6 ms after the wheel/);
+		const gap = [...at(-83.5, 5, SRC), ...at(66.8, 1, MID), ...at(83.5, 20, DST)];
+		assert.equal(run(gap).resolved, false, 'the neighbor lost frames too');
+		const clean = flingRetryVerdict([{ k: 1, ...flingAttempt(fling({}), run(gap)) }, { k: 2, ...flingAttempt(fling({}), run(good)) }]);
+		assert.equal(clean[4].ok, true, `FO-265: a lost capture whose landed view came at 83.5 ms does not fail the retry: ${clean[4].detail}`);
+		console.log('PASS settings-chapter.selftest: FO-265 times the landed view and keeps a late landing across retries');
+	}
+	{
 		const d = await drive([lost, lost, good]);
 		assert.deepEqual(d.driven, [1, 2, 3]); assert.equal(d.rows[3].ok, true, 'a third attempt that resolves clean passes');
 	}

@@ -24,7 +24,7 @@
 // `--set settle=<ms>` waits after each look change (default 4000).
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { pageHref, sourcePage } from '../helpers/page-path.mjs';
 import { press as pointerPress } from '../helpers/press.mjs';
@@ -527,7 +527,9 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 		if (holds(imgs[r.i], [sourceEntering ? src : null, ...nearest(entranceViews, wall)])) { r.bad = false; r.entering = true; }
 	}
 	const dest = src && moved > 0 ? after.find((r) => r.bad || diff(imgs[r.i]) >= moved / 2) || null : null;
-	const shown = src && moved > 0 ? after.find((r) => !r.bad && diff(imgs[r.i]) >= moved / 2) || null : null;
+	const landed = (img) => diff(img) >= moved / 2 && differs(img, last) < moved / 2;
+	const shown = src && moved > 0 ? after.find((r) => !r.bad && landed(imgs[r.i])) || null : null;
+	const waited = src && moved > 0 ? after[(shown ? after.indexOf(shown) : after.length) - 1]?.dt ?? null : null;
 	const arrived = dest ? after.filter((r) => r.i >= dest.i) : [], late = { ms: 0, strips: {} };
 	for (let k = 0; k < FLING_FILM.bands; k++) {
 		const missing = arrived.findLastIndex((r) => r.late.includes(k));
@@ -554,7 +556,7 @@ export function flingFilm(frames, { box, view, wheel, commit = wheel, enter = 0,
 	const estimate = (gap) => Math.max(0, Math.round(gap / median) - 1);
 	const unwitnessed = median > 0 ? watched.reduce((n, r) => n + (r.i ? estimate(r.dt - rows[r.i - 1].dt) : 0), 0) : null;
 	return { frames: frames.length, scale: +sx.toFixed(3), rect, settled, moved: +moved.toFixed(4), judged, judgedQuarters, atEnd, scroll: finished ? { at: dom.settledAt, max: dom.max } : null, textStrips, judgeable, late, cards: dest && dom && dom.cards ? cards : null, source: before ? before.bands : null,
-		after: after.length, dest, shown: shown && { i: shown.i, dt: shown.dt }, median, spanGap: spanGap == null ? null : +spanGap.toFixed(1), resolved, unwitnessed,
+		after: after.length, dest, shown: shown && { i: shown.i, dt: shown.dt }, waited, median, spanGap: spanGap == null ? null : +spanGap.toFixed(1), resolved, unwitnessed,
 		timeline: rows.filter((r) => r.dt > -250 && r.dt < 500).map((r) => `${r.dt}:${r.bands.map((v) => Math.round(v * 1000)).join('/')}${r.bad ? '!' : r.entering ? '~' : ''}`).join(' '),
 		bad: watched.filter((r) => r.bad).map(({ i, dt, bands }) => ({ i, dt, bands })), entering: watched.filter((r) => r.entering).length, maxGap: gaps.length ? Math.max(...gaps) : null };
 }
@@ -604,7 +606,7 @@ export function flingVerdict(r, film, route = 'terminal') {
 			detail: !f.frames ? 'no screencast frames' : f.unread ? `${f.frames} screencast frames, not read (no ${input} time, view or document box)` : `${f.frames} frames (${f.after} after the ${input}, largest gap ${f.maxGap} ms, median ${f.median} ms; largest gap from the last source frame to the frame after the first destination frame ${f.spanGap} ms${f.resolved ? '' : ', over three medians or unmeasured: a blank frame could be missing, not judged'}); settled view differs from the source in ${f.moved} of its pixels; settled detail [${(f.settled || []).join(', ')}], ${f.judged} bands in ${f.judgedQuarters} occupied quarters${f.scroll ? `; at rest the page is scrolled to ${f.scroll.at} of ${f.scroll.max} px` : ''}${f.atEnd ? `; the page is at its real end, so its ${f.textStrips} strips with text or a control are judged in place of the quarter count` : ''}; first destination ${shown(f.dest)}${f.dest && f.dest.bad ? ' BLANK' : ''}; ${f.bad.length} blank or unfilled frame(s) from commit${f.bad.length ? ': ' + f.bad.slice(0, 8).map(shown).join('; ') : ''}; estimated unwitnessed capture intervals ${f.unwitnessed ?? 'unknown'}. An accepted gap can hide a blank shorter than about two capture intervals. The shortest observed real blank was one display frame.` }
 	].concat(R.input === 'wheel' ? [{ each: true, name: `FO-265 the wheel's move is on screen within ${FLING_PRESENT_MS} ms of its delivery (screencast: the first frame that shows it)`,
 		ok: !!f.shown && !f.unread && f.shown.dt <= FLING_PRESENT_MS,
-		detail: (!f.frames ? 'no screencast frames' : f.unread ? 'not read' : f.shown ? `first frame that shows the move at ${f.shown.dt} ms after the wheel (frame ${f.shown.i}, capture median ${f.median} ms)` : 'no frame shows the move') + (r.handler != null ? `; the page handled the first scroll event after it in ${r.handler} ms` : '') }] : []);
+		detail: (!f.frames ? 'no screencast frames' : f.unread ? 'not read' : f.shown ? `first frame that shows the landed view at ${f.shown.dt} ms after the wheel (frame ${f.shown.i}, capture median ${f.median} ms)` : 'no frame shows the move') + (r.handler != null ? `; the page handled the first scroll event after it in ${r.handler} ms` : '') }] : []);
 }
 /* A blank in any attempt fails. Retry a clean unresolved capture or a Terminal look fill that finished
    between the commit and a real wheel, within the same five-attempt budget. All attempts must witness travel
@@ -663,7 +665,7 @@ export function flingAttempt(r, px, kind = 'terminal') {
 	const idleFilled = kind === 'terminal' && r.committed && r.targetPending === true && r.wheel > 0 &&
 		r.wheelTargetPending === false && rows[1].ok && rows[2].ok;
 	return { rows, bad, resolved, route, idleFilled, retry: bad === 0 && (idleFilled || (route && !resolved)),
-		gap: px && px.spanGap != null ? px.spanGap : null, median: px && px.median != null ? px.median : null, frames: px ? px.frames || 0 : 0 };
+		waited: px && px.waited != null ? px.waited : null, gap: px && px.spanGap != null ? px.spanGap : null, median: px && px.median != null ? px.median : null, frames: px ? px.frames || 0 : 0 };
 }
 export function flingAttemptLine(a) {
 	return `${a.resolved ? 'resolved' : 'not resolved'}, span gap ${a.gap} ms / median ${a.median} ms (${a.frames} frames), ${a.bad} bad frame(s)${a.idleFilled ? ', Terminal look filled before the wheel' : a.route ? '' : ', a wheel, travel or target row failed'}${a.retry ? ' -> retry' : ' -> decides'}`;
@@ -684,8 +686,9 @@ export function flingRetryVerdict(list, route = 'terminal') {
 	const used = list.at(-1), log = list.map((a) => `attempt ${a.k}: ${flingAttemptLine(a)}`).join('; ');
 	const anyBad = list.some((a) => a.bad > 0);
 	const captureGaps = list.length === FLING_RETRY.attempts && list.every((a) => a.route && !a.resolved && a.bad === 0);
+	const waiting = list.find((a) => a.waited > FLING_PRESENT_MS);
 	return used.rows.map((row, i) => {
-		if (row.each) return { ...row, ok: row.ok && used.resolved, detail: `${row.detail} (attempt ${used.k} of ${list.length}${used.resolved ? '' : ', capture not resolved'})` };
+		if (row.each) return { ...row, ok: row.ok && used.resolved && !waiting, detail: `${row.detail} (attempt ${used.k} of ${list.length}${used.resolved ? '' : ', capture not resolved'})${waiting ? `; attempt ${waiting.k} filmed a frame without the landed view ${waiting.waited} ms after the wheel` : ''}` };
 		if (i < 3) {
 			const ok = row.ok && list.every((a) => a.rows[i].ok || (i === 0 && a.idleFilled));
 			return { ...row, ok, detail: `${row.detail} (attempt ${used.k} of ${list.length})` };
@@ -1592,6 +1595,11 @@ export function armFling(route) {
 	R.stop=()=>{mo.disconnect();root.removeEventListener('animationstart',entrance,true);window.removeEventListener('scroll',scroll,true);window.removeEventListener(kind,wheel,{capture:true,passive:true});};
 }
 
+export function keepFilm(dir, name, frames, reading) {
+	mkdirSync(`${dir}/${name}`, { recursive: true });
+	frames.forEach((f, i) => writeFileSync(`${dir}/${name}/${i}.png`, f.png));
+	writeFileSync(`${dir}/${name}/film.json`, JSON.stringify({ walls: frames.map((f) => f.wall), ...reading }));
+}
 export async function inputDocBox(f, surface, at, fallback) {
 	if (!at) return fallback;
 	const off = surface === 'sandbox' ? await f.frameElement().then((h) => h.boundingBox()).catch(() => null) : null;
@@ -1663,8 +1671,10 @@ export async function runFlingLook(t, f, look, surface, route, hooks = {}) {
 			const docBox=await inputDocBox(f,surface,r.wheelBox,box);
 			const view=t.page.viewportSize()||await t.page.evaluate(()=>({width:innerWidth,height:innerHeight}));
 			const dom=await f.evaluate(domBands,{bands:FLING_FILM.bands,inset:FLING_FILM.inset,line:FLING_FILM.entrance.line,sourceTop:r.sourceTop??r.start??0}).catch(()=>null);
-			const px=flingFilm(frames,{box:docBox,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom,jump:flingJump(r)});
-			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?`${dom.settledAt} of ${dom.max}`:'?'}); first visible content in band 0 at the source view: ${dom&&dom.sourceWho?dom.sourceWho[0]||'none':'unread'}, settled: ${dom&&dom.settledWho?dom.settledWho[0]||'none':'unread'}`);
+			const reading={box:docBox,view,wheel:r.wheelEpoch,commit:r.commitEpoch,enter:r.enterEpoch,dom,jump:flingJump(r)};
+			const px=flingFilm(frames,reading);
+			if(t.args?.frames)keepFilm(t.args.frames,`fling-${look}-${surface}-${route}-${k}-${Math.round(r.wheelEpoch)}`,frames,reading);
+			t.log(`${look} ${surface} ${route} fling attempt ${k}: ${r.pending} pending at commit, target pending ${r.targetPending}; at input delivery ${r.wheel?`${r.wheelPending} pending, target pending ${r.wheelTargetPending}`:'no input seen'}; moved ${r.moved} px (${r.height} px view), target in view ${!!r.targetInView}; empty at scroll-frame rAF: ${r.empty.join(',')||'none'}; screencast: ${px.frames} frames, first destination ${px.dest?`frame ${px.dest.i} at ${px.dest.dt} ms${px.dest.bad?' BLANK':''}`:'none'}, first landed frame ${px.shown?`${px.shown.i} at ${px.shown.dt} ms`:'none'}, ${px.bad?px.bad.length:'?'} blank or unfilled from the commit, ${px.entering??'?'} held as the chapter entrance; visible content per band (DOM) at the source view ${dom&&dom.source?dom.source.join(''):'unread'} (scrollTop ${dom?`${dom.readAt} for ${dom.sourceTop}`:'?'}), settled ${dom&&dom.settled?dom.settled.join(''):'unread'} (scrollTop ${dom?`${dom.settledAt} of ${dom.max}`:'?'}); first visible content in band 0 at the source view: ${dom&&dom.sourceWho?dom.sourceWho[0]||'none':'unread'}, settled: ${dom&&dom.settledWho?dom.settledWho[0]||'none':'unread'}`);
 			t.log(`${look} ${surface} ${route} attempt ${k} card rims, ms from the landed frame: ${JSON.stringify(px.cards)}`);
 			t.log(`${look} ${surface} ${route} attempt ${k} screencast timeline (document box ${[docBox.x,docBox.y,docBox.width,docBox.height].map(Math.round).join(',')}; ms from the input: band detail per mille, ! blank or unfilled, ~ held as the chapter entrance): ${px.timeline||'none'}`);
 			return {r,px};
