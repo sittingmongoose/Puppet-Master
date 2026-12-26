@@ -579,8 +579,9 @@ const O55FS_EDGE_OWN = '[role="tablist"], [role="tab"], [role="listbox"], [role=
    its text followed by one in the app header left the paragraph as the key's scroller, so End was taken and the document
    landed 19,179 px down (19,214 in the sandbox) where main leaves it still. A press outside the document now reads
    'other' through the same rule below. Only a trusted press is one: a script's synthetic press has no default action. */
+const o55fsCarried = new WeakMap();
 let o55fsPressed = null;   /* the last node pressed at the window: Chrome's scroller for a key with focus on the body */
-window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = e.target; }, { capture: true, passive: true });
+window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = o55fsCarried.get(e) || e.target; }, { capture: true, passive: true });
 /* INTEG4 fix 2 (R153): one rule for who an End / Home belongs to, read by this take-over and by FO-248P's note, so the
    two can never disagree. 'doc': the browser would scroll the settings document with it. 'other': a modifier that does
    not scroll it, a text field, a node outside the document, a widget that owns these keys or an inner scroller that
@@ -589,7 +590,7 @@ window.addEventListener('pointerdown', e => { if (e.isTrusted) o55fsPressed = e.
    background (focus on the body) it was armed while Chrome gave End to the roster, and a pending wheel's move of the
    document was landed as End's (RTX 3090: the document went 5,235 px down in 7 of 9 trials; main 120 px). */
 function o55fsKeyOwner(e, sc, dir, own) {
-  const t = e.target;
+  const t = o55fsCarried.get(e) || e.target;
   if (t && t.nodeType === 1 && (t.isContentEditable || t.closest(O55FS_EDGE_TEXT))) return 'other';
   const from = !t || t === document.body || t === document.documentElement ? o55fsPressed : t;
   if (!(from instanceof Node) || !from.isConnected) return 'unknown';
@@ -608,7 +609,7 @@ window.addEventListener('keydown', e => {
   const end = e.metaKey ? e.key === 'ArrowDown' : e.key === 'End';
   if (!end && !(e.metaKey ? e.key === 'ArrowUp' : e.key === 'Home')) return;
   const sc = root.querySelector('#settings-document');
-  if (!sc || !(o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()) return;
+  if (!sc || !(o55fsCarried.has(e) || o55fsCold(sc) || o55fsUnlaid(sc)) || !o55fsInteractive()) return;
   if (o55fsEdgeOwner(e, sc, end) !== 'doc') return;
   const land = () => {
     if (end) HEIGHTS.through(sc, Infinity);
@@ -628,6 +629,26 @@ const O55FS_STEP_OWN = {
   space: O55FS_EDGE_OWN + ', button, summary, select, input, audio, video, [role="button"], [role="checkbox"], [role="switch"], [role="radio"], [role="combobox"]',
   line: O55FS_EDGE_OWN + ', select, audio, video, input[type="radio"], [role="radio"], [role="radiogroup"], [role="combobox"], [role="toolbar"]'
 };
+function o55fsStepKey(e) {
+  if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return null;
+  const space = e.key === ' ' || e.key === 'Spacebar', line = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+  return { space, line, dir: space && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key], own: space ? O55FS_STEP_OWN.space : line ? O55FS_STEP_OWN.line : O55FS_STEP_OWN.page };
+}
+function o55fsCarry(e, finish) {
+  const before = root.querySelector('#settings-document'), t = e.target;
+  let carry = false;
+  if (e.type === 'keydown') {
+    const step = o55fsStepKey(e), own = step ? step.own : O55FS_EDGE_OWN;
+    const dir = step ? step.dir : e.key === 'End' || e.key === 'ArrowDown' ? 1 : -1;
+    carry = t.closest?.('[data-o55-nav-pending]') && !t.closest(own) || before && o55fsKeyOwner(e, before, dir, own) === 'doc';
+  } else if (before && before.contains(t)) {
+    if (e.type === 'wheel') carry = !o55fsInnerTakes(t, before, e.deltaY);
+    if (e.type === 'pointerdown') carry = !t.closest(O55FS_EDGE_TEXT + ', ' + O55FS_EDGE_OWN) && !o55fsInnerTakes(t, before, 1) && !o55fsInnerTakes(t, before, -1);
+  }
+  finish();
+  const after = root.querySelector('#settings-document');
+  if (carry && after && (before !== after || !after.contains(t))) o55fsCarried.set(e, after);
+}
 let o55fsStepBusy = false, o55fsStepDone = -Infinity;
 function o55fsStepDrawn() {
   requestAnimationFrame(() => {
@@ -638,14 +659,13 @@ function o55fsStepDrawn() {
 }
 window.addEventListener('keydown', e => {
   if (!e.isTrusted || e.isComposing || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (!Object.prototype.hasOwnProperty.call(O55FS_STEP_KEYS, e.key)) return;
-  const space = e.key === ' ' || e.key === 'Spacebar', line = e.key === 'ArrowDown' || e.key === 'ArrowUp';
-  if (e.shiftKey && !space) return;
+  const step = o55fsStepKey(e);
+  if (!step || (e.shiftKey && !step.space)) return;
+  const { dir, own, line } = step;
   const sc = root.querySelector('#settings-document');
   const queued = e.repeat && (o55fsStepBusy || e.timeStamp < o55fsStepDone);
-  if (!sc || (!queued && !o55fsCold(sc)) || !o55fsInteractive()) return;
-  const dir = space && e.shiftKey ? -1 : O55FS_STEP_KEYS[e.key];
-  if (o55fsKeyOwner(e, sc, dir, space ? O55FS_STEP_OWN.space : line ? O55FS_STEP_OWN.line : O55FS_STEP_OWN.page) !== 'doc') return;
+  if (!sc || (!queued && !o55fsCarried.has(e) && !o55fsCold(sc)) || !o55fsInteractive()) return;
+  if (o55fsKeyOwner(e, sc, dir, own) !== 'doc') return;
   const top = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight;
   if (dir > 0 ? top >= max - 1 : top <= 0) return;
   e.preventDefault();
@@ -826,8 +846,9 @@ function o55fsInnerTakes(target, sc, dy) {
 window.addEventListener('wheel', e => {
   if (!e.cancelable || e.defaultPrevented || e.ctrlKey || e.shiftKey || e.deltaMode !== 0 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   const sc = root.querySelector('#settings-document');
-  if (!sc || !(e.target instanceof Node) || !sc.contains(e.target) || (!HEIGHTS.going && Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP)) return;
-  if (o55fsInnerTakes(e.target, sc, e.deltaY)) return;
+  const carried = o55fsCarried.get(e), target = carried || e.target;
+  if (!sc || !(target instanceof Node) || !sc.contains(target) || (!carried && !HEIGHTS.going && Math.abs(e.deltaY) < sc.clientHeight * O55FS_JUMP)) return;
+  if (o55fsInnerTakes(target, sc, e.deltaY)) return;
   const land = by => {
     const top = sc.scrollTop + HEIGHTS.through(sc, by), to = Math.max(0, Math.min(sc.scrollHeight - sc.clientHeight, top + by));
     if (Math.abs(to - top) < 1) return false;

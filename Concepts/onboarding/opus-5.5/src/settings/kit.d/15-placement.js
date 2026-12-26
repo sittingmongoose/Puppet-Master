@@ -65,7 +65,7 @@ function o55LandingInput(e) {
   if (!e.isTrusted) return;
   const t = e.target;
   if (e.type === 'keydown' && !root.contains(t) && (t.isContentEditable || t.closest?.(O55FS_EDGE_TEXT + ', ' + O55FS_EDGE_OWN))) return;
-  if (o55NavWaiting && !o55NavChoosing(e)) o55NavWaiting.finish();
+  if (o55NavWaiting && !o55NavChoosing(e)) o55fsCarry(e, o55NavWaiting.finish);
   ++o55InputSerial;
   if (pendingScroll) {
     const target = pendingScroll;
@@ -105,7 +105,7 @@ function o55Land(el) {
 const o55JumpLand = jumpToWorkspace;
 jumpToWorkspace = function (wsId, behavior) {
   const block = () => root.querySelector(`[data-workspace-block="${cssEscape(wsId)}"]`);
-  const r = o55JumpLand.call(this, wsId, behavior || (o55Far(block()) ? 'auto' : behavior));
+  const r = o55JumpLand.call(this, wsId, behavior || (o55NavRunning === 'input' || o55Far(block()) ? 'auto' : behavior));
   o55Land(block());
   return r;
 };

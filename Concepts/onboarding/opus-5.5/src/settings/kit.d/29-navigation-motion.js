@@ -7,7 +7,7 @@
    times, Retro in steps, and Reduce Motion stills). This stage also faded the old chapter to .55 and lifted it 4 px while
    the new one was built, then dropped it 8 px and brought the new one in from .55 and 4 px low on top of pageIn's 4 px:
    the chapter rose 8 px, from a dim hold (the heading 165 -> 157 px in Basic, 184 -> 176 in Glass; triage-motion). */
-let o55NavTicket = 0, o55NavRunning = false;
+let o55NavTicket = 0, o55NavRunning = null;
 function o55NavChoosing(e) {
   if (e.type === 'wheel' || (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return false;
   return e.target.closest?.('[data-action="home"], [data-action="navigate"], [data-action="navigate-domain"], [data-action="jump-workspace"]');
@@ -51,7 +51,7 @@ function o55NavWait(ticket, node, next, commit = next) {
     if (ticket === o55NavTicket) action();
   };
   const finish = () => run(next), timer = setTimeout(finish, 120);
-  const wait = o55NavWaiting = { cancel, finish: () => run(commit) };
+  const wait = o55NavWaiting = { cancel, finish: () => run(() => commit(true)) };
   if (node && typeof ResizeObserver === 'function') {
     ready = new ResizeObserver(finish); ready.observe(node);
   } else o55AfterPaint(finish);
@@ -62,14 +62,14 @@ function o55NavRun(work, selector, chapter, prepare) {   /* (chapter: a chapter 
   if (!o55NavVisible()) return work();
   const ticket = o55NavTicket;
   o55NavAck(selector);
-  const commit = () => {
+  const commit = immediate => {
     if (ticket !== o55NavTicket) return;
-    o55NavRunning = true;
-    try { work(); } finally { o55NavRunning = false; o55NavAck(null); }
+    o55NavRunning = immediate ? 'input' : 'normal';
+    try { work(); } finally { o55NavRunning = null; o55NavAck(null); }
   };
-  const complete = () => {
+  const complete = immediate => {
     if (ticket !== o55NavTicket) return;
-    try { commit(); } catch (error) { o55NavCancel(); throw error; }
+    try { commit(immediate); } catch (error) { o55NavCancel(); throw error; }
   };
   o55NavWait(ticket, null, () => {
     if (ticket !== o55NavTicket) return;
