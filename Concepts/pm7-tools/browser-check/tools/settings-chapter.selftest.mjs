@@ -2467,5 +2467,19 @@ const modeSpread = (img, rect) => {
 		m.paint(); m.turn();
 		assert.deepEqual([m.sc.scrollTop, m.refreshed], [interrupt ? 300 : 38, true], 'a tab still changes but only pulls its strip into view before the next input');
 	}
+	for (const interrupt of [false, true]) {
+		const m = defer(), g = m.env, reveals = [];
+		g.closeOverlay = () => { m.closed = true; };
+		g.PM51.revealSetting = id => reveals.push(id);
+		const scoped = kit('kit.d/45-scoped.js');
+		runInNewContext(between(scoped, 'PM51.goOwner = o55GoOwner;', '/* ---------- grouped lists').slice('PM51.goOwner = o55GoOwner;'.length), g);
+		g.dispatchAction('o55-reveal', { dataset: { setting: 'details' } });
+		assert.deepEqual([m.closed, ...reveals], [true], 'the inspector closes before showing its row');
+		if (interrupt) m.input('wheel');
+		m.turn();
+		assert.deepEqual(reveals, interrupt ? [] : ['details'], 'a wheel after Show me releases its deferred reveal');
+		g.PM51.revealSetting('deep-link');
+		assert.equal(reveals.at(-1), 'deep-link', 'a fresh programmatic reveal still works after a wheel');
+	}
 	console.log('PASS FO-265 input during a navigation wait, a search highlight or a tab change');
 }
