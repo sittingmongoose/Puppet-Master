@@ -2195,6 +2195,27 @@ const modeSpread = (img, rect) => {
 		m.publish(height);
 		assert.deepEqual([m.row(), m.writes, m.page.place.mode], [afterKey, remaining ? [remaining] : [], 'user'], 'before a hold keep the key step and take out only the change above the row at ' + zoom + 'x with ' + native + ' already taken out');
 	}
+	for (const zoom of [1, 1.25, 1.5]) {
+		const m = publishing('user', {}, 0, zoom), el = m.page.o55pPick();
+		m.sc.contains = target => target === el;
+		let picks = 0;
+		m.page.o55pPick = () => { picks++; return el; };
+		m.page.o55pWrite = (sc, top) => { m.M.scroll = Math.round(top * zoom) / zoom; };
+		const at = m.row();
+		for (let i = 1; i <= 4; i++) {
+			m.publish(1800 - i * 244.3125 / zoom);
+			m.page.place.correct();
+			assert.ok(Math.abs(m.row() - at) * zoom <= 1, 'separate height changes keep the first position within a screen pixel at ' + zoom + 'x, change ' + i);
+		}
+		assert.equal(picks, 1, 'the first position survives the writes that correct it');
+		m.M.scroll -= 40;
+		const moved = m.row();
+		m.publish(1800 - 4 * 244.3125 / zoom + 80);
+		assert.deepEqual([picks, m.row()], [2, moved], 'an actual scroll starts a new reading before the next height change');
+		m.sc.contains = () => false;
+		m.publish(1800);
+		assert.equal(picks, 3, 'a removed row must be replaced even when the scroll position did not change');
+	}
 	for (const mode of ['hold', 'nav', 'free']) {
 		const m = publishing(mode); m.publish(823);
 		assert.deepEqual(m.writes, [], 'the height change does not take over ' + mode);

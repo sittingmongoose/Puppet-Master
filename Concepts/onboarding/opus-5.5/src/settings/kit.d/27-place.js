@@ -27,6 +27,7 @@ function o55pTop(el, sc) {
 const PLACE = PM51.place = {
   mode: 'free',     // free (nothing settled yet) · nav (a jump owns the scroll) · user (the reader scrolls) · hold
   anchor: null,
+  reading: null,
   endScroller: null,
   inPlace: false,   // an in-place redraw is being committed (28-in-place.js)
   own: null,        // the last scrollTop the place wrote, to tell its own scroll events from anyone else's
@@ -151,12 +152,12 @@ PLACE.capture = function (kind, from) {
    place's correction. It is the browser's again while the reader scrolls or a jump lands. */
 const o55pNative = on => { const sc = o55pScroller(); if (sc && (sc.style.overflowAnchor === 'none') === on) sc.style.overflowAnchor = on ? '' : 'none'; };
 /* capture reads before the browser's anchoring is switched off: a read after that style write forced a second pass */
-PLACE.hold = function (kind, from) { this.mode = 'hold'; o55pStopSettle(); this.capture(kind || 'read', from); o55pNative(false); };
+PLACE.hold = function (kind, from) { this.mode = 'hold'; this.reading = null; o55pStopSettle(); this.capture(kind || 'read', from); o55pNative(false); };
 PLACE.user = function () {
   if (this.mode === 'user' && o55pSettle) return;
   this.mode = 'user'; this.anchor = null; suppressScrollSpyUntil = 0; o55pNative(true); o55pSettleSoon();
 };
-PLACE.nav = function () { this.mode = 'nav'; this.anchor = null; this.endScroller = null; this.navAt = performance.now(); o55pNative(true); o55pSettleSoon(); };
+PLACE.nav = function () { this.mode = 'nav'; this.anchor = null; this.reading = null; this.endScroller = null; this.navAt = performance.now(); o55pNative(true); o55pSettleSoon(); };
 
 function o55pWrite(sc, top) {
   sc.scrollTo({ top, behavior: 'instant' });
@@ -177,6 +178,7 @@ function o55pSetReserve(sc, h) {
   r.style.height = Math.round(h * 100) / 100 + 'px';
 }
 function o55pLetGo(sc) {
+  if (PLACE.reading && PLACE.reading.top !== sc.scrollTop) PLACE.reading = null;
   if (PLACE.mode !== 'hold' || !PLACE.anchor || PLACE.own == null) return;
   const at = sc.scrollTop, a = PLACE.anchor, stands = (is, was) => Math.abs(is - was) < 1;
   if (stands(at, PLACE.own)) return;
@@ -191,8 +193,11 @@ PLACE.correct = function (change, crossing) {
   if (!o55pShown(sc)) { if (change) change(); return 0; }
   if (!crossing) o55pLetGo(sc);
   const a = !crossing && this.mode === 'hold' && this.anchor;
-  let el = crossing ? o55pCrossing(sc, sc.getBoundingClientRect().top) : change && o55pReading() && o55pPick(sc);
-  let want = el ? o55pTop(el, sc) : a && a.offset;
+  const reading = !crossing && change && o55pReading();
+  const previous = reading && this.reading && sc.contains(this.reading.el) && this.reading;
+  let el = crossing ? o55pCrossing(sc, sc.getBoundingClientRect().top) : reading && (previous ? previous.el : o55pPick(sc));
+  let want = previous ? previous.offset : el ? o55pTop(el, sc) : a && a.offset;
+  if (change) this.reading = null;
   if (change) change();
   if (!el && (!a || a.top)) return 0;
   if (a) el = o55pResolve(a, sc);
@@ -205,11 +210,12 @@ PLACE.correct = function (change, crossing) {
   }
   let d = o55pTop(el, sc) - want;
   if (crossing) return d;
-  if (Math.abs(d) < .5) return 0;
+  if (a && Math.abs(d) < .5) return 0;
   const reserve = a ? o55pReserveH(sc) : 0;
   if (d > 0 && reserve > 0) { const take = Math.min(reserve, d); o55pSetReserve(sc, reserve - take); d -= take; }
   if (a && sc.scrollTop + d < 0) { o55pSetReserve(sc, o55pReserveH(sc) - (sc.scrollTop + d)); if (sc.scrollTop) o55pWrite(sc, 0); return 0; }
   if (Math.abs(d) >= .5) o55pWrite(sc, sc.scrollTop + d);
+  if (reading) this.reading = { el, offset: want, top: sc.scrollTop };
   return 0;
 };
 
