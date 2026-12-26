@@ -58,3 +58,10 @@ for (const [name, file, from, to, failure] of [
     assert.deepEqual(report.failures, [failure]);
   });
 }
+
+test('layer owner source probe rejects a redraw that loses a removal', () => {
+  const file = path.resolve(__dirname, '..', 'Concepts/onboarding/opus-5.5/base/script/script-001.js');
+  const { report, exitCode } = probe({ file, from: 'queueMicrotask(reconcile);', to: ';' });
+  assert.equal(exitCode, 1);
+  assert.deepEqual(report.failures, ['a layer removed before the next opened stayed registered']);
+});

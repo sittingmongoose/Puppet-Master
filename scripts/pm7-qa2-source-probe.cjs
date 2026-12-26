@@ -148,6 +148,23 @@ function node(id, inert = false) {
     setAttribute: key => attrs.add(key), removeAttribute: key => attrs.delete(key),
     hasAttribute: key => attrs.has(key) };
 }
+const jobs = [], watchers = new Set();
+class FixtureObserver {
+  constructor(deliver) { this.deliver = deliver; this.targets = new Set(); this.records = []; watchers.add(this); }
+  observe(target) { this.targets.add(target); }
+  disconnect() { this.targets.clear(); this.records = []; }
+  takeRecords() { return this.records.splice(0); }
+}
+const queueMicrotaskJob = job => jobs.push(job);
+function appendTo(parent, child) { child.parentElement = parent; parent.children.push(child); return child; }
+function removeFrom(parent, child) {
+  parent.children.splice(parent.children.indexOf(child), 1);
+  Object.assign(child, { parentElement: null, isConnected: false });
+  for (const watcher of watchers) if (watcher.targets.has(parent)) {
+    watcher.records.push({ removedNodes: [child] });
+    jobs.push(() => { const records = watcher.takeRecords(); if (records.length) watcher.deliver(records, watcher); });
+  }
+}
 const a = node('app'), preheld = node('preexisting', true), b = node('new-node'), modal = node('modal');
 const free = [node('o55-demo'), node('o55np-reticle')];
 const doc = { body: node('body'), getElementById: () => null };
@@ -155,11 +172,12 @@ doc.body.children.push(a, preheld, modal, ...free);
 const pageHold = context();
 vm.runInContext(windowHold, pageHold, { timeout: 1000 });
 const ic = context({ document: doc, S: { root: modal }, nudge() {},
-  MutationObserver: class { observe() {} disconnect() {} },
+  MutationObserver: FixtureObserver, queueMicrotask: queueMicrotaskJob,
   window: { addEventListener() {}, PM_WINDOW_HOLD: { free: vm.runInContext('free', pageHold) } },
   getComputedStyle: () => ({ display: 'block' }) });
 const shell = read('Concepts/onboarding/opus-5.5/base/script/script-001.js');
-vm.runInContext(shell.slice(shell.indexOf('window.PMLayers =')), ic, { timeout: 1000 });
+const layerOwner = shell.slice(shell.indexOf('window.PMLayers ='));
+vm.runInContext(layerOwner, ic, { timeout: 1000 });
 vm.runInContext(inertSource, ic, { timeout: 1000 });
 ic.setInert(true); doc.body.children.push(b); ic.setInert(true);
 requireThat([a, preheld, b].every(n => n.hasAttribute('inert') && n.hasAttribute('data-o55-held')), 'open window leaves part of the app awake');
@@ -168,6 +186,19 @@ ic.setInert(false);
 requireThat(!a.hasAttribute('inert') && !b.hasAttribute('inert') && preheld.hasAttribute('inert'), 'modal replace lost original inert basis');
 requireThat(doc.body.children.every(n => !n.hasAttribute('data-o55-held')), 'modal holds leaked after close');
 counts.modal_lifetime_cases = 4;
+
+const page = { body: node('body'), activeElement: null, getElementById: () => null };
+const lc = context({ document: page, MutationObserver: FixtureObserver, queueMicrotask: queueMicrotaskJob,
+  window: { addEventListener() {} } });
+vm.runInContext(layerOwner, lc, { timeout: 1000 });
+const gone = appendTo(page.body, node('gone')), following = appendTo(page.body, node('following'));
+let closedByOwner = 0;
+lc.window.PMLayers.open(gone, { close: () => closedByOwner++ });
+removeFrom(page.body, gone);
+lc.window.PMLayers.open(following, {});
+while (jobs.length) jobs.shift()();
+requireThat(!lc.window.PMLayers.get(gone) && closedByOwner === 1, 'a layer removed before the next opened stayed registered');
+counts.removed_layer_cases = 1;
 
 // Solve the existing centre-width ladder. H6 adds clean strip suppression, not a new saved layout.
 const narrow = read('Concepts/home-redesign/src/panels/js/44-narrow.js');
