@@ -2294,6 +2294,8 @@ const modeSpread = (img, rect) => {
 	assert.equal(tall({}).ok, true);
 	assert.equal(tall({ height: 18053 }).ok, false, 'an old height 36 px off is red though the wheel goes as far');
 	assert.equal(tall({ waiting: 0 }).ok, false);
+	assert.equal(tall({ ready: false }).ok, false, 'heights never measured before the change prove nothing');
+	assert.equal(after({ ready: false }).ok, false);
 	const { whileWaitingVerdict, lateFontVerdict, fontBytes } = await import('../checks/perf-settings-chapter.check.mjs');
 	const still = (o) => whileWaitingVerdict([{ ch: 'code', signal: 'a font arrives', seen: { sent: true, before: 18000, waiting: 9, left: 0, frames: 40, moved: [], heights: [18000, 18001], ...o } }], 'basic-dark normal')[0];
 	assert.equal(still({}).ok, true);

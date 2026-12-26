@@ -3559,13 +3559,13 @@ export const AFTER_CHANGE = {
 };
 export function afterChangeVerdict(list, label) {
 	return list.flatMap((c) => {
-		const why = !c.applied ? 'the change did not take, or the old value was already the new one' : c.width !== c.finishedWidth ? `the changed page is ${c.width} px wide and the finished page ${c.finishedWidth} px, so this load proves nothing` : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'nothing was left to draw at the wheel, so this load proves nothing'
+		const why = c.ready === false ? `no ${HEIGHTS_PASS.event} came before the change, so this load proves nothing` : !c.applied ? 'the change did not take, or the old value was already the new one' : c.width !== c.finishedWidth ? `the changed page is ${c.width} px wide and the finished page ${c.finishedWidth} px, so this load proves nothing` : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'nothing was left to draw at the wheel, so this load proves nothing'
 			: c.full == null || c.went == null ? 'no row in view to measure from' : '';
 		const distance = { name: `${label}: FO-265 ${c.change}, changed ${c.moment}: a long wheel into ${c.ch} goes as far as on the finished page`,
 			ok: !why && Math.abs(c.went - c.full) <= WHEEL_DISTANCE.tol,
 			detail: why || `went ${c.went} px, the finished page of another load under the new conditions ${c.full} px (${c.full - c.went} px short) for a ${c.wheel} px wheel; ${c.waiting} lists or pages still to draw at the wheel` };
 		if (c.tall === undefined) return [distance];
-		const early = !c.applied ? 'the change did not take, or the old value was already the new one' : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'no list was waiting when the height was read, so this load proves nothing' : '';
+		const early = c.ready === false ? `no ${HEIGHTS_PASS.event} came before the change, so this load proves nothing` : !c.applied ? 'the change did not take, or the old value was already the new one' : c.alters && !c.passed ? `no ${HEIGHTS_PASS.event} came after the change` : !c.waiting ? 'no list was waiting when the height was read, so this load proves nothing' : '';
 		return [distance, { name: `${label}: FO-265 ${c.change}, changed ${c.moment}: with lists waiting the scroll height of ${c.ch} is the finished page's`,
 			ok: !early && Math.abs(c.height - c.tall) <= AFTER_CHANGE.tall,
 			detail: early || `${c.height} px with ${c.waiting} lists or pages still to draw, ${c.tall} px on the finished page of another load under the new conditions (${c.height - c.tall} px difference)` }];
@@ -3591,7 +3591,8 @@ async function afterChange(t, surface, look, change) {
 		for (const moment of AFTER_CHANGE.moments) for (const where of cases) {
 			await change.start();
 			const f = await change.load();
-			if (!(await passAfter(f, 0))) t.log(`no ${HEIGHTS_PASS.event} before the change`);
+			const ready = await passAfter(f, 0);
+			if (!ready) t.log(`no ${HEIGHTS_PASS.event} before the change`);
 			await openChapter(f, other); await openChapter(f, ch);
 			if (moment === AFTER_CHANGE.moments[1]) await openChapter(f, other);
 			await atRest(t, f);
@@ -3606,7 +3607,7 @@ async function afterChange(t, surface, look, change) {
 			const width = change.widths ? await f.evaluate(documentWidthNow) : undefined;
 			await t.page.mouse.wheel(0, wheelFor(where)); await atRest(t, f);
 			const at = await f.evaluate(wheelDistanceWhere), wheel = await lastInput(f, 'wheel');
-			list.push({ tall, height, finishedWidth, width, change: change.name, moment, ch, where, alters: change.alters, applied, passed, wheel: wheelFor(where), full: full[where], went: wheelTravel(map, at.rows, where, at.rest), waiting: wheel?.waiting ?? 0 });
+			list.push({ ready, tall, height, finishedWidth, width, change: change.name, moment, ch, where, alters: change.alters, applied, passed, wheel: wheelFor(where), full: full[where], went: wheelTravel(map, at.rows, where, at.rest), waiting: wheel?.waiting ?? 0 });
 			await logTrace(t, f, `${look} ${surface} ${change.name} ${ch} ${moment}`);
 		}
 	}
